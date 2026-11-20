@@ -101,7 +101,8 @@ section.block.soft { background: var(--bg-soft); }
 .section-head h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.03em; margin: 12px 0; line-height: 1.15; }
 .section-head p { color: var(--ink-soft); font-size: 17px; margin: 0; }
 
-.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+@media (max-width: 1400px) { .cards { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 .card {
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
@@ -168,6 +169,8 @@ body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-directio
 .seg-2 { grid-template-columns: repeat(2, 1fr); }
 .seg-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .seg-4 button { font-size: 12px; padding: 10px 2px; }
+.seg-5 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.seg-5 button { font-size: 11px; padding: 10px 1px; line-height: 1.2; text-align: center; }
 .seg button small { font-size: 10px; font-weight: 600; color: var(--ink-mute); }
 .seg svg { width: 26px; height: 26px; }
 

@@ -35,6 +35,11 @@ export const TYPES = {
     dims: { width: 260, depth: 200, height: 90 },
     placements: { front: 'Dessus du couvercle', 'front-back': 'Dessus et face avant du couvercle', all: 'Couvercle entier' },
   },
+  'presentoir-trous': {
+    label: 'Présentoir 12 trous',
+    dims: { width: 110, depth: 95, height: 100 },
+    placements: { front: 'Dos du présentoir', 'front-back': 'Dos et rebord avant', all: 'Dos, rebord avant et plateau' },
+  },
   presentoir: {
     label: 'Présentoir',
     dims: { width: 300, depth: 250, height: 380 },

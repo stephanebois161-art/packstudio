@@ -104,7 +104,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0 } = {}) {
+    // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [] } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -114,7 +115,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const v0 = Math.min(...P.map((p) => p[1]));
       const v1 = Math.max(...P.map((p) => p[1]));
 
-      const geo = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x * k, -z * k))));
+      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x * k, -z * k)));
+      holes.forEach(([x, z, r]) => {
+        const h = new THREE.Path();
+        h.absarc(x * k, -z * k, r * k, 0, Math.PI * 2, true);
+        shape.holes.push(h);
+      });
+      const geo = new THREE.ShapeGeometry(shape, 32);
       const pos = geo.attributes.position;
       const uv = geo.attributes.uv;
       for (let i = 0; i < pos.count; i++) {
@@ -140,6 +147,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // couvercle, il transparaîtrait à travers.
       contour.userData.innerContour = inset !== 0;
       g.add(outside, inside, contour);
+      // Contour des perçages : utile au patron 2D seulement.
+      holes.forEach(([x, z, r]) => {
+        const ring = Array.from({ length: 32 }, (_, i) => {
+          const a = (i / 32) * Math.PI * 2;
+          return new THREE.Vector3((x + r * Math.cos(a)) * k, -0.0015, (z + r * Math.sin(a)) * k);
+        });
+        const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring), cutMat);
+        loop.userData.innerContour = true;
+        g.add(loop);
+      });
       g.userData.part = part;
       g.position.y = inset * 0.006; // +y local = côté intérieur du carton
       return g;
@@ -514,7 +531,81 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, sac: buildBag, coffret: buildCoffret };
+  // ---------- Présentoir de comptoir à 12 trous : une seule feuille pliée ----------
+  // Patron (mesuré sur la référence) : [languette][plancher + 2 côtés biseautés][plateau carré percé][dos].
+  // Les côtés et la languette se relèvent ; le plateau se rabat à 180° sur les côtés (face imprimée dessus,
+  // 12 trous) et le dos se redresse à son extrémité. Aucun pied, aucun support.
+  // A = largeur de la feuille et du plateau (carré), H = hauteur du dos. Les proportions suivent le patron mesuré
+  // (calé sur A = 110 mm) et sont mises à l'échelle avec A.
+  function buildCounter(s, art) {
+    const A = s.width;
+    const H = s.height;
+    const q = A / 6.17;
+    const u = q * 0.78;
+    const tab = 0.41 * u; // languette d'extrémité
+    const w = 1.08 * q; // largeur des côtés = hauteur du plateau
+    const L = 5.79 * u - tab; // plancher
+    const bev = 5.29 * u - tab; // le côté garde sa hauteur sur cette longueur, puis s'effile jusqu'au pli du plateau
+    const T = A; // plateau carré
+    const inner = A / 2 - w;
+    const k = SCENE_SIZE / Math.max(A, L + T, H + w);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const z0 = -L / 2;
+    const z1 = L / 2;
+
+    // Plancher (fixe).
+    content.add(panel(rect(-inner, z0, inner, z1), { art: has('lip'), up: '+z', part: 'plancher' }));
+
+    // Côtés : articulés sur les grands bords du plancher, biseautés vers le plateau.
+    const sides = [];
+    for (const sgn of [1, -1]) {
+      const h = hinge(content, sgn * inner, 0, k);
+      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z0 + bev], [0, z1]];
+      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote' }));
+      sides.push([h, sgn]);
+    }
+
+    // Languette d'extrémité.
+    const lip = hinge(content, 0, z0, k);
+    lip.add(panel(rect(-inner, -tab, inner, 0), { part: 'languette' }));
+
+    // Plateau percé (3 trous en largeur, 4 dans le sens de la feuille) et dos.
+    const tray = hinge(content, 0, z1, k);
+    const holes = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 + (j - 1.5) * u, 0.255 * q]);
+    tray.add(panel(rect(-A / 2, 0, A / 2, T), { art: has('tray'), up: '+z', holes, part: 'plateau' }));
+    const back = hinge(tray, 0, T, k);
+    back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos' }));
+
+    // Lignes de pliage (vue 2D).
+    foldLine(content, [-inner, z0], [inner, z0], k);
+    foldLine(content, [-A / 2, z1], [A / 2, z1], k);
+    foldLine(content, [-A / 2, z1 + T], [A / 2, z1 + T], k);
+    for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0], [sgn * inner, z1], k);
+
+    // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
+    function fold(t) {
+      const g1 = phase(t, 0, 0.3);
+      const g2 = phase(t, 0.25, 0.8);
+      const g3 = phase(t, 0.7, 1);
+      lip.rotation.x = (Math.PI / 2) * g1;
+      sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
+      tray.rotation.x = -Math.PI * g2;
+      tray.position.y = w * k * g2; // le plateau repose sur le haut des côtés
+      back.rotation.x = (Math.PI / 2) * g3;
+    }
+
+    const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
+    return finish(content, k, fold, q1, [
+      ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
+      ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
+      ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
+    ]);
+  }
+
+  return { 'boite-pliante': buildBox, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -522,4 +613,5 @@ export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   sac: { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   coffret: { front: ['lidTop'], 'front-back': ['lidTop', 'lidFront'], all: ['lidTop', 'lidFront', 'lidAll'] },
+  'presentoir-trous': { front: ['back'], 'front-back': ['back', 'lip'], all: ['back', 'lip', 'tray'] },
 };

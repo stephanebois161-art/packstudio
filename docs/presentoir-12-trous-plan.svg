@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 395.5 290" width="1582.1" height="1160">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="3" y="3" width="389.5" height="284" fill="none" stroke="#222" stroke-width="0.5"/>
+<text x="45" y="18" font-size="7" text-anchor="start" fill="#222" font-weight="700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">台式展示架（12孔）— 展开图 / 刀版图</text>
+<text x="45" y="27" font-size="3.6" text-anchor="start" fill="#555" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">按参考图透视校正后量得（以孔为基准）· 换算为宽 A=110 mm · 单位 mm · 背板 P 长度图上看不全，为估算</text>
+<rect x="45" y="82" width="80.5" height="110" fill="#eef2fc"/>
+<rect x="45" y="82" width="80.5" height="19.3" fill="#e4e9f7"/>
+<rect x="45" y="172.7" width="80.5" height="19.3" fill="#e4e9f7"/>
+<rect x="125.5" y="82" width="110" height="110" fill="#f4f6fd"/>
+<rect x="235.5" y="82" width="90" height="110" fill="#fff2e0"/>
+<path d="M45 82L118.6 82L125.5 101.3L125.5 82L325.5 82L325.5 192L125.5 192L125.5 172.7L118.6 192L45 192Z" fill="none" stroke="#d31f1f" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M50.7 82L50.7 101.3" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
+<path d="M50.7 172.7L50.7 192" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
+<path d="M50.7 101.3L125.5 101.3" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M50.7 172.7L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M125.5 101.3L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M235.5 82L235.5 192" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M50.7 101.3L50.7 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<circle cx="159.7" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="159.7" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="159.7" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="173.6" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="173.6" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="173.6" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="187.5" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="187.5" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="187.5" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="201.4" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="201.4" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<circle cx="201.4" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
+<path d="M224.4 101.3L246.6 101.3" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
+<path d="M224.4 172.7L246.6 172.7" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
+<text x="88.1" y="138.5" font-size="5" text-anchor="middle" fill="#2b3a7a" font-weight="700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">底板 L</text>
+<text x="88.1" y="92.8" font-size="3.4" text-anchor="middle" fill="#2b3a7a" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">侧板</text>
+<text x="88.1" y="183.6" font-size="3.4" text-anchor="middle" fill="#2b3a7a" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">侧板</text>
+<text x="180.5" y="184" font-size="4.6" text-anchor="middle" fill="#2b3a7a" font-weight="700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">托盘 T（12孔）</text>
+<text x="280.5" y="138.5" font-size="5" text-anchor="middle" fill="#a35a00" font-weight="700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">背板 P（估算）</text>
+<text x="47.9" y="137" font-size="3" text-anchor="middle" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif"></text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M45 74V78M50.7 74V78M45 76H50.7"/></g>
+<path d="M45 76l2.4 -0.9v1.8zM50.7 76l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="47.9" y="74.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">5.7</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M50.7 74V78M125.5 74V78M50.7 76H125.5"/></g>
+<path d="M50.7 76l2.4 -0.9v1.8zM125.5 76l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="88.1" y="74.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">74.8</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M125.5 74V78M235.5 74V78M125.5 76H235.5"/></g>
+<path d="M125.5 76l2.4 -0.9v1.8zM235.5 76l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="180.5" y="74.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">110</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M235.5 74V78M325.5 74V78M235.5 76H325.5"/></g>
+<path d="M235.5 76l2.4 -0.9v1.8zM325.5 76l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="280.5" y="74.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">90*</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M45 64V68M125.5 64V68M45 66H125.5"/></g>
+<path d="M45 66l2.4 -0.9v1.8zM125.5 66l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="85.3" y="64.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">底板 80.5</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M125.5 64V68M235.5 64V68M125.5 66H235.5"/></g>
+<path d="M125.5 66l2.4 -0.9v1.8zM235.5 66l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="180.5" y="64.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">托盘 110</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M235.5 64V68M325.5 64V68M235.5 66H325.5"/></g>
+<path d="M235.5 66l2.4 -0.9v1.8zM325.5 66l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="280.5" y="64.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">背板 ≈90</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M45 53V57M325.5 53V57M45 55H325.5"/></g>
+<path d="M45 55l2.4 -0.9v1.8zM325.5 55l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="185.3" y="53.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">总长 ≈280.5</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M332.5 82H336.5M332.5 192H336.5M334.5 82V192"/></g>
+<path d="M334.5 82l-0.9 2.4h1.8zM334.5 192l-0.9 -2.4h1.8z" fill="#555"/>
+<text x="337.3" y="138.2" font-size="3.4" text-anchor="start" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">A = 110</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M36 82H40M36 101.3H40M38 82V101.3"/></g>
+<path d="M38 82l-0.9 2.4h1.8zM38 101.3l-0.9 -2.4h1.8z" fill="#555"/>
+<text x="35.2" y="92.8" font-size="3.4" text-anchor="end" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">19.3</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M36 101.3H40M36 172.7H40M38 101.3V172.7"/></g>
+<path d="M38 101.3l-0.9 2.4h1.8zM38 172.7l-0.9 -2.4h1.8z" fill="#555"/>
+<text x="35.2" y="138.2" font-size="3.4" text-anchor="end" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">71.5</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M159.7 110.2V114.2M173.6 110.2V114.2M159.7 112.2H173.6"/></g>
+<path d="M159.7 112.2l2.4 -0.9v1.8zM173.6 112.2l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="166.6" y="110.6" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">13.9</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M208.4 119.2H212.4M208.4 137H212.4M210.4 119.2V137"/></g>
+<path d="M210.4 119.2l-0.9 2.4h1.8zM210.4 137l-0.9 -2.4h1.8z" fill="#555"/>
+<text x="213.2" y="129.3" font-size="3.4" text-anchor="start" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">17.8</text>
+<text x="180.5" y="164.9" font-size="3.4" text-anchor="middle" fill="#a01919" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">孔径 Ø9.1</text>
+<text x="117.6" y="106.3" font-size="3" text-anchor="end" fill="#a01919" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">缺口 7 × 19.3</text>
+<text x="235.5" y="98.3" font-size="3" text-anchor="middle" fill="#a01919" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">插口 22.2</text>
+<path d="M45 216h14" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
+<text x="62" y="217.4" font-size="3.6" text-anchor="start" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">切刀线（裁切）</text>
+<path d="M107 216h14" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<text x="124" y="217.4" font-size="3.6" text-anchor="start" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">折线（压痕）</text>
+<text x="45" y="228" font-size="3.6" text-anchor="start" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">图中尺寸由参考图透视校正后按比例量得，换算为宽 A = 110 mm；其他宽度按比例缩放。</text>
+<text x="45" y="234.2" font-size="3.6" text-anchor="start" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">12 个孔在托盘正中：沿长度方向 4 个、沿宽度方向 3 个；托盘为正方形（长 = 宽）。</text>
+<text x="45" y="240.4" font-size="3.6" text-anchor="start" fill="#222" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">缺口为直角三角形：垂直边在托盘一侧，斜边朝向底板一侧；上下两侧对称。</text>
+<text x="45" y="246.6" font-size="3.6" text-anchor="start" fill="#a01919" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">* 背板 P 在参考图中被裁掉，长度为估算，请以实物为准。</text>
+<text x="325.5" y="281" font-size="3.2" text-anchor="end" fill="#888" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">PackStudio · 12孔展示架</text>
+</svg>
