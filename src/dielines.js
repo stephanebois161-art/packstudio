@@ -618,12 +618,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
       // Côtés relevés, face percée dressée en légère contre-pente, puis partie haute rabattue en arrière.
-      const g1 = phase(t, 0, 0.2);
-      const g2 = phase(t, 0.2, 0.55);
-      const g3 = phase(t, 0.55, 0.78);
-      const g4 = phase(t, 0.78, 1);
+      const g1 = phase(t, 0, 0.15);
+      const g2 = phase(t, 0.15, 0.4);
+      const g2b = phase(t, 0.4, 0.62);
+      const g3 = phase(t, 0.62, 0.81);
+      const g4 = phase(t, 0.81, 1);
       sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
       apron.rotation.x = -(Math.PI / 2 + psi) * g2;
+      tray.rotation.x = -(Math.PI / 2) * g2b;
       upper.rotation.x = -(Math.PI / 2) * g3;
       back.rotation.x = Math.PI * g4;
     }
