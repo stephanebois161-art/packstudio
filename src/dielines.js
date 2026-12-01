@@ -624,8 +624,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const g4 = phase(t, 0.78, 1);
       sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
       apron.rotation.x = -(Math.PI / 2 + psi) * g2;
-      upper.rotation.x = (Math.PI / 2) * g3;
-      back.rotation.x = -(Math.PI / 2) * g4;
+      upper.rotation.x = -(Math.PI / 2) * g3;
+      back.rotation.x = (Math.PI / 2) * g4;
     }
 
     content.traverse((o) => {
