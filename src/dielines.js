@@ -564,19 +564,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const z0 = -L / 2;
     const z1 = L / 2;
     // Plancher (fixe).
-    content.add(panel(rect(-inner, z0, inner, z1), { art: has('lip'), up: '+z', part: 'plancher', only3d: true }));
+    content.add(panel(rect(-inner, z0 - tab, inner, z1), { art: has('lip'), up: '+z', part: 'plancher', only3d: true }));
 
     // Côtés du plancher : leur extrémité est biseautée, le haut suit la pente du tablier.
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z1 - r], [0, z1]];
+      const pts = [[0, z0 - tab], [sgn * w, z0 - tab], [sgn * w, z1 - r], [0, z1]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       sides.push([h, sgn]);
     }
 
-    // Languette d'extrémité : prolonge le plancher à plat, sans pli.
-    content.add(panel(rect(-A / 2, z0 - tab, A / 2, z0), { part: 'languette', only3d: true }));
+    // Languette d'extremite : d'un seul tenant avec le plancher (au centre) et avec les cotes (aux bords).
 
     // Tablier : les premiers 20,5 mm du plateau, repliés en pente vers le sol.
     const apron = hinge(content, 0, z1, k);
