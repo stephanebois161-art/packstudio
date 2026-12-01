@@ -620,21 +620,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
-      // Côtés relevés, face percée dressée en légère contre-pente, puis partie haute rabattue en arrière.
-      const g1 = phase(t, 0, 0.12);
-      const g2 = phase(t, 0.12, 0.32);
-      const g2b = phase(t, 0.32, 0.5);
-      const g3 = phase(t, 0.5, 0.68);
-      const g4 = phase(t, 0.68, 0.85);
-      const g5 = phase(t, 0.85, 1);
+      // Ordre de la vidéo : côtés, feuille dressée d'un bloc, puis les plis se ferment ensemble (face percée à plat, dos debout).
+      const g1 = phase(t, 0, 0.2); // cotes
+      const g2 = phase(t, 0.2, 0.45); // toute la feuille restante se dresse d'un bloc
+      const g3 = phase(t, 0.45, 0.92); // les 3 plis se ferment ensemble pendant que la face bascule sur le plancher
+      const g5 = phase(t, 0.92, 1); // oreilles dans les fentes
+      const lift = (65 * Math.PI) / 180; // inclinaison atteinte par la feuille entiere avant que les plis se ferment
       sides.forEach(([h, sgn, eh]) => {
         h.rotation.z = sgn * (Math.PI / 2) * g1;
         eh.rotation.x = (Math.PI / 2) * g1 * (1 - g5); // oreille repliee, puis inseree dans la fente
       });
-      apron.rotation.x = -(Math.PI / 2 + psi) * g2;
-      tray.rotation.x = -(Math.PI / 2 - psi) * g2b;
+      apron.rotation.x = -(lift * g2 + (Math.PI / 2 + psi - lift) * g3);
+      tray.rotation.x = -(Math.PI / 2 - psi) * g3;
       upper.rotation.x = -(Math.PI / 2) * g3;
-      back.rotation.x = Math.PI * g4;
+      back.rotation.x = Math.PI * g3;
     }
 
     content.traverse((o) => {
