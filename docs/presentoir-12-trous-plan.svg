@@ -15,6 +15,7 @@
 <path d="M45 172.7L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M125.5 101.3L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M235.5 82L235.5 192" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M146 82L146 192" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <circle cx="159.7" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
 <circle cx="159.7" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
 <circle cx="159.7" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
@@ -68,6 +69,9 @@
 <g stroke="#555" stroke-width="0.25" fill="none"><path d="M36 101.3H40M36 172.7H40M38 101.3V172.7"/></g>
 <path d="M38 101.3l-0.9 2.4h1.8zM38 172.7l-0.9 -2.4h1.8z" fill="#555"/>
 <text x="35.2" y="138.2" font-size="3.4" text-anchor="end" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">71.5</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M125.5 200V204M146 200V204M125.5 202H146"/></g>
+<path d="M125.5 202l2.4 -0.9v1.8zM146 202l-2.4 -0.9v1.8z" fill="#555"/>
+<text x="135.8" y="200.4" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">裙边 20.5</text>
 <g stroke="#555" stroke-width="0.25" fill="none"><path d="M159.7 110.2V114.2M173.6 110.2V114.2M159.7 112.2H173.6"/></g>
 <path d="M159.7 112.2l2.4 -0.9v1.8zM173.6 112.2l-2.4 -0.9v1.8z" fill="#555"/>
 <text x="166.6" y="110.6" font-size="3.4" text-anchor="middle" fill="#333" font-weight="400" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">13.9</text>

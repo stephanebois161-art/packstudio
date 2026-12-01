@@ -66,6 +66,8 @@ add(`<path d="M${o.map(([x, y]) => `${f(px(x))} ${f(py(y))}`).join('L')}Z" fill=
 [flap, A - flap].forEach((y) => line(0, y, fold, y, FOLD));
 line(fold, flap, fold, A - flap, FOLD);
 line(xT, 0, xT, A, FOLD);
+const ap = Math.hypot(flap, fold - notchA), xAp = fold + ap; //裙边：托盘前沿折下的一段，长度 = 缺口斜边
+line(xAp, 0, xAp, A, FOLD);
 
 // 12 trous : 4 dans le sens de la feuille, 3 dans la largeur, centrés sur le plateau carré
 const cx0 = fold + T / 2;
@@ -98,6 +100,7 @@ dimV(px(xEnd) + 9, 0, A, `A = ${A}`);
 dimV(px(-7), 0, flap, `${f(flap)}`, -1);
 dimV(px(-7), flap, A - flap, `${f(A - 2 * flap)}`, -1);
 // Détails
+dimH(fold, xAp, py(A + 10), `裙边 ${f(ap)}`);
 const rowY = A / 2 - pitchY;
 dimH(cx0 - 1.5 * pitchX, cx0 - 0.5 * pitchX, py(rowY - 7), `${f(pitchX)}`);
 dimV(px(cx0 + 1.5 * pitchX) + 9, A / 2 - pitchY, A / 2, `${f(pitchY)}`);

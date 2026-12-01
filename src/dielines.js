@@ -1,8 +1,8 @@
-// Patrons (gabarits) pliables : boîte linéaire à pattes opposées, sac et coffret.
-// Chaque emballage est construit à plat puis plié par charnières :
-//   setState(t, o)  t = 0 → à plat (vue 2D, côté imprimé visible), t = 1 → monté
-//                   o = 0 → fermé, o = 1 → ouvert (rabats ou couvercle)
-// Dimensions internes : A = largeur (face avant), B = longueur (côté), H = hauteur, en mm.
+// Patrons (gabarits) pliables : boÃ®te linÃ©aire Ã  pattes opposÃ©es, sac et coffret.
+// Chaque emballage est construit Ã  plat puis pliÃ© par charniÃ¨res :
+//   setState(t, o)  t = 0 â†’ Ã  plat (vue 2D, cÃ´tÃ© imprimÃ© visible), t = 1 â†’ montÃ©
+//                   o = 0 â†’ fermÃ©, o = 1 â†’ ouvert (rabats ou couvercle)
+// Dimensions internes : A = largeur (face avant), B = longueur (cÃ´tÃ©), H = hauteur, en mm.
 import * as THREE from 'three';
 
 export const DIM_COLORS = { A: '#5b4ee0', B: '#e8702a', H: '#14a389' };
@@ -18,7 +18,7 @@ const dimLineMats = Object.fromEntries(
 );
 Object.values(dimLineMats).forEach((m) => (m.userData.shared = true));
 
-// Étiquette de cote colorée : « A  80 mm ».
+// Ã‰tiquette de cote colorÃ©e : Â« A  80 mm Â».
 function dimLabel(letter, value) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
@@ -55,7 +55,7 @@ function dimLabel(letter, value) {
   return sprite;
 }
 
-// Cote complète (ligne, traits d'extrémité, étiquette cliquable) entre deux points 3D.
+// Cote complÃ¨te (ligne, traits d'extrÃ©mitÃ©, Ã©tiquette cliquable) entre deux points 3D.
 export function makeDimension(letter, A, B, value) {
   const g = new THREE.Group();
   const dir = B.clone().sub(A).normalize();
@@ -79,12 +79,12 @@ export function makeDimension(letter, A, B, value) {
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
   const cutMat = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
   const foldMat = new THREE.LineDashedMaterial({ color: 0x2b5cff, dashSize: 0.035, gapSize: 0.025 });
-  // Patron du présentoir 12 trous : traits de coupe en rouge plein, plis en bleu pointillé.
+  // Patron du prÃ©sentoir 12 trous : traits de coupe en rouge plein, plis en bleu pointillÃ©.
   const cutRedMat = new THREE.LineBasicMaterial({ color: 0xd31f1f });
   [cutMat, foldMat, cutRedMat].forEach((m) => (m.userData.shared = true));
 
-  // Matériaux unis (carton brut à l'intérieur, couleur sans décor à l'extérieur) : ils ne dépendent que de
-  // la couleur et de la finition, on les garde d'une reconstruction à l'autre.
+  // MatÃ©riaux unis (carton brut Ã  l'intÃ©rieur, couleur sans dÃ©cor Ã  l'extÃ©rieur) : ils ne dÃ©pendent que de
+  // la couleur et de la finition, on les garde d'une reconstruction Ã  l'autre.
   let plainCache = null;
   function plainMaterials(s) {
     const key = `${s.color}|${s.finish}`;
@@ -100,16 +100,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return plainCache;
   }
 
-  // ---------- Panneau : face extérieure imprimée (dessous à plat), face intérieure en carton brut ----------
+  // ---------- Panneau : face extÃ©rieure imprimÃ©e (dessous Ã  plat), face intÃ©rieure en carton brut ----------
   function makePanelFactory(s, k) {
     const { insideMat, plainMat } = plainMaterials(s);
 
-    // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
-    // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
-    // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
+    // inset : nombre de Â« couches Â» vers l'intÃ©rieur. Un rabat repliÃ© contre une paroi est lÃ©gÃ¨rement
+    // dÃ©calÃ© pour rester cachÃ© derriÃ¨re elle (sinon les deux surfaces se confondent et le rabat transparaÃ®t).
+    // holes : perÃ§ages circulaires [x, z, rayon] en mm, dans le mÃªme repÃ¨re que pts.
     return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], only3d = false } = {}) {
       const [ua, uc] = UP[up];
-      const right = [uc, -ua]; // « droite » vue depuis l'extérieur
+      const right = [uc, -ua]; // Â« droite Â» vue depuis l'extÃ©rieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
       const P = pts.map(proj);
       const u0 = Math.min(...P.map((p) => p[0]));
@@ -145,12 +145,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       outline.push(outline[0].clone());
       const g = new THREE.Group();
       const contour = new THREE.Line(new THREE.BufferGeometry().setFromPoints(outline), cutMat);
-      // Rabats intérieurs : leur contour ne sert qu'au patron 2D. En 3D, collés contre une paroi ou le
-      // couvercle, il transparaîtrait à travers.
+      // Rabats intÃ©rieurs : leur contour ne sert qu'au patron 2D. En 3D, collÃ©s contre une paroi ou le
+      // couvercle, il transparaÃ®trait Ã  travers.
       contour.userData.innerContour = inset !== 0;
-      contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracé)
+      contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracÃ©)
       g.add(outside, inside, contour);
-      // Contour des perçages : utile au patron 2D seulement.
+      // Contour des perÃ§ages : utile au patron 2D seulement.
       holes.forEach(([x, z, r]) => {
         const ring = Array.from({ length: 32 }, (_, i) => {
           const a = (i / 32) * Math.PI * 2;
@@ -161,7 +161,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         g.add(loop);
       });
       g.userData.part = part;
-      g.position.y = inset * 0.006; // +y local = côté intérieur du carton
+      g.position.y = inset * 0.006; // +y local = cÃ´tÃ© intÃ©rieur du carton
       return g;
     };
   }
@@ -184,11 +184,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     parent.add(line);
   }
 
-  // ---------- Assemblage commun : orientation, échelle 2D / 3D, centrage, cotes ----------
+  // ---------- Assemblage commun : orientation, Ã©chelle 2D / 3D, centrage, cotes ----------
   function finish(content, k, fold, q1, dims) {
     const g = new THREE.Group();
     g.add(content);
-    // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
+    // Ã€ plat, cÃ´tÃ© imprimÃ© en haut : retournÃ© autour de l'axe vertical du patron, pour garder le haut en haut.
     const q0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
     const box3 = new THREE.Box3();
     const size = new THREE.Vector3();
@@ -206,24 +206,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       content.quaternion.slerpQuaternions(q0, q1, ease(t));
       content.scale.setScalar(scale);
       content.position.set(0, 0, 0);
-      box3.setFromObject(content); // met à jour les matrices au passage
+      box3.setFromObject(content); // met Ã  jour les matrices au passage
       const cx = (box3.min.x + box3.max.x) / 2;
       const cz = (box3.min.z + box3.max.z) / 2;
-      // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
+      // Ã€ plat, le patron est un peu dÃ©calÃ© vers le bas de l'Ã©cran pour laisser la place au badge en haut.
       content.position.set(-cx, -box3.min.y + 0.002, -cz + 0.18 * (1 - ease(t)));
       content.updateMatrixWorld(true);
       return box3.max.y - box3.min.y;
     }
 
-    // Échelle à plat : le patron entier tient dans la même zone que le présentoir déplié.
+    // Ã‰chelle Ã  plat : le patron entier tient dans la mÃªme zone que le prÃ©sentoir dÃ©pliÃ©.
     place(0, 0, 1);
-    box3.getSize(size); // place() vient de calculer la boîte englobante
+    box3.getSize(size); // place() vient de calculer la boÃ®te englobante
     const flatScale = 3.1 / Math.max(size.x, size.z);
-    // Format à plat du patron (mm), largeur × hauteur telles qu'affichées en 2D.
+    // Format Ã  plat du patron (mm), largeur Ã— hauteur telles qu'affichÃ©es en 2D.
     const flatSize = { w: Math.round(size.x / k), l: Math.round(size.z / k) };
     place(0, 0, flatScale);
 
-    // Cotes A, B, H sur le patron à plat (positions calculées à plat, côté imprimé).
+    // Cotes A, B, H sur le patron Ã  plat (positions calculÃ©es Ã  plat, cÃ´tÃ© imprimÃ©).
     const dimGroup = new THREE.Group();
     g.add(dimGroup);
     const toWorld = (x, z) => content.localToWorld(new THREE.Vector3(x * k, 0, z * k)).setY(0.02);
@@ -247,14 +247,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
   const Q_FLAT = new THREE.Quaternion();
 
-  // Cotes A, B (au-dessus du patron, à la hauteur yDim) et H (à droite de la patte de collage).
+  // Cotes A, B (au-dessus du patron, Ã  la hauteur yDim) et H (Ã  droite de la patte de collage).
   const bodyDims = (A, B, H, glue, yDim) => [
     ['A', [-A / 2, yDim], [A / 2, yDim], A],
     ['B', [A / 2, yDim], [A / 2 + B, yDim], B],
     ['H', [A / 2 + B + glue + 25, -H / 2], [A / 2 + B + glue + 25, H / 2], H],
   ];
 
-  // ---------- Boîte linéaire à pattes opposées ----------
+  // ---------- BoÃ®te linÃ©aire Ã  pattes opposÃ©es ----------
   function buildBox(s, art) {
     const A = s.width;
     const B = s.depth;
@@ -262,13 +262,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const k = SCENE_SIZE / Math.max(A, B, H);
     const tuck = Math.min(18, B * 0.35);
     const dust = Math.min(B * 0.7, A * 0.45);
-    const bevel = B * 0.35; // biseau des rabats anti-poussière (sert aussi au calcul d'ouverture)
+    const bevel = B * 0.35; // biseau des rabats anti-poussiÃ¨re (sert aussi au calcul d'ouverture)
     const glue = Math.min(15, B * 0.4);
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
 
-    // Corps : [dos A][côté B][face A][côté B][patte de collage], face au centre.
+    // Corps : [dos A][cÃ´tÃ© B][face A][cÃ´tÃ© B][patte de collage], face au centre.
     content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front' }));
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
@@ -279,7 +279,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const bk = hinge(sL, -B, 0, k);
     bk.add(panel(rect(-A, -H / 2, 0, H / 2), { art: has('back'), part: 'back' }));
 
-    // Rabats de fermeture : le haut sur le dos, le bas sur la face (pattes opposées).
+    // Rabats de fermeture : le haut sur le dos, le bas sur la face (pattes opposÃ©es).
     const tuckShape = (w, sgn) => [
       [-w / 2, 0], [w / 2, 0], [w / 2 - 2, sgn * tuck * 0.55], [w / 2 - tuck * 0.5, sgn * tuck],
       [-w / 2 + tuck * 0.5, sgn * tuck], [-w / 2 + 2, sgn * tuck * 0.55],
@@ -293,16 +293,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tuckBot = hinge(lidBot, 0, B, k);
     tuckBot.add(panel(tuckShape(A - 2, 1), { part: 'tuck', inset: 1 }));
 
-    // Rabats anti-poussière sur les côtés (haut et bas).
-    // Biseau toujours du côté de la charnière du rabat de fermeture (arrière en haut, avant en bas),
+    // Rabats anti-poussiÃ¨re sur les cÃ´tÃ©s (haut et bas).
+    // Biseau toujours du cÃ´tÃ© de la charniÃ¨re du rabat de fermeture (arriÃ¨re en haut, avant en bas),
     // pour que le rabat passe sans toucher. sgn : -1 = haut, +1 = bas. biselDir : sens du biseau en x local.
     const dustShape = (sgn, biselDir) => {
-      const b = biselDir * (B / 2 - 1); // extrémité biseautée
-      const f = -b; // extrémité droite
+      const b = biselDir * (B / 2 - 1); // extrÃ©mitÃ© biseautÃ©e
+      const f = -b; // extrÃ©mitÃ© droite
       return [[f, 0], [b, 0], [b - biselDir * bevel, sgn * dust], [f + biselDir * 3, sgn * dust], [f, sgn * dust * 0.85]];
     };
     const dusts = [];
-    // Repères locaux : sur le côté droit, l'arrière est vers +x ; sur le côté gauche (en miroir), vers -x.
+    // RepÃ¨res locaux : sur le cÃ´tÃ© droit, l'arriÃ¨re est vers +x ; sur le cÃ´tÃ© gauche (en miroir), vers -x.
     for (const [parent, cx, backDir] of [[sR, B / 2, 1], [sL, -B / 2, -1]]) {
       const top = hinge(parent, cx, -H / 2, k);
       top.add(panel(dustShape(-1, backDir), { part: 'dust', inset: 1 }));
@@ -327,17 +327,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       gl.rotation.z = body;
       sL.rotation.z = -body;
       bk.rotation.z = -body;
-      // Ouverture : le couvercle se soulève (angle theta depuis la position fermée) et les rabats
-      // anti-poussière ne montent (angle phi) qu'autant que la place sous le couvercle le permet.
-      // Avec le biseau, un rabat à la distance d de la charnière ne dépasse pas d·(dust / bevel)·sin(phi) ;
-      // le couvercle y est à d·sin(theta). Il faut donc sin(phi) ≤ (bevel / dust)·sin(theta).
-      const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0); // au-delà de la verticale, il bascule vers l'arrière
+      // Ouverture : le couvercle se soulÃ¨ve (angle theta depuis la position fermÃ©e) et les rabats
+      // anti-poussiÃ¨re ne montent (angle phi) qu'autant que la place sous le couvercle le permet.
+      // Avec le biseau, un rabat Ã  la distance d de la charniÃ¨re ne dÃ©passe pas dÂ·(dust / bevel)Â·sin(phi) ;
+      // le couvercle y est Ã  dÂ·sin(theta). Il faut donc sin(phi) â‰¤ (bevel / dust)Â·sin(theta).
+      const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0); // au-delÃ  de la verticale, il bascule vers l'arriÃ¨re
       const theta = o * lidMax;
       const ratio = bevel / dust;
       const phiUnder = Math.asin(Math.min(1, 0.85 * ratio * Math.sin(Math.min(theta, Math.PI / 2))));
       let phi = phiUnder;
       if (theta > Math.PI / 2) {
-        // Couvercle passé derrière le dos : les rabats peuvent se redresser et s'écarter un peu vers l'extérieur.
+        // Couvercle passÃ© derriÃ¨re le dos : les rabats peuvent se redresser et s'Ã©carter un peu vers l'extÃ©rieur.
         const u = (theta - Math.PI / 2) / (lidMax - Math.PI / 2);
         phi = phiUnder + (Math.PI / 2 + 0.22 - phiUnder) * u;
       }
@@ -347,9 +347,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         bot.rotation.x = -flaps;
       });
       lidTop.rotation.x = flaps - theta * scale;
-      // La languette reste verticale, plaquée contre l'intérieur de la face avant, pendant que le couvercle
-      // se lève (repli = 90° + theta, sinon son extrémité pivoterait vers l'extérieur). Elle ne se déplie
-      // qu'une fois sortie : quand le bord du couvercle est plus haut que sa longueur, B·sin(theta) ≥ languette.
+      // La languette reste verticale, plaquÃ©e contre l'intÃ©rieur de la face avant, pendant que le couvercle
+      // se lÃ¨ve (repli = 90Â° + theta, sinon son extrÃ©mitÃ© pivoterait vers l'extÃ©rieur). Elle ne se dÃ©plie
+      // qu'une fois sortie : quand le bord du couvercle est plus haut que sa longueur, BÂ·sin(theta) â‰¥ languette.
       const thetaClear = Math.asin(Math.min(1, (tuck * 1.1) / B));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
       tuckTop.rotation.x = (flaps + theta * scale) * (1 - tuckOpen);
@@ -360,7 +360,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)));
   }
 
-  // ---------- Sac à soufflets ----------
+  // ---------- Sac Ã  soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
     const B = s.depth;
@@ -386,12 +386,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const bk = hinge(sL, -B, 0, k);
     bk.add(panel(rect(-A, -H / 2, 0, H / 2), { art: has('back'), part: 'back' }));
 
-    // Rempli du haut (replié vers l'intérieur) et rabats du fond.
+    // Rempli du haut (repliÃ© vers l'intÃ©rieur) et rabats du fond.
     const bands = [];
     const bottoms = [];
     for (const [parent, cx, w] of [[content, 0, A], [sR, B / 2, B], [sL, -B / 2, B], [bk, -A / 2, A]]) {
       const top = hinge(parent, cx, -H / 2, k);
-      // Rempli retourné à 180° : son côté « intérieur » regarde la paroi, d'où le décalage négatif.
+      // Rempli retournÃ© Ã  180Â° : son cÃ´tÃ© Â« intÃ©rieur Â» regarde la paroi, d'oÃ¹ le dÃ©calage nÃ©gatif.
       top.add(panel(rect(-w / 2, -band, w / 2, 0), { part: 'band', inset: -1 }));
       bands.push(top);
       const bot = hinge(parent, cx, H / 2, k);
@@ -403,14 +403,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
     [A / 2, -A / 2, A / 2 + B, -A / 2 - B].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
 
-    // Poignées en cordelette (apparaissent une fois le sac monté).
+    // PoignÃ©es en cordelette (apparaissent une fois le sac montÃ©).
     const handleMat = new THREE.MeshStandardMaterial({ color: contrastColor(s), roughness: 0.7 });
     const handles = [];
     const hw = A * 0.2 * k;
     const hh = handleMm * k;
     for (const [parent, cx] of [[front, 0], [bk, -A / 2]]) {
       const zTop = (-H / 2) * k;
-      const y = 0.012; // côté intérieur
+      const y = 0.012; // cÃ´tÃ© intÃ©rieur
       const curve = new THREE.CubicBezierCurve3(
         new THREE.Vector3(cx * k - hw, y, zTop + 0.06),
         new THREE.Vector3(cx * k - hw, y, zTop - hh / 0.75),
@@ -438,7 +438,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + band + 25)));
   }
 
-  // ---------- Coffret : fond + couvercle, deux plateaux montés ----------
+  // ---------- Coffret : fond + couvercle, deux plateaux montÃ©s ----------
   function buildCoffret(s, art) {
     const A = s.width;
     const B = s.depth;
@@ -448,7 +448,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
 
-    // Plateau : fond w × d, quatre parois de hauteur h, pattes d'angle sur les parois avant / arrière.
+    // Plateau : fond w Ã— d, quatre parois de hauteur h, pattes d'angle sur les parois avant / arriÃ¨re.
     function tray(parent, w, d, h, lid) {
       const walls = [];
       const tabs = [];
@@ -468,7 +468,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         walls.push([hg, axis, sgn]);
         foldLine(parent, axis === 'x' ? [-w / 2, z] : [x, -d / 2], axis === 'x' ? [w / 2, z] : [x, d / 2], k);
         if (axis === 'x') {
-          // Pattes d'angle collées à l'intérieur des parois latérales.
+          // Pattes d'angle collÃ©es Ã  l'intÃ©rieur des parois latÃ©rales.
           for (const ts of [1, -1]) {
             const th = hinge(hg, ts * (w / 2), 0, k);
             const zz = name === 'front' ? [0, h] : [-h, 0];
@@ -487,8 +487,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
 
     const foldBase = tray(content, A, B, H, false);
-    // Jeu entre fond et couvercle : 2 mm, et assez pour que les pattes intérieures du couvercle
-    // (décalées d'une couche) restent à l'extérieur du fond, même sur un très grand coffret.
+    // Jeu entre fond et couvercle : 2 mm, et assez pour que les pattes intÃ©rieures du couvercle
+    // (dÃ©calÃ©es d'une couche) restent Ã  l'extÃ©rieur du fond, mÃªme sur un trÃ¨s grand coffret.
     const gap = Math.max(2, 0.01 / k);
     const lidW = A + 2 * gap;
     const lidD = B + 2 * gap;
@@ -502,21 +502,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const f = (Math.PI / 2) * phase(t, 0, 0.6);
       foldBase(f);
       foldLid(f);
-      // Le couvercle se retourne (autour de l'axe avant-arrière, l'avant reste devant) et vient se poser sur le fond.
+      // Le couvercle se retourne (autour de l'axe avant-arriÃ¨re, l'avant reste devant) et vient se poser sur le fond.
       // Montage en deux temps : le couvercle se retourne au-dessus du fond (p), puis descend tout droit (d).
       // S'il descendait en tournant encore, un de ses bords plongerait dans les parois du fond.
-      const clear = lidH + 3; // hauteur qui dégage entièrement les parois du fond
-      // Montage : le couvercle monte et se retourne sur place, à côté du fond (p), glisse au-dessus (s),
-      // puis descend tout droit (d). À côté du fond, même en tournant, il ne peut pas le toucher.
+      const clear = lidH + 3; // hauteur qui dÃ©gage entiÃ¨rement les parois du fond
+      // Montage : le couvercle monte et se retourne sur place, Ã  cÃ´tÃ© du fond (p), glisse au-dessus (s),
+      // puis descend tout droit (d). Ã€ cÃ´tÃ© du fond, mÃªme en tournant, il ne peut pas le toucher.
       const up = phase(t, 0.45, 0.6);
       const p = phase(t, 0.45, 0.72);
       const s = phase(t, 0.72, 0.88);
       const d = phase(t, 0.88, 1);
       const hover = (H + 1 + clear) * up;
-      // En tournant, un coin descend d'au plus (demi-largeur + hauteur)·sin(angle) : il reste au-dessus du sol.
+      // En tournant, un coin descend d'au plus (demi-largeur + hauteur)Â·sin(angle) : il reste au-dessus du sol.
       const arc = Math.max(0, (lidW / 2 + lidH) * Math.sin(Math.PI * p) - hover + 2);
-      // Ouverture (une fois posé seulement) : il monte d'abord tout droit jusqu'à dégager le fond, puis recule
-      // en s'inclinant, assez haut pour que l'arrière du couvercle ne plonge pas dans le fond.
+      // Ouverture (une fois posÃ© seulement) : il monte d'abord tout droit jusqu'Ã  dÃ©gager le fond, puis recule
+      // en s'inclinant, assez haut pour que l'arriÃ¨re du couvercle ne plonge pas dans le fond.
       const oo = o * d;
       const lift = clamp01(oo / 0.3);
       const back = clamp01((oo - 0.3) / 0.7);
@@ -537,25 +537,25 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  // ---------- Présentoir de comptoir à 12 trous : une seule feuille pliée ----------
-  // Patron (mesuré sur la référence) : [languette][plancher + 2 côtés][plateau carré percé][dos].
-  // Le plancher reste au sol ; son extrémité avant se redresse en un tablier incliné (la pente des biseaux des côtés)
-  // qui porte le plateau, rabattu à l'horizontale au-dessus du plancher (face imprimée dessus, 12 trous) ;
-  // le dos se redresse à l'arrière du plateau. Aucun pied, aucun support.
-  // A = largeur de la feuille et du plateau (carré), H = hauteur du dos. Les proportions suivent le patron mesuré
-  // (calé sur A = 110 mm) et sont mises à l'échelle avec A.
+  // ---------- PrÃ©sentoir de comptoir Ã  12 trous : une seule feuille pliÃ©e ----------
+  // Patron (mesurÃ© sur la rÃ©fÃ©rence) : [languette][plancher + 2 cÃ´tÃ©s][plateau carrÃ© percÃ©][dos].
+  // Le plancher reste au sol ; les premiers 20,5 mm du plateau (tablier) se replient en pente vers le sol, comme les biseaux des cÃ´tÃ©s,
+  // et le plateau repose Ã  l horizontale au-dessus du plancher (face imprimÃ©e dessus, 12 trous) ;
+  // le dos se redresse Ã  l'arriÃ¨re du plateau. Aucun pied, aucun support.
+  // A = largeur de la feuille et du plateau (carrÃ©), H = hauteur du dos. Les proportions suivent le patron mesurÃ©
+  // (calÃ© sur A = 110 mm) et sont mises Ã  l'Ã©chelle avec A.
   function buildCounter(s, art) {
     const A = s.width;
     const H = s.height;
     const q = A / 6.17;
     const u = q * 0.78;
-    const tab = 0.41 * u; // languette d'extrémité
-    const w = 1.08 * q; // largeur des côtés = hauteur du plateau
-    const L = 5.79 * u - tab; // bande plancher + tablier
-    const r = 0.5 * u; // recul du biseau des côtés
-    const psi = Math.atan2(r, w); // inclinaison du tablier par rapport à la verticale
+    const tab = 0.41 * u; // languette d'extrÃ©mitÃ©
+    const w = 1.08 * q; // largeur des cÃ´tÃ©s = hauteur du plateau
+    const L = 5.79 * u - tab; // plancher
+    const r = 0.5 * u; // recul du biseau des cÃ´tÃ©s
+    const psi = Math.atan2(r, w); // inclinaison du tablier par rapport Ã  la verticale
     const ap = Math.hypot(w, r); // longueur du tablier
-    const T = A; // plateau carré
+    const T = A; // plateau carrÃ©
     const inner = A / 2 - w;
     const k = SCENE_SIZE / Math.max(A, L + T, H + w);
     const panel = makePanelFactory(s, k);
@@ -563,50 +563,41 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
     const z0 = -L / 2;
     const z1 = L / 2;
-    const zf = z1 - ap; // pied du tablier
-
     // Plancher (fixe).
-    content.add(panel(rect(-inner, z0, inner, zf), { art: has('lip'), up: '+z', part: 'plancher', only3d: true }));
+    content.add(panel(rect(-inner, z0, inner, z1), { art: has('lip'), up: '+z', part: 'plancher', only3d: true }));
 
-    // Côtés du plancher.
+    // CÃ´tÃ©s du plancher : leur extrÃ©mitÃ© est biseautÃ©e, le haut suit la pente du tablier.
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0], [sgn * w, z0], [sgn * w, zf - r], [0, zf]]; // le haut du côté suit la pente du tablier
+      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z1 - r], [0, z1]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       sides.push([h, sgn]);
     }
 
-    // Languette d'extrémité.
+    // Languette d'extrÃ©mitÃ©.
     const lip = hinge(content, 0, z0, k);
     lip.add(panel(rect(-A / 2, -tab, A / 2, 0), { part: 'languette', only3d: true }));
 
-    // Tablier avant, avec les biseaux des côtés.
-    const apron = hinge(content, 0, zf, k);
-    apron.add(panel(rect(-inner, 0, inner, ap), { part: 'tablier', only3d: true }));
-    const apSides = []; // coins biseautés du tablier : restent dans son plan (le tablier fait toute la largeur du plateau)
-    for (const sgn of [1, -1]) {
-      const h = hinge(apron, sgn * inner, 0, k);
-      const pts = [[0, 0], [sgn * w, -r], [sgn * w, ap - r], [0, ap]];
-      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
-      apSides.push([h, sgn]);
-    }
+    // Tablier : les premiers 20,5 mm du plateau, repliÃ©s en pente vers le sol.
+    const apron = hinge(content, 0, z1, k);
+    apron.add(panel(rect(-A / 2, 0, A / 2, ap), { part: 'tablier', only3d: true }));
 
-    // Plateau percé (3 trous en largeur, 4 dans le sens de la feuille) et dos.
+    // Plateau percÃ© (3 trous en largeur, 4 dans le sens de la feuille) et dos.
     const tray = hinge(apron, 0, ap, k);
     const holes = [];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 + (j - 1.5) * u, 0.255 * q]);
-    tray.add(panel(rect(-A / 2, 0, A / 2, T), { art: has('tray'), up: '+z', holes, part: 'plateau', only3d: true }));
-    const back = hinge(tray, 0, T, k);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 - ap + (j - 1.5) * u, 0.255 * q]);
+    tray.add(panel(rect(-A / 2, 0, A / 2, T - ap), { art: has('tray'), up: '+z', holes, part: 'plateau', only3d: true }));
+    const back = hinge(tray, 0, T - ap, k);
     back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos', only3d: true }));
 
     // Lignes de pliage (vue 2D).
-
     foldLine(content, [-inner, z1], [inner, z1], k);
+    foldLine(content, [-A / 2, z1 + ap], [A / 2, z1 + ap], k);
     foldLine(content, [-A / 2, z1 + T], [A / 2, z1 + T], k);
     for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0 - tab], [sgn * inner, z1], k);
 
-    // Tracé de coupe du patron (vue 2D) : biseaux des côtés, séparation des côtés et de la languette, fentes du dos.
+    // TracÃ© de coupe du patron (vue 2D) : biseaux des cÃ´tÃ©s, sÃ©paration des cÃ´tÃ©s et de la languette, fentes du dos.
     const zn = z0 + (5.29 * u - tab);
     const flatLine = (pts, closed = false) => {
       const v = pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
@@ -620,9 +611,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       flatLine([[sgn * inner, z1 + T - 11.1 * (A / 110)], [sgn * inner, z1 + T + 11.1 * (A / 110)]]);
     }
 
-    // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
+    // RepÃ¨re local : le cÃ´tÃ© intÃ©rieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
-      // Ordre de la vidéo : côtés et languette, plateau dressé à la verticale, dos rabattu, puis plateau couché.
+      // Ordre de la vidÃ©o : cÃ´tÃ©s et languette, plateau dressÃ© Ã  la verticale, dos rabattu, puis plateau couchÃ©.
       const g1 = phase(t, 0, 0.2);
       const g2 = phase(t, 0.2, 0.45);
       const g3 = phase(t, 0.45, 0.65);
@@ -638,7 +629,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isLine && o.userData.innerContour && !o.userData.fold) o.material = cutRedMat;
     });
 
-    const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
+    const q1 = new THREE.Quaternion(); // montÃ© : face intÃ©rieure du plancher vers le haut
     return finish(content, k, fold, q1, [
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
@@ -649,7 +640,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   return { 'boite-pliante': buildBox, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
-// Zones imprimées (logo et texte) selon l'emplacement choisi.
+// Zones imprimÃ©es (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   sac: { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
