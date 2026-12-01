@@ -1,6 +1,13 @@
 // Page d'accueil : boîte 3D de démonstration qui tourne.
 import { createStage } from './stage.js';
 import { createFoldingBox } from './box.js';
+import { CATEGORIES } from './catalog.js';
+
+// Nombre de modèles sur chaque carte de catégorie, tiré du catalogue.
+for (const cat of CATEGORIES) {
+  const badge = document.querySelector(`a.card[href$="cat=${cat.id}"] .badge`);
+  if (badge) badge.textContent = cat.variants.length > 1 ? `${cat.variants.length} modèles` : '1 modèle';
+}
 
 // Logo de démonstration dessiné en code.
 function demoLogo() {
