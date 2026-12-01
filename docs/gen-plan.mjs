@@ -68,6 +68,8 @@ line(fold, flap, fold, A - flap, FOLD);
 line(xT, 0, xT, A, FOLD);
 const ap = Math.hypot(flap, fold - notchA), xAp = fold + ap; //裙边：托盘前沿折下的一段，长度 = 缺口斜边
 line(xAp, 0, xAp, A, FOLD);
+const xL = xAp + (notchA - tab); // 2e pli du plateau : 67.9 apres le pli de la jupe
+line(xL, 0, xL, A, FOLD);
 
 // 12 trous : 4 dans le sens de la feuille, 3 dans la largeur, centrés sur le plateau carré
 const cx0 = fold + T / 2;
