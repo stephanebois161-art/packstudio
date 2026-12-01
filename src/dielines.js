@@ -593,6 +593,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Lignes de pliage (vue 2D).
     foldLine(content, [-inner, z1], [inner, z1], k);
     foldLine(content, [-A / 2, z1 + ap], [A / 2, z1 + ap], k);
+    foldLine(content, [-A / 2, z1 + ap + (L - r)], [A / 2, z1 + ap + (L - r)], k);
     foldLine(content, [-A / 2, z1 + T], [A / 2, z1 + T], k);
     for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0 - tab], [sgn * inner, z1], k);
 
