@@ -105,7 +105,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [] } = {}) {
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], only3d = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -146,6 +146,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // Rabats intérieurs : leur contour ne sert qu'au patron 2D. En 3D, collés contre une paroi ou le
       // couvercle, il transparaîtrait à travers.
       contour.userData.innerContour = inset !== 0;
+      contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracé)
       g.add(outside, inside, contour);
       // Contour des perçages : utile au patron 2D seulement.
       holes.forEach(([x, z, r]) => {
@@ -191,8 +192,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const size = new THREE.Vector3();
     const folds = [];
     const meshes = [];
+    const only3d = [];
     content.traverse((o) => {
-      if (o.userData.fold || o.userData.innerContour) folds.push(o);
+      if (o.userData.only3d) only3d.push(o);
+      else if (o.userData.fold || o.userData.innerContour) folds.push(o);
       if (o.isMesh) meshes.push(o);
     });
 
@@ -229,6 +232,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const h = place(t, o, scale);
       dimGroup.visible = t === 0;
       folds.forEach((f) => (f.visible = t === 0));
+      only3d.forEach((f) => (f.visible = t > 0));
       meshes.forEach((m) => (m.castShadow = t > 0));
       return h;
     }
@@ -560,29 +564,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const zf = z1 - ap; // pied du tablier
 
     // Plancher (fixe).
-    content.add(panel(rect(-inner, z0, inner, zf), { art: has('lip'), up: '+z', part: 'plancher' }));
+    content.add(panel(rect(-inner, z0, inner, zf), { art: has('lip'), up: '+z', part: 'plancher', only3d: true }));
 
     // Côtés du plancher.
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
       const pts = [[0, z0], [sgn * w, z0], [sgn * w, zf], [0, zf]];
-      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote' }));
+      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       sides.push([h, sgn]);
     }
 
     // Languette d'extrémité.
     const lip = hinge(content, 0, z0, k);
-    lip.add(panel(rect(-inner, -tab, inner, 0), { part: 'languette' }));
+    lip.add(panel(rect(-A / 2, -tab, A / 2, 0), { part: 'languette', only3d: true }));
 
     // Tablier avant, avec les biseaux des côtés.
     const apron = hinge(content, 0, zf, k);
-    apron.add(panel(rect(-inner, 0, inner, ap), { part: 'tablier' }));
+    apron.add(panel(rect(-inner, 0, inner, ap), { part: 'tablier', only3d: true }));
     const apSides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(apron, sgn * inner, 0, k);
       const pts = [[0, 0], [sgn * w, 0], [sgn * w, ap - r], [0, ap]];
-      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote' }));
+      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       apSides.push([h, sgn]);
     }
 
@@ -590,15 +594,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tray = hinge(apron, 0, ap, k);
     const holes = [];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 + (j - 1.5) * u, 0.255 * q]);
-    tray.add(panel(rect(-A / 2, 0, A / 2, T), { art: has('tray'), up: '+z', holes, part: 'plateau' }));
+    tray.add(panel(rect(-A / 2, 0, A / 2, T), { art: has('tray'), up: '+z', holes, part: 'plateau', only3d: true }));
     const back = hinge(tray, 0, T, k);
-    back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos' }));
+    back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos', only3d: true }));
 
     // Lignes de pliage (vue 2D).
 
-    foldLine(content, [-A / 2, z1], [A / 2, z1], k);
+    foldLine(content, [-inner, z1], [inner, z1], k);
     foldLine(content, [-A / 2, z1 + T], [A / 2, z1 + T], k);
     for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0 - tab], [sgn * inner, z1], k);
+
+    // Tracé de coupe du patron (vue 2D) : biseaux des côtés, séparation des côtés et de la languette, fentes du dos.
+    const zn = z0 + (5.29 * u - tab);
+    const flatLine = (pts, closed = false) => {
+      const v = pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(closed ? [...v, v[0].clone()] : v), cutMat);
+      l.userData.innerContour = true;
+      content.add(l);
+    };
+    flatLine([[-A / 2, z0 - tab], [A / 2, z0 - tab], [A / 2, zn], [inner, z1], [A / 2, z1], [A / 2, z1 + T + H], [-A / 2, z1 + T + H], [-A / 2, z1], [-inner, z1], [-A / 2, zn]], true);
+    for (const sgn of [1, -1]) {
+      flatLine([[sgn * inner, z0], [sgn * A / 2, z0]]);
+      flatLine([[sgn * inner, z1 + T - 11.1 * (A / 110)], [sgn * inner, z1 + T + 11.1 * (A / 110)]]);
+    }
 
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
