@@ -532,9 +532,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   }
 
   // ---------- Présentoir de comptoir à 12 trous : une seule feuille pliée ----------
-  // Patron (mesuré sur la référence) : [languette][plancher + 2 côtés biseautés][plateau carré percé][dos].
-  // Les côtés et la languette se relèvent ; le plateau se rabat à 180° sur les côtés (face imprimée dessus,
-  // 12 trous) et le dos se redresse à son extrémité. Aucun pied, aucun support.
+  // Patron (mesuré sur la référence) : [languette][plancher + 2 côtés][plateau carré percé][dos].
+  // Le plancher reste au sol ; son extrémité avant se redresse en un tablier incliné (la pente des biseaux des côtés)
+  // qui porte le plateau, rabattu à l'horizontale au-dessus du plancher (face imprimée dessus, 12 trous) ;
+  // le dos se redresse à l'arrière du plateau. Aucun pied, aucun support.
   // A = largeur de la feuille et du plateau (carré), H = hauteur du dos. Les proportions suivent le patron mesuré
   // (calé sur A = 110 mm) et sont mises à l'échelle avec A.
   function buildCounter(s, art) {
@@ -544,8 +545,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const u = q * 0.78;
     const tab = 0.41 * u; // languette d'extrémité
     const w = 1.08 * q; // largeur des côtés = hauteur du plateau
-    const L = 5.79 * u - tab; // plancher
-    const bev = 5.29 * u - tab; // le côté garde sa hauteur sur cette longueur, puis s'effile jusqu'au pli du plateau
+    const L = 5.79 * u - tab; // bande plancher + tablier
+    const r = 0.5 * u; // recul du biseau des côtés
+    const psi = Math.atan2(r, w); // inclinaison du tablier par rapport à la verticale
+    const ap = Math.hypot(w, r); // longueur du tablier
     const T = A; // plateau carré
     const inner = A / 2 - w;
     const k = SCENE_SIZE / Math.max(A, L + T, H + w);
@@ -554,15 +557,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
     const z0 = -L / 2;
     const z1 = L / 2;
+    const zf = z1 - ap; // pied du tablier
 
     // Plancher (fixe).
-    content.add(panel(rect(-inner, z0, inner, z1), { art: has('lip'), up: '+z', part: 'plancher' }));
+    content.add(panel(rect(-inner, z0, inner, zf), { art: has('lip'), up: '+z', part: 'plancher' }));
 
-    // Côtés : articulés sur les grands bords du plancher, biseautés vers le plateau.
+    // Côtés du plancher.
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z0 + bev], [0, z1]];
+      const pts = [[0, z0], [sgn * w, z0], [sgn * w, zf], [0, zf]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote' }));
       sides.push([h, sgn]);
     }
@@ -571,8 +575,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lip = hinge(content, 0, z0, k);
     lip.add(panel(rect(-inner, -tab, inner, 0), { part: 'languette' }));
 
+    // Tablier avant, avec les biseaux des côtés.
+    const apron = hinge(content, 0, zf, k);
+    apron.add(panel(rect(-inner, 0, inner, ap), { part: 'tablier' }));
+    const apSides = [];
+    for (const sgn of [1, -1]) {
+      const h = hinge(apron, sgn * inner, 0, k);
+      const pts = [[0, 0], [sgn * w, 0], [sgn * w, ap - r], [0, ap]];
+      h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote' }));
+      apSides.push([h, sgn]);
+    }
+
     // Plateau percé (3 trous en largeur, 4 dans le sens de la feuille) et dos.
-    const tray = hinge(content, 0, z1, k);
+    const tray = hinge(apron, 0, ap, k);
     const holes = [];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 + (j - 1.5) * u, 0.255 * q]);
     tray.add(panel(rect(-A / 2, 0, A / 2, T), { art: has('tray'), up: '+z', holes, part: 'plateau' }));
@@ -580,21 +595,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos' }));
 
     // Lignes de pliage (vue 2D).
-    foldLine(content, [-inner, z0], [inner, z0], k);
+
     foldLine(content, [-A / 2, z1], [A / 2, z1], k);
     foldLine(content, [-A / 2, z1 + T], [A / 2, z1 + T], k);
-    for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0], [sgn * inner, z1], k);
+    for (const sgn of [1, -1]) foldLine(content, [sgn * inner, z0 - tab], [sgn * inner, z1], k);
 
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
-      const g1 = phase(t, 0, 0.3);
-      const g2 = phase(t, 0.25, 0.8);
-      const g3 = phase(t, 0.7, 1);
+      // Ordre de la vidéo : côtés et languette, plateau dressé à la verticale, dos rabattu, puis plateau couché.
+      const g1 = phase(t, 0, 0.2);
+      const g2 = phase(t, 0.2, 0.45);
+      const g3 = phase(t, 0.45, 0.65);
+      const g4 = phase(t, 0.65, 1);
       lip.rotation.x = (Math.PI / 2) * g1;
       sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
-      tray.rotation.x = -Math.PI * g2;
-      tray.position.y = w * k * g2; // le plateau repose sur le haut des côtés
+      apSides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
+      apron.rotation.x = -(Math.PI / 2 + psi) * g2;
       back.rotation.x = (Math.PI / 2) * g3;
+      tray.rotation.x = -(Math.PI / 2 - psi) * g4;
     }
 
     const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut

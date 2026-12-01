@@ -11,11 +11,10 @@
 <path d="M45 82L118.6 82L125.5 101.3L125.5 82L325.5 82L325.5 192L125.5 192L125.5 172.7L118.6 192L45 192Z" fill="none" stroke="#d31f1f" stroke-width="0.6" stroke-linejoin="round"/>
 <path d="M50.7 82L50.7 101.3" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
 <path d="M50.7 172.7L50.7 192" stroke="#d31f1f" stroke-width="0.6" fill="none"/>
-<path d="M50.7 101.3L125.5 101.3" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
-<path d="M50.7 172.7L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M45 101.3L125.5 101.3" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M45 172.7L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M125.5 101.3L125.5 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M235.5 82L235.5 192" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
-<path d="M50.7 101.3L50.7 172.7" stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"/>
 <circle cx="159.7" cy="119.2" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
 <circle cx="159.7" cy="137" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>
 <circle cx="159.7" cy="154.8" r="4.5" fill="#fff" stroke="#d31f1f" stroke-width="0.5"/>

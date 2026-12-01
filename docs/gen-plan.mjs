@@ -63,10 +63,9 @@ add(`<path d="M${o.map(([x, y]) => `${f(px(x))} ${f(py(y))}`).join('L')}Z" fill=
 // Fentes courtes qui séparent les côtés de la languette d'extrémité
 [[0, flap], [A - flap, A]].forEach(([a, b]) => line(tab, a, tab, b, CUT));
 // Plis des côtés (le long de la feuille) puis plis transversaux
-[flap, A - flap].forEach((y) => line(tab, y, fold, y, FOLD));
+[flap, A - flap].forEach((y) => line(0, y, fold, y, FOLD));
 line(fold, flap, fold, A - flap, FOLD);
 line(xT, 0, xT, A, FOLD);
-line(tab, flap, tab, A - flap, FOLD);
 
 // 12 trous : 4 dans le sens de la feuille, 3 dans la largeur, centrés sur le plateau carré
 const cx0 = fold + T / 2;
