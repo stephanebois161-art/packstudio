@@ -586,8 +586,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tray = hinge(apron, 0, ap, k);
     const holes = [];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) holes.push([(i - 1) * q, T / 2 - ap + (j - 1.5) * u, 0.255 * q]);
-    tray.add(panel(rect(-A / 2, 0, A / 2, T - ap), { art: has('tray'), up: '+z', holes, part: 'plateau', only3d: true }));
-    const back = hinge(tray, 0, T - ap, k);
+    const lp = L - r; // partie percée : du pli du tablier jusqu'au 2e pli (67,9 mm)
+    tray.add(panel(rect(-A / 2, 0, A / 2, lp), { art: has('tray'), up: '+z', holes, part: 'plateau', only3d: true }));
+    // Partie haute : se rabat en arrière au 2e pli (reste du plateau puis dos, d'un seul tenant).
+    const upper = hinge(tray, 0, lp, k);
+    upper.add(panel(rect(-A / 2, 0, A / 2, T - ap - lp), { art: has('tray'), up: '+z', part: 'plateau-haut', only3d: true }));
+    const back = hinge(upper, 0, T - ap - lp, k);
     back.add(panel(rect(-A / 2, 0, A / 2, H), { art: has('back'), up: '+z', part: 'dos', only3d: true }));
 
     // Lignes de pliage (vue 2D).
@@ -613,15 +617,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
-      // Ordre de la vidéo : côtés et languette, plateau dressé à la verticale, dos rabattu, puis plateau couché.
-      const g1 = phase(t, 0, 0.2);
-      const g2 = phase(t, 0.2, 0.45);
-      const g3 = phase(t, 0.45, 0.65);
-      const g4 = phase(t, 0.65, 1);
+      // Côtés relevés, face percée dressée en légère contre-pente, puis partie haute rabattue en arrière.
+      const g1 = phase(t, 0, 0.25);
+      const g2 = phase(t, 0.25, 0.7);
+      const g3 = phase(t, 0.7, 1);
       sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
       apron.rotation.x = -(Math.PI / 2 + psi) * g2;
-      back.rotation.x = (Math.PI / 2) * g3;
-      tray.rotation.x = -(Math.PI / 2 - psi) * g4;
+      upper.rotation.x = (Math.PI / 6) * g3;
     }
 
     content.traverse((o) => {
