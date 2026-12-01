@@ -111,6 +111,7 @@ function refresh(patch) {
   } else if (display) dims = `${state.width} × ${state.depth} × ${state.height} mm`;
   else if (state.view2d && flat) dims = `Format à plat : ${flat.w} × ${flat.l} mm`;
   ui.dims.textContent = dims;
+  $('#vp-legend').hidden = !(state.view2d && state.type === 'presentoir-trous');
 }
 
 function applyFlat(flat) {

@@ -347,3 +347,10 @@ dialog.quote::backdrop { background: rgba(14, 20, 40, .5); backdrop-filter: blur
   .site-header .container { gap: 12px; }
   .brand span { display: none; }
 }
+
+/* Légende du patron 2D : traits de coupe (rouge, plein) et plis (bleu, pointillé) */
+.vp-legend { position: absolute; bottom: 16px; right: 16px; display: flex; gap: 14px; background: rgba(255, 255, 255, .9); border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.vp-legend[hidden] { display: none; }
+.vp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vp-legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid #d31f1f; }
+.vp-legend i.lg-fold { border-top: 2px dashed #2b5cff; }
