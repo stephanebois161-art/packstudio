@@ -60,8 +60,6 @@ add(`<rect x="${f(px(xT))}" y="${f(py(0))}" width="${f(P)}" height="${A}" fill="
 const o = [[0, 0], [notchA, 0], [fold, flap], [fold, 0], [xEnd, 0], [xEnd, A], [fold, A], [fold, A - flap], [notchA, A], [0, A]];
 add(`<path d="M${o.map(([x, y]) => `${f(px(x))} ${f(py(y))}`).join('L')}Z" fill="none" stroke="#d31f1f" stroke-width="0.6" stroke-linejoin="round"/>`);
 
-// Fentes courtes qui séparent les côtés de la languette d'extrémité
-[[0, flap], [A - flap, A]].forEach(([a, b]) => line(tab, a, tab, b, CUT));
 // Plis des côtés (le long de la feuille) puis plis transversaux
 [flap, A - flap].forEach((y) => line(0, y, fold, y, FOLD));
 line(fold, flap, fold, A - flap, FOLD);

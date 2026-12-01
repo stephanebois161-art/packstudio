@@ -607,7 +607,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     flatLine([[-A / 2, z0 - tab], [A / 2, z0 - tab], [A / 2, zn], [inner, z1], [A / 2, z1], [A / 2, z1 + T + H], [-A / 2, z1 + T + H], [-A / 2, z1], [-inner, z1], [-A / 2, zn]], true);
     for (const sgn of [1, -1]) {
-      flatLine([[sgn * inner, z0], [sgn * A / 2, z0]]);
       flatLine([[sgn * inner, z1 + T - 11.1 * (A / 110)], [sgn * inner, z1 + T + 11.1 * (A / 110)]]);
     }
 
