@@ -570,9 +570,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0 - tab], [sgn * w, z0 - tab], [sgn * w, z1 - r], [0, z1]];
+      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z1 - r], [0, z1]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
-      sides.push([h, sgn]);
+      // Oreille (languette du bout du cote) : se couche le temps du montage, puis se redresse dans la fente du dos.
+      const eh = hinge(h, 0, z0, k);
+      const ep = [[0, -tab], [sgn * w, -tab], [sgn * w, 0], [0, 0]];
+      eh.add(panel(sgn > 0 ? ep : ep.slice().reverse(), { part: 'oreille', only3d: true }));
+      sides.push([h, sgn, eh]);
     }
 
     // Languette d'extremite : d'un seul tenant avec le plancher (au centre) et avec les cotes (aux bords).
@@ -617,12 +621,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
       // Côtés relevés, face percée dressée en légère contre-pente, puis partie haute rabattue en arrière.
-      const g1 = phase(t, 0, 0.15);
-      const g2 = phase(t, 0.15, 0.4);
-      const g2b = phase(t, 0.4, 0.62);
-      const g3 = phase(t, 0.62, 0.81);
-      const g4 = phase(t, 0.81, 1);
-      sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
+      const g1 = phase(t, 0, 0.12);
+      const g2 = phase(t, 0.12, 0.32);
+      const g2b = phase(t, 0.32, 0.5);
+      const g3 = phase(t, 0.5, 0.68);
+      const g4 = phase(t, 0.68, 0.85);
+      const g5 = phase(t, 0.85, 1);
+      sides.forEach(([h, sgn, eh]) => {
+        h.rotation.z = sgn * (Math.PI / 2) * g1;
+        eh.rotation.x = (Math.PI / 2) * g1 * (1 - g5); // oreille repliee, puis inseree dans la fente
+      });
       apron.rotation.x = -(Math.PI / 2 + psi) * g2;
       tray.rotation.x = -(Math.PI / 2 - psi) * g2b;
       upper.rotation.x = -(Math.PI / 2) * g3;
