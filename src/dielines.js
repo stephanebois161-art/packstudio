@@ -570,13 +570,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0], [sgn * w, z0], [sgn * w, z1 - r], [0, z1]];
+      // L'oreille d'extrémité (z0 - tab → z0) fait corps avec le côté : un seul pli.
+      const pts = [[0, z0 - tab], [sgn * w, z0 - tab], [sgn * w, z1 - r], [0, z1]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
-      // Oreille (languette du bout du cote) : se couche le temps du montage, puis se redresse dans la fente du dos.
-      const eh = hinge(h, 0, z0, k);
-      const ep = [[0, -tab], [sgn * w, -tab], [sgn * w, 0], [0, 0]];
-      eh.add(panel(sgn > 0 ? ep : ep.slice().reverse(), { part: 'oreille', only3d: true }));
-      sides.push([h, sgn, eh]);
+      sides.push([h, sgn]);
     }
 
     // Languette d'extremite : d'un seul tenant avec le plancher (au centre) et avec les cotes (aux bords).
@@ -623,13 +620,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // Ordre de la vidéo : côtés, feuille dressée d'un bloc, puis les plis se ferment ensemble (face percée à plat, dos debout).
       const g1 = phase(t, 0, 0.2); // cotes
       const g2 = phase(t, 0.2, 0.45); // toute la feuille restante se dresse d'un bloc
-      const g3 = phase(t, 0.45, 0.92); // les 3 plis se ferment ensemble pendant que la face bascule sur le plancher
-      const g5 = phase(t, 0.92, 1); // oreilles dans les fentes
+      const g3 = phase(t, 0.45, 1); // les 3 plis se ferment ensemble pendant que la face bascule sur le plancher
       const lift = (65 * Math.PI) / 180; // inclinaison atteinte par la feuille entiere avant que les plis se ferment
-      sides.forEach(([h, sgn, eh]) => {
-        h.rotation.z = sgn * (Math.PI / 2) * g1;
-        eh.rotation.x = (Math.PI / 2) * g1 * (1 - g5); // oreille repliee, puis inseree dans la fente
-      });
+      sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
       apron.rotation.x = -(lift * g2 + (Math.PI / 2 + psi - lift) * g3);
       tray.rotation.x = -(Math.PI / 2 - psi) * g3;
       upper.rotation.x = -(Math.PI / 2) * g3;
