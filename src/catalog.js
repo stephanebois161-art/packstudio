@@ -1,0 +1,56 @@
+// Catalogue : catégories principales (page d'accueil) et leurs variantes
+// (page categorie.html). Chaque variante ouvre l'éditeur avec son type.
+// Pour ajouter une variante : ajoutez une entrée dans `variants`, avec le
+// `type` de l'éditeur (voir TYPES dans box.js).
+
+const ICONS = {
+  boite: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 14 98 32v58L60 108 22 90V32z" fill="#fff" stroke="#c9d3ee"/><path d="M60 14 98 32 60 50 22 32z" fill="#eef2fc" stroke="#c9d3ee"/><path d="M60 50v58L22 90V32z" fill="#dfe6f8" stroke="#c9d3ee"/><circle cx="79" cy="66" r="9" fill="#2b5cff"/></svg>',
+  sac: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M44 40c0-12 7-20 16-20s16 8 16 20" fill="none" stroke="#9aa8cc" stroke-width="4"/><path d="M28 38h64l6 72H22z" fill="#fff" stroke="#c9d3ee"/><path d="M92 38l6 72-14-8z" fill="#dfe6f8"/></svg>',
+  coffret: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 30 104 46v36L60 100 16 82V46z" fill="#fff" stroke="#c9d3ee"/><path d="M60 22 106 40v10L60 66 14 50V40z" fill="#eef2fc" stroke="#c9d3ee"/><path d="M60 56v10L14 50V40z" fill="#dfe6f8"/></svg>',
+  presentoir: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 14h60v48H30z" fill="#fff" stroke="#c9d3ee"/><path d="M30 62h60l12 34H18z" fill="#eef2fc" stroke="#c9d3ee"/><path d="M18 96h84v12H18z" fill="#fff" stroke="#c9d3ee"/><path d="M30 62 18 96v12" fill="none" stroke="#c9d3ee"/><circle cx="60" cy="38" r="9" fill="#2b5cff"/></svg>',
+  presentoirTrous: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M34 12h52v46H34z" fill="#dfe6f8" stroke="#c9d3ee"/><path d="M34 58h52l14 30H20z" fill="#fff" stroke="#c9d3ee"/><path d="M20 88h80v16H20z" fill="#eef2fc" stroke="#c9d3ee"/><g fill="#2b5cff"><circle cx="46" cy="68" r="3.2"/><circle cx="60" cy="68" r="3.2"/><circle cx="74" cy="68" r="3.2"/><circle cx="44" cy="76" r="3.2"/><circle cx="60" cy="76" r="3.2"/><circle cx="76" cy="76" r="3.2"/><circle cx="41" cy="84" r="3.2"/><circle cx="60" cy="84" r="3.2"/><circle cx="79" cy="84" r="3.2"/></g></svg>',
+};
+
+export const CATEGORIES = [
+  {
+    id: 'boites',
+    title: 'Boîtes pliantes',
+    intro: 'Cosmétiques, alimentaire, électronique : la boîte carton à rabats, livrée à plat.',
+    icon: ICONS.boite,
+    variants: [
+      { type: 'boite-pliante', title: 'Boîte à rabats', text: 'Boîte carton classique, rabats rentrants en haut et en bas.', icon: ICONS.boite },
+    ],
+  },
+  {
+    id: 'sacs',
+    title: 'Sacs',
+    intro: 'Sacs papier et kraft à poignées, pour la boutique comme pour l\'événementiel.',
+    icon: ICONS.sac,
+    variants: [
+      { type: 'sac', title: 'Sac à poignées', text: 'Sac papier avec soufflets et poignées, fond renforcé.', icon: ICONS.sac },
+    ],
+  },
+  {
+    id: 'coffrets',
+    title: 'Coffrets',
+    intro: 'Coffrets rigides avec couvercle, pour un déballage premium et mémorable.',
+    icon: ICONS.coffret,
+    variants: [
+      { type: 'coffret', title: 'Coffret à couvercle', text: 'Fond et couvercle séparés, pour un déballage premium.', icon: ICONS.coffret },
+    ],
+  },
+  {
+    id: 'presentoirs',
+    title: 'Présentoirs',
+    intro: 'Présentoirs de comptoir pour mettre vos produits en avant en magasin.',
+    icon: ICONS.presentoir,
+    variants: [
+      { type: 'presentoir', title: 'Présentoir à fronton', text: 'Présentoir de comptoir avec fronton imprimé et bac pour vos produits.', icon: ICONS.presentoir },
+      { type: 'presentoir-trous', title: 'Présentoir 12 trous', text: 'Présentoir d\'une seule pièce, avec dos imprimé et plateau percé pour douze produits.', icon: ICONS.presentoirTrous },
+    ],
+  },
+];
+
+export const categoryOf = (type) => CATEGORIES.find((c) => c.variants.some((v) => v.type === type));
+
+export const categoryUrl = (cat) => `categorie.html?cat=${cat.id}`;

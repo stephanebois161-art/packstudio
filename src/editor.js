@@ -4,6 +4,7 @@ import { createStage } from './stage.js';
 import { createPackaging, DEFAULT_STATE, TYPES, SCENE_SIZE, displayLayout, mountedDisplayHeight } from './box.js';
 import { ease } from './dielines.js';
 import { createMarkers } from './markers.js';
+import { categoryOf, categoryUrl } from './catalog.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -427,6 +428,11 @@ function setType(type) {
   const url = new URL(location.href);
   url.searchParams.set('type', type);
   history.replaceState(null, '', url);
+  // Lien retour : vers la catégorie du modèle (ex. « ← Présentoirs »).
+  const cat = categoryOf(type);
+  const back = $('#back-link');
+  back.href = cat ? categoryUrl(cat) : './';
+  back.textContent = `← ${cat ? cat.title : 'Accueil'}`;
 }
 $$('[data-type]').forEach((b) => b.addEventListener('click', () => setType(b.dataset.type)));
 

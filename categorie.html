@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emballages — PackStudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#2b5cff"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#6f90ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1d44d6"/></svg>
+        <span>PackStudio</span>
+      </a>
+      <nav class="nav">
+        <a href="./#emballages">Emballages</a>
+        <a href="./#etapes">Comment ça marche</a>
+        <a href="editor.html#devis">Devis</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-ghost btn-sm" href="editor.html#devis">Demander un devis</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="block cat-page">
+      <div class="container">
+        <nav class="crumbs" aria-label="Fil d'Ariane">
+          <a href="./">Accueil</a><span>/</span><a href="./#emballages">Emballages</a><span>/</span><span id="cat-crumb"></span>
+        </nav>
+        <div class="section-head cat-head">
+          <span class="eyebrow" id="cat-count"></span>
+          <h2 id="cat-title"></h2>
+          <p id="cat-intro"></p>
+        </div>
+        <div class="cards" id="cat-variants"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2026 PackStudio — Emballages sur mesure</span>
+      <span>Boîtes pliantes · Sacs · Coffrets · Présentoirs</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/category.js"></script>
+</body>
+</html>

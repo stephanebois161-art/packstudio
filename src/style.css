@@ -101,7 +101,7 @@ section.block.soft { background: var(--bg-soft); }
 .section-head h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.03em; margin: 12px 0; line-height: 1.15; }
 .section-head p { color: var(--ink-soft); font-size: 17px; margin: 0; }
 
-.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 @media (max-width: 1400px) { .cards { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 .card {
@@ -118,6 +118,15 @@ a.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border
 .badge { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--ink-soft); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); }
 .card.soon { opacity: .75; }
 .card.soon .card-link { color: var(--ink-mute); }
+
+/* Page d'une catégorie : ses modèles, centrés */
+.cat-page { min-height: calc(100vh - 220px); }
+.cat-head { margin-bottom: 40px; }
+.cat-page .cards { grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); justify-content: center; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--ink-mute); margin-bottom: 28px; }
+.crumbs a { color: var(--ink-soft); }
+.crumbs a:hover { color: var(--accent); }
+.crumbs span:last-child { color: var(--ink); font-weight: 600; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: step; }
 .step { background: #fff; border-radius: var(--radius-lg); padding: 30px; border: 1px solid var(--line); }
