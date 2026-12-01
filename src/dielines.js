@@ -572,7 +572,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sides = [];
     for (const sgn of [1, -1]) {
       const h = hinge(content, sgn * inner, 0, k);
-      const pts = [[0, z0], [sgn * w, z0], [sgn * w, zf], [0, zf]];
+      const pts = [[0, z0], [sgn * w, z0], [sgn * w, zf - r], [0, zf]]; // le haut du côté suit la pente du tablier
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       sides.push([h, sgn]);
     }
@@ -584,10 +584,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Tablier avant, avec les biseaux des côtés.
     const apron = hinge(content, 0, zf, k);
     apron.add(panel(rect(-inner, 0, inner, ap), { part: 'tablier', only3d: true }));
-    const apSides = [];
+    const apSides = []; // coins biseautés du tablier : restent dans son plan (le tablier fait toute la largeur du plateau)
     for (const sgn of [1, -1]) {
       const h = hinge(apron, sgn * inner, 0, k);
-      const pts = [[0, 0], [sgn * w, 0], [sgn * w, ap - r], [0, ap]];
+      const pts = [[0, 0], [sgn * w, -r], [sgn * w, ap - r], [0, ap]];
       h.add(panel(sgn > 0 ? pts : pts.slice().reverse(), { part: 'cote', only3d: true }));
       apSides.push([h, sgn]);
     }
@@ -629,7 +629,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const g4 = phase(t, 0.65, 1);
       lip.rotation.x = (Math.PI / 2) * g1;
       sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
-      apSides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
       apron.rotation.x = -(Math.PI / 2 + psi) * g2;
       back.rotation.x = (Math.PI / 2) * g3;
       tray.rotation.x = -(Math.PI / 2 - psi) * g4;
