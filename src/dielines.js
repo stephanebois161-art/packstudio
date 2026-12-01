@@ -79,7 +79,9 @@ export function makeDimension(letter, A, B, value) {
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
   const cutMat = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
   const foldMat = new THREE.LineDashedMaterial({ color: 0x2b5cff, dashSize: 0.035, gapSize: 0.025 });
-  [cutMat, foldMat].forEach((m) => (m.userData.shared = true));
+  // Patron du présentoir 12 trous : traits de coupe en rouge plein, plis en bleu pointillé.
+  const cutRedMat = new THREE.LineBasicMaterial({ color: 0xd31f1f });
+  [cutMat, foldMat, cutRedMat].forEach((m) => (m.userData.shared = true));
 
   // Matériaux unis (carton brut à l'intérieur, couleur sans décor à l'extérieur) : ils ne dépendent que de
   // la couleur et de la finition, on les garde d'une reconstruction à l'autre.
@@ -632,6 +634,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       back.rotation.x = (Math.PI / 2) * g3;
       tray.rotation.x = -(Math.PI / 2 - psi) * g4;
     }
+
+    content.traverse((o) => {
+      if (o.isLine && o.userData.innerContour && !o.userData.fold) o.material = cutRedMat;
+    });
 
     const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
     return finish(content, k, fold, q1, [
