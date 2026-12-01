@@ -451,7 +451,7 @@ function animateFold(duration, fold, done) {
 
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
-  const duration = 1600;
+  const duration = state.type === 'presentoir-trous' ? 5000 : 1600; // 5 plis à enchaîner : plus lent
   // Hauteur approximative une fois monté, pour viser le centre de l'emballage.
   const mountedY = (SCENE_SIZE * state.height) / Math.max(state.width, state.depth, state.height) / 2;
   stage.flyTo(to2d ? 'top' : 'home', duration, to2d ? 0 : mountedY);
