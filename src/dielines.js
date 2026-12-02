@@ -645,6 +645,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
       hr.userData.sign = 1;
+      // Les deux diagonales de chaque pignon restent tracées en 3D (arêtes entre le pignon et les petits plans inclinés).
+      [[[0, 0], [B / 2, -roof]], [[B, 0], [B / 2, -roof]]].forEach(([p, q]) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        l.userData.only3d = true;
+        g.add(l);
+      });
       gables.push({ g, hs: [hl, hr] });
     };
     mkGable(sR, 0);
