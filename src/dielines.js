@@ -509,10 +509,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // rabats latéraux et patte, couvercle rabattu, enfin la languette rentre dans la face avant.
       const body = (Math.PI / 2) * phase(t, 0, 0.22);
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      const topFlaps = botStep(0.58, 0.72);
-      const lidF = botStep(0.72, 0.9);
-      const tuckF = botStep(0.8, 0.92);
-      const ins = phase(t, 0.9, 1); // dernier geste : la petite patte est insérée dans la boîte
+      const topFlaps = botStep(0.56, 0.68);
+      const lidF = botStep(0.68, 0.82);
+      const tuckF = botStep(0.82, 0.91); // 1re insertion : la languette du couvercle
+      const ins = phase(t, 0.92, 1); // dernière insertion : la petite patte de la face avant
       sR.rotation.z = body;
       bk.rotation.z = body;
       gl.rotation.z = body;
