@@ -25,6 +25,11 @@ export const TYPES = {
     dims: { width: 120, depth: 80, height: 200 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-couvercle': {
+    label: 'Boîte à couvercle',
+    dims: { width: 70, depth: 33, height: 110 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   sac: {
     label: 'Sac',
     dims: { width: 260, depth: 100, height: 320 },

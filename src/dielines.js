@@ -360,6 +360,129 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)));
   }
 
+  // ---------- Boîte à couvercle arrondi (vidéo « boîte noire ») ----------
+  // Haut : couvercle sur le dos, languette arrondie avec encoche pour le pouce, petite patte de verrouillage
+  // sur la face avant, rabats anti-poussière trapézoïdaux. Bas : fond à verrouillage (rabats des côtés biseautés,
+  // dos à deux dents, face avant à biseaux).
+  function buildLidBox(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const k = SCENE_SIZE / Math.max(A, B, H);
+    const tongue = B * 0.45; // languette du couvercle
+    const rr = Math.min(A * 0.1, tongue * 0.9); // rayon des angles arrondis
+    const notchR = A * 0.107; // encoche pour le pouce
+    const dust = Math.min(B * 0.7, A * 0.45);
+    const bevel = B * 0.35;
+    const glue = Math.min(15, B * 0.4);
+    const botD = B * 0.76; // profondeur des rabats du fond
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const arc = (cx, cy, r, a0, a1, n = 8) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = a0 + ((a1 - a0) * i) / n;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      });
+
+    // Corps : [dos A][côté B][face A][côté B][patte de collage], face au centre.
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front' }));
+    const sR = hinge(content, A / 2, 0, k);
+    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
+    const gl = hinge(sR, B, 0, k);
+    gl.add(panel([[0, -H / 2 + 3], [glue, -H / 2 + 3 + glue * 0.5], [glue, H / 2 - 3 - glue * 0.5], [0, H / 2 - 3]], { part: 'glue', inset: 1 }));
+    const sL = hinge(content, -A / 2, 0, k);
+    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side' }));
+    const bk = hinge(sL, -B, 0, k);
+    bk.add(panel(rect(-A, -H / 2, 0, H / 2), { art: has('back'), part: 'back' }));
+
+    // Haut : couvercle (sur le dos) avec encoche semi-circulaire au pli, puis languette arrondie.
+    const lidTop = hinge(bk, -A / 2, -H / 2, k);
+    lidTop.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, -B], ...arc(0, -B, notchR, 0, Math.PI), [-A / 2, -B]], { art: has('lidTop'), up: '+z', part: 'lid' }));
+    const tuckTop = hinge(lidTop, 0, -B, k);
+    const tw = A - 2;
+    tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
+    // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
+    const lw = A * 0.19;
+    const lockTab = hinge(content, 0, -H / 2, k);
+    lockTab.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.44 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
+
+    // Bas : dos à deux dents, face avant à biseaux.
+    const backBot = hinge(bk, -A / 2, H / 2, k);
+    const tooth = A * 0.235;
+    const notchD = botD * 0.33;
+    backBot.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, botD], [A / 2 - tooth, botD], [A / 2 - tooth, notchD], [-A / 2 + tooth, notchD], [-A / 2 + tooth, botD], [-A / 2, botD]], { part: 'lid', inset: 1 }));
+    const frontBot = hinge(content, 0, H / 2, k);
+    const ch = Math.min(A * 0.26, botD * 0.8);
+    frontBot.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2 - ch, ch], [A / 2 - ch, botD], [-A / 2 + ch, botD], [-A / 2 + ch, ch]], { part: 'lid', inset: 0 }));
+
+    // Rabats des côtés : haut = anti-poussière biseauté ; bas = rabat biseauté du fond.
+    const dustShape = (sgn, biselDir) => {
+      const b = biselDir * (B / 2 - 1);
+      const f = -b;
+      return [[f, 0], [b, 0], [b - biselDir * bevel, sgn * dust], [f + biselDir * 3, sgn * dust], [f, sgn * dust * 0.85]];
+    };
+    const botShape = (biselDir) => {
+      const b = biselDir * (B / 2 - 1);
+      const f = -b;
+      return [[f, 0], [b, 0], [b - biselDir * botD * 0.55, botD * 0.55], [b - biselDir * botD * 0.55, botD], [f, botD]];
+    };
+    const dusts = [];
+    for (const [parent, cx, backDir] of [[sR, B / 2, 1], [sL, -B / 2, -1]]) {
+      const top = hinge(parent, cx, -H / 2, k);
+      top.add(panel(dustShape(-1, backDir), { part: 'dust', inset: 1 }));
+      const bot = hinge(parent, cx, H / 2, k);
+      bot.add(panel(botShape(-backDir), { part: 'dust', inset: 3 }));
+      dusts.push([top, bot]);
+    }
+
+    // Lignes de pliage (vue 2D).
+    [A / 2, -A / 2, A / 2 + B, -A / 2 - B].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
+    foldLine(content, [-A / 2 - B - A, -H / 2], [-A / 2 - B, -H / 2], k);
+    foldLine(content, [-A / 2 - B - A, H / 2], [-A / 2 - B, H / 2], k);
+    foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
+    foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+    foldLine(content, [-A / 2 - B - A / 2 - tw / 2, -H / 2 - B], [-A / 2 - B - A / 2 + tw / 2, -H / 2 - B], k);
+    [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
+      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      foldLine(content, [x0, H / 2], [x1, H / 2], k);
+    });
+
+    function fold(t, o) {
+      const body = (Math.PI / 2) * phase(t, 0, 0.55);
+      const flaps = (Math.PI / 2) * phase(t, 0.45, 1);
+      sR.rotation.z = body;
+      gl.rotation.z = body;
+      sL.rotation.z = -body;
+      bk.rotation.z = -body;
+      const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0);
+      const theta = o * lidMax;
+      const ratio = bevel / dust;
+      const phiUnder = Math.asin(Math.min(1, 0.85 * ratio * Math.sin(Math.min(theta, Math.PI / 2))));
+      let phi = phiUnder;
+      if (theta > Math.PI / 2) {
+        const u = (theta - Math.PI / 2) / (lidMax - Math.PI / 2);
+        phi = phiUnder + (Math.PI / 2 + 0.22 - phiUnder) * u;
+      }
+      const scale = flaps / (Math.PI / 2);
+      // Fond : les côtés d'abord, puis le dos, puis la face avant par-dessus.
+      const botStep = (a, b) => Math.PI / 2 * phase(t, a, b);
+      dusts.forEach(([top, bot]) => {
+        top.rotation.x = flaps - phi * scale;
+        bot.rotation.x = -botStep(0.45, 0.65);
+      });
+      backBot.rotation.x = -botStep(0.55, 0.8);
+      frontBot.rotation.x = -botStep(0.7, 1);
+      lockTab.rotation.x = Math.max(0, flaps - 0.04);
+      lidTop.rotation.x = flaps - theta * scale;
+      const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / B));
+      const tuckOpen = clamp01((theta - thetaClear) / 0.7);
+      tuckTop.rotation.x = (flaps + theta * scale) * (1 - tuckOpen);
+    }
+
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tongue + 25)));
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -641,12 +764,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
+  'boite-couvercle': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   sac: { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   coffret: { front: ['lidTop'], 'front-back': ['lidTop', 'lidFront'], all: ['lidTop', 'lidFront', 'lidAll'] },
   'presentoir-trous': { front: ['back'], 'front-back': ['back', 'lip'], all: ['back', 'lip', 'tray'] },

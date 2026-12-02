@@ -207,6 +207,8 @@ body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-directio
 .seg-4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .seg-4 button { font-size: 12px; padding: 10px 2px; }
 .seg-5 { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.seg-6 { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.seg-6 button { font-size: 11px; padding: 10px 1px; line-height: 1.2; text-align: center; }
 .seg-5 button { font-size: 11px; padding: 10px 1px; line-height: 1.2; text-align: center; }
 .seg button small { font-size: 10px; font-weight: 600; color: var(--ink-mute); }
 .seg svg { width: 26px; height: 26px; }
