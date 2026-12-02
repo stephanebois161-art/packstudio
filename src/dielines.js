@@ -505,29 +505,32 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     function fold(t, o) {
-      const body = (Math.PI / 2) * phase(t, 0, 0.55);
-      const flaps = (Math.PI / 2) * phase(t, 0.45, 1);
+      // Ordre de la vidéo : le corps se referme, le fond se ferme (côtés, dos, face avant), puis le haut :
+      // rabats latéraux et patte, couvercle rabattu, enfin la languette rentre dans la face avant.
+      const body = (Math.PI / 2) * phase(t, 0, 0.22);
+      const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      const topFlaps = botStep(0.58, 0.72);
+      const lidF = botStep(0.72, 0.9);
+      const tuckF = botStep(0.85, 1);
       sR.rotation.z = body;
       bk.rotation.z = body;
       gl.rotation.z = body;
       sL.rotation.z = -body;
       const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0);
       const theta = o * lidMax;
-      const scale = flaps / (Math.PI / 2);
-      // Fond : les côtés d'abord, puis le dos, puis la face avant par-dessus.
-      const botStep = (a, b) => Math.PI / 2 * phase(t, a, b);
+      const scale = lidF / (Math.PI / 2);
       dusts.forEach(([top, bot]) => {
-        top.rotation.x = flaps; // les rabats restent à plat, le couvercle se lève au-dessus
-        bot.rotation.x = -botStep(0.45, 0.65);
+        top.rotation.x = topFlaps; // les rabats restent à plat, le couvercle se lève au-dessus
+        bot.rotation.x = -botStep(0.22, 0.38);
       });
-      backBot.rotation.x = -botStep(0.55, 0.8);
-      frontBot.rotation.x = -botStep(0.7, 1);
-      lockTab.rotation.x = -flaps; // 1er pli : vers l'exterieur (face imprimee)
-      lockTop.rotation.x = flaps; // 2e pli : vers la face non imprimee, la patte se redresse devant la face avant
-      lidTop.rotation.x = flaps - theta * scale;
+      backBot.rotation.x = -botStep(0.3, 0.46);
+      frontBot.rotation.x = -botStep(0.4, 0.56);
+      lockTab.rotation.x = -topFlaps; // 1er pli : vers l'exterieur (face imprimee)
+      lockTop.rotation.x = topFlaps; // 2e pli : vers la face non imprimee, la patte se redresse devant la face avant
+      lidTop.rotation.x = lidF - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
-      tuckTop.rotation.x = (flaps + theta * scale) * (1 - tuckOpen);
+      tuckTop.rotation.x = (tuckF + theta * scale) * (1 - tuckOpen);
     }
 
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + lidL + tongue + 25)));
