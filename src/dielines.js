@@ -728,7 +728,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sideBot.forEach((b) => (b.rotation.x = -step(0.3, 0.45)));
       backBot.rotation.x = -step(0.4, 0.58);
       frontBot.rotation.x = -step(0.52, 0.68);
-      const pg = phase(t, 0.3, 0.5);
+      const pg = phase(t, 0.68, 0.84); // en même temps que le toit se referme
       gables.forEach(({ g, hs }) => {
         g.scale.z = 1 - (1 - rise / roof) * pg; // à plat le pignon va jusqu'au bout du pan, monté il s'arrête au faîte
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * Math.PI * pg));
