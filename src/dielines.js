@@ -622,17 +622,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Pignons : triangle central relié au côté par le pli de base ; les deux triangles de pli (soufflets) lui sont
     // reliés par les diagonales (plis, côté non imprimé) et se rabattent derrière lui. Bords verticaux et haut : coupes.
-    // Longueurs réelles : la diagonale (72,5 mm) est plus longue que le bord du pan de toit (66 mm), donc le pignon ne
-    // reste pas vertical : il s'incline vers l'intérieur de φ (sommet sur le faîte) et le petit triangle reste un
-    // plan incliné entre lui et le pan de toit. Angle de pli de ce triangle, calculé en 3D :
-    const gusAngle = (() => {
-      const apex = new THREE.Vector3(roof * Math.sin(phi), B / 2, roof * Math.cos(phi));
-      const u = apex.clone().normalize();
-      const perp = (v) => v.clone().sub(u.clone().multiplyScalar(v.dot(u)));
-      const a = perp(new THREE.Vector3(roof * Math.sin(phi), 0, roof * Math.cos(phi)));
-      const b = perp(new THREE.Vector3(0, B / 2, rise));
-      return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
-    })();
+    // Pignon vertical dans le plan du côté (longueurs non modifiées) ; les petits triangles se rabattent derrière lui.
     const gables = [];
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
@@ -640,11 +630,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const hl = hinge(g, 0, 0, k);
       hl.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hl.userData.axis = new THREE.Vector3(B / 2, 0, -roof).normalize();
-      hl.userData.sign = -1;
+      hl.userData.sign = 1;
       const hr = hinge(g, B, 0, k);
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
-      hr.userData.sign = 1;
+      hr.userData.sign = -1;
       // Les deux diagonales de chaque pignon restent tracées en 3D (arêtes entre le pignon et les petits plans inclinés).
       [[[0, 0], [B / 2, -roof]], [[B, 0], [B / 2, -roof]]].forEach(([p, q]) => {
         const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
@@ -747,8 +737,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       frontBot.rotation.x = -step(0.52, 0.68);
       const pg = phase(t, 0.68, 0.84); // en même temps que le toit se referme
       gables.forEach(({ g, hs }) => {
-        g.rotation.x = phi * pg;
-        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * gusAngle * pg));
+        hs.forEach((h) => {
+          h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * Math.PI * pg);
+          h.scale.setScalar(1 - 0.25 * pg); // replié derrière le pignon, il reste caché
+        });
       });
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
