@@ -156,7 +156,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], only3d = false, only2d = false, noContour = false } = {}) {
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], polyHoles = [], only3d = false, only2d = false, noContour = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -184,6 +184,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       slots.forEach((sl) => {
         const h = new THREE.Path();
         slotPts(...sl).forEach(([x, z], i) => (i ? h.lineTo(x * k, -z * k) : h.moveTo(x * k, -z * k)));
+        shape.holes.push(h);
+      });
+      polyHoles.forEach((pts) => {
+        const h = new THREE.Path();
+        pts.forEach(([x, z], i) => (i ? h.lineTo(x * k, -z * k) : h.moveTo(x * k, -z * k)));
         shape.holes.push(h);
       });
       const geo = new THREE.ShapeGeometry(shape, 32);
@@ -215,6 +220,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       g.add(outside, inside, contour);
       if (noContour) contour.visible = false; // bords qui sont des plis, pas des coupes
       if (only2d) g.userData.only2d = true; // pièce visible seulement sur le patron à plat (repliée à l'intérieur une fois montée)
+      polyHoles.forEach((pts) => {
+        const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        loop.userData.innerContour = true;
+        g.add(loop);
+      });
       slots.forEach((sl) => {
         const ring = slotPts(...sl).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
         const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring), cutMat);
@@ -985,6 +995,166 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
   }
 
+  // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
+  // Ordre à plat : [patte de collage][face avant][côté][face arrière][côté]. Face avant : couvercle + languette d'insertion.
+  // Face arrière : languette de suspension à fente européenne, pliée en deux (le bout rentre dans la boîte), qui reste debout.
+  // Côtés : petit rabat anti-poussière en haut, rabat de fond en bas ; face arrière : grand rabat de fond avec languette.
+  function buildHanger(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 120.6;
+    const qb = B / 60.6;
+    const fz = qb; // échelle verticale des rabats (profondeur)
+    const hz = 40 * fz; // hauteur d'une épaisseur de la languette de suspension
+    const k = SCENE_SIZE / Math.max(A, B, H + hz + 5);
+    const glue = 16 * qa;
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    // Contour : [x, y] = point ; [c1, c2, p] = courbe de Bézier cubique depuis le point précédent.
+    const path = (items) => {
+      const out = [];
+      items.forEach((it) => {
+        if (it.length === 2 && typeof it[0] === 'number') out.push(it);
+        else {
+          const [c1, c2, p3] = it;
+          const p0 = out[out.length - 1];
+          for (let i = 1; i <= 5; i++) {
+            const u = i / 5;
+            const w = 1 - u;
+            out.push([w * w * w * p0[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * p3[0], w * w * w * p0[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * p3[1]]);
+          }
+        }
+      });
+      return out;
+    };
+
+    // Corps : face avant (couvercle) au centre ; à gauche côté, face arrière (suspension), côté ; à droite patte de collage.
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    const sL1 = hinge(content, -A / 2, 0, k);
+    sL1.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
+    const pL3 = hinge(sL1, -B, 0, k);
+    pL3.add(panel(rect(-A, -H / 2, 0, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    const sL2 = hinge(pL3, -A, 0, k);
+    sL2.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
+    const gl = hinge(content, A / 2, 0, k);
+    gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]], { part: 'glue', inset: 1, noContour: true }));
+
+    // Couvercle (face avant) + languette d'insertion à coins arrondis.
+    const lidTop = 90; // pli de la face
+    const lidY = (y) => -(lidTop - y) * fz;
+    const lidPts = path([
+      [136.6, 89.5], [136.6, 29.9], [136.1, 29.9], [136.1, 23.65],
+      [[136.1, 21.528], [135.257, 19.493], [133.757, 17.993]],
+      [[132.257, 16.493], [130.222, 15.65], [128.1, 15.65]],
+      [24.5, 15.65],
+      [[22.378, 15.65], [20.343, 16.493], [18.843, 17.993]],
+      [[17.343, 19.493], [16.5, 21.528], [16.5, 23.65]],
+      [16.5, 29.9], [16, 29.9], [16, 89.5],
+    ]).map(([x, y]) => [-(x - 76.3) * qa, lidY(y)]);
+    const lid = hinge(content, 0, -H / 2, k);
+    const lipLine = lidY(30.65);
+    // lid = partie avant du couvercle (jusqu'au pli de la languette), lip = languette qui rentre.
+    lid.add(panel([[-60.3 * qa, 0], [-60.3 * qa, lipLine], [60.3 * qa, lipLine], [60.3 * qa, 0]], { part: 'couvercle', only3d: true }));
+    const lip = hinge(lid, 0, lipLine, k);
+    const lipPts = [[-60.3 * qa, 0]].concat(lidPts.filter(([, z]) => z <= lipLine + 1e-6).map(([x, z]) => [x, z - lipLine]), [[60.3 * qa, 0]]);
+    lip.add(panel(lipPts, { part: 'couvercle', only3d: true }));
+
+    // Languette de suspension (face arrière) : deux épaisseurs + petit bout d'insertion, fente européenne dans chaque épaisseur.
+    const hang = hinge(pL3, -A / 2, -H / 2, k);
+    const HX = (x) => -(x - 257.5) * qa;
+    const HZ = (y, y0) => -(y0 - y) * fz;
+    const h1 = path([[197.7, 90], [197.7, 61], [[197.7, 58.348], [198.754, 55.804], [200.629, 53.929]], [[202.504, 52.054], [205.048, 51], [207.7, 51]], [208.7, 50], [306.3, 50], [307.3, 51], [[309.952, 51], [312.496, 52.054], [314.371, 53.929]], [[316.246, 55.804], [317.3, 58.348], [317.3, 61]], [317.3, 90]]).map(([x, y]) => [HX(x), HZ(y, 90)]);
+    const euro = (y0, flip) => {
+      // fente européenne : barre à bouts ronds + bosse centrale
+      const pts = path([
+        [245, 69], [[244.107, 69], [243.282, 68.524], [242.835, 67.75]], [[242.388, 66.976], [242.388, 66.024], [242.835, 65.25]], [[243.282, 64.477], [244.107, 64], [245, 64]],
+        [253.5, 64], [[253.5, 62.571], [254.262, 61.25], [255.5, 60.536]], [[256.738, 59.821], [258.262, 59.821], [259.5, 60.536]], [[260.738, 61.25], [261.5, 62.571], [261.5, 64]],
+        [270, 64], [[270.893, 64], [271.718, 64.477], [272.165, 65.25]], [[272.612, 66.024], [272.612, 66.976], [272.165, 67.75]], [[271.718, 68.524], [270.893, 69], [270, 69]],
+      ]);
+      return pts.map(([x, y]) => [HX(x), HZ(flip ? 100 - y : y, y0)]);
+    };
+    hang.add(panel(h1, { part: 'languette', only3d: true, polyHoles: [euro(90, false)] }));
+    const h2h = hinge(hang, 0, HZ(50, 90), k);
+    const h2 = path([[208.7, 50], [207.7, 49], [[205.048, 49], [202.504, 47.946], [200.629, 46.071]], [[198.754, 44.196], [197.7, 41.652], [197.7, 39]], [197.7, 12], [199.7, 10], [315.3, 10], [317.3, 12], [317.3, 39], [[317.3, 41.652], [316.246, 44.196], [314.371, 46.071]], [[312.496, 47.946], [309.952, 49], [307.3, 49]], [306.3, 50]]).map(([x, y]) => [HX(x), HZ(y, 50)]);
+    h2h.add(panel(h2, { part: 'languette', inset: 1, only3d: true, polyHoles: [euro(50, true)] }));
+    const tuckH = hinge(h2h, 0, HZ(10, 50), k);
+    tuckH.add(panel([[199.7, 10], [201.46, 0], [313.54, 0], [315.3, 10]].map(([x, y]) => [HX(x), HZ(y, 10)]), { part: 'languette', inset: 1, only3d: true }));
+
+    // Rabats anti-poussière (haut des côtés) et rabats de fond.
+    const dust1 = path([[137.7, 90], [140.1, 86.5], [141.1, 52], [179.346, 52], [[181.381, 52], [183.356, 52.69], [184.949, 53.957]], [[186.541, 55.223], [187.657, 56.993], [188.115, 58.975]], [193.2, 81], [196.2, 84], [196.2, 90]]);
+    const dust2 = path([[318.8, 90], [318.8, 84], [321.8, 81], [326.885, 58.975], [[327.343, 56.993], [328.459, 55.223], [330.051, 53.957]], [[331.644, 52.69], [333.619, 52], [335.654, 52]], [373.9, 52], [374.9, 86.5], [377.9, 90]]);
+    const dTop1 = hinge(sL1, -B / 2, -H / 2, k);
+    dTop1.add(panel(dust1.map(([x, y]) => [-(x - 166.9) * qb, lidY(y)]), { part: 'dust', inset: 1, noContour: true }));
+    const dTop2 = hinge(sL2, -B / 2, -H / 2, k);
+    dTop2.add(panel(dust2.map(([x, y]) => [-(x - 347.85) * qb, lidY(y)]), { part: 'dust', inset: 1, noContour: true }));
+    const botY = (y) => (y - 250.1) * fz;
+    const bs1 = [[136.9, 250.1], [136.9, 256.1], [139.9, 259.1], [144.98, 281.12], [147, 285.2], [153.75, 288.1], [192.7, 288.1], [193.7, 253.6], [196.2, 250.1]];
+    const bs2 = [[318.9, 250.1], [321.3, 253.6], [322.3, 288.1], [361.05, 288.1], [366.6, 286.1], [369.36, 283.1], [369.8, 281.1], [374.9, 259.1], [377.9, 256.1], [377.9, 250.1]];
+    const bBig = path([[197.2, 250.6], [197.2, 311.2], [197.7, 311.2], [197.7, 317.45], [[197.7, 319.572], [198.543, 321.607], [200.043, 323.107]], [[201.543, 324.607], [203.578, 325.45], [205.7, 325.45]], [309.3, 325.45], [[311.422, 325.45], [313.457, 324.607], [314.957, 323.107]], [[316.457, 321.607], [317.3, 319.572], [317.3, 317.45]], [317.3, 311.2], [317.8, 311.2], [317.8, 250.6]]);
+    const botS1 = hinge(sL1, -B / 2, H / 2, k);
+    botS1.add(panel(bs1.map(([x, y]) => [-(x - 166.9) * qb, botY(y)]), { part: 'lid', inset: 3, noContour: true }));
+    const botS2 = hinge(sL2, -B / 2, H / 2, k);
+    botS2.add(panel(bs2.map(([x, y]) => [-(x - 347.85) * qb, botY(y)]), { part: 'lid', inset: 3, noContour: true }));
+    const botBig = hinge(pL3, -A / 2, H / 2, k);
+    botBig.add(panel([[-60.3 * qa, 0], [-60.3 * qa, botY(310.45)], [60.3 * qa, botY(310.45)], [60.3 * qa, 0]], { part: 'lid', inset: 1, noContour: true }));
+    const botLip = hinge(botBig, 0, botY(310.45), k);
+    botLip.add(panel(bBig.filter(([, y]) => y >= 310.45 - 1e-6).map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]), { part: 'lid', inset: 1, noContour: true }));
+
+    // Patron 2D : seuls les bords extérieurs sont des coupes ; le reste est tracé en plis.
+    const cutOpen = (parent, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      parent.add(l);
+    };
+    cutOpen(lid, [[-60.3 * qa, 0], [-60.3 * qa, lipLine]]);
+    cutOpen(lid, [[60.3 * qa, lipLine], [60.3 * qa, 0]]);
+    cutOpen(lip, lipPts);
+    foldLine(lid, [-52 * qa, lipLine], [52 * qa, lipLine], k);
+    cutOpen(hang, h1.slice(1));
+    cutOpen(h2h, h2);
+    cutOpen(tuckH, [[199.7, 10], [201.46, 0], [313.54, 0], [315.3, 10]].map(([x, y]) => [HX(x), HZ(y, 10)]));
+    foldLine(hang, [HX(197.7), 0], [HX(317.3), 0], k);
+    foldLine(h2h, [HX(199.7), HZ(10, 50)], [HX(315.3), HZ(10, 50)], k);
+    cutOpen(dTop1, dust1.map(([x, y]) => [-(x - 166.9) * qb, lidY(y)]).slice(1, -1));
+    cutOpen(dTop2, dust2.map(([x, y]) => [-(x - 347.85) * qb, lidY(y)]).slice(1, -1));
+    cutOpen(botS1, bs1.map(([x, y]) => [-(x - 166.9) * qb, botY(y)]).slice(1, -1));
+    cutOpen(botS2, bs2.map(([x, y]) => [-(x - 347.85) * qb, botY(y)]).slice(1, -1));
+    cutOpen(botBig, [[-60.3 * qa, 0], [-60.3 * qa, botY(310.45)]]);
+    cutOpen(botBig, [[60.3 * qa, botY(310.45)], [60.3 * qa, 0]]);
+    cutOpen(botLip, bBig.filter(([, y]) => y >= 310.45 - 1e-6).map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]));
+    foldLine(botBig, [-52 * qa, botY(310.45)], [52 * qa, botY(310.45)], k);
+    cutOpen(gl, [[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]]);
+    cutOpen(sL2, [[-B, -H / 2], [-B, H / 2]]);
+    [A / 2, -A / 2, -A / 2 - B, -A / 2 - B - A, -A / 2 - B - A - B].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
+    [[-A / 2, A / 2], [-A / 2 - B, -A / 2], [-A / 2 - B - A, -A / 2 - B], [-A / 2 - 2 * B - A, -A / 2 - B - A]].forEach(([x0, x1]) => {
+      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      foldLine(content, [x0, H / 2], [x1, H / 2], k);
+    });
+
+    function fold(t) {
+      const body = (Math.PI / 2) * phase(t, 0.14, 0.4);
+      const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      h2h.rotation.x = Math.PI * phase(t, 0, 0.12); // la languette de suspension se plie en deux
+      tuckH.rotation.x = (Math.PI / 2) * phase(t, 0.08, 0.14);
+      sL1.rotation.z = -body;
+      pL3.rotation.z = -body;
+      sL2.rotation.z = -body;
+      gl.rotation.z = body;
+      botS1.rotation.x = -step(0.4, 0.5);
+      botS2.rotation.x = -step(0.4, 0.5);
+      botBig.rotation.x = -step(0.5, 0.62);
+      botLip.rotation.x = -step(0.58, 0.68);
+      dTop1.rotation.x = step(0.62, 0.72);
+      dTop2.rotation.x = step(0.62, 0.72);
+      lid.rotation.x = step(0.72, 0.86);
+      lip.rotation.x = step(0.86, 1);
+    }
+
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -1295,13 +1465,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'boite-poignee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'boite-suspendue': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
