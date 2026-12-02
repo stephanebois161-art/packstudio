@@ -526,7 +526,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       bk.rotation.z = body;
       gl.rotation.z = body;
       sL.rotation.z = -body;
-      const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0);
+      const lidMax = Math.PI / 2; // comme au dépliage 3D → 2D : le couvercle finit droit, dans le plan du dos
       // Ouverture (curseur Fermé → Ouvert), dans l'ordre : 1) la petite patte ressort, 2) la languette du couvercle
       // se dégage de la face avant, 3) le couvercle se lève en dernier.
       const oTab = phase(o, 0, 0.3);
