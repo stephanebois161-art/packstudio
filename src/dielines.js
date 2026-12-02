@@ -1285,6 +1285,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const p = (r) => [r * Math.cos(a) * qb, cz + r * Math.sin(a) * fz];
       cutOpen(hz, [p(16.5), p(26.5)]);
     }
+    // Le même dessin reste visible en 3D (plaque horizontale) : l'anneau, les coupes radiales et le bord du trou ne changent pas de position ni de forme.
+    {
+      const v = ([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k);
+      for (let i = 0; i < ring.length - 1; i += 2) {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([v(ring[i]), v(ring[i + 1])]), foldMat);
+        l.computeLineDistances();
+        l.userData.only3d = true;
+        hz.add(l);
+      }
+      for (let n = 0; n < 12; n++) {
+        const an = (n / 12) * Math.PI * 2;
+        const q = (r) => v([r * Math.cos(an) * qb, cz + r * Math.sin(an) * fz]);
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([q(16.5), q(26.5)]), cutMat);
+        l.userData.only3d = true;
+        hz.add(l);
+      }
+      const hole = ringPts(16.5 * qb).slice(0, 48).map(([x, z]) => v([x, cz + z * (fz / qb)]));
+      const hl = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(hole), cutMat);
+      hl.userData.only3d = true;
+      hz.add(hl);
+    }
     cutOpen(b1, b1p);
     cutOpen(b3, b3p);
     cutOpen(b2, b2p);
