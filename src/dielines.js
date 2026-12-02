@@ -605,10 +605,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel([[0, H / 2], [B, H / 2], [B, -H / 2], [B / 2, -H / 2 - rise], [0, -H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
     // À plat, la zone du toit des côtés est un rectangle (pignon au centre, deux petits triangles de pli sur les côtés).
-    sR.add(panel(rect(0, -H / 2 - roof, B, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
+    sR.add(panel([[0, -H / 2], [B, -H / 2], [B / 2, -H / 2 - roof]], { part: 'soufflet', only2d: true, noContour: true }));
     const sL = hinge(content, -A / 2, 0, k);
     sL.add(panel([[-B, H / 2], [0, H / 2], [0, -H / 2], [-B / 2, -H / 2 - rise], [-B, -H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
-    sL.add(panel(rect(-B, -H / 2 - roof, 0, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
+    sL.add(panel([[-B, -H / 2], [0, -H / 2], [-B / 2, -H / 2 - roof]], { part: 'soufflet', only2d: true, noContour: true }));
     const bk = hinge(sR, B, 0, k);
     bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back', only3d: true }));
     const gl = hinge(bk, A, 0, k);
@@ -622,6 +622,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     finH.add(panel(rect(-A / 2, -fin, A / 2, 0), { part: 'ailette', only3d: true }));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
+
+    // Soufflets : les petits triangles de pli restent attachés (plis, pas de coupe) et se rabattent à l'intérieur.
+    const gus = [];
+    const mkGus = (parent, x, sx) => {
+      const h = hinge(parent, x, 0, k);
+      h.add(panel([[0, 0], [0, -roof], [sx * B / 2, -roof]], { part: 'soufflet', inset: 1, noContour: true }));
+      gus.push([h, sx]);
+    };
+    mkGus(frontRoof, A / 2, 1);
+    mkGus(frontRoof, -A / 2, -1);
+    mkGus(backRoof, -A / 2, 1);
+    // Triangle du bord libre du côté gauche : pli le long de la diagonale du pignon.
+    const gusL = hinge(sL, -B, -H / 2, k);
+    gusL.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: 1, noContour: true }));
+    const gusAxis = new THREE.Vector3(B / 2, 0, -roof).normalize();
 
     // Fond à verrouillage : flancs en trapèze, dos et face avant à dents (relevé sur le plan, L = 120,6 mm).
     const qa = A / 120.6;
@@ -714,6 +729,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sideBot.forEach((b) => (b.rotation.x = -step(0.3, 0.45)));
       backBot.rotation.x = -step(0.4, 0.58);
       frontBot.rotation.x = -step(0.52, 0.68);
+      gus.forEach(([h, sx]) => (h.rotation.z = sx * Math.PI * phase(t, 0.3, 0.5)));
+      gusL.quaternion.setFromAxisAngle(gusAxis, Math.PI * phase(t, 0.3, 0.5));
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
