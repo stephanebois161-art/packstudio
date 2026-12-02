@@ -156,7 +156,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], only3d = false } = {}) {
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], only3d = false, only2d = false, noContour = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -199,6 +199,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       contour.userData.innerContour = inset !== 0;
       contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracé)
       g.add(outside, inside, contour);
+      if (noContour) contour.visible = false; // bords qui sont des plis, pas des coupes
+      if (only2d) g.userData.only2d = true; // pièce visible seulement sur le patron à plat (repliée à l'intérieur une fois montée)
       // Contour des perçages : utile au patron 2D seulement.
       holes.forEach(([x, z, r]) => {
         const ring = Array.from({ length: 32 }, (_, i) => {
@@ -244,7 +246,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const folds = [];
     const meshes = [];
     const only3d = [];
+    const only2d = [];
     content.traverse((o) => {
+      if (o.userData.only2d) only2d.push(o);
       if (o.userData.only3d) only3d.push(o);
       else if (o.userData.fold || o.userData.innerContour) folds.push(o);
       if (o.isMesh) meshes.push(o);
@@ -286,6 +290,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       dimGroup.visible = t === 0;
       folds.forEach((f) => (f.visible = t === 0));
       only3d.forEach((f) => (f.visible = t > 0));
+      only2d.forEach((f) => (f.visible = t === 0));
       meshes.forEach((m) => (m.castShadow = t > 0));
       return h;
     }
@@ -599,12 +604,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front' }));
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel([[0, H / 2], [B, H / 2], [B, -H / 2], [B / 2, -H / 2 - rise], [0, -H / 2]], { art: has('sideR'), part: 'side' }));
+    // À plat, la zone du toit des côtés est un rectangle (pignon au centre, deux petits triangles de pli sur les côtés).
+    sR.add(panel(rect(0, -H / 2 - roof, B, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
     const sL = hinge(content, -A / 2, 0, k);
     sL.add(panel([[-B, H / 2], [0, H / 2], [0, -H / 2], [-B / 2, -H / 2 - rise], [-B, -H / 2]], { art: has('sideL'), part: 'side' }));
+    sL.add(panel(rect(-B, -H / 2 - roof, 0, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
     const bk = hinge(sR, B, 0, k);
     bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back' }));
     const gl = hinge(bk, A, 0, k);
     gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2]], { part: 'glue', inset: 1 }));
+    gl.add(panel([[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]], { part: 'glue', only2d: true }));
 
     // Toit : pan avant + ailette, pan arrière.
     const frontRoof = hinge(content, 0, -H / 2, k);
@@ -635,6 +644,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [-A / 2, -H / 2], [A / 2, -H / 2], k);
     foldLine(content, [-A / 2, -H / 2 - roof], [A / 2, -H / 2 - roof], k);
     foldLine(content, [A / 2 + B, -H / 2], [A / 2 + B + A, -H / 2], k);
+    // Toit des côtés (patron à plat) : plis du soufflet, bord haut coupé.
+    [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
+      const xm = (x0 + x1) / 2;
+      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      foldLine(content, [x0, -H / 2], [xm, -H / 2 - roof], k);
+      foldLine(content, [x1, -H / 2], [xm, -H / 2 - roof], k);
+      foldLine(content, [x0, -H / 2], [x0, -H / 2 - roof], k);
+      foldLine(content, [x1, -H / 2], [x1, -H / 2 - roof], k);
+      const v = [new THREE.Vector3(x0 * k, -0.0015, (-H / 2 - roof) * k), new THREE.Vector3(x1 * k, -0.0015, (-H / 2 - roof) * k)];
+      const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), cutMat);
+      cl.userData.innerContour = true;
+      content.add(cl);
+    });
+    // Bande de déchirure (perforée) sur l'ailette.
+    [28.5, 38.5].forEach((yy) => foldLine(content, [-A / 2, -H / 2 - roof - fin + (yy / 67) * fin], [A / 2, -H / 2 - roof - fin + (yy / 67) * fin], k));
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => foldLine(content, [x0, H / 2], [x1, H / 2], k));
