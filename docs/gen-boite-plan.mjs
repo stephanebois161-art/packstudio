@@ -88,7 +88,7 @@ const fl = (a, b) => add(`<path d="M${P(a)}L${P(b)}" ${FOLD}/>`);
 [25, 495, 715, 1185].forEach((x) => fl([x, 585], [x, 1335])); // plis verticaux
 fl([25, 585], [490, 585]); // pli du couvercle
 fl([25, crease], [200, crease]); fl([305, crease], [485, crease]); // pli de la languette (interrompu par l'encoche)
-fl([495, 585], [715, 585]); fl([1185, 585], [1400, 585]); fl([905, 585 + dpx], [995, 585 + dpx]); // rabats latéraux et patte
+fl([495, 585], [715, 585]); fl([1185, 585], [1400, 585]); fl([905, 585 + dpx], [995, 585 + dpx]); fl([905, 585], [995, 585]); // 2 plis de la patte : au fond des fentes, puis au niveau du bord haut // rabats latéraux et patte
 [[55, 495], [495, 720], [715, 1185], [1180, 1400]].forEach(([a, b]) => fl([a, 1335], [b, 1335])); // fond
 
 // ---- Libellés ----
@@ -141,7 +141,7 @@ text(20, ny, 'NOTES', { size: 3.4, anchor: 'start', weight: 700, fill: '#14213d'
 [
   `Cotes relevées sur l'image de référence (1920 px), converties avec A = ${A} mm ; les autres largeurs sont proportionnelles.`,
   'Couvercle à angles arrondis (R 7,4), avec une encoche semi-circulaire pour le pouce sous le pli de la languette.',
-  'Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et pliée vers l\'intérieur ; rabats latéraux en trapèze.',
+  'Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et deux plis (au fond des fentes, puis au bord haut) ; rabats latéraux en trapèze.',
   'Fond à verrouillage : dos à deux dents, rabats latéraux biseautés à 45°, face avant à biseaux.',
   '* La patte de collage est coupée par le bord de l\'image : sa largeur (≈ 13 mm) est estimée.',
 ].forEach((t, i) => text(20, ny + 6 + i * 5.6, t, { size: 3.3, anchor: 'start', fill: i === 4 ? '#a01919' : '#222' }));

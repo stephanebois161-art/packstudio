@@ -29,6 +29,7 @@
 <path d="M136 108L168.8 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M238.8 108L270.8 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M197.1 117.2L210.5 117.2" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M197.1 108L210.5 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M70.5 219.7L136 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M136 219.7L169.5 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M168.8 219.7L238.8 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
@@ -98,7 +99,7 @@
 <text x="20" y="283.3" font-size="3.4" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">NOTES</text>
 <text x="20" y="289.3" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Cotes relevées sur l'image de référence (1920 px), converties avec A = 70 mm ; les autres largeurs sont proportionnelles.</text>
 <text x="20" y="294.9" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Couvercle à angles arrondis (R 7,4), avec une encoche semi-circulaire pour le pouce sous le pli de la languette.</text>
-<text x="20" y="300.5" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et pliée vers l'intérieur ; rabats latéraux en trapèze.</text>
+<text x="20" y="300.5" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et deux plis (au fond des fentes, puis au bord haut) ; rabats latéraux en trapèze.</text>
 <text x="20" y="306.1" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Fond à verrouillage : dos à deux dents, rabats latéraux biseautés à 45°, face avant à biseaux.</text>
 <text x="20" y="311.7" font-size="3.3" text-anchor="start" fill="#a01919" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">* La patte de collage est coupée par le bord de l'image : sa largeur (≈ 13 mm) est estimée.</text>
 <rect x="149" y="316" width="150" height="19" fill="#fff" stroke="#14213d" stroke-width="0.5"/>

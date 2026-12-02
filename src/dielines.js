@@ -459,7 +459,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
     // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
     const lockTab = hinge(content, 0, -H / 2 + lt, k);
-    lockTab.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -(lt + B * 0.42) + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
+    // Patte en deux plis : tablette (jusqu'au bord haut), puis partie arrondie qui se redresse.
+    lockTab.add(panel(rect(-lw / 2, -lt, lw / 2, 0), { part: 'tuck', inset: 2 }));
+    const lockTop = hinge(lockTab, 0, -lt, k);
+    lockTop.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.42 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
 
     // Bas : dos à deux dents, face avant à biseaux.
     const backBot = hinge(bk, A / 2, H / 2, k);
@@ -494,6 +497,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
     foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
+    foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
     foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
@@ -518,7 +522,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       backBot.rotation.x = -botStep(0.55, 0.8);
       frontBot.rotation.x = -botStep(0.7, 1);
-      lockTab.rotation.x = -flaps; // la patte se replie vers l'exterieur et reste hors de la boite
+      lockTab.rotation.x = -flaps; // 1er pli : vers l'exterieur (face imprimee)
+      lockTop.rotation.x = flaps; // 2e pli : vers la face non imprimee, la patte se redresse devant la face avant
       lidTop.rotation.x = flaps - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
