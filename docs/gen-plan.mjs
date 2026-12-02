@@ -51,7 +51,7 @@ const marker = (x, n) => {
   text(px(x), py(A + 6.3), String(n), { size: 3.3, weight: 700, fill: '#2b5cff' });
 };
 
-add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(VW)} ${VH}" width="${f(VW * 4)}" height="${VH * 4}">`);
+add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(VW)} ${VH}">`);
 add('<rect width="100%" height="100%" fill="#fff"/>');
 add(`<rect x="3" y="3" width="${f(VW - 6)}" height="${VH - 6}" fill="none" stroke="#222" stroke-width="0.5"/>`);
 text(X0, 17, 'Présentoir de comptoir 12 trous — Plan de découpe (patron à plat)', { size: 6.6, anchor: 'start', weight: 700, fill: '#14213d' });
@@ -175,4 +175,7 @@ text(cx + 115, cy + 17.5, 'PackStudio', { size: 3.4, anchor: 'start' });
 
 add('</svg>');
 fs.writeFileSync(new URL('./presentoir-12-trous-plan.svg', import.meta.url), out.join('\n'));
+// Copie servie par le site (dossier public/) : lien « Plan technique » dans l'éditeur.
+fs.mkdirSync(new URL('../public/plans/', import.meta.url), { recursive: true });
+fs.writeFileSync(new URL('../public/plans/presentoir-12-trous-plan.svg', import.meta.url), out.join('\n'));
 console.log('ok', { tab: f(tab), flap: f(flap), notchA: f(notchA), fold: f(fold), xT: f(xT), xEnd: f(xEnd), pitchX: f(pitchX), pitchY: f(pitchY), dia: f(dia), slitL: f(slitL) });
