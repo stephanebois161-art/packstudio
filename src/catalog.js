@@ -19,6 +19,7 @@ export const CATEGORIES = [
     icon: ICONS.boite,
     variants: [
       { type: 'boite-pliante', title: 'Boîte à rabats', text: 'Boîte carton classique, rabats rentrants en haut et en bas.', icon: ICONS.boite },
+      { type: 'boite-poignee', title: 'Boîte à poignée', text: 'Boîte à poignée à rabats fendus et languette de fermeture, fond à verrouillage (modèle 112043).', icon: ICONS.boite },
       { type: 'boite-pignon', title: 'Boîte pignon', text: 'Boîte à toit à deux pans avec ailette de scellage et bande de déchirure (modèle 112044).', icon: ICONS.boite },
       { type: 'boite-cintree', title: 'Boîte cintrée', text: 'Boîte ouverte en haut, faces avant et arrière en arc, fond à dents (modèle 171495).', icon: ICONS.boite },
       { type: 'boite-tube', title: 'Boîte tube', text: 'Boîte tube kraft à couvercle avec languette, rabats latéraux et fond à dents (modèle 102010).', icon: ICONS.boite },

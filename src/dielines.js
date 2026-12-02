@@ -156,7 +156,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], only3d = false, only2d = false, noContour = false } = {}) {
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], only3d = false, only2d = false, noContour = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -170,6 +170,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       holes.forEach(([x, z, r]) => {
         const h = new THREE.Path();
         h.absarc(x * k, -z * k, r * k, 0, Math.PI * 2, true);
+        shape.holes.push(h);
+      });
+      // slots : trous allongés à bouts ronds [x0, z0, x1, z1] en mm (rayon = demi-hauteur)
+      const slotPts = (x0, z0, x1, z1, n = 10) => {
+        const r = Math.min(x1 - x0, z1 - z0) / 2;
+        const cz = (z0 + z1) / 2;
+        const pts = [];
+        for (let i = 0; i <= n; i++) pts.push([x1 - r + r * Math.sin((i / n) * Math.PI), cz - r * Math.cos((i / n) * Math.PI)]);
+        for (let i = 0; i <= n; i++) pts.push([x0 + r - r * Math.sin((i / n) * Math.PI), cz + r * Math.cos((i / n) * Math.PI)]);
+        return pts;
+      };
+      slots.forEach((sl) => {
+        const h = new THREE.Path();
+        slotPts(...sl).forEach(([x, z], i) => (i ? h.lineTo(x * k, -z * k) : h.moveTo(x * k, -z * k)));
         shape.holes.push(h);
       });
       const geo = new THREE.ShapeGeometry(shape, 32);
@@ -201,6 +215,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       g.add(outside, inside, contour);
       if (noContour) contour.visible = false; // bords qui sont des plis, pas des coupes
       if (only2d) g.userData.only2d = true; // pièce visible seulement sur le patron à plat (repliée à l'intérieur une fois montée)
+      slots.forEach((sl) => {
+        const ring = slotPts(...sl).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
+        const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring), cutMat);
+        loop.userData.innerContour = true;
+        g.add(loop);
+      });
       // Contour des perçages : utile au patron 2D seulement.
       holes.forEach(([x, z, r]) => {
         const ring = Array.from({ length: 32 }, (_, i) => {
@@ -812,6 +832,159 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
   }
 
+  // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
+  // Ordre à plat : [patte de collage][face arrière][côté][face avant][côté]. Les faces avant et arrière se prolongent
+  // d'un rabat à fente de poignée ; la face avant porte en plus une languette à fente qui se rabat sur le rabat avant.
+  // Les côtés ont un pignon trapézoïdal et deux petits triangles de pli (même mécanisme que la boîte pignon).
+  function buildHandle(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const F = 1.105 * B; // rabat de poignée (67 mm pour B = 60,6)
+    const phi = Math.asin(Math.min(0.95, B / 2 / F)); // inclinaison des rabats : ils se rejoignent au faîte
+    const cx = 0.2574 * B;
+    const h2 = 0.5693 * B; // pignon trapézoïdal : hauteur et retrait de son bord supérieur
+    const k = SCENE_SIZE / Math.max(A, B, H + F * Math.cos(phi) + 10);
+    const qa = A / 120.6;
+    const qb = B / 60.6;
+    const glue = 16 * qa;
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const bez = (p0, p1, p2, p3, n = 6) =>
+      Array.from({ length: n }, (_, i) => {
+        const u = (i + 1) / n;
+        const w = 1 - u;
+        return [w * w * w * p0[0] + 3 * w * w * u * p1[0] + 3 * w * u * u * p2[0] + u * u * u * p3[0], w * w * w * p0[1] + 3 * w * w * u * p1[1] + 3 * w * u * u * p2[1] + u * u * u * p3[1]];
+      });
+
+    // Corps (affichage miroir du patron imprimé) : [côté][face avant][côté][face arrière][patte de collage], comme sur le PDF vu à l'endroit.
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    const sR = hinge(content, A / 2, 0, k);
+    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
+    const sL = hinge(content, -A / 2, 0, k);
+    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
+    const pL = hinge(sR, B, 0, k);
+    pL.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    const gl = hinge(pL, A, 0, k);
+    gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]], { part: 'glue', inset: 1, noContour: true }));
+
+    // Rabats de poignée (avant et arrière) avec fente ; languette à fente sur le rabat avant.
+    const slotX = 36.25 * qa;
+    const slot = [-slotX, -51.5 * (F / 67), slotX, -34.5 * (F / 67)];
+    const frontF = hinge(content, 0, -H / 2, k);
+    frontF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', only3d: true, slots: [slot] }));
+    const backF = hinge(pL, A / 2, -H / 2, k);
+    backF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', inset: 1, noContour: true, slots: [slot] }));
+    const tabH = hinge(frontF, 0, -F, k);
+    const TX = (x) => -(x - 257.5) * qa;
+    const TZ = (y) => -(67 - y) * (F / 67);
+    const tabPts = [[197.2, 67], [202.023515, 11.866975]]
+      .concat(bez([202.023515, 11.866975], [202.306917, 8.627675], [203.793988, 5.612194], [206.191373, 3.415395]))
+      .concat(bez([206.191373, 3.415395], [208.588758, 1.218596], [211.722372, 0], [214.974046, 0]))
+      .concat([[300.025954, 0]])
+      .concat(bez([300.025954, 0], [303.277628, 0], [306.411242, 1.218596], [308.808627, 3.415395]))
+      .concat(bez([308.808627, 3.415395], [311.205012, 5.612194], [312.693083, 8.627675], [312.976485, 11.866975]))
+      .concat([[317.8, 67]])
+      .map(([x, y]) => [TX(x), TZ(y)]);
+    const tabSlot = [-slotX, -33.5 * (F / 67), slotX, -16.5 * (F / 67)];
+    tabH.add(panel(tabPts, { part: 'languette', only3d: true, slots: [tabSlot] }));
+
+    // Pignons des côtés : trapèze relié au côté par son pli de base, deux petits triangles reliés par les diagonales.
+    const ear = (() => {
+      const u = new THREE.Vector3(h2 * Math.sin(phi), cx, h2 * Math.cos(phi)).normalize();
+      const perp = (v) => v.clone().sub(u.clone().multiplyScalar(v.dot(u)));
+      const a = perp(new THREE.Vector3(F * Math.sin(phi), 0, F * Math.cos(phi)));
+      const b = perp(new THREE.Vector3(0, B / 2, F * Math.cos(phi)));
+      return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
+    })();
+    const gables = [];
+    const mkGable = (parent, x0) => {
+      const g = hinge(parent, x0, -H / 2, k);
+      g.add(panel([[0, 0], [B, 0], [B - cx, -h2], [cx, -h2]], { part: 'pignon', noContour: true }));
+      const hl = hinge(g, 0, 0, k);
+      hl.add(panel([[0, 0], [0, -F], [cx, -h2]], { part: 'soufflet', inset: -1, noContour: true }));
+      hl.userData.axis = new THREE.Vector3(cx, 0, -h2).normalize();
+      hl.userData.sign = -1;
+      const hr = hinge(g, B, 0, k);
+      hr.add(panel([[0, 0], [0, -F], [-cx, -h2]], { part: 'soufflet', inset: -1, noContour: true }));
+      hr.userData.axis = new THREE.Vector3(-cx, 0, -h2).normalize();
+      hr.userData.sign = 1;
+      gables.push({ g, hs: [hl, hr] });
+    };
+    mkGable(sR, 0);
+    mkGable(sL, -B);
+
+    // Fond : rabats relevés sur le plan (x relatifs au centre de chaque panneau).
+    const bpts = (pts, c) => pts.map(([x, y]) => [-(x - c) * qa, (y - 335.4) * qb]); // x inversé : le patron est affiché en miroir
+    const bot = (parent, hx, c, pts, inset) => {
+      const h = hinge(parent, hx, H / 2, k);
+      h.add(panel(bpts(pts, c), { part: 'lid', inset, noContour: true }));
+      return h;
+    };
+    const flapP3 = [[317.8, 335.4], [287.05, 365.9], [287.05, 377.9], [283.05, 381.9], [231.95, 381.9], [227.95, 377.9], [227.95, 365.9], [197.2, 335.4]];
+    const flapP1 = [[136.1, 335.4], [136.1, 381.9], [110.1, 381.9], [106.1, 377.9], [106.1, 365.9], [46.5, 365.9], [46.5, 377.9], [42.5, 381.9], [16.5, 381.9], [16.5, 335.4]];
+    const flapS1 = [[136.6, 335.4], [166.9, 366.1], [164.0, 376.9], [167.9, 381.9], [196.7, 381.9], [196.7, 335.4]];
+    const flapS2 = [[377.9, 335.4], [348.1, 366.1], [351.0, 376.9], [347.1, 381.9], [318.3, 381.9], [318.3, 335.4]];
+    const bFront = bot(content, 0, 257.5, flapP3, 0);
+    const bBack = bot(pL, A / 2, 76.3, flapP1, 1);
+    const bS1 = bot(sR, B / 2, 166.9, flapS1, 3);
+    const bS2 = bot(sL, -B / 2, 347.85, flapS2, 3);
+
+    // Patron 2D : seuls les bords extérieurs sont des coupes ; le reste est tracé en plis.
+    const cutOpen = (parent, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      parent.add(l);
+    };
+    cutOpen(bFront, bpts(flapP3, 257.5));
+    cutOpen(bBack, bpts(flapP1, 76.3));
+    cutOpen(bS1, bpts(flapS1, 166.9));
+    cutOpen(bS2, bpts(flapS2, 347.85));
+    cutOpen(tabH, tabPts);
+    cutOpen(backF, [[-A / 2, -F], [A / 2, -F]]);
+    cutOpen(gl, [[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]]);
+    cutOpen(sL, [[-B, -H / 2], [-B, H / 2]]);
+    // Plis du patron (vue 2D)
+    [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
+    [[-A / 2, A / 2], [A / 2, A / 2 + B], [-A / 2 - B, -A / 2], [A / 2 + B, A / 2 + B + A]].forEach(([x0, x1]) => {
+      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      foldLine(content, [x0, H / 2], [x1, H / 2], k);
+    });
+    // Côtés : diagonales des pignons et bords des petits triangles (plis), arêtes extérieures (coupes).
+    [A / 2, -A / 2 - B].forEach((x0) => {
+      foldLine(content, [x0, -H / 2], [x0 + cx, -H / 2 - h2], k);
+      foldLine(content, [x0 + B, -H / 2], [x0 + B - cx, -H / 2 - h2], k);
+      foldLine(content, [x0, -H / 2], [x0, -H / 2 - F], k);
+      foldLine(content, [x0 + B, -H / 2], [x0 + B, -H / 2 - F], k);
+      cutOpen(content, [[x0, -H / 2 - F], [x0 + cx, -H / 2 - h2], [x0 + B - cx, -H / 2 - h2], [x0 + B, -H / 2 - F]]);
+    });
+    foldLine(content, [-A / 2, -H / 2 - F], [A / 2, -H / 2 - F], k);
+
+    function fold(t) {
+      const body = (Math.PI / 2) * phase(t, 0, 0.3);
+      const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      sR.rotation.z = body;
+      sL.rotation.z = -body;
+      pL.rotation.z = body;
+      gl.rotation.z = body;
+      bS1.rotation.x = -step(0.3, 0.45);
+      bS2.rotation.x = -step(0.3, 0.45);
+      bBack.rotation.x = -step(0.42, 0.58);
+      bFront.rotation.x = -step(0.52, 0.68);
+      const pg = phase(t, 0.68, 0.84);
+      gables.forEach(({ g, hs }) => {
+        g.rotation.x = phi * pg;
+        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
+      });
+      frontF.rotation.x = phi * pg;
+      backF.rotation.x = phi * pg;
+      tabH.rotation.x = -Math.PI * phase(t, 0.84, 1);
+    }
+
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -1122,12 +1295,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
+  'boite-poignee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
