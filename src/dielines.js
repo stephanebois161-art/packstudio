@@ -729,8 +729,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sideBot.forEach((b) => (b.rotation.x = -step(0.3, 0.45)));
       backBot.rotation.x = -step(0.4, 0.58);
       frontBot.rotation.x = -step(0.52, 0.68);
-      gus.forEach(([h, sx]) => (h.rotation.z = sx * Math.PI * phase(t, 0.3, 0.5)));
-      gusL.quaternion.setFromAxisAngle(gusAxis, Math.PI * phase(t, 0.3, 0.5));
+      gus.forEach(([h, sx]) => (h.rotation.z = -sx * Math.PI * phase(t, 0.3, 0.5)));
+      gusL.quaternion.setFromAxisAngle(gusAxis, -Math.PI * phase(t, 0.3, 0.5));
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
