@@ -440,7 +440,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // La patte de verrouillage est découpée dans la face avant (deux fentes de lt de profondeur) : encoche en haut.
     const lw = A * 0.19;
     const lt = 9.2 * (A / 70);
-    content.add(panel([[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' }));
+    const frontG = panel([[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' });
+    content.add(frontG);
+    // Contour ouvert : on ne trace pas le fond de l'encoche (c'est le pli de la patte), seulement les deux fentes.
+    const frontLine = frontG.children.find((o) => o.isLine);
+    frontLine.geometry.setFromPoints(
+      [[lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2], [-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))
+    );
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
     const sL = hinge(content, -A / 2, 0, k);
@@ -531,6 +537,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
       lockTab.rotation.x = -topFlaps * (1 - ins);
       lockTop.rotation.x = topFlaps;
+      // Une fois insérée, la patte est cachée : plus de contour (il ferait un cadre sur la face avant).
+      lockTab.traverse((o) => { if (o.isLine) o.visible = ins < 0.001; });
       lidTop.rotation.x = lidF - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
