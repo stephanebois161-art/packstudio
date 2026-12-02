@@ -526,9 +526,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       backBot.rotation.x = -botStep(0.3, 0.46);
       frontBot.rotation.x = -botStep(0.4, 0.56);
-      // Pendant le pliage la patte reste dehors (tablette vers l'extérieur, partie arrondie redressée) ; à la fin elle rentre.
-      lockTab.rotation.x = -topFlaps * (1 - ins) + (Math.PI / 2) * ins;
-      lockTop.rotation.x = topFlaps * (1 - ins);
+      // La patte reste à plat dans la face avant pendant tout le pliage, puis s'insère d'un seul geste :
+      // les deux plis vont vers la face non imprimée, elle rentre et se plaque derrière la face avant.
+      lockTab.rotation.x = (Math.PI / 2) * ins;
+      lockTop.rotation.x = (Math.PI / 2) * ins;
       lidTop.rotation.x = lidF - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
