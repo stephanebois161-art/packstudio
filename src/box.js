@@ -28,7 +28,6 @@ export const TYPES = {
   'boite-tube': {
     label: 'Boîte tube',
     dims: { width: 100, depth: 40, height: 140 },
-    finish: 'kraft',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-couvercle': {
