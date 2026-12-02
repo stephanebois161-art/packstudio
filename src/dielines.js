@@ -1337,6 +1337,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       topP2.position.y = 0.012 * phase(t, 0.52, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
       hz.rotation.x = -(Math.PI / 2) * phase(t, 0.64, 0.72); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
       topP4.rotation.x = step(0.84, 0.92);
+      topP4.scale.z = 1 - 0.03 * phase(t, 0.84, 0.92); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
       lipHinge.rotation.x = step(0.92, 1);
     }
 
