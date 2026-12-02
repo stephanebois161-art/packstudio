@@ -76,6 +76,55 @@ export function makeDimension(letter, A, B, value) {
   return g;
 }
 
+// Petite cote de repère (sans lettre, non cliquable) : trait, extrémités et texte court.
+const noteMat = new THREE.LineBasicMaterial({ color: 0x5b6a8c, depthTest: false });
+noteMat.userData.shared = true;
+function noteLabel(text) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = '700 34px Inter, system-ui, sans-serif';
+  const w = Math.ceil(ctx.measureText(text).width) + 24;
+  c.width = w;
+  c.height = 52;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.strokeStyle = '#5b6a8c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(2, 2, w - 4, 48, 14);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#2b3a7a';
+  ctx.font = '700 34px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, w / 2, 27);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  sprite.scale.set((0.13 * w) / 52, 0.13, 1);
+  sprite.renderOrder = 15;
+  return sprite;
+}
+export function makeNote(A, B, text) {
+  const g = new THREE.Group();
+  if (B) {
+    const dir = B.clone().sub(A).normalize();
+    const perp = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.02);
+    const seg = (p, q) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), noteMat);
+      l.renderOrder = 14;
+      g.add(l);
+    };
+    seg(A, B);
+    seg(A.clone().add(perp), A.clone().sub(perp));
+    seg(B.clone().add(perp), B.clone().sub(perp));
+  }
+  const label = noteLabel(text);
+  label.position.copy(B ? A.clone().add(B).multiplyScalar(0.5) : A.clone()).setY(A.y + 0.03);
+  g.add(label);
+  return g;
+}
+
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
   const cutMat = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
   const foldMat = new THREE.LineDashedMaterial({ color: 0x2b5cff, dashSize: 0.035, gapSize: 0.025 });
@@ -227,7 +276,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const dimGroup = new THREE.Group();
     g.add(dimGroup);
     const toWorld = (x, z) => content.localToWorld(new THREE.Vector3(x * k, 0, z * k)).setY(0.02);
-    dims.forEach(([letter, a, b, value]) => dimGroup.add(makeDimension(letter, toWorld(...a), toWorld(...b), value)));
+    dims.forEach(([letter, a, b, value]) =>
+      dimGroup.add(letter === 'note' ? makeNote(toWorld(...a), b && toWorld(...b), value) : makeDimension(letter, toWorld(...a), toWorld(...b), value))
+    );
 
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
@@ -757,7 +808,36 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
+    // Repères du patron : toutes les cotes utiles, en mm.
+    const f = (n) => String(Math.round(n * 10) / 10);
+    const lp0 = L - r;
+    const zr = z1 + ap + lp0; // 2e pli
+    const xr = A / 2 + 10;
+    const zc = z1 + T / 2; // centre du plateau
+    const sl = 11.1 * (A / 110);
+    const notes = [
+      // Le long de la feuille (à droite du patron)
+      ['note', [xr, z0 - tab], [xr, z0], f(tab)],
+      ['note', [xr, z0], [xr, z1], 'Plancher ' + f(L)],
+      ['note', [xr, z1], [xr, z1 + ap], 'Jupe ' + f(ap)],
+      ['note', [xr, z1 + ap], [xr, zr], 'Plateau ' + f(lp0)],
+      ['note', [xr, zr], [xr, z1 + T], f(z1 + T - zr)],
+      ['note', [xr + 12, z1 - r], [xr + 12, z1], f(r)],
+      // Dans la largeur (au-dessus du patron)
+      ['note', [-A / 2, z0 - tab - 10], [-inner, z0 - tab - 10], f(w)],
+      ['note', [-inner, z0 - tab - 10], [inner, z0 - tab - 10], f(A - 2 * w)],
+      ['note', [inner, z0 - tab - 10], [A / 2, z0 - tab - 10], f(w)],
+      // Longueur totale
+      ['note', [-A / 2 - 55, z0 - tab], [-A / 2 - 55, z1 + T + H], 'Total ' + f(tab + L + T + H)],
+      // Trous : entraxes et diamètre
+      ['note', [q + 0.255 * q + 8, zc - 1.5 * u], [q + 0.255 * q + 8, zc - 0.5 * u], f(u)],
+      ['note', [0, zc - 1.5 * u - 0.255 * q - 8], [q, zc - 1.5 * u - 0.255 * q - 8], f(q)],
+      ['note', [0, zc + 1.5 * u + 0.255 * q + 7], null, 'Ø ' + f(0.51 * q) + ' ×12'],
+      // Fentes du dos
+      ['note', [inner + 8, z1 + T - sl], [inner + 8, z1 + T + sl], 'Fente ' + f(2 * sl)],
+    ];
     return finish(content, k, fold, q1, [
+      ...notes,
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
       ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
