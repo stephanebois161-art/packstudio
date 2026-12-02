@@ -18,15 +18,17 @@ const xEnd = xT + P;
 const pitchX = u, pitchY = q, dia = 0.51 * q;
 const slitL = 1.6 * u, slitC = xT; // fentes centrées sur le pli plateau / dos
 
+// Décimale à la française : 20,5
 const f = (n) => (Math.round(n * 10) / 10).toString();
+const fr = (n) => f(n).replace('.', ',');
 const X0 = 45, Y0 = 82;
-const VW = X0 + xEnd + 70, VH = 290;
+const VW = X0 + xEnd + 70, VH = 300;
 const px = (x) => X0 + x, py = (y) => Y0 + y;
 const out = [];
 const add = (s) => out.push(s);
-const FONT = "font-family=\"'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif\"";
-const text = (x, y, s, { size = 4.2, anchor = 'middle', fill = '#222', weight = 400 } = {}) =>
-  add(`<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}" ${FONT}>${s}</text>`);
+const FONT = 'font-family="Inter, \'Segoe UI\', Arial, Helvetica, sans-serif"';
+const text = (x, y, s, { size = 4.2, anchor = 'middle', fill = '#222', weight = 400, rotate = 0, italic = false } = {}) =>
+  add(`<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-weight="${weight}"${italic ? ' font-style="italic"' : ''} ${FONT}${rotate ? ` transform="rotate(${rotate} ${f(x)} ${f(y)})"` : ''}>${s}</text>`);
 
 function dimH(xa, xb, y, label) {
   const a = px(xa), b = px(xb);
@@ -43,12 +45,18 @@ function dimV(x, ya, yb, label, side = 1) {
 const line = (x1, y1, x2, y2, st) => add(`<path d="M${f(px(x1))} ${f(py(y1))}L${f(px(x2))} ${f(py(y2))}" ${st}/>`);
 const CUT = 'stroke="#d31f1f" stroke-width="0.6" fill="none"';
 const FOLD = 'stroke="#2b5cff" stroke-width="0.5" stroke-dasharray="3 1.8" fill="none"';
+// Repère de pli : pastille numérotée sous le patron
+const marker = (x, n) => {
+  add(`<circle cx="${f(px(x))}" cy="${f(py(A + 5))}" r="2.6" fill="#fff" stroke="#2b5cff" stroke-width="0.45"/>`);
+  text(px(x), py(A + 6.3), String(n), { size: 3.3, weight: 700, fill: '#2b5cff' });
+};
 
 add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(VW)} ${VH}" width="${f(VW * 4)}" height="${VH * 4}">`);
 add('<rect width="100%" height="100%" fill="#fff"/>');
 add(`<rect x="3" y="3" width="${f(VW - 6)}" height="${VH - 6}" fill="none" stroke="#222" stroke-width="0.5"/>`);
-text(X0, 18, '台式展示架（12孔）— 展开图 / 刀版图', { size: 7, anchor: 'start', weight: 700 });
-text(X0, 27, `按参考图透视校正后量得（以孔为基准）· 换算为宽 A=${A} mm · 单位 mm · 背板 P 长度图上看不全，为估算`, { size: 3.6, anchor: 'start', fill: '#555' });
+text(X0, 17, 'Présentoir de comptoir 12 trous — Plan de découpe (patron à plat)', { size: 6.6, anchor: 'start', weight: 700, fill: '#14213d' });
+text(X0, 25.5, `Dimensions relevées sur l'image de référence (corrigée de la perspective, calée sur les trous) · ramenées à une largeur A = ${A} mm · unité : mm`, { size: 3.4, anchor: 'start', fill: '#555' });
+add(`<path d="M${X0} 30H${f(VW - 45)}" stroke="#14213d" stroke-width="0.4"/>`);
 
 // Fonds de zones
 add(`<rect x="${f(px(0))}" y="${f(py(0))}" width="${f(fold)}" height="${A}" fill="#eef2fc"/>`);
@@ -66,9 +74,9 @@ add(`<path d="M${o.map(([x, y]) => `${f(px(x))} ${f(py(y))}`).join('L')}Z" fill=
 [flap, A - flap].forEach((y) => line(0, y, fold, y, FOLD));
 line(fold, flap, fold, A - flap, FOLD);
 line(xT, 0, xT, A, FOLD);
-const ap = Math.hypot(flap, fold - notchA), xAp = fold + ap; //裙边：托盘前沿折下的一段，长度 = 缺口斜边
+const ap = Math.hypot(flap, fold - notchA), xAp = fold + ap; // jupe : première partie du plateau, longueur = biseau des côtés
 line(xAp, 0, xAp, A, FOLD);
-const xL = xAp + (notchA - tab); // 2e pli du plateau : 67.9 apres le pli de la jupe
+const xL = xAp + (notchA - tab); // 2e pli du plateau : 67,9 après le pli de la jupe
 line(xL, 0, xL, A, FOLD);
 
 // 12 trous : 4 dans le sens de la feuille, 3 dans la largeur, centrés sur le plateau carré
@@ -80,50 +88,90 @@ for (let j = 0; j < 4; j++)
 // Fentes du dos : sur les lignes des côtés, de part et d'autre du pli plateau / dos
 [flap, A - flap].forEach((y) => line(slitC - slitL / 2, y, slitC + slitL / 2, y, CUT));
 
-// Libellés
-text(px(tab + (fold - tab) / 2), py(A / 2 + 1.5), '底板 L', { size: 5, weight: 700, fill: '#2b3a7a' });
-text(px(tab + (fold - tab) / 2), py(flap / 2 + 1.2), '侧板', { size: 3.4, fill: '#2b3a7a' });
-text(px(tab + (fold - tab) / 2), py(A - flap / 2 + 1.2), '侧板', { size: 3.4, fill: '#2b3a7a' });
-text(px(fold + T / 2), py(A - 8), '托盘 T（12孔）', { size: 4.6, weight: 700, fill: '#2b3a7a' });
-text(px(xT + P / 2), py(A / 2 + 1.5), '背板 P（估算）', { size: 5, weight: 700, fill: '#a35a00' });
-text(px(tab / 2), py(A / 2), '', { size: 3 });
+// Libellés des zones
+const cF = px(tab + (fold - tab) / 2);
+text(cF, py(A / 2 + 1.5), 'PLANCHER', { size: 5, weight: 700, fill: '#2b3a7a' });
+text(cF, py(A / 2 + 7.5), `L = ${fr(fold - tab)} mm`, { size: 3.4, fill: '#2b3a7a' });
+text(cF, py(flap / 2 + 1.2), 'FLANC', { size: 3.4, fill: '#2b3a7a' });
+text(cF, py(A - flap / 2 + 1.2), 'FLANC', { size: 3.4, fill: '#2b3a7a' });
+text(px((fold + xAp) / 2) + 1.2, py(A / 2), 'JUPE', { size: 3.4, weight: 700, fill: '#2b3a7a', rotate: -90 });
+text(px((xAp + xL) / 2), py(A - 8), 'PLATEAU PERCÉ (12 trous)', { size: 4.2, weight: 700, fill: '#2b3a7a' });
+text(px((xL + xT) / 2) + 1.2, py(A / 2), 'RABAT', { size: 3.4, weight: 700, fill: '#2b3a7a', rotate: -90 });
+text(px(xT + P / 2), py(A / 2 + 1.5), 'DOS', { size: 5, weight: 700, fill: '#a35a00' });
+text(px(xT + P / 2), py(A / 2 + 7.5), `P ≈ ${fr(P)} mm (estimé)`, { size: 3.4, fill: '#a35a00' });
+text(px(tab / 2) - 0.3, py(A / 2), 'LANGUETTE', { size: 2.6, fill: '#2b3a7a', rotate: -90 });
 
 // Cotes au-dessus
-dimH(0, tab, py(-6), f(tab));
-dimH(tab, fold, py(-6), f(fold - tab));
-dimH(fold, xT, py(-6), f(T));
-dimH(xT, xEnd, py(-6), `${f(P)}*`);
-dimH(0, fold, py(-16), `底板 ${f(fold)}`);
-dimH(fold, xT, py(-16), `托盘 ${f(T)}`);
-dimH(xT, xEnd, py(-16), `背板 ≈${f(P)}`);
-dimH(0, xEnd, py(-27), `总长 ≈${f(xEnd)}`);
+dimH(0, tab, py(-6), fr(tab));
+dimH(tab, fold, py(-6), fr(fold - tab));
+dimH(fold, xT, py(-6), fr(T));
+dimH(xT, xEnd, py(-6), `${fr(P)}*`);
+dimH(0, fold, py(-16), `Plancher ${fr(fold)}`);
+dimH(fold, xT, py(-16), `Plateau ${fr(T)}`);
+dimH(xT, xEnd, py(-16), `Dos ≈ ${fr(P)}`);
+dimH(0, xEnd, py(-27), `Longueur totale ≈ ${fr(xEnd)}`);
 // Cotes verticales
 dimV(px(xEnd) + 9, 0, A, `A = ${A}`);
-dimV(px(-7), 0, flap, `${f(flap)}`, -1);
-dimV(px(-7), flap, A - flap, `${f(A - 2 * flap)}`, -1);
-// Détails
-dimH(fold, xAp, py(A + 10), `裙边 ${f(ap)}`);
+dimV(px(-7), 0, flap, `${fr(flap)}`, -1);
+dimV(px(-7), flap, A - flap, `${fr(A - 2 * flap)}`, -1);
+// Détails : jupe, plateau percé, rabat
+dimH(fold, xAp, py(A + 15), `Jupe ${fr(ap)}`);
+dimH(xAp, xL, py(A + 15), `Plateau percé ${fr(xL - xAp)}`);
+dimH(xL, xT, py(A + 15), `Rabat ${fr(xT - xL)}`);
+[[fold, 1], [xAp, 2], [xL, 3], [xT, 4]].forEach(([x, n]) => marker(x, n));
 const rowY = A / 2 - pitchY;
-dimH(cx0 - 1.5 * pitchX, cx0 - 0.5 * pitchX, py(rowY - 7), `${f(pitchX)}`);
-dimV(px(cx0 + 1.5 * pitchX) + 9, A / 2 - pitchY, A / 2, `${f(pitchY)}`);
-text(px(cx0), py(A / 2 + pitchY + dia / 2 + 5.5), `孔径 Ø${f(dia)}`, { size: 3.4, fill: '#a01919' });
-text(px(notchA - 1), py(flap + 5), `缺口 ${f(fold - notchA)} × ${f(flap)}`, { size: 3, anchor: 'end', fill: '#a01919' });
-text(px(slitC), py(flap - 3), `插口 ${f(slitL)}`, { size: 3, fill: '#a01919' });
+dimH(cx0 - 1.5 * pitchX, cx0 - 0.5 * pitchX, py(rowY - 7), `${fr(pitchX)}`);
+dimV(px(cx0 + 1.5 * pitchX) + 9, A / 2 - pitchY, A / 2, `${fr(pitchY)}`);
+text(px(cx0), py(A / 2 + pitchY + dia / 2 + 5.5), `Perçage Ø ${fr(dia)} × 12`, { size: 3.4, fill: '#a01919' });
+text(px(notchA - 1), py(flap + 5), `Biseau ${fr(fold - notchA)} × ${fr(flap)}`, { size: 3, anchor: 'end', fill: '#a01919' });
+text(px(slitC), py(flap - 3), `Fente ${fr(slitL)}`, { size: 3, fill: '#a01919' });
 
-// Légende et notes
-const ly = Y0 + A + 24;
-add(`<path d="M${X0} ${ly}h14" ${CUT}/>`);
-text(X0 + 17, ly + 1.4, '切刀线（裁切）', { size: 3.6, anchor: 'start' });
-add(`<path d="M${X0 + 62} ${ly}h14" ${FOLD}/>`);
-text(X0 + 79, ly + 1.4, '折线（压痕）', { size: 3.6, anchor: 'start' });
+// Légende
+const ly = Y0 + A + 30;
+add(`<rect x="${X0}" y="${ly - 6}" width="${f(xEnd)}" height="14" fill="none" stroke="#bbb" stroke-width="0.3"/>`);
+text(X0 + 3, ly + 1.2, 'LÉGENDE', { size: 3.2, anchor: 'start', weight: 700, fill: '#14213d' });
+add(`<path d="M${X0 + 28} ${ly}h14" ${CUT}/>`);
+text(X0 + 45, ly + 1.2, 'Trait de coupe (couteau)', { size: 3.4, anchor: 'start' });
+add(`<path d="M${X0 + 100} ${ly}h14" ${FOLD}/>`);
+text(X0 + 117, ly + 1.2, 'Pli (rainage)', { size: 3.4, anchor: 'start' });
+add(`<circle cx="${X0 + 155}" cy="${ly}" r="2.6" fill="#fff" stroke="#2b5cff" stroke-width="0.45"/>`);
+text(X0 + 155, ly + 1.2, '1', { size: 3.3, weight: 700, fill: '#2b5cff' });
+text(X0 + 160, ly + 1.2, 'Numéro de pli (voir ordre de montage)', { size: 3.4, anchor: 'start' });
+
+// Notes et ordre de montage
+const ny = ly + 17;
+text(X0, ny, 'NOTES', { size: 3.4, anchor: 'start', weight: 700, fill: '#14213d' });
 const notes = [
-  '图中尺寸由参考图透视校正后按比例量得，换算为宽 A = 110 mm；其他宽度按比例缩放。',
-  '12 个孔在托盘正中：沿长度方向 4 个、沿宽度方向 3 个；托盘为正方形（长 = 宽）。',
-  '缺口为直角三角形：垂直边在托盘一侧，斜边朝向底板一侧；上下两侧对称。',
-  '* 背板 P 在参考图中被裁掉，长度为估算，请以实物为准。',
+  `Cotes relevées sur l'image de référence puis ramenées à A = ${A} mm ; les autres largeurs sont proportionnelles.`,
+  '12 trous au centre du plateau : 4 dans le sens de la feuille, 3 dans la largeur ; plateau carré (longueur = largeur).',
+  'Biseaux des flancs en triangle rectangle : côté vertical vers le plateau, côté oblique vers le plancher ; haut et bas symétriques.',
+  'La languette d\'extrémité (5,7) fait corps avec le flanc : ils se plient ensemble, en un seul pli.',
+  '* La longueur du dos P n\'est pas entièrement visible sur l\'image de référence : valeur estimée, à valider sur échantillon.',
 ];
-notes.forEach((s, i) => text(X0, ly + 12 + i * 6.2, s, { size: 3.6, anchor: 'start', fill: i === 3 ? '#a01919' : '#222' }));
-text(X0 + xEnd, VH - 9, 'PackStudio · 12孔展示架', { size: 3.2, anchor: 'end', fill: '#888' });
+notes.forEach((s, i) => text(X0, ny + 6 + i * 5.6, s, { size: 3.3, anchor: 'start', fill: i === notes.length - 1 ? '#a01919' : '#222' }));
+const ox = X0 + 208;
+text(ox, ny, 'ORDRE DE MONTAGE (d\'après la vidéo)', { size: 3.4, anchor: 'start', weight: 700, fill: '#14213d' });
+[
+  '1. Relever les deux flancs (avec leur languette).',
+  '2. Dresser d\'un bloc jupe, plateau, rabat et dos autour du pli 1.',
+  '3. Refermer ensemble les plis 2, 3 et 4 : le plateau se',
+  '    couche au-dessus du plancher, le dos reste debout.',
+].forEach((s, i) => text(ox, ny + 6 + i * 5.6, s, { size: 3.3, anchor: 'start' }));
+
+// Cartouche
+const cy = VH - 24, cw = 150, cx = VW - 6 - cw;
+add(`<rect x="${f(cx)}" y="${cy}" width="${cw}" height="19" fill="#fff" stroke="#14213d" stroke-width="0.5"/>`);
+add(`<path d="M${f(cx)} ${cy + 9.5}H${f(cx + cw)}M${f(cx + 82)} ${cy}V${cy + 19}M${f(cx + 112)} ${cy + 9.5}V${cy + 19}" stroke="#14213d" stroke-width="0.3"/>`);
+text(cx + 3, cy + 4, 'PRODUIT', { size: 2.4, anchor: 'start', fill: '#777' });
+text(cx + 3, cy + 8, 'Présentoir de comptoir 12 trous', { size: 3.6, anchor: 'start', weight: 700 });
+text(cx + 85, cy + 4, 'DOCUMENT', { size: 2.4, anchor: 'start', fill: '#777' });
+text(cx + 85, cy + 8, 'Plan de découpe', { size: 3.6, anchor: 'start', weight: 700 });
+text(cx + 3, cy + 13.5, 'ÉCHELLE · UNITÉ', { size: 2.4, anchor: 'start', fill: '#777' });
+text(cx + 3, cy + 17.5, 'Non contractuelle · mm', { size: 3.4, anchor: 'start' });
+text(cx + 85, cy + 13.5, 'INDICE', { size: 2.4, anchor: 'start', fill: '#777' });
+text(cx + 85, cy + 17.5, 'A', { size: 3.4, anchor: 'start' });
+text(cx + 115, cy + 13.5, 'ÉTABLI PAR', { size: 2.4, anchor: 'start', fill: '#777' });
+text(cx + 115, cy + 17.5, 'PackStudio', { size: 3.4, anchor: 'start' });
 
 add('</svg>');
 fs.writeFileSync(new URL('./presentoir-12-trous-plan.svg', import.meta.url), out.join('\n'));
