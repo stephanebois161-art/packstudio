@@ -721,7 +721,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const X = (x) => -A / 2 + x * sx; // x relevé sur le plan, 0 = bord gauche de l'ailette
       const Y = (y) => y0 + y * sy;
       const add3 = (pts) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0075, z * k))), cutMat);
         l.userData.innerContour = true;
         content.add(l);
         // Même dessin sur la bande, côté extérieur : visible en 3D seulement (le patron 2D garde son tracé).
