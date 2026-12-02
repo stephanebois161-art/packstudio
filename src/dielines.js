@@ -415,18 +415,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // Haut : couvercle sur le dos, languette arrondie avec encoche pour le pouce, petite patte de verrouillage
   // sur la face avant, rabats anti-poussière trapézoïdaux. Bas : fond à verrouillage (rabats des côtés biseautés,
   // dos à deux dents, face avant à biseaux).
-  function buildLidBox(s, art) {
+  // v = 'lid' : boîte à couvercle arrondi (vidéo « boîte noire ») ; v = 'tube' : boîte tube modèle 102010 (PDF source :
+  // sans encoche ni patte de verrouillage, rabats latéraux et fond à dents relevés sur le plan).
+  function buildLidBox(s, art, v = 'lid') {
+    const tube = v === 'tube';
     const A = s.width;
     const B = s.depth;
     const H = s.height;
     const k = SCENE_SIZE / Math.max(A, B, H);
-    const tongue = B * 0.45; // languette du couvercle
+    const tongue = tube ? B * 0.37 : B * 0.45; // languette du couvercle
     const rr = Math.min(A * 0.1, tongue * 0.9); // rayon des angles arrondis
-    const notchR = A * 0.107; // encoche pour le pouce
-    const dust = B * 0.78; // hauteur des rabats latéraux du haut
+    const notchR = tube ? 0 : A * 0.107; // encoche pour le pouce (aucune sur la boîte tube)
+    const dust = B * (tube ? 0.69 : 0.78); // hauteur des rabats latéraux du haut
     const lidL = B; // longueur du couvercle : à ras de la face avant, pour que la languette se cache derrière elle
     const glue = Math.min(15, B * 0.4);
-    const botD = B * 0.76; // profondeur des rabats du fond
+    const botD = B * (tube ? 0.8 : 0.76); // profondeur des rabats du fond
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
@@ -440,16 +443,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // La patte de verrouillage est découpée dans la face avant (deux fentes de lt de profondeur) : encoche en haut.
     const lw = A * 0.19;
     const lt = 9.2 * (A / 70);
-    const frontG = panel([[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' });
+    const frontG = panel(tube ? rect(-A / 2, -H / 2, A / 2, H / 2) : [[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' });
     content.add(frontG);
     // Contour ouvert : on ne trace pas le fond de l'encoche (c'est le pli de la patte), seulement les deux fentes.
-    const frontLine = frontG.children.find((o) => o.isLine);
+    const frontLine = tube ? null : frontG.children.find((o) => o.isLine);
+    if (frontLine) {
     frontG.remove(frontLine);
     frontLine.geometry.dispose();
     const fp = [[lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2], [-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt]];
     const segs = [];
     for (let n = 0; n < fp.length - 1; n++) segs.push(fp[n], fp[n + 1]);
     frontG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat));
+    }
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
     const sL = hinge(content, -A / 2, 0, k);
@@ -462,34 +467,42 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Haut : couvercle (sur le dos) avec encoche semi-circulaire au pli, puis languette arrondie.
     const lidTop = hinge(bk, A / 2, -H / 2, k);
-    lidTop.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, -lidL], ...arc(0, -lidL, notchR, 0, Math.PI), [-A / 2, -lidL]], { art: has('lidTop'), up: '+z', part: 'lid' }));
+    lidTop.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, -lidL], ...(tube ? [] : arc(0, -lidL, notchR, 0, Math.PI)), [-A / 2, -lidL]], { art: has('lidTop'), up: '+z', part: 'lid' }));
     const tuckTop = hinge(lidTop, 0, -lidL, k);
     const tw = A - 2;
     tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
     // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
     const lockTab = hinge(content, 0, -H / 2 + lt, k);
     // Patte en deux plis (hors de la boîte : son contour reste visible en 3D) : tablette (jusqu'au bord haut), puis partie arrondie qui se redresse.
-    lockTab.add(panel(rect(-lw / 2, -lt, lw / 2, 0), { part: 'tuck' }));
+    if (!tube) lockTab.add(panel(rect(-lw / 2, -lt, lw / 2, 0), { part: 'tuck' }));
     const lockTop = hinge(lockTab, 0, -lt, k);
-    lockTop.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.42 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck' }));
+    if (!tube) lockTop.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.42 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck' }));
 
     // Bas : dos à deux dents, face avant à biseaux.
     const backBot = hinge(bk, A / 2, H / 2, k);
     const tooth = A * 0.235;
     const notchD = botD - B * 0.23;
     const inL = 4.5 * (A / 70); // retrait côté patte de collage
-    backBot.add(panel([[-A / 2, 0], [A / 2 - inL, 0], [A / 2 - inL, botD], [A / 2 - inL - tooth, botD], [A / 2 - inL - tooth, notchD], [-A / 2 + tooth, notchD], [-A / 2 + tooth, botD], [-A / 2, botD]], { part: 'lid', inset: 1 }));
+    const qa = A / 100.6; // proportions relevées sur le plan du modèle 102010 (L = 100,6 mm)
+    const mirror = (pts) => pts.map(([x, y]) => [A / 2 - x * qa, y * (botD / 32.3)]);
+    const backTube = mirror([[0.5, 0], [100.1, 0], [100.1, 32.3], [80.6, 32.3], [80.6, 20.3], [60.6, 20.3], [60.6, 32.3], [40, 32.3], [40, 20.3], [20, 20.3], [20, 32.3], [0.5, 32.3]]);
+    const frontTube = [[0, 0], [99.8, 0], [79.95, 20.3], [79.95, 32.3], [60.45, 32.3], [60.45, 20.3], [39.35, 20.3], [39.35, 32.3], [19.85, 32.3], [19.85, 20.3]].map(([x, y]) => [x * qa - A / 2, y * (botD / 32.3)]);
+    backBot.add(panel(tube ? backTube : [[-A / 2, 0], [A / 2 - inL, 0], [A / 2 - inL, botD], [A / 2 - inL - tooth, botD], [A / 2 - inL - tooth, notchD], [-A / 2 + tooth, notchD], [-A / 2 + tooth, botD], [-A / 2, botD]], { part: 'lid', inset: 1 }));
     const frontBot = hinge(content, 0, H / 2, k);
     const ch = Math.min(A * 0.26, botD * 0.8);
-    frontBot.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2 - ch, ch], [A / 2 - ch, botD], [-A / 2 + ch, botD], [-A / 2 + ch, ch]], { part: 'lid', inset: 0 }));
+    frontBot.add(panel(tube ? frontTube : [[-A / 2, 0], [A / 2, 0], [A / 2 - ch, ch], [A / 2 - ch, botD], [-A / 2 + ch, botD], [-A / 2 + ch, ch]], { part: 'lid', inset: 0 }));
 
     // Rabats des côtés : haut = anti-poussière biseauté ; bas = rabat biseauté du fond.
     // Rabats des côtés, d'après l'image : e = sens « vers la face avant » (+1 : +x), u = position le long du bord.
+    const tubeQ = B / 39.8; // relevé sur le plan 102010 : x depuis le bord de la face avant, y vers le haut / le bas
+    const tubeTop = (e) => [[0, 0], [0, -6], [3, -9], [6.3, -23.35], [8, -26.4], [12.2, -28], [35.3, -28], [36.3, -3.5], [39.8, 0]].map(([x, y]) => [e * (B / 2 - x * tubeQ), y * tubeQ * (dust / (28 * tubeQ))]);
+    const tubeBot = (e) => [[0, 0], [0, 32.3], [19.8, 32.3], [19.8, 20], [39.8, 0]].map(([x, y]) => [e * (B / 2 - x * tubeQ), y * (botD / 32.3)]);
     const dustShape = (e) => {
+      if (tube) return tubeTop(e);
       const q = B / 32.8;
       return [[-16.5, 0], [-13.5, -4.3], [-12.5, -dust], [9.2, -dust], [14, -6], [16.5, -4.3], [16.5, 0]].map(([u, y]) => [e * u * q, y]);
     };
-    const botShape = (e) => [[-0.5 * B, 0], [0.03 * B, 0.51 * B], [0.03 * B, botD], [0.5 * B + 0.15, botD], [0.5 * B + 0.15, 0]].map(([u, y]) => [e * u, y]);
+    const botShape = (e) => tube ? tubeBot(-e) : [[-0.5 * B, 0], [0.03 * B, 0.51 * B], [0.03 * B, botD], [0.5 * B + 0.15, botD], [0.5 * B + 0.15, 0]].map(([u, y]) => [e * u, y]);
     const dusts = [];
     // sR : avant du côté vers -x (e = -1) ; sL : vers +x (e = +1). Haut : biseau vers l'avant ; bas : biseau côté dos / bord libre.
     for (const [parent, cx, e] of [[sR, B / 2, -1], [sL, -B / 2, 1]]) {
@@ -505,8 +518,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [A / 2 + B, -H / 2], [A / 2 + B + A, -H / 2], k);
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
-    foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
-    foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+    if (!tube) {
+      foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
+      foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+    }
     foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
@@ -865,12 +880,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
+  'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'boite-couvercle': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   sac: { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   coffret: { front: ['lidTop'], 'front-back': ['lidTop', 'lidFront'], all: ['lidTop', 'lidFront', 'lidAll'] },

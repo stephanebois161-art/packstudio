@@ -113,7 +113,7 @@ function refresh(patch) {
   else if (state.view2d && flat) dims = `Format à plat : ${flat.w} × ${flat.l} mm`;
   ui.dims.textContent = dims;
   // Plan technique téléchargeable : présentoir 12 trous (avec légende des traits) et boîte à couvercle.
-  const PLANS = { 'presentoir-trous': 'plans/presentoir-12-trous-plan.svg', 'boite-couvercle': 'plans/boite-couvercle-plan.svg' };
+  const PLANS = { 'presentoir-trous': 'plans/presentoir-12-trous-plan.svg', 'boite-couvercle': 'plans/boite-couvercle-plan.svg', 'boite-tube': 'plans/boite-tube-plan.svg' };
   $('#vp-legend').hidden = !(state.view2d && PLANS[state.type]);
   $$('#vp-legend span').forEach((x) => (x.hidden = state.type !== 'presentoir-trous'));
   const planLink = $('#vp-legend a');
@@ -429,6 +429,7 @@ function setType(type) {
   // Dimensions par défaut du type.
   Object.entries(def.dims).forEach(([key, v]) => $$(`[data-dim="${key}"]`).forEach((el) => (el.value = v)));
   refresh({ type, ...def.dims, display: null });
+  if (def.finish && state.finish !== def.finish) $(`[data-finish="${def.finish}"]`)?.click(); // ex. kraft pour la boîte tube
   stage.setPreset(isFlatView() ? 'top' : 'home');
   const url = new URL(location.href);
   url.searchParams.set('type', type);
@@ -462,7 +463,7 @@ function animateFold(duration, fold, done) {
 
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
-  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
+  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // Hauteur approximative une fois monté, pour viser le centre de l'emballage.
   const mountedY = (SCENE_SIZE * state.height) / Math.max(state.width, state.depth, state.height) / 2;
   stage.flyTo(to2d ? 'top' : 'home', duration, to2d ? 0 : mountedY);

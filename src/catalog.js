@@ -19,6 +19,7 @@ export const CATEGORIES = [
     icon: ICONS.boite,
     variants: [
       { type: 'boite-pliante', title: 'Boîte à rabats', text: 'Boîte carton classique, rabats rentrants en haut et en bas.', icon: ICONS.boite },
+      { type: 'boite-tube', title: 'Boîte tube', text: 'Boîte tube kraft à couvercle avec languette, rabats latéraux et fond à dents (modèle 102010).', icon: ICONS.boite },
       { type: 'boite-couvercle', title: 'Boîte à couvercle arrondi', text: 'Couvercle arrondi avec encoche pour le pouce et fond à verrouillage automatique.', icon: ICONS.boite },
     ],
   },

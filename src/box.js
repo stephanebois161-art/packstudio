@@ -25,6 +25,12 @@ export const TYPES = {
     dims: { width: 120, depth: 80, height: 200 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-tube': {
+    label: 'Boîte tube',
+    dims: { width: 100, depth: 40, height: 140 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'boite-couvercle': {
     label: 'Boîte à couvercle',
     dims: { width: 70, depth: 33, height: 110 },
