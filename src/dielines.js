@@ -1141,7 +1141,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const body = (Math.PI / 2) * phase(t, 0.14, 0.4);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       h2h.rotation.x = Math.PI * phase(t, 0, 0.12); // la languette de suspension se plie en deux
-      tuckH.rotation.x = (Math.PI / 2) * phase(t, 0.08, 0.14);
+      tuckH.rotation.x = -(Math.PI / 2) * phase(t, 0.08, 0.14); // le bout rentre dans la boîte
       sL1.rotation.z = -body;
       pL3.rotation.z = -body;
       sL2.rotation.z = -body;
