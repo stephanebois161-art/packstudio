@@ -779,8 +779,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t0) {
       // Corps refermé, fond verrouillé (flancs, dos, face avant), toit incliné, puis ailette rabattue sur le pan arrière ;
       // la dernière partie de l'animation arrache la bande de déchirure.
-      const t = Math.min(1, t0 / 0.85);
-      const tear = phase(t0, 0.87, 1);
+      const t = Math.min(1, t0 / 0.63); // les 5,1 premières secondes (sur 8,1 s) plient la boîte, le reste soulève la bande tout doucement
+      const tear = phase(t0, 0.63, 1);
       const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       sR.rotation.z = body;
