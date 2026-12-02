@@ -1223,12 +1223,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Face 2 : rabat haut en deux parties (24 mm puis 84 mm à trou rond), le tout rentre dans la boîte.
     const lowSeg = path([[105.5, 108], [105.5, 84], [193.5, 84], [193.5, 108]]);
     const topP2 = hinge(p2, -B / 2, -H / 2, k);
-    topP2.add(panel(mapX(lowSeg, 149.5, qb), { part: 'dust', inset: 1, noContour: true }));
+    topP2.add(panel(mapX(lowSeg, 149.5, qb), { part: 'dust', inset: -1, noContour: true }));
     const hz = hinge(topP2, 0, zt(84), k);
     const upSeg = path([[105.5, 84], [105.5, 0], [178.5, 0], [[178.5, 3.978], [180.08, 7.794], [182.893, 10.607]], [[185.706, 13.42], [189.522, 15], [193.5, 15]], [193.5, 84]]);
     const zu = (y) => -(84 - y) * fz;
     const upPts = upSeg.map(([x, y]) => [-(x - 149.5) * qb, zu(y)]);
-    hz.add(panel(upPts, { part: 'dust', inset: 1, noContour: true, holes: [[0, -(84 - 42) * fz, 16.5 * qb]] }));
+    hz.add(panel(upPts, { part: 'dust', inset: -1, noContour: true, holes: [[0, -(84 - 42) * fz, 16.5 * qb]] }));
 
     // Face 4 : couvercle de 88 mm + languette arrondie d'insertion.
     const topP4 = hinge(p4, -B / 2, -H / 2, k);
@@ -1312,8 +1312,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       b4.rotation.x = -step(0.4, 0.52);
       topS1.rotation.x = step(0.54, 0.64);
       topS3.rotation.x = step(0.54, 0.64);
-      topP2.rotation.x = step(0.62, 0.72);
-      hz.rotation.x = step(0.72, 0.8);
+      topP2.rotation.x = Math.PI * phase(t, 0.62, 0.78); // le rabat se rabat à plat contre la paroi intérieure (le pli à 24 mm suit la paroi)
+      hz.rotation.x = 0;
       topP4.rotation.x = step(0.8, 0.9);
       lipHinge.rotation.x = step(0.9, 1);
     }
