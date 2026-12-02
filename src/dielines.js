@@ -437,7 +437,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
 
     // Corps (vu du côté imprimé, comme sur l'image) : [côté B][face A][côté B][dos A][patte de collage], face au centre.
-    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front' }));
+    // La patte de verrouillage est découpée dans la face avant (deux fentes de lt de profondeur) : encoche en haut.
+    const lw = A * 0.19;
+    const lt = 9.2 * (A / 70);
+    content.add(panel([[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' }));
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
     const sL = hinge(content, -A / 2, 0, k);
@@ -455,9 +458,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tw = A - 2;
     tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
     // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
-    const lw = A * 0.19;
-    const lockTab = hinge(content, 0, -H / 2, k);
-    lockTab.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.44 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
+    const lockTab = hinge(content, 0, -H / 2 + lt, k);
+    lockTab.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -(lt + B * 0.42) + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
 
     // Bas : dos à deux dents, face avant à biseaux.
     const backBot = hinge(bk, A / 2, H / 2, k);
@@ -491,7 +493,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [A / 2 + B, -H / 2], [A / 2 + B + A, -H / 2], k);
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
-    foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+    foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
     foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);

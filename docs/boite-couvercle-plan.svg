@@ -7,12 +7,13 @@
 <path d="M66 108L53 111.1L53 213.9L66 219.7Z" fill="#f1f1f1" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M66 108L136 108L136 219.7L66 219.7Z" fill="#eef2fc" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M136 108L168.8 108L168.8 219.7L136 219.7Z" fill="#e4e9f7" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M168.8 108L238.8 108L238.8 219.7L168.8 219.7Z" fill="#f4f6fd" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M168.8 108L197.1 108L197.1 117.2L210.5 117.2L210.5 108L238.8 108L238.8 219.7L168.8 219.7Z" fill="#f4f6fd" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M238.8 108L270.8 108L270.8 219.7L238.8 219.7Z" fill="#e4e9f7" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M66 108L66 65.9L66 65.9L66.1 64.4L66.6 63L67.3 61.7L68.2 60.6L69.3 59.7L70.6 59L72 58.5L73.4 58.4L126.3 58.4L127.8 58.5L129.2 59L130.5 59.7L131.6 60.6L132.5 61.7L133.2 63L133.6 64.4L133.8 65.9L133.8 71.5L134.5 72.7L135.3 108Z" fill="#eef2fc" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M136 108L139 103.7L140 82.4L161.8 82.4L166.5 102L168.8 103.7L168.8 108Z" fill="#e4e9f7" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M271.5 108L268.6 103.7L267.5 82.4L245.8 82.4L241 102L238.8 103.7L238.8 108Z" fill="#e4e9f7" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M197.1 108L197.1 100.9L197.1 100.9L197.4 98.8L198.3 96.9L199.8 95.4L201.7 94.5L203.8 94.1L205.8 94.5L207.7 95.4L209.2 96.9L210.1 98.8L210.5 100.9L210.5 108Z" fill="#f4f6fd" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M197.1 117.2L197.1 100.9L197.1 100.9L197.4 98.8L198.3 96.9L199.8 95.4L201.7 94.5L203.8 94.1L205.8 94.5L207.7 95.4L209.2 96.9L210.1 98.8L210.5 100.9L210.5 117.2Z" fill="#f4f6fd"/>
+<path d="M197.1 117.2L197.1 100.9L197.1 100.9L197.4 98.8L198.3 96.9L199.8 95.4L201.7 94.5L203.8 94.1L205.8 94.5L207.7 95.4L209.2 96.9L210.1 98.8L210.5 100.9L210.5 117.2" fill="none" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M70.5 219.7L70.5 242.8L72 244.3L84.6 244.3L86.1 242.8L86.1 236.5L120.4 236.5L120.4 242.8L121.9 244.3L134.5 244.3L136 242.8L136 219.7Z" fill="#f7f8fc" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M136 219.7L153.4 236.5L153.4 242.8L154.9 244.3L168 244.3L169.5 242.8L169.5 219.7Z" fill="#f7f8fc" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M168.8 219.7L187.4 236.5L187.4 242.8L188.9 244.3L218.7 244.3L220.1 242.8L220.1 236.5L238.8 219.7Z" fill="#f7f8fc" stroke="#d31f1f" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -27,7 +28,7 @@
 <path d="M107.7 72.7L134.5 72.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M136 108L168.8 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M238.8 108L270.8 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
-<path d="M197.1 108L210.5 108" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
+<path d="M197.1 117.2L210.5 117.2" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M70.5 219.7L136 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M136 219.7L169.5 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
 <path d="M168.8 219.7L238.8 219.7" stroke="#2b5cff" stroke-width="0.45" stroke-dasharray="3 1.8" fill="none"/>
@@ -79,6 +80,9 @@
 <g stroke="#555" stroke-width="0.25" fill="none"><path d="M213.5 94.1H217.5M213.5 108H217.5M215.5 94.1V108"/></g>
 <path d="M215.5 94.1l-0.8 2.2h1.6zM215.5 108l-0.8 -2.2h1.6z" fill="#555"/>
 <text x="218.1" y="102.2" font-size="3.2" text-anchor="start" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">13,9</text>
+<g stroke="#555" stroke-width="0.25" fill="none"><path d="M190.1 108H194.1M190.1 117.2H194.1M192.1 108V117.2"/></g>
+<path d="M192.1 108l-0.8 2.2h1.6zM192.1 117.2l-0.8 -2.2h1.6z" fill="#555"/>
+<text x="189.5" y="113.7" font-size="3.2" text-anchor="end" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Fentes 9,2</text>
 <g stroke="#555" stroke-width="0.25" fill="none"><path d="M88.8 72.7H92.8M88.8 80.1H92.8M90.8 72.7V80.1"/></g>
 <path d="M90.8 72.7l-0.8 2.2h1.6zM90.8 80.1l-0.8 -2.2h1.6z" fill="#555"/>
 <text x="88.2" y="77.5" font-size="3.2" text-anchor="end" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">R 7,4</text>
@@ -94,7 +98,7 @@
 <text x="20" y="283.3" font-size="3.4" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">NOTES</text>
 <text x="20" y="289.3" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Cotes relevées sur l'image de référence (1920 px), converties avec A = 70 mm ; les autres largeurs sont proportionnelles.</text>
 <text x="20" y="294.9" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Couvercle à angles arrondis (R 7,4), avec une encoche semi-circulaire pour le pouce sous le pli de la languette.</text>
-<text x="20" y="300.5" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Petite patte arrondie au sommet de la face avant ; rabats latéraux en trapèze, biseautés du côté de la face avant.</text>
+<text x="20" y="300.5" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et pliée vers l'intérieur ; rabats latéraux en trapèze.</text>
 <text x="20" y="306.1" font-size="3.3" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Fond à verrouillage : dos à deux dents, rabats latéraux biseautés à 45°, face avant à biseaux.</text>
 <text x="20" y="311.7" font-size="3.3" text-anchor="start" fill="#a01919" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">* La patte de collage est coupée par le bord de l'image : sa largeur (≈ 13 mm) est estimée.</text>
 <rect x="149" y="316" width="150" height="19" fill="#fff" stroke="#14213d" stroke-width="0.5"/>

@@ -59,7 +59,8 @@ const lid = [
 const notch = arc(252, crease, 50, 0, Math.PI, 14); // encoche semi-circulaire du pouce, sous le pli de la languette
 const dustL = [[495, 585], [515, 556], [522, 413], [668, 413], [700, 545], [715, 556], [715, 585]];
 const dustR = dustL.map(([x, y]) => [1900 - x, y]);
-const lock = [[905, 585], [905, 537], ...arc(950, 537, 45, Math.PI, 2 * Math.PI, 10), [995, 585]];
+const dpx = 9.2 / s; // la patte est détachée de la face avant par deux fentes de 9,2 mm ; son pli est au fond des fentes
+const lock = [[905, 585 + dpx], [905, 537], ...arc(950, 537, 45, Math.PI, 2 * Math.PI, 10), [995, 585 + dpx]];
 const botBack = [[55, 1335], [55, 1490], [65, 1500], [150, 1500], [160, 1490], [160, 1448], [390, 1448], [390, 1490], [400, 1500], [485, 1500], [495, 1490], [495, 1335]];
 const botSideL = [[495, 1335], [612, 1448], [612, 1490], [622, 1500], [710, 1500], [720, 1490], [720, 1335]];
 const botFront = [[715, 1335], [840, 1448], [840, 1490], [850, 1500], [1050, 1500], [1060, 1490], [1060, 1448], [1185, 1335]];
@@ -71,12 +72,13 @@ const poly = (pts, fill) => add(`<path d="M${pts.map(P).join('L')}Z" fill="${fil
 poly(glue, '#f1f1f1');
 poly([[25, 585], [495, 585], [495, 1335], [25, 1335]], '#eef2fc'); // face arrière (couvercle)
 poly([[495, 585], [715, 585], [715, 1335], [495, 1335]], '#e4e9f7'); // côté
-poly([[715, 585], [1185, 585], [1185, 1335], [715, 1335]], '#f4f6fd'); // face avant
+poly([[715, 585], [905, 585], [905, 585 + dpx], [995, 585 + dpx], [995, 585], [1185, 585], [1185, 1335], [715, 1335]], '#f4f6fd'); // face avant (encoche de la patte)
 poly([[1185, 585], [1400, 585], [1400, 1335], [1185, 1335]], '#e4e9f7'); // côté
 poly(lid, '#eef2fc');
 poly(dustL, '#e4e9f7');
 poly(dustR, '#e4e9f7');
-poly(lock, '#f4f6fd');
+add(`<path d="M${lock.map(P).join('L')}Z" fill="#f4f6fd"/>`);
+add(`<path d="M${lock.map(P).join('L')}" fill="none" ${CUT}/>`); // contour ouvert : les deux fentes et le tour arrondi
 [botBack, botSideL, botFront, botSideR].forEach((b) => poly(b, '#f7f8fc'));
 // Encoche du pouce (découpe)
 add(`<path d="M${notch.map(P).join('L')}Z" fill="#fff" ${CUT}/>`);
@@ -86,7 +88,7 @@ const fl = (a, b) => add(`<path d="M${P(a)}L${P(b)}" ${FOLD}/>`);
 [25, 495, 715, 1185].forEach((x) => fl([x, 585], [x, 1335])); // plis verticaux
 fl([25, 585], [490, 585]); // pli du couvercle
 fl([25, crease], [200, crease]); fl([305, crease], [485, crease]); // pli de la languette (interrompu par l'encoche)
-fl([495, 585], [715, 585]); fl([1185, 585], [1400, 585]); fl([905, 585], [995, 585]); // rabats latéraux et patte
+fl([495, 585], [715, 585]); fl([1185, 585], [1400, 585]); fl([905, 585 + dpx], [995, 585 + dpx]); // rabats latéraux et patte
 [[55, 495], [495, 720], [715, 1185], [1180, 1400]].forEach(([a, b]) => fl([a, 1335], [b, 1335])); // fond
 
 // ---- Libellés ----
@@ -122,6 +124,7 @@ dimV(lx, my(1335), my(1500), `Fond ${fr(165 * s)}`);
 dimV(px(mx(1405)) + 14, my(413), my(585), `Rabat ${fr(172 * s)}`, 1);
 dimH(mx(905), mx(995), py(my(413)) - 2, `${fr(90 * s)}`, 2.8);
 dimV(px(mx(995)) + 5, my(492), my(585), `${fr(93 * s)}`, 1);
+dimV(px(mx(905)) - 5, my(585), my(585 + dpx), `Fentes ${fr(9.2)}`, -1);
 dimV(px(mx(252)) - 9, my(crease), my(crease) + 50 * s, `R ${fr(50 * s)}`, -1);
 dimH(mx(160), mx(390), py(my(1520)), `Entre-dents ${fr(230 * s)} × ${fr(52 * s)}`);
 
@@ -138,7 +141,7 @@ text(20, ny, 'NOTES', { size: 3.4, anchor: 'start', weight: 700, fill: '#14213d'
 [
   `Cotes relevées sur l'image de référence (1920 px), converties avec A = ${A} mm ; les autres largeurs sont proportionnelles.`,
   'Couvercle à angles arrondis (R 7,4), avec une encoche semi-circulaire pour le pouce sous le pli de la languette.',
-  'Petite patte arrondie au sommet de la face avant ; rabats latéraux en trapèze, biseautés du côté de la face avant.',
+  'Petite patte arrondie sur la face avant : découpée par deux fentes (9,2) et pliée vers l\'intérieur ; rabats latéraux en trapèze.',
   'Fond à verrouillage : dos à deux dents, rabats latéraux biseautés à 45°, face avant à biseaux.',
   '* La patte de collage est coupée par le bord de l\'image : sa largeur (≈ 13 mm) est estimée.',
 ].forEach((t, i) => text(20, ny + 6 + i * 5.6, t, { size: 3.3, anchor: 'start', fill: i === 4 ? '#a01919' : '#222' }));
