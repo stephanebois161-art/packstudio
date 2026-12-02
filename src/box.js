@@ -25,6 +25,11 @@ export const TYPES = {
     dims: { width: 120, depth: 80, height: 200 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-cintree': {
+    label: 'Boîte cintrée',
+    dims: { width: 116, depth: 45, height: 81 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'boite-tube': {
     label: 'Boîte tube',
     dims: { width: 100, depth: 40, height: 140 },

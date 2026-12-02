@@ -418,17 +418,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // v = 'lid' : boîte à couvercle arrondi (vidéo « boîte noire ») ; v = 'tube' : boîte tube modèle 102010 (PDF source :
   // sans encoche ni patte de verrouillage, rabats latéraux et fond à dents relevés sur le plan).
   function buildLidBox(s, art, v = 'lid') {
-    const tube = v === 'tube';
+    const openBox = v === 'open';
+    const tube = v !== 'lid'; // formes relevées sur les PDF (fond à dents, pas de patte de verrouillage)
     const A = s.width;
     const B = s.depth;
     const H = s.height;
-    const k = SCENE_SIZE / Math.max(A, B, H);
+    const k = (openBox ? 0.7 : 1) * SCENE_SIZE / Math.max(A, B, H); // boîte large : réduite pour tenir dans la vue 3D
     const tongue = tube ? B * 0.37 : B * 0.45; // languette du couvercle
     const rr = Math.min(A * 0.1, tongue * 0.9); // rayon des angles arrondis
     const notchR = tube ? 0 : A * 0.107; // encoche pour le pouce (aucune sur la boîte tube)
     const dust = B * (tube ? 0.69 : 0.78); // hauteur des rabats latéraux du haut
     const lidL = B; // longueur du couvercle : à ras de la face avant, pour que la languette se cache derrière elle
-    const glue = Math.min(15, B * 0.4);
+    const glue = openBox ? 16 * (A / 117) : Math.min(15, B * 0.4);
+    const arcS = openBox ? Math.min(0.137 * A, 0.4 * H) : 0; // flèche de l'arc des faces avant et arrière
+    const topY = -H / 2 + arcS; // haut des côtés (plus bas que le sommet de l'arc)
+    const archR = openBox ? (A * A / 4 + arcS * arcS) / (2 * arcS) : 0;
+    const archPts = (dx = 0) => Array.from({ length: 25 }, (_, n) => { const x = -A / 2 + (A * n) / 24; return [x + dx, -H / 2 + (archR - Math.sqrt(archR * archR - x * x))]; });
     const botD = B * (tube ? 0.8 : 0.76); // profondeur des rabats du fond
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
@@ -443,7 +448,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // La patte de verrouillage est découpée dans la face avant (deux fentes de lt de profondeur) : encoche en haut.
     const lw = A * 0.19;
     const lt = 9.2 * (A / 70);
-    const frontG = panel(tube ? rect(-A / 2, -H / 2, A / 2, H / 2) : [[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' });
+    const frontG = panel(openBox ? [...archPts(), [A / 2, H / 2], [-A / 2, H / 2]] : tube ? rect(-A / 2, -H / 2, A / 2, H / 2) : [[-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2]], { art: has('front'), part: 'front' });
     content.add(frontG);
     // Contour ouvert : on ne trace pas le fond de l'encoche (c'est le pli de la patte), seulement les deux fentes.
     const frontLine = tube ? null : frontG.children.find((o) => o.isLine);
@@ -456,21 +461,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     frontG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat));
     }
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
+    sR.add(panel(rect(0, topY, B, H / 2), { art: has('sideR'), part: 'side' }));
     const sL = hinge(content, -A / 2, 0, k);
-    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side' }));
+    sL.add(panel(rect(-B, topY, 0, H / 2), { art: has('sideL'), part: 'side' }));
     const bk = hinge(sR, B, 0, k);
-    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back' }));
+    bk.add(panel(openBox ? [...archPts(A / 2), [A, H / 2], [0, H / 2]] : rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back' }));
     // Patte de collage : sur le bord extérieur du dos, collée à l'intérieur du côté gauche.
     const gl = hinge(bk, A, 0, k);
-    gl.add(panel([[0, -H / 2 + 3], [glue, -H / 2 + 3 + glue * 0.15], [glue, H / 2 - 3 - glue * 0.15], [0, H / 2 - 3]], { part: 'glue', inset: 1 }));
+    gl.add(panel([[0, topY + 3], [glue, topY + 3 + glue * 0.15], [glue, H / 2 - 3 - glue * 0.15], [0, H / 2 - 3]], { part: 'glue', inset: 1 }));
 
     // Haut : couvercle (sur le dos) avec encoche semi-circulaire au pli, puis languette arrondie.
     const lidTop = hinge(bk, A / 2, -H / 2, k);
-    lidTop.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, -lidL], ...(tube ? [] : arc(0, -lidL, notchR, 0, Math.PI)), [-A / 2, -lidL]], { art: has('lidTop'), up: '+z', part: 'lid' }));
+    if (!openBox) lidTop.add(panel([[-A / 2, 0], [A / 2, 0], [A / 2, -lidL], ...(tube ? [] : arc(0, -lidL, notchR, 0, Math.PI)), [-A / 2, -lidL]], { art: has('lidTop'), up: '+z', part: 'lid' }));
     const tuckTop = hinge(lidTop, 0, -lidL, k);
     const tw = A - 2;
-    tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
+    if (!openBox) tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
     // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
     const lockTab = hinge(content, 0, -H / 2 + lt, k);
     // Patte en deux plis (hors de la boîte : son contour reste visible en 3D) : tablette (jusqu'au bord haut), puis partie arrondie qui se redresse.
@@ -507,31 +512,33 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // sR : avant du côté vers -x (e = -1) ; sL : vers +x (e = +1). Haut : biseau vers l'avant ; bas : biseau côté dos / bord libre.
     for (const [parent, cx, e] of [[sR, B / 2, -1], [sL, -B / 2, 1]]) {
       const top = hinge(parent, cx, -H / 2, k);
-      top.add(panel(dustShape(e), { part: 'dust', inset: 1 }));
+      if (!openBox) top.add(panel(dustShape(e), { part: 'dust', inset: 1 }));
       const bot = hinge(parent, cx, H / 2, k);
       bot.add(panel(botShape(-e), { part: 'dust', inset: 3 }));
       dusts.push([top, bot]);
     }
 
     // Lignes de pliage (vue 2D).
-    [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
-    foldLine(content, [A / 2 + B, -H / 2], [A / 2 + B + A, -H / 2], k);
+    [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, topY], [x, H / 2], k));
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
-    if (!tube) {
-      foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
-      foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+    if (!openBox) {
+      foldLine(content, [A / 2 + B, -H / 2], [A / 2 + B + A, -H / 2], k);
+      if (!tube) {
+        foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
+        foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+      }
+      foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
     }
-    foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
-      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      if (!openBox) foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
       foldLine(content, [x0, H / 2], [x1, H / 2], k);
     });
 
     function fold(t, o) {
       // Ordre de la vidéo : le corps se referme, le fond se ferme (côtés, dos, face avant), puis le haut :
       // rabats latéraux et patte, couvercle rabattu, enfin la languette rentre dans la face avant.
-      const body = (Math.PI / 2) * phase(t, 0, 0.22);
+      const body = (Math.PI / 2) * phase(t, 0, openBox ? 0.35 : 0.22);
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
       const topFlaps = botStep(0.56, 0.68);
       const lidF = botStep(0.68, 0.82);
@@ -552,10 +559,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const insNow = ins * (1 - oTab);
       dusts.forEach(([top, bot]) => {
         top.rotation.x = topFlaps; // les rabats restent à plat, le couvercle se lève au-dessus
-        bot.rotation.x = -botStep(0.22, 0.38);
+        bot.rotation.x = -(openBox ? botStep(0.35, 0.6) : botStep(0.22, 0.38));
       });
-      backBot.rotation.x = -botStep(0.3, 0.46);
-      frontBot.rotation.x = -botStep(0.4, 0.56);
+      backBot.rotation.x = -(openBox ? botStep(0.5, 0.8) : botStep(0.3, 0.46));
+      frontBot.rotation.x = -(openBox ? botStep(0.7, 1) : botStep(0.4, 0.56));
       // Patte (vidéo) : pendant le pliage, tablette vers l'extérieur (pli 1) + partie arrondie redressée (pli 2),
       // elle passe dans l'encoche du couvercle. Insertion : la tablette se rabat dans le plan de la face avant
       // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
@@ -567,7 +574,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tuckTop.rotation.x = tuckF * (1 - oTongue); // la languette reste dans le plan du couvercle une fois dégagée
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + lidL + tongue + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, openBox ? -(H / 2 + 25) : -(H / 2 + lidL + tongue + 25)));
   }
 
   // ---------- Sac à soufflets ----------
@@ -880,12 +887,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
+  'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'boite-couvercle': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   sac: { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
