@@ -633,6 +633,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const b = perp(new THREE.Vector3(0, B / 2, rise));
       return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
     })();
+    const diagMat = cutMat.clone();
+    diagMat.userData.shared = false;
     const gables = [];
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
@@ -645,9 +647,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
       hr.userData.sign = 1;
-      // Les deux diagonales de chaque pignon restent tracées en 3D (arêtes entre le pignon et les petits plans inclinés).
+      // Les diagonales restent tracées pendant le pliage, puis s'effacent sur la boîte terminée.
       [[[0, 0], [B / 2, -roof]], [[B, 0], [B / 2, -roof]]].forEach(([p, q]) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), diagMat);
         l.userData.only3d = true;
         g.add(l);
       });
@@ -750,6 +752,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         g.rotation.x = phi * pg;
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * gusAngle * pg));
       });
+      diagMat.opacity = 0.4 * (1 - phase(t, 0.9, 1));
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
