@@ -603,12 +603,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Corps : [côté B][face A][côté B][dos A][patte de collage], face avant au centre ; pignons dans le plan des côtés.
     content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel([[0, H / 2], [B, H / 2], [B, -H / 2], [B / 2, -H / 2 - rise], [0, -H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
-    // À plat, la zone du toit des côtés est un rectangle (pignon au centre, deux petits triangles de pli sur les côtés).
-    sR.add(panel([[0, -H / 2], [B, -H / 2], [B / 2, -H / 2 - roof]], { part: 'soufflet', only2d: true, noContour: true }));
+    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
     const sL = hinge(content, -A / 2, 0, k);
-    sL.add(panel([[-B, H / 2], [0, H / 2], [0, -H / 2], [-B / 2, -H / 2 - rise], [-B, -H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
-    sL.add(panel([[-B, -H / 2], [0, -H / 2], [-B / 2, -H / 2 - roof]], { part: 'soufflet', only2d: true, noContour: true }));
+    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
     const bk = hinge(sR, B, 0, k);
     bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back', only3d: true }));
     const gl = hinge(bk, A, 0, k);
@@ -623,20 +620,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
-    // Soufflets : les petits triangles de pli restent attachés (plis, pas de coupe) et se rabattent à l'intérieur.
-    const gus = [];
-    const mkGus = (parent, x, sx) => {
-      const h = hinge(parent, x, 0, k);
-      h.add(panel([[0, 0], [0, -roof], [sx * B / 2, -roof]], { part: 'soufflet', inset: 1, noContour: true }));
-      gus.push([h, sx]);
+    // Pignons : triangle central relié au côté par le pli de base ; les deux triangles de pli (soufflets) lui sont
+    // reliés par les diagonales (plis, côté non imprimé) et se rabattent derrière lui. Bords verticaux et haut : coupes.
+    const gables = [];
+    const mkGable = (parent, x0) => {
+      const g = hinge(parent, x0, -H / 2, k);
+      g.add(panel([[0, 0], [B, 0], [B / 2, -roof]], { part: 'pignon', noContour: true }));
+      const hl = hinge(g, 0, 0, k);
+      hl.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
+      hl.userData.axis = new THREE.Vector3(B / 2, 0, -roof).normalize();
+      hl.userData.sign = -1;
+      const hr = hinge(g, B, 0, k);
+      hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
+      hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
+      hr.userData.sign = 1;
+      gables.push({ g, hs: [hl, hr] });
     };
-    mkGus(frontRoof, A / 2, 1);
-    mkGus(frontRoof, -A / 2, -1);
-    mkGus(backRoof, -A / 2, 1);
-    // Triangle du bord libre du côté gauche : pli le long de la diagonale du pignon.
-    const gusL = hinge(sL, -B, -H / 2, k);
-    gusL.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: 1, noContour: true }));
-    const gusAxis = new THREE.Vector3(B / 2, 0, -roof).normalize();
+    mkGable(sR, 0);
+    mkGable(sL, -B);
 
     // Fond à verrouillage : flancs en trapèze, dos et face avant à dents (relevé sur le plan, L = 120,6 mm).
     const qa = A / 120.6;
@@ -681,9 +682,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
       foldLine(content, [x0, -H / 2], [xm, -H / 2 - roof], k);
       foldLine(content, [x1, -H / 2], [xm, -H / 2 - roof], k);
-      foldLine(content, [x0, -H / 2], [x0, -H / 2 - roof], k);
-      foldLine(content, [x1, -H / 2], [x1, -H / 2 - roof], k);
-      const v = [new THREE.Vector3(x0 * k, -0.0015, (-H / 2 - roof) * k), new THREE.Vector3(x1 * k, -0.0015, (-H / 2 - roof) * k)];
+      const v = [[x0, -H / 2], [x0, -H / 2 - roof], [x1, -H / 2 - roof], [x1, -H / 2]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
       const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), cutMat);
       cl.userData.innerContour = true;
       content.add(cl);
@@ -729,8 +728,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sideBot.forEach((b) => (b.rotation.x = -step(0.3, 0.45)));
       backBot.rotation.x = -step(0.4, 0.58);
       frontBot.rotation.x = -step(0.52, 0.68);
-      gus.forEach(([h, sx]) => (h.rotation.z = -sx * Math.PI * phase(t, 0.3, 0.5)));
-      gusL.quaternion.setFromAxisAngle(gusAxis, -Math.PI * phase(t, 0.3, 0.5));
+      const pg = phase(t, 0.3, 0.5);
+      gables.forEach(({ g, hs }) => {
+        g.scale.z = 1 - (1 - rise / roof) * pg; // à plat le pignon va jusqu'au bout du pan, monté il s'arrête au faîte
+        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * Math.PI * pg));
+      });
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
