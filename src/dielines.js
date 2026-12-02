@@ -601,43 +601,59 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
 
     // Corps : [côté B][face A][côté B][dos A][patte de collage], face avant au centre ; pignons dans le plan des côtés.
-    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front' }));
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel([[0, H / 2], [B, H / 2], [B, -H / 2], [B / 2, -H / 2 - rise], [0, -H / 2]], { art: has('sideR'), part: 'side' }));
+    sR.add(panel([[0, H / 2], [B, H / 2], [B, -H / 2], [B / 2, -H / 2 - rise], [0, -H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
     // À plat, la zone du toit des côtés est un rectangle (pignon au centre, deux petits triangles de pli sur les côtés).
     sR.add(panel(rect(0, -H / 2 - roof, B, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
     const sL = hinge(content, -A / 2, 0, k);
-    sL.add(panel([[-B, H / 2], [0, H / 2], [0, -H / 2], [-B / 2, -H / 2 - rise], [-B, -H / 2]], { art: has('sideL'), part: 'side' }));
+    sL.add(panel([[-B, H / 2], [0, H / 2], [0, -H / 2], [-B / 2, -H / 2 - rise], [-B, -H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
     sL.add(panel(rect(-B, -H / 2 - roof, 0, -H / 2), { part: 'soufflet', only2d: true, noContour: true }));
     const bk = hinge(sR, B, 0, k);
-    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back' }));
+    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back', only3d: true }));
     const gl = hinge(bk, A, 0, k);
-    gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2]], { part: 'glue', inset: 1 }));
-    gl.add(panel([[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]], { part: 'glue', only2d: true }));
+    gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2]], { part: 'glue', inset: 1, noContour: true }));
+    gl.add(panel([[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]], { part: 'glue', only2d: true, noContour: true }));
 
     // Toit : pan avant + ailette, pan arrière.
     const frontRoof = hinge(content, 0, -H / 2, k);
-    frontRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit' }));
+    frontRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', only3d: true }));
     const finH = hinge(frontRoof, 0, -roof, k);
-    finH.add(panel(rect(-A / 2, -fin, A / 2, 0), { part: 'ailette' }));
+    finH.add(panel(rect(-A / 2, -fin, A / 2, 0), { part: 'ailette', only3d: true }));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
-    backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1 }));
+    backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
     // Fond à verrouillage : flancs en trapèze, dos et face avant à dents (relevé sur le plan, L = 120,6 mm).
     const qa = A / 120.6;
     const dy = botD / 48.3;
     const flap = [[0.4, 0], [4.6, 48.3], [46.4, 48.3], [59.1, 35.6], [60.3, 32.8], [60.3, 30.3], [90.25, 30.3], [108.25, 48.3], [114.6, 48.3], [118.6, 44.3], [118.6, 9.7], [114.5, 5.7], [120.2, 0]].map(([x, y]) => [A / 2 - x * qa, y * dy]);
     const backBot = hinge(bk, A / 2, H / 2, k);
-    backBot.add(panel(flap, { part: 'lid', inset: 1 }));
+    backBot.add(panel(flap, { part: 'lid', inset: 1, noContour: true }));
     const frontBot = hinge(content, 0, H / 2, k);
-    frontBot.add(panel(flap, { part: 'lid', inset: 0 }));
+    frontBot.add(panel(flap, { part: 'lid', inset: 0, only3d: true }));
     const qb = B / 60.6;
     const sideBot = [];
     const botR = hinge(sR, B / 2, H / 2, k);
-    botR.add(panel([[0, 0], [30.5, 30.3], [49.2, 30.3], [60.6, 0]].map(([x, y]) => [-B / 2 + x * qb, y * qb]), { part: 'dust', inset: 3 }));
+    botR.add(panel([[0, 0], [30.5, 30.3], [49.2, 30.3], [60.6, 0]].map(([x, y]) => [-B / 2 + x * qb, y * qb]), { part: 'dust', inset: 3, noContour: true }));
     const botL = hinge(sL, -B / 2, H / 2, k);
-    botL.add(panel([[0, 0], [11.4, 30.3], [30.3, 30.3], [60.1, 0]].map(([x, y]) => [B / 2 - x * qb, y * qb]), { part: 'dust', inset: 3 }));
+    botL.add(panel([[0, 0], [11.4, 30.3], [30.3, 30.3], [60.1, 0]].map(([x, y]) => [B / 2 - x * qb, y * qb]), { part: 'dust', inset: 3, noContour: true }));
     sideBot.push(botR, botL);
+
+    // Traits de coupe du patron à plat (vue 2D) : seulement le contour extérieur ; tous les bords internes sont des plis.
+    const cutOpen = (parent, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      parent.add(l);
+    };
+    cutOpen(finH, [[-A / 2, 0], [-A / 2, -fin], [A / 2, -fin], [A / 2, 0]]);
+    cutOpen(backRoof, [[-A / 2, -roof], [A / 2, -roof]]);
+    cutOpen(sL, [[-B, -H / 2 - roof], [-B, H / 2]]);
+    cutOpen(gl, [[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]]);
+    cutOpen(gl, [[0, -H / 2 + 0.5], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2 - 0.4]]);
+    [backBot, frontBot].forEach((b) => cutOpen(b, flap));
+    cutOpen(botR, [[0, 0], [30.5, 30.3], [49.2, 30.3], [60.6, 0]].map(([x, y]) => [-B / 2 + x * qb, y * qb]));
+    cutOpen(botL, [[0, 0], [11.4, 30.3], [30.3, 30.3], [60.1, 0]].map(([x, y]) => [B / 2 - x * qb, y * qb]));
+    foldLine(content, [A / 2 + B + A, -H / 2], [A / 2 + B + A, -H / 2 - roof], k);
 
     // Lignes de pliage (vue 2D).
     [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
