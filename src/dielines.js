@@ -511,7 +511,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
       const topFlaps = botStep(0.58, 0.72);
       const lidF = botStep(0.72, 0.9);
-      const tuckF = botStep(0.85, 1);
+      const tuckF = botStep(0.8, 0.92);
+      const ins = phase(t, 0.9, 1); // dernier geste : la petite patte est insérée dans la boîte
       sR.rotation.z = body;
       bk.rotation.z = body;
       gl.rotation.z = body;
@@ -525,8 +526,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       backBot.rotation.x = -botStep(0.3, 0.46);
       frontBot.rotation.x = -botStep(0.4, 0.56);
-      lockTab.rotation.x = -topFlaps; // 1er pli : vers l'exterieur (face imprimee)
-      lockTop.rotation.x = topFlaps; // 2e pli : vers la face non imprimee, la patte se redresse devant la face avant
+      // Pendant le pliage la patte reste dehors (tablette vers l'extérieur, partie arrondie redressée) ; à la fin elle rentre.
+      lockTab.rotation.x = -topFlaps * (1 - ins) + (Math.PI / 2) * ins;
+      lockTop.rotation.x = topFlaps * (1 - ins);
       lidTop.rotation.x = lidF - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
