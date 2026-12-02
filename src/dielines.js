@@ -444,9 +444,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.add(frontG);
     // Contour ouvert : on ne trace pas le fond de l'encoche (c'est le pli de la patte), seulement les deux fentes.
     const frontLine = frontG.children.find((o) => o.isLine);
-    frontLine.geometry.setFromPoints(
-      [[lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2], [-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))
-    );
+    frontG.remove(frontLine);
+    frontLine.geometry.dispose();
+    const fp = [[lw / 2, -H / 2 + lt], [lw / 2, -H / 2], [A / 2, -H / 2], [A / 2, H / 2], [-A / 2, H / 2], [-A / 2, -H / 2], [-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt]];
+    const segs = [];
+    for (let n = 0; n < fp.length - 1; n++) segs.push(fp[n], fp[n + 1]);
+    frontG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat));
     const sR = hinge(content, A / 2, 0, k);
     sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side' }));
     const sL = hinge(content, -A / 2, 0, k);
