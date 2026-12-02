@@ -731,7 +731,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const pg = phase(t, 0.68, 0.84); // en même temps que le toit se referme
       gables.forEach(({ g, hs }) => {
         g.scale.z = 1 - (1 - rise / roof) * pg; // à plat le pignon va jusqu'au bout du pan, monté il s'arrête au faîte
-        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * Math.PI * pg));
+        hs.forEach((h) => {
+          h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * Math.PI * pg);
+          h.scale.setScalar(1 - 0.25 * pg); // replié, le soufflet est un peu plus petit : il reste caché derrière le pignon
+        });
       });
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
