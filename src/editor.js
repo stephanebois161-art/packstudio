@@ -463,7 +463,7 @@ function animateFold(duration, fold, done) {
 
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
-  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 5000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
+  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 6000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // Hauteur approximative une fois monté, pour viser le centre de l'emballage.
   const mountedY = (SCENE_SIZE * state.height) / Math.max(state.width, state.depth, state.height) / 2;
   stage.flyTo(to2d ? 'top' : 'home', duration, to2d ? 0 : mountedY);

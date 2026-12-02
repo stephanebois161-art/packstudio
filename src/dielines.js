@@ -617,6 +617,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     frontRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', only3d: true }));
     const finH = hinge(frontRoof, 0, -roof, k);
     finH.add(panel(rect(-A / 2, -fin, A / 2, 0), { part: 'ailette', only3d: true }));
+    // Bande de déchirure (entre les deux rangées de coupes) : une fois l'ailette rabattue, on la tire par un bout et on l'arrache.
+    const tearZ0 = -fin + 28.5 * (fin / 67);
+    const tearZ1 = -fin + 38.5 * (fin / 67);
+    const tearG = hinge(finH, -A / 2, (tearZ0 + tearZ1) / 2, k);
+    tearG.add(panel(rect(0, -(tearZ1 - tearZ0) / 2, A, (tearZ1 - tearZ0) / 2), { part: 'ailette', inset: -1, noContour: true }));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
@@ -754,8 +759,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
     }
 
-    function fold(t) {
-      // Corps refermé, fond verrouillé (flancs, dos, face avant), toit incliné, puis ailette rabattue sur le pan arrière.
+    function fold(t0) {
+      // Corps refermé, fond verrouillé (flancs, dos, face avant), toit incliné, puis ailette rabattue sur le pan arrière ;
+      // la dernière partie de l'animation arrache la bande de déchirure.
+      const t = Math.min(1, t0 / 0.85);
+      const tear = phase(t0, 0.87, 1);
       const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       sR.rotation.z = body;
@@ -775,6 +783,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       backRoof.rotation.x = tilt;
       finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1);
       placeDiagonals(t);
+      tearG.position.x = (-A / 2 + tear * 1.3 * A) * k;
+      tearG.rotation.z = -0.9 * Math.sin(Math.min(1, tear * 1.4) * Math.PI / 2);
+      tearG.visible = tear < 1;
     }
 
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
