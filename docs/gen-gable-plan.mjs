@@ -44,7 +44,13 @@ add(`<rect x="${f(px(197.2))}" y="${f(py(68))}" width="${f(120.6)}" height="66" 
 add(`<rect x="${f(px(197.2))}" y="${f(py(0))}" width="${f(120.6)}" height="68" fill="#fff2e0"/>`);
 const tr = `translate(${f(X0)} ${f(Y0)})`;
 src.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
-src.fold.forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
+src.fold.forEach((d) => {
+  // Les segments de longueur nulle du PDF sont les points de perforation : on les dessine en petits cercles.
+  const dots = [...d.matchAll(/M([\d.]+) ([\d.]+)L\1 \2(?=M|$)/g)];
+  const lines = d.replace(/M([\d.]+) ([\d.]+)L\1 \2(?=M|$)/g, '');
+  if (lines) add(`<path d="${lines}" transform="${tr}" ${FOLD}/>`);
+  dots.forEach((m) => add(`<circle cx="${f(+m[1] + X0)}" cy="${f(+m[2] + Y0)}" r="0.55" fill="none" stroke="#d31f1f" stroke-width="0.3"/>`));
+});
 
 // Libellés des zones
 text(px(76.3), py(234), 'FACE ARRIÈRE', { size: 4.6, weight: 700, fill: '#2b3a7a' });

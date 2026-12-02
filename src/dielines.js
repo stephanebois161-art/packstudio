@@ -657,8 +657,32 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       cl.userData.innerContour = true;
       content.add(cl);
     });
-    // Bande de déchirure (perforée) sur l'ailette.
-    [28.5, 38.5].forEach((yy) => foldLine(content, [-A / 2, -H / 2 - roof - fin + (yy / 67) * fin], [A / 2, -H / 2 - roof - fin + (yy / 67) * fin], k));
+    // Bande de déchirure de l'ailette, comme sur le plan : deux rangées de coupes à bout biseauté (pas de 6 mm),
+    // des points de perforation entre elles et un bout arrondi à droite.
+    {
+      const sx = A / 120.6;
+      const sy = fin / 67;
+      const y0 = -H / 2 - roof - fin;
+      const X = (x) => -A / 2 + x * sx; // x relevé sur le plan, 0 = bord gauche de l'ailette
+      const Y = (y) => y0 + y * sy;
+      const add3 = (pts) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        l.userData.innerContour = true;
+        content.add(l);
+      };
+      for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
+        add3([[X(0), Y(yy)], [X(3.6), Y(yy)], [X(6.2), Y(yy)], [X(8.6), Y(yy + dir * 2)]]);
+        for (let n = 0; n < 19; n++) {
+          const x0 = 9.6 + 6 * n;
+          add3([[X(x0), Y(yy)], [X(x0 + 2.586), Y(yy)], [X(x0 + 5), Y(yy + dir * 2)]]);
+        }
+        add3([[X(120.6), Y(yy)], [X(117.6), Y(yy)]]);
+      }
+      for (let n = 0; n < 20; n++) {
+        const c = [X(5.6 + 6 * n), Y(30.5)];
+        add3(Array.from({ length: 13 }, (_, q) => [c[0] + 0.5 * sx * Math.cos((q / 12) * Math.PI * 2), c[1] + 0.5 * sy * Math.sin((q / 12) * Math.PI * 2)]));
+      }
+    }
     foldLine(content, [A / 2 + B, H / 2], [A / 2 + B + A, H / 2], k);
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => foldLine(content, [x0, H / 2], [x1, H / 2], k));
