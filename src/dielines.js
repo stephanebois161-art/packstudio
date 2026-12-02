@@ -424,7 +424,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const rr = Math.min(A * 0.1, tongue * 0.9); // rayon des angles arrondis
     const notchR = A * 0.107; // encoche pour le pouce
     const dust = B * 0.78; // hauteur des rabats latéraux du haut
-    const lidL = B * 1.075; // longueur du couvercle (un peu plus que le côté)
+    const lidL = B; // longueur du couvercle : à ras de la face avant, pour que la languette se cache derrière elle
     const glue = Math.min(15, B * 0.4);
     const botD = B * 0.76; // profondeur des rabats du fond
     const panel = makePanelFactory(s, k);
