@@ -459,10 +459,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     tuckTop.add(panel([[-tw / 2, 0], [tw / 2, 0], ...arc(tw / 2 - rr, -tongue + rr, rr, 0, -Math.PI / 2, 5), ...arc(-tw / 2 + rr, -tongue + rr, rr, -Math.PI / 2, -Math.PI, 5)], { part: 'tuck', inset: 1 }));
     // Patte de verrouillage arrondie en haut de la face avant, repliée vers l'intérieur.
     const lockTab = hinge(content, 0, -H / 2 + lt, k);
-    // Patte en deux plis : tablette (jusqu'au bord haut), puis partie arrondie qui se redresse.
-    lockTab.add(panel(rect(-lw / 2, -lt, lw / 2, 0), { part: 'tuck', inset: 2 }));
+    // Patte en deux plis (hors de la boîte : son contour reste visible en 3D) : tablette (jusqu'au bord haut), puis partie arrondie qui se redresse.
+    lockTab.add(panel(rect(-lw / 2, -lt, lw / 2, 0), { part: 'tuck' }));
     const lockTop = hinge(lockTab, 0, -lt, k);
-    lockTop.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.42 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck', inset: 2 }));
+    lockTop.add(panel([[-lw / 2, 0], [lw / 2, 0], ...arc(0, -B * 0.42 + lw / 2, lw / 2, 0, -Math.PI, 10)], { part: 'tuck' }));
 
     // Bas : dos à deux dents, face avant à biseaux.
     const backBot = hinge(bk, A / 2, H / 2, k);
