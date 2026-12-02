@@ -629,11 +629,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const hl = hinge(g, 0, 0, k);
       hl.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hl.userData.axis = new THREE.Vector3(B / 2, 0, -roof).normalize();
-      hl.userData.sign = -1;
+      hl.userData.sign = 1;
       const hr = hinge(g, B, 0, k);
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
-      hr.userData.sign = 1;
+      hr.userData.sign = -1;
       gables.push({ g, hs: [hl, hr] });
     };
     mkGable(sR, 0);
