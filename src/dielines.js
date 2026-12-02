@@ -800,7 +800,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       backRoof.rotation.x = tilt;
       finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1);
       placeDiagonals(t);
-      // tear : 0 → 0,75 on arrache la bande de la droite vers la gauche ; ensuite elle est retirée.
+      // tear : 0 → 0,75 on arrache la bande ; ensuite elle se détache et s'éloigne.
       const peel = Math.min(1, tear / 0.75);
       const exit = Math.max(0, (tear - 0.75) / 0.25);
       const front = tearN * (1 - peel);
@@ -808,7 +808,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const d = i - front; // rang du tronçon depuis le front d arrachage : les premiers se courbent, la suite se redresse presque droite
         sg.rotation.z = d < 0 ? 0 : d < 8 ? 0.16 * Math.min(1, d + 1) : 0.02;
       });
-      tearG.scale.setScalar(Math.max(0.0001, 1 - exit));
+      // Une fois arrachée, la bande se détache de l'ailette et s'éloigne (elle ne rentre pas dans la fente).
+      tearG.position.set((A / 2 - exit * A * 0.9) * k, -exit * A * 0.6 * k, (tearZ0 + tearZ1) / 2 * k);
       tearG.visible = tear < 1;
     }
 
