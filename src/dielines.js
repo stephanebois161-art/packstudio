@@ -621,8 +621,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Bande de déchirure (entre les deux rangées de coupes) : une fois l'ailette rabattue, on la tire par un bout et on l'arrache.
     const tearZ0 = -fin + 28.5 * (fin / 67);
     const tearZ1 = -fin + 38.5 * (fin / 67);
-    const tearG = hinge(finH, -A / 2, (tearZ0 + tearZ1) / 2, k);
-    tearG.add(panel(rect(0, -(tearZ1 - tearZ0) / 2, A, (tearZ1 - tearZ0) / 2), { part: 'ailette', inset: -1, noContour: true }));
+    const tearG = hinge(finH, A / 2, (tearZ0 + tearZ1) / 2, k); // ancré à l'extrémité x = A/2, la bande s'arrache par l'autre bout
+    // La bande est découpée en tronçons articulés : on l'arrache de la droite vers la gauche, la partie arrachée se
+    // redresse en se courbant, la partie pas encore arrachée reste dans l'ailette.
+    const tearN = 24;
+    const tearW = A / tearN;
+    const tearHalf = (tearZ1 - tearZ0) / 2;
+    const tearSegs = [];
+    for (let i = 0; i < tearN; i++) {
+      const sg = hinge(i === 0 ? tearG : tearSegs[i - 1], i === 0 ? 0 : -tearW, 0, k);
+      sg.add(panel(rect(-tearW, -tearHalf, 0, tearHalf), { part: 'ailette', inset: -1, noContour: true }));
+      tearSegs.push(sg);
+    }
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
@@ -725,9 +735,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         l.userData.innerContour = true;
         content.add(l);
         // Même dessin sur la bande, côté extérieur : visible en 3D seulement (le patron 2D garde son tracé).
-        const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3((x + A / 2) * k, -0.0075, (z + H / 2 + roof - (tearZ0 + tearZ1) / 2) * k))), cutMat);
+        const xs = pts.map(([x]) => x + A / 2);
+        const si = Math.max(0, Math.min(tearN - 1, Math.floor((A - xs.reduce((u, v) => u + v, 0) / xs.length) / tearW)));
+        const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3((x - A / 2 + si * tearW) * k, -0.0075, (z + H / 2 + roof - (tearZ0 + tearZ1) / 2) * k))), cutMat);
         l3.userData.only3d = true;
-        tearG.add(l3);
+        tearSegs[si].add(l3);
       };
       for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
         add3([[X(0), Y(yy)], [X(3.6), Y(yy)], [X(6.2), Y(yy)], [X(8.6), Y(yy + dir * 2)]]);
@@ -788,8 +800,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       backRoof.rotation.x = tilt;
       finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1);
       placeDiagonals(t);
-      tearG.position.x = (-A / 2 + tear * 1.3 * A) * k;
-      tearG.rotation.z = -0.9 * Math.sin(Math.min(1, tear * 1.4) * Math.PI / 2);
+      // tear : 0 → 0,75 on arrache la bande de la droite vers la gauche ; ensuite elle est retirée.
+      const peel = Math.min(1, tear / 0.75);
+      const exit = Math.max(0, (tear - 0.75) / 0.25);
+      const front = tearN * (1 - peel);
+      tearSegs.forEach((sg, i) => {
+        const d = i - front; // rang du tronçon depuis le front d arrachage : les premiers se courbent, la suite se redresse presque droite
+        sg.rotation.z = d < 0 ? 0 : d < 8 ? 0.16 * Math.min(1, d + 1) : 0.02;
+      });
+      tearG.scale.setScalar(Math.max(0.0001, 1 - exit));
       tearG.visible = tear < 1;
     }
 
