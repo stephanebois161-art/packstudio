@@ -103,7 +103,7 @@ function refresh(patch) {
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
-  ui.open.hidden = display || state.view2d || state.type === 'sac' || state.type === 'presentoir-trous' || state.type === 'boite-cintree';
+  ui.open.hidden = display || state.view2d || state.type === 'sac' || state.type === 'presentoir-trous' || state.type === 'boite-cintree' || state.type === 'boite-pignon';
   const flat = box.flatSize();
   let dims = `A ${state.width} × B ${state.depth} × H ${state.height} mm`;
   if (display && state.flat) {
@@ -113,7 +113,7 @@ function refresh(patch) {
   else if (state.view2d && flat) dims = `Format à plat : ${flat.w} × ${flat.l} mm`;
   ui.dims.textContent = dims;
   // Plan technique téléchargeable : présentoir 12 trous (avec légende des traits) et boîte à couvercle.
-  const PLANS = { 'presentoir-trous': 'plans/presentoir-12-trous-plan.svg', 'boite-couvercle': 'plans/boite-couvercle-plan.svg', 'boite-tube': 'plans/boite-tube-plan.svg', 'boite-cintree': 'plans/boite-cintree-plan.svg' };
+  const PLANS = { 'presentoir-trous': 'plans/presentoir-12-trous-plan.svg', 'boite-couvercle': 'plans/boite-couvercle-plan.svg', 'boite-tube': 'plans/boite-tube-plan.svg', 'boite-cintree': 'plans/boite-cintree-plan.svg', 'boite-pignon': 'plans/boite-pignon-plan.svg' };
   $('#vp-legend').hidden = !(state.view2d && PLANS[state.type]);
   $$('#vp-legend span').forEach((x) => (x.hidden = state.type !== 'presentoir-trous'));
   const planLink = $('#vp-legend a');
@@ -463,7 +463,7 @@ function animateFold(duration, fold, done) {
 
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
-  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
+  const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 5000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // Hauteur approximative une fois monté, pour viser le centre de l'emballage.
   const mountedY = (SCENE_SIZE * state.height) / Math.max(state.width, state.depth, state.height) / 2;
   stage.flyTo(to2d ? 'top' : 'home', duration, to2d ? 0 : mountedY);
