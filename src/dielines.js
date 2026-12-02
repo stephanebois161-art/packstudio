@@ -1112,15 +1112,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     cutOpen(lid, [[60.3 * qa, lipLine], [60.3 * qa, 0]]);
     cutOpen(lip, lipPts);
     foldLine(lid, [-52 * qa, lipLine], [52 * qa, lipLine], k);
-    cutOpen(hang, h1.slice(1));
+    cutOpen(hang, h1);
     cutOpen(h2h, h2);
     cutOpen(tuckH, [[199.7, 10], [201.46, 0], [313.54, 0], [315.3, 10]].map(([x, y]) => [HX(x), HZ(y, 10)]));
     foldLine(hang, [HX(197.7), 0], [HX(317.3), 0], k);
     foldLine(h2h, [HX(199.7), HZ(10, 50)], [HX(315.3), HZ(10, 50)], k);
-    cutOpen(dTop1, dust1.map(([x, y]) => [-(x - 166.9) * qb, lidY(y)]).slice(1, -1));
-    cutOpen(dTop2, dust2.map(([x, y]) => [-(x - 347.85) * qb, lidY(y)]).slice(1, -1));
-    cutOpen(botS1, bs1.map(([x, y]) => [-(x - 166.9) * qb, botY(y)]).slice(1, -1));
-    cutOpen(botS2, bs2.map(([x, y]) => [-(x - 347.85) * qb, botY(y)]).slice(1, -1));
+    cutOpen(dTop1, dust1.map(([x, y]) => [-(x - 166.9) * qb, lidY(y)]));
+    cutOpen(dTop2, dust2.map(([x, y]) => [-(x - 347.85) * qb, lidY(y)]));
+    cutOpen(botS1, bs1.map(([x, y]) => [-(x - 166.9) * qb, botY(y)]));
+    cutOpen(botS2, bs2.map(([x, y]) => [-(x - 347.85) * qb, botY(y)]));
+    // Petites fentes aux extrémités du pli de la languette d'insertion, et pont entre le rabat anti-poussière et la languette de suspension (PDF).
+    cutOpen(lid, [[16.5, 29.9], [23.5, 29.9], [24, 30.4], [24, 31.15]].map(([x, y]) => [-(x - 76.3) * qa, lidY(y)]));
+    cutOpen(lid, [[136.1, 29.9], [129.1, 29.9], [128.6, 30.4], [128.6, 31.15]].map(([x, y]) => [-(x - 76.3) * qa, lidY(y)]));
+    cutOpen(sL1, [[196.2, 90], [197.7, 90]].map(([x, y]) => [-B / 2 - (x - 166.9) * qb, lidY(y) - H / 2]));
     cutOpen(botBig, [[-60.3 * qa, 0], [-60.3 * qa, botY(310.45)]]);
     cutOpen(botBig, [[60.3 * qa, botY(310.45)], [60.3 * qa, 0]]);
     cutOpen(botLip, bBig.filter(([, y]) => y >= 310.45 - 1e-6).map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]));
