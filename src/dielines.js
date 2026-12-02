@@ -527,8 +527,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       gl.rotation.z = body;
       sL.rotation.z = -body;
       const lidMax = Math.PI / 2 + (t === 1 ? 0.45 : 0);
-      const theta = o * lidMax;
+      // Ouverture (curseur Fermé → Ouvert), dans l'ordre : 1) la petite patte ressort, 2) la languette du couvercle
+      // se dégage de la face avant, 3) le couvercle se lève en dernier.
+      const oTab = phase(o, 0, 0.3);
+      const oTongue = phase(o, 0.3, 0.55);
+      const oLid = phase(o, 0.55, 1);
+      const theta = oLid * lidMax;
       const scale = lidF / (Math.PI / 2);
+      const insNow = ins * (1 - oTab);
       dusts.forEach(([top, bot]) => {
         top.rotation.x = topFlaps; // les rabats restent à plat, le couvercle se lève au-dessus
         bot.rotation.x = -botStep(0.22, 0.38);
@@ -538,14 +544,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // Patte (vidéo) : pendant le pliage, tablette vers l'extérieur (pli 1) + partie arrondie redressée (pli 2),
       // elle passe dans l'encoche du couvercle. Insertion : la tablette se rabat dans le plan de la face avant
       // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
-      lockTab.rotation.x = -topFlaps * (1 - ins);
+      lockTab.rotation.x = -topFlaps * (1 - insNow);
       lockTop.rotation.x = topFlaps;
       // Une fois insérée, la patte est cachée : plus de contour (il ferait un cadre sur la face avant).
-      lockTab.traverse((o) => { if (o.isLine) o.visible = ins < 0.001; });
+      lockTab.traverse((o) => { if (o.isLine) o.visible = insNow < 0.001; });
       lidTop.rotation.x = lidF - theta * scale;
-      const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
-      const tuckOpen = clamp01((theta - thetaClear) / 0.7);
-      tuckTop.rotation.x = (tuckF + theta * scale) * (1 - tuckOpen);
+      tuckTop.rotation.x = tuckF * (1 - oTongue); // la languette reste dans le plan du couvercle une fois dégagée
     }
 
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + lidL + tongue + 25)));
