@@ -979,7 +979,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       frontF.rotation.x = phi * pg;
       backF.rotation.x = phi * pg;
-      tabH.rotation.x = -Math.PI * phase(t, 0.84, 1);
+      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
