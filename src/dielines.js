@@ -633,9 +633,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const b = perp(new THREE.Vector3(0, B / 2, rise));
       return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
     })();
-    const diagMat = cutMat.clone();
-    diagMat.userData.shared = false;
+    const diagFade = 1;
     const gables = [];
+    const cornerW = (gb, x) => gb.g.localToWorld(new THREE.Vector3(x * k, 0, 0));
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
       g.add(panel([[0, 0], [B, 0], [B / 2, -roof]], { part: 'pignon', noContour: true }));
@@ -647,10 +647,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
       hr.userData.sign = 1;
-      // Les diagonales restent tracées pendant le pliage, puis s'effacent sur la boîte terminée.
-      [[[0, 0], [B / 2, -roof]], [[B, 0], [B / 2, -roof]]].forEach(([p, q]) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), diagMat);
+      // Les diagonales restent tracées pendant le pliage, puis s'effacent sur la boîte terminée. Elles sont dans le plan du
+      // toit : on ne les montre que vues du côté (pignon visible, pan de toit non visible), jamais à travers la face avant ou arrière.
+      [[[0, 0], [B, 0]], [[B, 0], [0, 0]]].forEach(([p, o]) => {
+        const mat = cutMat.clone();
+        mat.userData.shared = false;
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[p[0], 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), mat);
         l.userData.only3d = true;
+        l.onBeforeRender = (renderer, scene, camera) => {
+          const P0 = g.localToWorld(new THREE.Vector3(p[0] * k, 0, 0));
+          const P1 = g.localToWorld(new THREE.Vector3(o[0] * k, 0, 0));
+          const apex = g.localToWorld(new THREE.Vector3((B / 2) * k, 0, -roof * k));
+          const C = new THREE.Vector3();
+          gables.forEach((gb) => C.add(cornerW(gb, 0)).add(cornerW(gb, B)));
+          C.divideScalar(Math.max(1, gables.length * 2));
+          const out = (n) => (n.dot(P0.clone().sub(C)) > 0 ? n : n.negate());
+          const nG = out(P1.clone().sub(P0).cross(apex.clone().sub(P0)));
+          const xhat = gables.length > 1 ? cornerW(gables[1], 0).sub(cornerW(gables[0], 0)).normalize() : new THREE.Vector3(1, 0, 0);
+          const nP = out(xhat.clone().cross(apex.clone().sub(P0)));
+          const cam = camera.getWorldPosition(new THREE.Vector3()).sub(P0);
+          mat.opacity = nG.dot(cam) > 0 && nP.dot(cam) <= 0 ? 0.4 * diagFade : 0;
+        };
         g.add(l);
       });
       gables.push({ g, hs: [hl, hr] });
@@ -752,7 +769,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         g.rotation.x = phi * pg;
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * gusAngle * pg));
       });
-      diagMat.opacity = 0.4 * (1 - phase(t, 0.9, 1));
       const tilt = phi * phase(t, 0.68, 0.84);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
