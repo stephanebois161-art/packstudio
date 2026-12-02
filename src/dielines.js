@@ -633,9 +633,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const b = perp(new THREE.Vector3(0, B / 2, rise));
       return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
     })();
-    const diagFade = 1;
     const gables = [];
-    const cornerW = (gb, x) => gb.g.localToWorld(new THREE.Vector3(x * k, 0, 0));
+    const diagLines = []; // les quatre diagonales : toujours tracées, du patron à plat à la boîte montée
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
       g.add(panel([[0, 0], [B, 0], [B / 2, -roof]], { part: 'pignon', noContour: true }));
@@ -647,28 +646,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
       hr.userData.sign = 1;
-      // Les diagonales restent tracées pendant le pliage, puis s'effacent sur la boîte terminée. Elles sont dans le plan du
-      // toit : on ne les montre que vues du côté (pignon visible, pan de toit non visible), jamais à travers la face avant ou arrière.
-      [[[0, 0], [B, 0]], [[B, 0], [0, 0]]].forEach(([p, o]) => {
-        const mat = cutMat.clone();
-        mat.userData.shared = false;
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[p[0], 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), mat);
-        l.userData.only3d = true;
-        l.onBeforeRender = (renderer, scene, camera) => {
-          const P0 = g.localToWorld(new THREE.Vector3(p[0] * k, 0, 0));
-          const P1 = g.localToWorld(new THREE.Vector3(o[0] * k, 0, 0));
-          const apex = g.localToWorld(new THREE.Vector3((B / 2) * k, 0, -roof * k));
-          const C = new THREE.Vector3();
-          gables.forEach((gb) => C.add(cornerW(gb, 0)).add(cornerW(gb, B)));
-          C.divideScalar(Math.max(1, gables.length * 2));
-          const out = (n) => (n.dot(P0.clone().sub(C)) > 0 ? n : n.negate());
-          const nG = out(P1.clone().sub(P0).cross(apex.clone().sub(P0)));
-          const xhat = gables.length > 1 ? cornerW(gables[1], 0).sub(cornerW(gables[0], 0)).normalize() : new THREE.Vector3(1, 0, 0);
-          const nP = out(xhat.clone().cross(apex.clone().sub(P0)));
-          const cam = camera.getWorldPosition(new THREE.Vector3()).sub(P0);
-          mat.opacity = nG.dot(cam) > 0 && nP.dot(cam) <= 0 ? 0.4 * diagFade : 0;
-        };
+      // Les quatre diagonales : un simple trait noir sur le pli, du patron à plat à la boîte montée.
+      [0, B].forEach((px) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        l.userData.corner = px;
         g.add(l);
+        diagLines.push({ l, g });
       });
       gables.push({ g, hs: [hl, hr] });
     };
@@ -753,6 +736,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [-A / 2, H / 2], [A / 2, H / 2], k);
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => foldLine(content, [x0, H / 2], [x1, H / 2], k));
 
+    // Les diagonales sont dans le plan du toit : monté, on les décale très légèrement vers l'extérieur du pignon et vers
+    // l'intérieur du pan de toit, pour qu'elles se voient de côté sans transparaître à travers la face avant ou arrière.
+    // Le décalage est une pure fonction de l'état de pliage (aucun test de caméra) : pas de scintillement.
+    const qg = new THREE.Quaternion();
+    const nOf = (obj, v) => v.applyQuaternion(obj.getWorldQuaternion(qg));
+    function placeDiagonals(t) {
+      content.updateMatrixWorld(true);
+      diagLines.forEach(({ l, g }) => {
+        if (t === 0) return l.position.set(0, 0, 0);
+        const p = g.localToWorld(new THREE.Vector3(l.userData.corner * k, 0, 0));
+        const pan = frontRoof.getWorldPosition(new THREE.Vector3()).distanceTo(p) < backRoof.getWorldPosition(new THREE.Vector3()).distanceTo(p) ? frontRoof : backRoof;
+        const nG = nOf(g, new THREE.Vector3(0, -1, 0));
+        const nP = nOf(pan, new THREE.Vector3(0, -1, 0));
+        const v = nG.sub(nP).normalize().multiplyScalar(0.012);
+        l.position.copy(v.applyQuaternion(g.getWorldQuaternion(qg).invert()));
+      });
+    }
+
     function fold(t) {
       // Corps refermé, fond verrouillé (flancs, dos, face avant), toit incliné, puis ailette rabattue sur le pan arrière.
       const body = (Math.PI / 2) * phase(t, 0, 0.3);
@@ -773,6 +774,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
       finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1);
+      placeDiagonals(t);
     }
 
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
