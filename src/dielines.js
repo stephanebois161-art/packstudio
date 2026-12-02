@@ -301,6 +301,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   const Q_STANDING = new THREE.Quaternion()
     .setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
     .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+  const Q_GABLE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2); // comme Q_STANDING, tourné d un demi-tour : la face avec l ailette et la bande de déchirure est la face avant
   const Q_FLAT = new THREE.Quaternion();
 
   // Cotes A, B (au-dessus du patron, à la hauteur yDim) et H (à droite de la patte de collage).
@@ -601,13 +602,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
 
     // Corps : [côté B][face A][côté B][dos A][patte de collage], face avant au centre ; pignons dans le plan des côtés.
-    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('back'), part: 'back', only3d: true }));
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
+    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
     const sL = hinge(content, -A / 2, 0, k);
-    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
+    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
     const bk = hinge(sR, B, 0, k);
-    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('front'), part: 'front', only3d: true }));
     const gl = hinge(bk, A, 0, k);
     gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2]], { part: 'glue', inset: 1, noContour: true }));
     gl.add(panel([[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]], { part: 'glue', only2d: true, noContour: true }));
@@ -723,6 +724,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
         l.userData.innerContour = true;
         content.add(l);
+        // Même dessin sur la bande, côté extérieur : visible en 3D seulement (le patron 2D garde son tracé).
+        const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3((x + A / 2) * k, -0.0075, (z + H / 2 + roof - (tearZ0 + tearZ1) / 2) * k))), cutMat);
+        l3.userData.only3d = true;
+        tearG.add(l3);
       };
       for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
         add3([[X(0), Y(yy)], [X(3.6), Y(yy)], [X(6.2), Y(yy)], [X(8.6), Y(yy + dir * 2)]]);
@@ -788,7 +793,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tearG.visible = tear < 1;
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
   }
 
   // ---------- Sac à soufflets ----------
