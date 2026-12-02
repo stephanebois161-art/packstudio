@@ -1310,11 +1310,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       b3.rotation.x = -step(0.3, 0.4);
       b2.rotation.x = -step(0.4, 0.52);
       b4.rotation.x = -step(0.4, 0.52);
-      topS1.rotation.x = step(0.54, 0.64);
-      topS3.rotation.x = step(0.54, 0.64);
-      topP2.rotation.x = Math.PI * phase(t, 0.6, 0.72); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
-      topP2.position.y = 0.012 * phase(t, 0.6, 0.72); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
-      hz.rotation.x = -(Math.PI / 2) * phase(t, 0.72, 0.8); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
+      topS1.rotation.x = step(0.72, 0.8);
+      topS3.rotation.x = step(0.72, 0.8);
+      topP2.rotation.x = Math.PI * phase(t, 0.52, 0.64); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
+      topP2.position.y = 0.012 * phase(t, 0.52, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
+      hz.rotation.x = -(Math.PI / 2) * phase(t, 0.64, 0.72); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
       topP4.rotation.x = step(0.84, 0.92);
       lipHinge.rotation.x = step(0.92, 1);
     }
