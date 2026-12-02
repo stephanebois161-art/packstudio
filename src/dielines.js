@@ -518,7 +518,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       backBot.rotation.x = -botStep(0.55, 0.8);
       frontBot.rotation.x = -botStep(0.7, 1);
-      lockTab.rotation.x = Math.max(0, flaps - 0.04);
+      lockTab.rotation.x = -flaps; // la patte se replie vers l'exterieur et reste hors de la boite
       lidTop.rotation.x = flaps - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
