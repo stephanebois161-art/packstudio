@@ -511,8 +511,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
       const topFlaps = botStep(0.56, 0.68);
       const lidF = botStep(0.68, 0.82);
-      const tuckF = botStep(0.82, 0.91); // 1re insertion : la languette du couvercle
-      const ins = phase(t, 0.92, 1); // dernière insertion : la petite patte de la face avant
+      const tuckF = botStep(0.82, 0.9); // 1re insertion : la languette du couvercle
+      const ins = phase(t, 0.9, 1); // dernière insertion : la petite patte de la face avant
       sR.rotation.z = body;
       bk.rotation.z = body;
       gl.rotation.z = body;
@@ -526,10 +526,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       backBot.rotation.x = -botStep(0.3, 0.46);
       frontBot.rotation.x = -botStep(0.4, 0.56);
-      // La patte reste à plat dans la face avant pendant tout le pliage, puis s'insère d'un seul geste :
-      // les deux plis vont vers la face non imprimée, elle rentre et se plaque derrière la face avant.
-      lockTab.rotation.x = (Math.PI / 2) * ins;
-      lockTop.rotation.x = (Math.PI / 2) * ins;
+      // Patte (vidéo) : pendant le pliage, tablette vers l'extérieur (pli 1) + partie arrondie redressée (pli 2),
+      // elle passe dans l'encoche du couvercle. Insertion : la tablette se rabat dans le plan de la face avant
+      // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
+      lockTab.rotation.x = -topFlaps * (1 - ins);
+      lockTop.rotation.x = topFlaps;
       lidTop.rotation.x = lidF - theta * scale;
       const thetaClear = Math.asin(Math.min(1, (tongue * 1.1) / lidL));
       const tuckOpen = clamp01((theta - thetaClear) / 0.7);
