@@ -1159,6 +1159,168 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
   }
 
+  // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
+  // Ordre à plat : [patte de collage][face 1][face 2 : rabat haut à trou rond][face 3][face 4 : couvercle + languette].
+  // Haut : petits rabats arrondis (faces 1 et 3), rabat à trou rond qui rentre dans la boîte (face 2), couvercle (face 4)
+  // dont la languette est insérée. Bas : fond automatique à quatre rabats (relevés sur le plan).
+  function buildTall(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 88.4;
+    const qb = B / 88.4;
+    const fh = H / 236.5;
+    const fz = qb; // échelle des rabats (profondeur)
+    const k = SCENE_SIZE / Math.max(A, B, H + 10);
+    const glue = 16 * qa;
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const path = (items) => {
+      const out = [];
+      items.forEach((it) => {
+        if (it.length === 2 && typeof it[0] === 'number') out.push(it);
+        else {
+          const [c1, c2, p3] = it;
+          const p0 = out[out.length - 1];
+          for (let i = 1; i <= 5; i++) {
+            const u = i / 5;
+            const w = 1 - u;
+            out.push([w * w * w * p0[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * p3[0], w * w * w * p0[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * p3[1]]);
+          }
+        }
+      });
+      return out;
+    };
+    const shift = (pts, dx) => pts.map((p) => (p.length === 2 && typeof p[0] === 'number' ? [p[0] + dx, p[1]] : p.map(([x, y]) => [x + dx, y])));
+    const TOP = 108; // pli haut des faces dans le PDF
+    const BOT = 344.75; // pli bas
+    const zt = (y) => -(TOP - y) * fz; // rabats du haut : z négatif
+    const zb = (y) => (y - BOT) * fz; // rabats du bas : z positif
+
+    // Corps : face 1 au centre ; à gauche face 2, face 3, face 4 ; à droite patte de collage.
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    const p2 = hinge(content, -A / 2, 0, k);
+    p2.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
+    const p3 = hinge(p2, -B, 0, k);
+    p3.add(panel(rect(-A, -H / 2, 0, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    const p4 = hinge(p3, -A, 0, k);
+    p4.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
+    const gl = hinge(content, A / 2, 0, k);
+    const gluePts = [[0, -H / 2], [glue, -H / 2 + 2.8 * fh], [glue, H / 2 - 16 * fh], [0, H / 2]];
+    gl.add(panel(gluePts, { part: 'glue', inset: 1, noContour: true }));
+
+    // Petits rabats arrondis du haut (faces 1 et 3).
+    const small = path([[16, 108.25], [16.5, 107.8], [19.56, 72.8], [[19.667, 71.568], [20.239, 70.409], [21.161, 69.564]], [[22.083, 68.719], [23.289, 68.25], [24.539, 68.25]], [95.094, 68.25], [[96.344, 68.25], [97.55, 68.719], [98.472, 69.564]], [[99.394, 70.409], [99.966, 71.568], [100.075, 72.814]], [103, 106.25], [104.67, 108.12], [105, 108.25]]);
+    const mapX = (pts, c, q) => pts.map(([x, y]) => [-(x - c) * q, zt(y)]);
+    const topS1 = hinge(content, 0, -H / 2, k);
+    const small1 = mapX(small, 60.5, qa);
+    topS1.add(panel(small1, { part: 'dust', inset: 2, noContour: true }));
+    const topS3 = hinge(p3, -A / 2, -H / 2, k);
+    const small3 = mapX(shift(small, 178), 238.5, qa);
+    topS3.add(panel(small3, { part: 'dust', inset: 2, noContour: true }));
+
+    // Face 2 : rabat haut en deux parties (24 mm puis 84 mm à trou rond), le tout rentre dans la boîte.
+    const lowSeg = path([[105.5, 108], [105.5, 84], [193.5, 84], [193.5, 108]]);
+    const topP2 = hinge(p2, -B / 2, -H / 2, k);
+    topP2.add(panel(mapX(lowSeg, 149.5, qb), { part: 'dust', inset: 1, noContour: true }));
+    const hz = hinge(topP2, 0, zt(84), k);
+    const upSeg = path([[105.5, 84], [105.5, 0], [178.5, 0], [[178.5, 3.978], [180.08, 7.794], [182.893, 10.607]], [[185.706, 13.42], [189.522, 15], [193.5, 15]], [193.5, 84]]);
+    const zu = (y) => -(84 - y) * fz;
+    const upPts = upSeg.map(([x, y]) => [-(x - 149.5) * qb, zu(y)]);
+    hz.add(panel(upPts, { part: 'dust', inset: 1, noContour: true, holes: [[0, -(84 - 42) * fz, 16.5 * qb]] }));
+
+    // Face 4 : couvercle de 88 mm + languette arrondie d'insertion.
+    const topP4 = hinge(p4, -B / 2, -H / 2, k);
+    const lidY = (y) => -(TOP - y) * fz;
+    topP4.add(panel([[-44.25 * qb, 0], [-44.25 * qb, lidY(19.75)], [44.25 * qb, lidY(19.75)], [44.25 * qb, 0]], { part: 'couvercle', only3d: true }));
+    const lipHinge = hinge(topP4, 0, lidY(19.75), k);
+    const lip = path([[283.5, 19.75], [283.9, 18.25], [283.9, 10.75], [[283.9, 8.363], [284.848, 6.074], [286.536, 4.386]], [[288.224, 2.698], [290.513, 1.75], [292.9, 1.75]], [362.1, 1.75], [[364.487, 1.75], [366.776, 2.698], [368.464, 4.386]], [[370.152, 6.074], [371.1, 8.363], [371.1, 10.75]], [371.1, 18.25], [371.5, 19.75]]);
+    const lipPts = lip.map(([x, y]) => [-(x - 327.5) * qb, -(19.75 - y) * fz]);
+    lipHinge.add(panel(lipPts, { part: 'couvercle', only3d: true }));
+
+    // Fond automatique : faces 1 et 3 (V central, deux lobes), faces 2 et 4 (grand rabat arrondi).
+    const bot13 = path([[16, 344.75], [16.5, 345.2], [21.6, 403.6], [22.9, 406.2], [25.6, 407.25], [40.6, 407.25], [43.5, 406.1], [60.1, 389.4], [60.5, 389.25], [60.9, 389.4], [80.4, 405.8], [83.5, 407.25], [96.3, 407.25], [99, 406.2], [100.3, 403.6], [104.5, 355.56], [99.3, 350.4], [104.6, 344.9], [105, 344.75]]);
+    const bot24 = path([[105, 344.75], [105.4, 345], [129.8, 387.25], [131.3, 388.7], [133.3, 389.25], [149.5, 389.25], [[161.17, 389.25], [172.36, 384.61], [180.61, 376.36]], [[188.86, 368.11], [193.5, 356.92], [193.5, 345.25]], [194, 344.75]]);
+    const mapB = (pts, c, q) => pts.map(([x, y]) => [-(x - c) * q, zb(y)]);
+    const b1 = hinge(content, 0, H / 2, k);
+    const b1p = mapB(bot13, 60.5, qa);
+    b1.add(panel(b1p, { part: 'lid', inset: 1, noContour: true }));
+    const b3 = hinge(p3, -A / 2, H / 2, k);
+    const b3p = mapB(shift(bot13, 178), 238.5, qa);
+    b3.add(panel(b3p, { part: 'lid', inset: 1, noContour: true }));
+    const b2 = hinge(p2, -B / 2, H / 2, k);
+    const b2p = mapB(bot24, 149.5, qb);
+    b2.add(panel(b2p, { part: 'lid', inset: 2, noContour: true }));
+    const b4 = hinge(p4, -B / 2, H / 2, k);
+    const b4p = mapB(shift(bot24, 178), 327.5, qb);
+    b4.add(panel(b4p, { part: 'lid', inset: 2, noContour: true }));
+
+    // Patron 2D : seuls les bords extérieurs sont des coupes ; le reste est tracé en plis.
+    const cutOpen = (parent, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      parent.add(l);
+    };
+    cutOpen(topS1, small1);
+    cutOpen(topS3, small3);
+    cutOpen(topP2, [[-44.25 * qb, 0], [-44.25 * qb, zt(84)]]);
+    cutOpen(topP2, [[44.25 * qb, zt(84)], [44.25 * qb, 0]]);
+    cutOpen(hz, upPts);
+    cutOpen(topP4, [[-44.25 * qb, 0], [-44.25 * qb, lidY(19.75)]]);
+    cutOpen(topP4, [[44.25 * qb, lidY(19.75)], [44.25 * qb, 0]]);
+    cutOpen(lipHinge, lipPts);
+    foldLine(hz, [-44 * qb, 0], [44 * qb, 0], k);
+    foldLine(topP4, [-44 * qb, lidY(19.75)], [44 * qb, lidY(19.75)], k);
+    // Petites fentes aux extrémités du pli de la languette (PDF).
+    cutOpen(topP4, [[283.9, 18.25], [291.9, 18.25]].map(([x, y]) => [-(x - 327.5) * qb, lidY(y)]));
+    cutOpen(topP4, [[371.1, 18.25], [363.1, 18.25]].map(([x, y]) => [-(x - 327.5) * qb, lidY(y)]));
+    // Trou rond : anneau perforé (pli) et 12 petites coupes radiales, comme sur le PDF.
+    const ringPts = (r) => Array.from({ length: 49 }, (_, i) => [r * Math.cos((i / 48) * Math.PI * 2), r * Math.sin((i / 48) * Math.PI * 2)]);
+    const cz = -(84 - 42) * fz;
+    const ring = ringPts(26.5 * qb).map(([x, z]) => [x, cz + z * (fz / qb)]);
+    for (let i = 0; i < ring.length - 1; i += 2) foldLine(hz, ring[i], ring[i + 1], k);
+    for (let n = 0; n < 12; n++) {
+      const a = (n / 12) * Math.PI * 2 + Math.PI / 12 * 0;
+      const p = (r) => [r * Math.cos(a) * qb, cz + r * Math.sin(a) * fz];
+      cutOpen(hz, [p(16.5), p(26.5)]);
+    }
+    cutOpen(b1, b1p);
+    cutOpen(b3, b3p);
+    cutOpen(b2, b2p);
+    cutOpen(b4, b4p);
+    foldLine(b1, mapB([[99.3, 350.4], [60.5, 389.25]], 60.5, qa)[0], mapB([[99.3, 350.4], [60.5, 389.25]], 60.5, qa)[1], k);
+    foldLine(b3, mapB([[277.3, 350.4], [238.5, 389.25]], 238.5, qa)[0], mapB([[277.3, 350.4], [238.5, 389.25]], 238.5, qa)[1], k);
+    cutOpen(gl, gluePts);
+    cutOpen(p4, [[-B, -H / 2], [-B, H / 2]]);
+    [A / 2, -A / 2, -A / 2 - B, -A / 2 - B - A, -A / 2 - 2 * B - A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
+    [[-A / 2, A / 2], [-A / 2 - B, -A / 2], [-A / 2 - B - A, -A / 2 - B], [-A / 2 - 2 * B - A, -A / 2 - B - A]].forEach(([x0, x1]) => {
+      foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
+      foldLine(content, [x0, H / 2], [x1, H / 2], k);
+    });
+
+    function fold(t) {
+      const body = (Math.PI / 2) * phase(t, 0, 0.3);
+      const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      p2.rotation.z = -body;
+      p3.rotation.z = -body;
+      p4.rotation.z = -body;
+      gl.rotation.z = body;
+      b1.rotation.x = -step(0.3, 0.4);
+      b3.rotation.x = -step(0.3, 0.4);
+      b2.rotation.x = -step(0.4, 0.52);
+      b4.rotation.x = -step(0.4, 0.52);
+      topS1.rotation.x = step(0.54, 0.64);
+      topS3.rotation.x = step(0.54, 0.64);
+      topP2.rotation.x = step(0.62, 0.72);
+      hz.rotation.x = step(0.72, 0.8);
+      topP4.rotation.x = step(0.8, 0.9);
+      lipHinge.rotation.x = step(0.9, 1);
+    }
+
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -1469,7 +1631,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -1477,6 +1639,7 @@ export const DIELINE_ART = {
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'boite-poignee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-suspendue': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'boite-haute': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
