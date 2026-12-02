@@ -103,7 +103,7 @@ function refresh(patch) {
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
-  ui.open.hidden = display || state.view2d || state.type === 'sac' || state.type === 'presentoir-trous' || state.type === 'boite-cintree' || state.type === 'boite-pignon' || state.type === 'boite-poignee' || state.type === 'boite-suspendue' || state.type === 'boite-haute';
+  ui.open.hidden = display || state.view2d || state.type === 'sac' || state.type === 'presentoir-trous' || state.type === 'boite-cintree' || state.type === 'boite-pignon' || state.type === 'boite-poignee' || state.type === 'boite-suspendue';
   const flat = box.flatSize();
   let dims = `A ${state.width} × B ${state.depth} × H ${state.height} mm`;
   if (display && state.flat) {

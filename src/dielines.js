@@ -1320,7 +1320,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(content, [x0, H / 2], [x1, H / 2], k);
     });
 
-    function fold(t) {
+    function fold(t, o = 0) {
+      // o : ouverture (0 = fermé, 1 = ouvert) — d'abord on sort la languette, puis on relève le couvercle.
+      const oLip = phase(o, 0, 0.35);
+      const oLid = phase(o, 0.35, 1);
       const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       p2.rotation.z = -body;
@@ -1336,9 +1339,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       topP2.rotation.x = Math.PI * phase(t, 0.52, 0.64); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
       topP2.position.y = 0.012 * phase(t, 0.52, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
       hz.rotation.x = -(Math.PI / 2) * phase(t, 0.64, 0.72); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
-      topP4.rotation.x = step(0.84, 0.92);
-      topP4.scale.z = 1 - 0.03 * phase(t, 0.84, 0.92); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
-      lipHinge.rotation.x = step(0.92, 1);
+      topP4.rotation.x = step(0.84, 0.92) - (Math.PI / 2 + 0.45) * oLid;
+      topP4.scale.z = 1 - 0.03 * phase(t, 0.84, 0.92) * (1 - oLip); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
+      lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
     }
 
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
