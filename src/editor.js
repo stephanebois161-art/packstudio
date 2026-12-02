@@ -112,7 +112,12 @@ function refresh(patch) {
   } else if (display) dims = `${state.width} × ${state.depth} × ${state.height} mm`;
   else if (state.view2d && flat) dims = `Format à plat : ${flat.w} × ${flat.l} mm`;
   ui.dims.textContent = dims;
-  $('#vp-legend').hidden = !(state.view2d && state.type === 'presentoir-trous');
+  // Plan technique téléchargeable : présentoir 12 trous (avec légende des traits) et boîte à couvercle.
+  const PLANS = { 'presentoir-trous': 'plans/presentoir-12-trous-plan.svg', 'boite-couvercle': 'plans/boite-couvercle-plan.svg' };
+  $('#vp-legend').hidden = !(state.view2d && PLANS[state.type]);
+  $$('#vp-legend span').forEach((x) => (x.hidden = state.type !== 'presentoir-trous'));
+  const planLink = $('#vp-legend a');
+  if (PLANS[state.type]) planLink.href = PLANS[state.type];
 }
 
 function applyFlat(flat) {
