@@ -65,7 +65,7 @@
       } else {
         const dx = xl - 346.5;
         const pts = [[xl, 250], [xr, 250], [xr, 349], [510 + dx, 349], [497 + dx, 336], [497 + dx, 298], [493 + dx, 298], [493 + dx, 336], [480 + dx, 349], [xl, 349]];
-        add(p2, pts, { part: 'cloison', inset: i === 1 ? 5 : 6, noContour: true });
+        add(p2, pts, { part: 'cloison', inset: 0, noContour: true });
       }
       p1s.push(p1);
       p2s.push(p2);
