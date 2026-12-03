@@ -284,9 +284,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const meshes = [];
     const only3d = [];
     const only2d = [];
+    const keepCut = []; // coupes qui restent tracées pendant le pliage (masquées une fois la boîte montée)
     content.traverse((o) => {
       if (o.userData.only2d) only2d.push(o);
       if (o.userData.only3d) only3d.push(o);
+      else if (o.userData.cutKeep) keepCut.push(o);
       else if (o.userData.fold || o.userData.innerContour) folds.push(o);
       if (o.isMesh) meshes.push(o);
     });
@@ -340,6 +342,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const scale = flatScale + (1 - flatScale) * ease(t);
       dimGroup.visible = t === 0;
       folds.forEach((f) => (f.visible = t === 0));
+      keepCut.forEach((f) => (f.visible = t < 1));
       only3d.forEach((f) => (f.visible = t > 0));
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
@@ -2337,6 +2340,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+
+    content.traverse((o) => {
+      if (o.isLine && o.userData.innerContour) o.userData.cutKeep = true;
     });
 
     function fold(t) {

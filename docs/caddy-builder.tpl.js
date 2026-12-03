@@ -117,6 +117,10 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
 
+    content.traverse((o) => {
+      if (o.isLine && o.userData.innerContour) o.userData.cutKeep = true;
+    });
+
     function fold(t) {
       const body = (Math.PI / 2) * phase(t, 0.05, 0.4);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
