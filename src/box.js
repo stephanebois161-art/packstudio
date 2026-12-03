@@ -45,6 +45,11 @@ export const TYPES = {
     dims: { width: 120, depth: 60, height: 160 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'panier-cloisons': {
+    label: 'Panier à poignée centrale',
+    dims: { width: 300, depth: 300, height: 100 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'boite-fenetre': {
     label: 'Boîte à fenêtre',
     dims: { width: 120, depth: 120, height: 200 },

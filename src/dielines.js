@@ -2220,7 +2220,147 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Panier à cloisons croisées (modèle 120221, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
+  // Bande unique : [patte de collage][paroi A][paroi B][paroi C][paroi D], 100 mm de haut. Sous chaque paroi pendent deux panneaux
+  // séparés par des doubles plis : le 1er (150 mm) se rabat à l'intérieur et forme le fond (les quatre se rejoignent au centre), le 2e se
+  // redresse au centre : grand panneau à poignée ovale (parois A et C, dos à dos) et petite cloison à encoche (parois B et D) ; les fentes
+  // des deux jeux de cloisons s'emboîtent en croix.
+  // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (les fentes d'emboîtement ne sont pas découpées en 3D).
+  function buildCaddy(s, art) {
+    const W = s.width;
+    const D = s.depth;
+    const H = s.height;
+    const qa = W / 300;
+    const qb = D / 300;
+    const fh = H / 100;
+    const k = SCENE_SIZE / Math.max(W, D, 2 * H + 10);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = -1; // patron affiché en miroir (côté imprimé en haut), comme les autres boîtes
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, ...o }));
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const CUT0 = [[45,0],[345,0],[645,0],[945,0],[1244,0],[1244,101],[1242.5,102],[1242.5,250.5],[1242.5,349],[1109,349],[1096,336],[1096,298],[1092,298],[1092,336],[1079,349],[945.5,349],[945.5,250.5],[946.5,250.5],[946.5,101.5],[946.49,101.37],[946.48,101.25],[946.45,101.12],[946.41,101],[946.32,100.79],[946.2,100.6],[946.04,100.42],[945.87,100.28],[945.67,100.16],[945.45,100.07],[945.23,100.02],[945,100],[944.71,100.03],[944.43,100.11],[944.17,100.25],[943.94,100.44],[943.75,100.67],[943.61,100.93],[943.53,101.21],[943.5,101.5],[943.5,249.5],[943.5,429.5],[943.11,433.42],[941.98,437.15],[940.14,440.6],[937.64,443.64],[934.6,446.14],[931.15,447.98],[927.42,449.11],[923.5,449.5],[666.5,449.5],[662.58,449.11],[658.85,447.98],[655.4,446.14],[652.36,443.64],[649.86,440.6],[648.02,437.15],[646.89,433.42],[646.5,429.5],[646.5,249.5],[646.5,101.5],[646.47,101.21],[646.39,100.93],[646.25,100.67],[646.06,100.44],[645.83,100.25],[645.57,100.11],[645.29,100.03],[645,100],[644.77,100.02],[644.55,100.07],[644.33,100.16],[644.13,100.28],[643.96,100.42],[643.8,100.6],[643.68,100.79],[643.59,101],[643.55,101.12],[643.52,101.25],[643.51,101.37],[643.5,101.5],[643.5,250.5],[643.5,349],[510,349],[497,336],[497,298],[493,298],[493,336],[480,349],[346.5,349],[346.5,250.5],[346.5,101.5],[346.49,101.37],[346.48,101.25],[346.45,101.12],[346.41,101],[346.32,100.79],[346.2,100.6],[346.04,100.42],[345.87,100.28],[345.67,100.16],[345.45,100.07],[345.23,100.02],[345,100],[344.71,100.03],[344.43,100.11],[344.17,100.25],[343.94,100.44],[343.75,100.67],[343.61,100.93],[343.53,101.21],[343.5,101.5],[343.5,249.5],[343.5,429.5],[343.11,433.42],[341.98,437.15],[340.14,440.6],[337.64,443.64],[334.6,446.14],[331.15,447.98],[327.42,449.11],[323.5,449.5],[66.5,449.5],[62.58,449.11],[58.85,447.98],[55.4,446.14],[52.36,443.64],[49.86,440.6],[48.02,437.15],[46.89,433.42],[46.5,429.5],[46.5,249.5],[46.5,101.5],[46.47,101.21],[46.39,100.93],[46.25,100.67],[46.06,100.44],[45.83,100.25],[45.57,100.11],[45.29,100.03],[45,100],[0,87.94],[0,12.06],[45,0]];
+    const CUT1 = [[193,100],[197,100],[197,300.5],[193,300.5],[193,100]];
+    const CUT2 = [[793,100],[797,100],[797,300.5],[793,300.5],[793,100]];
+    const CUT3 = [[155,379.5],[235,379.5],[238.92,379.89],[242.65,381.02],[246.1,382.86],[249.14,385.36],[251.64,388.4],[253.48,391.85],[254.61,395.58],[255,399.5],[255,399.5],[254.61,403.42],[253.48,407.15],[251.64,410.6],[249.14,413.64],[246.1,416.14],[242.65,417.98],[238.92,419.11],[235,419.5],[155,419.5],[151.08,419.11],[147.35,417.98],[143.9,416.14],[140.86,413.64],[138.36,410.6],[136.52,407.15],[135.39,403.42],[135,399.5],[135,399.5],[135.39,395.58],[136.52,391.85],[138.36,388.4],[140.86,385.36],[143.9,382.86],[147.35,381.02],[151.08,379.89],[155,379.5]];
+    const CUT4 = [[755,379.5],[835,379.5],[838.92,379.89],[842.65,381.02],[846.1,382.86],[849.14,385.36],[851.64,388.4],[853.48,391.85],[854.61,395.58],[855,399.5],[855,399.5],[854.61,403.42],[853.48,407.15],[851.64,410.6],[849.14,413.64],[846.1,416.14],[842.65,417.98],[838.92,419.11],[835,419.5],[755,419.5],[751.08,419.11],[747.35,417.98],[743.9,416.14],[740.86,413.64],[738.36,410.6],[736.52,407.15],[735.39,403.42],[735,399.5],[735,399.5],[735.39,395.58],[736.52,391.85],[738.36,388.4],[740.86,385.36],[743.9,382.86],[747.35,381.02],[751.08,379.89],[755,379.5]];
+    const FOLDS = [[345,100,197,100],[193,100,45,100],[45,100,45,0],[643.59,101,346.41,101],[345,100,345,0],[945,0,945,100],[945,100,797,100],[793,100,645,100],[645,100,645,0],[1244,101,946.41,101],[343.5,249.5,197,249.5],[193,249.5,46.5,249.5],[943.5,249.5,797,249.5],[793,249.5,646.5,249.5],[643.5,250.5,346.5,250.5],[1242.5,250.5,946.5,250.5]];
+
+    // Parois : la paroi B (avant) au centre ; A et la patte de collage à gauche du PDF, C et D à droite.
+    const wB = { g: content, hx: 495, hy: 50, sx: qa, sz: fh };
+    const wA = node(wB, 345, 50, qb, fh);
+    const gl = node(wA, 45, 50, qb, fh);
+    const wC = node(wB, 645, 50, qb, fh);
+    const wD = node(wC, 945, 50, qa, fh);
+    const walls = [
+      { n: wA, x0: 45, x1: 345, handle: true, a: 'sideL', szP1: qa },
+      { n: wB, x0: 345, x1: 645, handle: false, a: 'front', szP1: qb },
+      { n: wC, x0: 645, x1: 945, handle: true, a: 'sideR', szP1: qa },
+      { n: wD, x0: 945, x1: 1244, handle: false, a: 'back', szP1: qb },
+    ];
+    add(gl, [[45, 0], [45, 100], [0, 87.94], [0, 12.06]], { part: 'glue', inset: 1, noContour: true });
+    const stadium = (cx) => {
+      const pts = [];
+      for (let i = 0; i <= 12; i++) pts.push([cx + 40 + 20 * Math.sin((i / 12) * Math.PI), 399.5 - 20 * Math.cos((i / 12) * Math.PI)]);
+      for (let i = 0; i <= 12; i++) pts.push([cx - 40 - 20 * Math.sin((i / 12) * Math.PI), 399.5 + 20 * Math.cos((i / 12) * Math.PI)]);
+      return pts;
+    };
+    const p1s = [];
+    const p2s = [];
+    walls.forEach((w, i) => {
+      const xl = w.x0 + 1.5;
+      const xr = (i === 3 ? 1242.5 : w.x1 - 1.5);
+      const cx = (w.x0 + w.x1) / 2;
+      add(w.n, R(w.x0, 0, w.x1, 100), { art: has(w.a), part: i === 1 ? 'front' : 'side' });
+      // 1er panneau : fond (se rabat vers l'intérieur) ; 2e panneau : cloison (se redresse au centre)
+      const p1 = node(w.n, cx, 100.5, w.n.sx, w.szP1);
+      add(p1, R(xl, 100.5, xr, 250), { part: 'lid', inset: i % 2 ? 2 : 1, noContour: true });
+      const p2 = node(p1, cx, 250, w.n.sx, fh);
+      if (w.handle) {
+        const r = 20;
+        const arc = (ox, oy, a0) => Array.from({ length: 5 }, (_, j) => [ox + r * Math.cos(a0 + (j / 4) * (Math.PI / 2)), oy + r * Math.sin(a0 + (j / 4) * (Math.PI / 2))]);
+        const pts = [[xl, 250], [xr, 250], [xr, 429.5], ...arc(xr - r, 429.5, 0), ...arc(xl + r, 429.5, Math.PI / 2), [xl, 429.5]];
+        add(p2, pts, { part: 'cloison', inset: i === 0 ? 3 : 4, noContour: true, polyHoles: [P(p2, stadium(cx))] });
+      } else {
+        const dx = xl - 346.5;
+        const pts = [[xl, 250], [xr, 250], [xr, 349], [510 + dx, 349], [497 + dx, 336], [497 + dx, 298], [493 + dx, 298], [493 + dx, 336], [480 + dx, 349], [xl, 349]];
+        add(p2, pts, { part: 'cloison', inset: i === 1 ? 5 : 6, noContour: true });
+      }
+      p1s.push(p1);
+      p2s.push(p2);
+    });
+
+    // Patron 2D : coupes (contour, fentes) et plis du PDF, chaque tracé suivant la pièce qui le porte.
+    const ownerOf = (x, y) => {
+      if (x < 45) return gl;
+      const i = x < 345 ? 0 : x < 645 ? 1 : x < 945 ? 2 : 3;
+      return y < 100.6 ? walls[i].n : y < 250 ? p1s[i] : p2s[i];
+    };
+    const cutOpenAt = (n, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      n.g.add(l);
+    };
+    const cutRun = (pts) => {
+      let run = null;
+      const flush = () => run && run.pts.length > 1 && cutOpenAt(run.n, run.pts);
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const n = ownerOf((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+        if (!run || run.n !== n) {
+          flush();
+          run = { n, pts: [pts[i]] };
+        }
+        run.pts.push(pts[i + 1]);
+      }
+      flush();
+    };
+    // les fentes traversent les deux panneaux : on les coupe au pli (y = 250)
+    const splitY = (pts) => {
+      const out = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        out.push(pts[i]);
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        [100.5, 250].forEach((Y) => {
+          if ((y0 - Y) * (y1 - Y) < 0) out.push([x0 + ((x1 - x0) * (Y - y0)) / (y1 - y0), Y]);
+        });
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    cutRun(CUT0);
+    cutRun(splitY(CUT1));
+    cutRun(splitY(CUT2));
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+
+    function fold(t) {
+      const body = (Math.PI / 2) * phase(t, 0.05, 0.4);
+      const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      wA.g.rotation.z = body;
+      gl.g.rotation.z = body;
+      wC.g.rotation.z = -body;
+      wD.g.rotation.z = -body;
+      [0, 2].forEach((i) => (p1s[i].g.rotation.x = -step(0.42, 0.54)));
+      [1, 3].forEach((i) => (p1s[i].g.rotation.x = -step(0.5, 0.62)));
+      [0, 2].forEach((i) => (p2s[i].g.rotation.x = -step(0.64, 0.78)));
+      [1, 3].forEach((i) => (p2s[i].g.rotation.x = -step(0.74, 0.88)));
+    }
+
+    const yDim = -(50 * fh + 25);
+    return finish(content, k, fold, Q_STANDING, [
+      ['A', [-W / 2, yDim], [W / 2, yDim], W],
+      ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
+      ['H', [W / 2 + D + 45 * qb + 25, -H / 2], [W / 2 + D + 45 * qb + 25, H / 2], H],
+    ]);
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -2231,6 +2371,7 @@ export const DIELINE_ART = {
   'boite-haute': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-articulee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-fenetre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'panier-cloisons': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'plateau-alveoles': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
