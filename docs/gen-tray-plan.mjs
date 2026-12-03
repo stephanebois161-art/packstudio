@@ -28,7 +28,7 @@ src.fold.forEach((d) => {
   const dots = [...d.matchAll(/M([\d.]+) ([\d.]+)L\1 \2(?=M|$)/g)];
   const lines = d.replace(/M([\d.]+) ([\d.]+)L\1 \2(?=M|$)/g, '');
   if (lines) add(`<path d="${lines}" transform="${tr}" ${FOLD}/>`);
-  dots.forEach((m) => add(`<circle cx="${f(+m[1] + X0)}" cy="${f(+m[2] + Y0)}" r="1.4" fill="none" stroke="#d31f1f" stroke-width="0.7"/>`));
+  dots.filter((m) => !(+m[1] === 740.5 && Math.abs(+m[2] - 500.75) < 0.01)).forEach((m) => add(`<circle cx="${f(+m[1] + X0)}" cy="${f(+m[2] + Y0)}" r="1.4" fill="none" stroke="#d31f1f" stroke-width="0.7"/>`));
 });
 
 // Cotes générales

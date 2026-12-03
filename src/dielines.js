@@ -1556,6 +1556,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     const fl = (n, a, b) => foldLine(n.g, P(n, [a])[0], P(n, [b])[0], k);
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    // contour de coupe extérieur du PDF (une seule boucle, courbes aplaties) ; les 24 premiers points sont la tête du dos
+    const OUTLINE = [[268.25,129.5],[272,125.75],[272,12.95],[272.25,10.41],[272.99,7.99],[274.18,5.77],[275.79,3.79],[277.77,2.18],[279.99,0.99],[282.41,0.25],[284.95,0],[455.55,0],[458.09,0.25],[460.51,0.99],[462.73,2.18],[464.71,3.79],[466.32,5.77],[467.51,7.99],[468.25,10.41],[468.5,12.95],[468.5,125.75],[472.25,129.5],[472.25,369.75],[473.75,371.25],[591.25,371.25],[591.25,497.75],[473.75,497.75],[473.46,497.78],[473.18,497.86],[472.92,498],[472.69,498.19],[472.5,498.42],[472.36,498.68],[472.28,498.96],[472.25,499.25],[472.28,499.54],[472.36,499.82],[472.5,500.08],[472.69,500.31],[472.92,500.5],[473.18,500.64],[473.46,500.72],[473.75,500.75],[604.75,500.75],[607.75,502.25],[736.75,502.25],[736.75,549.25],[740.5,550.75],[740.5,595.75],[736.75,597.25],[736.75,645.25],[740.5,646.75],[740.5,691.75],[736.75,693.25],[736.75,740.25],[607.75,740.25],[604.75,741.75],[473.75,741.75],[473.46,741.78],[473.18,741.86],[472.92,742],[472.69,742.19],[472.5,742.42],[472.36,742.68],[472.28,742.96],[472.25,743.25],[472.28,743.54],[472.36,743.82],[472.5,744.08],[472.69,744.31],[472.92,744.5],[473.18,744.64],[473.46,744.72],[473.75,744.75],[591.25,744.75],[591.25,871.25],[473.75,871.25],[472.25,872.75],[441.21,872.75],[439.4,872.59],[437.66,872.12],[436.03,871.36],[434.55,870.32],[433.27,869.04],[432.24,867.56],[431.48,865.93],[431.01,864.17],[426.4,837.63],[425.93,835.87],[425.17,834.24],[424.14,832.76],[422.86,831.48],[421.37,830.44],[419.74,829.68],[418,829.21],[416.2,829.05],[324.3,829.05],[322.5,829.21],[320.76,829.68],[319.13,830.44],[317.64,831.48],[316.36,832.76],[315.33,834.24],[314.57,835.87],[314.11,837.63],[309.49,864.17],[309.02,865.93],[308.26,867.56],[307.23,869.04],[305.95,870.32],[304.47,871.36],[302.84,872.12],[301.1,872.59],[299.29,872.75],[268.25,872.75],[266.75,871.25],[149.25,871.25],[149.25,744.75],[266.75,744.75],[267.04,744.72],[267.32,744.64],[267.58,744.5],[267.81,744.31],[268,744.08],[268.14,743.82],[268.22,743.54],[268.25,743.25],[268.22,742.96],[268.14,742.68],[268,742.42],[267.81,742.19],[267.58,742],[267.32,741.86],[267.04,741.78],[266.75,741.75],[135.75,741.75],[132.75,740.25],[3.75,740.25],[3.75,693.25],[0,691.75],[0,646.75],[3.75,645.25],[3.75,597.25],[0,595.75],[0,550.75],[3.75,549.25],[3.75,502.25],[132.75,502.25],[135.75,500.75],[266.75,500.75],[267.04,500.72],[267.32,500.64],[267.58,500.5],[267.81,500.31],[268,500.08],[268.14,499.82],[268.22,499.54],[268.25,499.25],[268.22,498.96],[268.14,498.68],[268,498.42],[267.81,498.19],[267.58,498],[267.32,497.86],[267.04,497.78],[266.75,497.75],[149.25,497.75],[149.25,371.25],[266.75,371.25],[268.25,369.75],[268.25,129.5]];
 
     // Plancher
     add(root, R(266.75, 500.75, 473.75, 741.75), { art: has('front'), part: 'front' });
@@ -1572,7 +1574,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const bd2 = node(bd, 370.25, 248.8, qa, qh); // partie haute (remonte contre la paroi)
     add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
     const hd = node(bd2, 370.25, 129.5, qa, qh); // tête arrondie (reste debout)
-    add(hd, path([[272, 129.5], [272, 17.556], [272.819, 12.384], [275.378, 7.363], [279.363, 3.378], [284.384, 0.819], [289.556, 0], [460.944, 0], [466.116, 0.819], [471.137, 3.378], [475.122, 7.363], [477.681, 12.384], [478.5, 17.556], [478.5, 129.5]]), { art: has('back'), part: 'dos', inset: 3 });
+    add(hd, OUTLINE.slice(0, 22), { art: has('back'), part: 'dos', inset: 3 });
 
     // Paroi avant (échancrure en arc au bord supérieur) + ailes
     const fw = node(root, 370.25, 741.75, qa, qh);
@@ -1585,26 +1587,38 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Parois latérales + rabat intérieur à languettes
     const lw = node(root, 266.75, 621.25, qh, qb);
-    add(lw, R(135.75, 502.25, 266.75, 740.25), { art: has('sideL'), part: 'side' });
+    add(lw, R(135.75, 500.75, 266.75, 741.75), { art: has('sideL'), part: 'side' });
     const lf = node(lw, 135.75, 621.25, qh, qb);
-    add(lf, path([[135.75, 502.25], [3.75, 502.25], [3.75, 549.25], [0, 550.75], [0, 595.75], [3.75, 597.25], [3.75, 645.25], [0, 646.75], [0, 691.75], [3.75, 693.25], [3.75, 740.25], [135.75, 740.25]]), { part: 'rabat', inset: 1 });
+    add(lf, [[135.75, 500.75], [132.75, 502.25], [3.75, 502.25], [3.75, 549.25], [0, 550.75], [0, 595.75], [3.75, 597.25], [3.75, 645.25], [0, 646.75], [0, 691.75], [3.75, 693.25], [3.75, 740.25], [132.75, 740.25], [135.75, 741.75]], { part: 'rabat', inset: 1 });
     const rw = node(root, 473.75, 621.25, qh, qb);
-    add(rw, R(473.75, 502.25, 604.75, 740.25), { art: has('sideR'), part: 'side' });
+    add(rw, R(473.75, 500.75, 604.75, 741.75), { art: has('sideR'), part: 'side' });
     const rf = node(rw, 604.75, 621.25, qh, qb);
-    add(rf, path([[604.75, 502.25], [736.75, 502.25], [736.75, 549.25], [740.5, 550.75], [740.5, 595.75], [736.75, 597.25], [736.75, 645.25], [740.5, 646.75], [740.5, 691.75], [736.75, 693.25], [736.75, 740.25], [604.75, 740.25]]), { part: 'rabat', inset: 1 });
+    add(rf, [[604.75, 500.75], [607.75, 502.25], [736.75, 502.25], [736.75, 549.25], [740.5, 550.75], [740.5, 595.75], [736.75, 597.25], [736.75, 645.25], [740.5, 646.75], [740.5, 691.75], [736.75, 693.25], [736.75, 740.25], [607.75, 740.25], [604.75, 741.75]], { part: 'rabat', inset: 1 });
 
     // Cloisons (pièces à part) : 4 longues (235 × 75,5) et 4 courtes (208 × 65,5), fentes aux croisements (2 mm × 34 mm).
     const dividers = [];
+    // contour d'une cloison (u : longueur, v : hauteur, bord à fentes en v = hh) : angles arrondis côté v = 0, fentes de 2 mm
+    // à entrée chanfreinée et fond rond, profondes de 33,8 mm (d'après le PDF)
     const stripOutline = (len, hh, slots) => {
-      const pts = [[0, 0], [len, 0], [len, hh]];
-      for (let i = slots.length - 1; i >= 0; i--) pts.push([slots[i] + 1, hh], [slots[i] + 1, hh - 34], [slots[i] - 1, hh - 34], [slots[i] - 1, hh]);
-      pts.push([0, hh]);
+      const r = 3.3;
+      const pts = [[r, 0], [len - r, 0]];
+      for (let a = 1; a <= 3; a++) pts.push([len - r + r * Math.sin((a * Math.PI) / 6), r - r * Math.cos((a * Math.PI) / 6)]);
+      pts.push([len, hh]);
+      for (let i = slots.length - 1; i >= 0; i--) {
+        const c = slots[i];
+        const d = hh - 33.8;
+        pts.push([c + 4.2, hh], [c + 1, hh - 3.2], [c + 1, d + 1]);
+        for (let a = 1; a <= 3; a++) pts.push([c + Math.cos((a * Math.PI) / 4), d + 1 - Math.sin((a * Math.PI) / 4)]);
+        pts.push([c - 1, d + 1], [c - 1, hh - 3.2], [c - 4.2, hh]);
+      }
+      pts.push([0, hh], [0, r]);
+      for (let a = 1; a <= 2; a++) pts.push([r - r * Math.cos((a * Math.PI) / 6), r - r * Math.sin((a * Math.PI) / 6)]);
       return pts;
     };
     const addStrip = (long, i, flatX, flatY) => {
-      const len = long ? 235 : 208;
-      const hh = long ? 75.5 : 65.5;
-      const slots = long ? [20, 88.3, 156.7, 225] : [15, 71, 127, 183];
+      const len = long ? 235 : 198;
+      const hh = 65.5;
+      const slots = long ? [15, 83.3, 151.7, 220] : [15, 71, 127, 183];
       const uv = stripOutline(len, hh, slots);
       // repère de la pièce : longue = hauteur selon x, longueur selon z (centrée) ; courte = longueur selon x (centrée), hauteur selon z
       const pts = uv.map(([u, v]) => (long ? [M * v * qh, (u - len / 2) * qb] : [M * (u - len / 2) * qa, v * qh]));
@@ -1620,28 +1634,34 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     [958.5, 1034, 1109.5, 1185].forEach((x, i) => addStrip(true, i, x, 503.75));
     [449.75, 525.25, 600.75, 676.25].forEach((y, i) => addStrip(false, i, 750.5, y));
-    // grille : positions de croisement mesurées depuis le coin arrière gauche du plancher
-    const gx = [15, 71, 127, 183].map((v) => (v - 103.5) * qa);
-    const gz = [23, 91.3, 159.7, 228].map((v) => (v - 120.5) * qb);
+    // grille : positions de croisement mesurées depuis le coin arrière gauche du plancher (les cloisons y sont centrées : 4,5 mm et 3 mm de jeu)
+    const gx = [19.5, 75.5, 131.5, 187.5].map((v) => (v - 103.5) * qa);
+    const gz = [18, 86.3, 154.7, 223].map((v) => (v - 120.5) * qb);
 
     // Patron 2D : contours de coupe (bords extérieurs) et plis (pointillés bleus)
-    cutOpen(root, R(266.75, 500.75, 473.75, 741.75));
-    cutOpen(bw, [[268.25, 500.75], [268.25, 369.75]]);
-    cutOpen(bw, [[472.25, 369.75], [472.25, 500.75]]);
-    cutOpen(bwl, R(149.25, 371.25, 268.25, 497.75).slice(0, 4));
-    cutOpen(bwr, R(472.25, 371.25, 591.25, 497.75).slice(0, 4));
-    cutOpen(hd, path([[272, 129.5], [272, 17.556], [272.819, 12.384], [275.378, 7.363], [279.363, 3.378], [284.384, 0.819], [289.556, 0], [460.944, 0], [466.116, 0.819], [471.137, 3.378], [475.122, 7.363], [477.681, 12.384], [478.5, 17.556], [478.5, 129.5]]));
-    cutOpen(bd, [[268.25, 368.25], [268.25, 249.6]]);
-    cutOpen(bd, [[472.25, 249.6], [472.25, 368.25]]);
-    cutOpen(bd2, [[268.25, 248.8], [268.25, 129.5]]);
-    cutOpen(bd2, [[472.25, 129.5], [472.25, 248.8]]);
+    // contour extérieur du PDF, découpé par pièce (chaque morceau suit l'échelle de sa pièce)
+    const ownerOf = ([ax, ay], [bx, by]) => {
+      const x = (ax + bx) / 2;
+      const y = (ay + by) / 2;
+      const near = (v, t) => Math.abs(v - t) < 2.6;
+      if ((near(y, 499.25) || near(y, 743.25)) && (near(x, 267.5) || near(x, 472.9)) && Math.abs(ay - by) < 3.1 && Math.abs(ax - bx) < 3.1) return root; // petits évidements d'angle
+      if (x > 268.3 && x < 472.2) return y < 129.6 ? hd : y < 249 ? bd2 : y < 369.8 ? bd : y < 742 ? bw : fw;
+      if (x <= 268.3) return y < 498 ? (y < 369 ? bd : bwl) : y < 744.5 ? (x < 135.8 ? lf : lw) : fwl;
+      return y < 498 ? (y < 369 ? bd : bwr) : y < 744.5 ? (x > 604.7 ? rf : rw) : fwr;
+    };
+    let run = null;
+    const flush = () => run && run.pts.length > 1 && cutOpen(run.n, run.pts);
+    for (let i = 0; i + 1 < OUTLINE.length; i++) {
+      const n = ownerOf(OUTLINE[i], OUTLINE[i + 1]);
+      if (!run || run.n !== n) {
+        flush();
+        run = { n, pts: [OUTLINE[i]] };
+      }
+      run.pts.push(OUTLINE[i + 1]);
+    }
+    flush();
     // découpe en U dans le dos (trou) : 124 mm de large, 62 mm de haut
-    cutOpen(bd, path([[308.15, 248.125], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 248.125]]));
-    cutOpen(fw, frontPts.concat([[268.25, 741.75]]).slice(1, -1));
-    cutOpen(fwl, R(149.25, 744.75, 268.25, 871.25).slice(0, 4));
-    cutOpen(fwr, R(472.25, 744.75, 591.25, 871.25).slice(0, 4));
-    cutOpen(lf, [[135.75, 502.25], [3.75, 502.25], [3.75, 549.25], [0, 550.75], [0, 595.75], [3.75, 597.25], [3.75, 645.25], [0, 646.75], [0, 691.75], [3.75, 693.25], [3.75, 740.25], [135.75, 740.25]]);
-    cutOpen(rf, [[604.75, 502.25], [736.75, 502.25], [736.75, 549.25], [740.5, 550.75], [740.5, 595.75], [736.75, 597.25], [736.75, 645.25], [740.5, 646.75], [740.5, 691.75], [736.75, 693.25], [736.75, 740.25], [604.75, 740.25]]);
+    cutOpen(bd, path([[308.15, 246.65], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 246.65]]));
     // fentes du plancher pour les languettes (petits rectangles de 3 mm)
     [[549.25, 597.25], [645.25, 693.25]].forEach(([y0, y1]) => {
       cutOpen(root, R(266.75, y0, 269.75, y1));
@@ -1651,8 +1671,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     fl(root, [266.75, 500.75], [473.75, 500.75]);
     fl(root, [266.75, 741.75], [473.75, 741.75]);
     fl(bw, [268.25, 368.25], [472.25, 368.25]);
-    fl(bd, [268.25, 248.8], [308.15, 248.8]);
-    fl(bd, [432.35, 248.8], [472.25, 248.8]);
+    // double pli du dos (deux rainures à 1,5 mm), de part et d'autre de la découpe en U
+    [248.15, 249.65].forEach((y) => {
+      fl(bd, [268.25, y], [308.15, y]);
+      fl(bd, [432.35, y], [472.25, y]);
+    });
     fl(bd2, [268.25, 129.5], [472.25, 129.5]);
     fl(bw, [268.25, 369.75], [268.25, 499.25]);
     fl(bw, [472.25, 369.75], [472.25, 499.25]);
@@ -1664,8 +1687,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     fl(rw, [473.75, 500.75], [473.75, 549.25]);
     fl(rw, [473.75, 597.25], [473.75, 645.25]);
     fl(rw, [473.75, 693.25], [473.75, 741.75]);
-    fl(lf, [135.75, 502.25], [135.75, 740.25]);
-    fl(rf, [604.75, 502.25], [604.75, 740.25]);
+    // rabats latéraux : double pli (deux rainures à 3 mm)
+    fl(lf, [135.75, 500.75], [135.75, 741.75]);
+    fl(lf, [132.75, 502.25], [132.75, 740.25]);
+    fl(rf, [604.75, 500.75], [604.75, 741.75]);
+    fl(rf, [607.75, 502.25], [607.75, 740.25]);
 
     function fold(t) {
       const step = (a, b, ang) => ang * phase(t, a, b);
@@ -1690,10 +1716,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const u = phase(t, 0.68 + n * 0.035, 0.82 + n * 0.02);
         const tx = dv.long ? M * gx[dv.i] : 0;
         const tz = dv.long ? 0 : gz[dv.i];
-        dv.g.position.set((dv.fx + (tx - dv.fx) * u) * k, 0.002, (dv.fz + (tz - dv.fz) * u) * k);
+        // longues : fentes vers le haut ; courtes : retournées, fentes vers le bas (elles s'emboîtent dans les longues)
+        dv.g.position.set((dv.fx + (tx - dv.fx) * u) * k, (0.002 + (dv.long ? 0 : 65.5 * qh * k * u)), (dv.fz + (tz - dv.fz) * u) * k);
         dv.g.rotation.set(0, 0, 0);
         if (dv.long) dv.g.rotation.z = M * (Math.PI / 2) * u;
-        else dv.g.rotation.x = -(Math.PI / 2) * u;
+        else dv.g.rotation.x = (Math.PI / 2) * u;
         dv.g.visible = true;
       });
     }
