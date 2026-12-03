@@ -50,6 +50,11 @@ export const TYPES = {
     dims: { width: 300, depth: 300, height: 100 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'presentoir-ouvert': {
+    label: 'Présentoir ouvert à plateau',
+    dims: { width: 209, depth: 82, height: 203.5 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'porte-gobelets': {
     label: 'Porte-gobelets à poignée',
     dims: { width: 250, depth: 152, height: 62 },
