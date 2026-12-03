@@ -2471,7 +2471,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         out.push(pts[i]);
         const [x0, y0] = pts[i];
         const [x1, y1] = pts[i + 1];
-        [122.5, 198, 260, 412, 474, 549.5].forEach((Y) => {
+        (y1 > y0 ? [122.5, 198, 260, 412, 474, 549.5] : [549.5, 474, 412, 260, 198, 122.5]).forEach((Y) => {
           if ((y0 - Y) * (y1 - Y) < 0) out.push([x0 + ((x1 - x0) * (Y - y0)) / (y1 - y0), Y]);
         });
       }
