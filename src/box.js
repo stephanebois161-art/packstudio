@@ -45,6 +45,11 @@ export const TYPES = {
     dims: { width: 120, depth: 60, height: 160 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'plateau-alveoles': {
+    label: 'Présentoir à alvéoles',
+    dims: { width: 200, depth: 240, height: 130 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'boite-pignon': {
     label: 'Boîte pignon',
     dims: { width: 120, depth: 60, height: 200 },

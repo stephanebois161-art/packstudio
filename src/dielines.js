@@ -1515,6 +1515,195 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25))); // la face avant est celle du dessus du couvercle et de la languette
   }
 
+  // ---------- Présentoir à alvéoles (modèle 170310, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
+  // Plateau : plancher, parois avant (avec échancrure en arc) et arrière (avec dos haut), parois latérales doublées d'un rabat
+  // intérieur à languettes, ailes de coin ; puis quatre cloisons longues et quatre cloisons courtes à fentes, croisées en grille 3 × 3.
+  // Toutes les pièces sont décrites dans le repère du PDF (mm) puis mises à l'échelle (largeur, profondeur, hauteur).
+  function buildTray(s, art) {
+    const qa = s.width / 200;
+    const qb = s.depth / 240;
+    const qh = s.height / 130;
+    const k = SCENE_SIZE / Math.max(s.width + 30, s.depth + 30, s.height * 2.6);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const path = (items) => {
+      const out = [];
+      items.forEach((it) => {
+        if (it.length === 2 && typeof it[0] === 'number') out.push(it);
+        else {
+          const [c1, c2, p3] = it;
+          const p0 = out[out.length - 1];
+          for (let i = 1; i <= 5; i++) {
+            const u = i / 5;
+            const w = 1 - u;
+            out.push([w * w * w * p0[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * p3[0], w * w * w * p0[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * p3[1]]);
+          }
+        }
+      });
+      return out;
+    };
+    // nœud = charnière + échelle propre (sx : horizontal, sz : vertical du patron)
+    const M = -1; // le patron est affiché en miroir (côté imprimé en haut) : x inversé pour retrouver l'orientation du PDF
+    const root = { g: content, hx: 370.25, hy: 621.25, sx: qa, sz: qb };
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, ...o }));
+    const cutOpen = (n, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      n.g.add(l);
+    };
+    const fl = (n, a, b) => foldLine(n.g, P(n, [a])[0], P(n, [b])[0], k);
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+    // Plancher
+    add(root, R(266.75, 500.75, 473.75, 741.75), { art: has('front'), part: 'front' });
+
+    // Paroi arrière + ailes ; dos : trois épaisseurs repliées puis tête (haut).
+    const bw = node(root, 370.25, 500.75, qa, qh);
+    add(bw, R(268.25, 369.75, 472.25, 500.75), { art: has('back'), part: 'back' });
+    const bwl = node(bw, 268.25, 500.75, qh, qh);
+    add(bwl, R(149.25, 371.25, 268.25, 497.75), { part: 'aile', inset: 1 });
+    const bwr = node(bw, 472.25, 500.75, qh, qh);
+    add(bwr, R(472.25, 371.25, 591.25, 497.75), { part: 'aile', inset: 1 });
+    const bd = node(bw, 370.25, 368.25, qa, qh); // dos : partie basse (repliée contre la paroi)
+    add(bd, R(268.25, 249.6, 472.25, 368.25), { part: 'dos', inset: 1 });
+    const bd2 = node(bd, 370.25, 248.8, qa, qh); // partie haute (remonte contre la paroi)
+    add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
+    const hd = node(bd2, 370.25, 129.5, qa, qh); // tête arrondie (reste debout)
+    add(hd, path([[272, 129.5], [272, 17.556], [272.819, 12.384], [275.378, 7.363], [279.363, 3.378], [284.384, 0.819], [289.556, 0], [460.944, 0], [466.116, 0.819], [471.137, 3.378], [475.122, 7.363], [477.681, 12.384], [478.5, 17.556], [478.5, 129.5]]), { art: has('back'), part: 'dos', inset: 3 });
+
+    // Paroi avant (échancrure en arc au bord supérieur) + ailes
+    const fw = node(root, 370.25, 741.75, qa, qh);
+    const frontPts = path([[268.25, 741.75], [472.25, 741.75], [472.25, 872.75], [441.208, 872.75], [[438.771, 872.75], [436.412, 871.89], [434.546, 870.321]], [[432.681, 868.752], [431.429, 866.575], [431.011, 864.173]], [426.395, 837.627], [[425.977, 835.225], [424.725, 833.048], [422.86, 831.479]], [[420.994, 829.91], [418.635, 829.05], [416.198, 829.05]], [324.302, 829.05], [[321.865, 829.05], [319.506, 829.91], [317.64, 831.479]], [[315.775, 833.048], [314.523, 835.225], [314.105, 837.627]], [309.489, 864.173], [[309.071, 866.575], [307.819, 868.752], [305.954, 870.321]], [[304.088, 871.89], [301.729, 872.75], [299.292, 872.75]], [268.25, 872.75]]);
+    add(fw, frontPts, { art: has('front'), part: 'front' });
+    const fwl = node(fw, 268.25, 741.75, qh, qh);
+    add(fwl, R(149.25, 744.75, 268.25, 871.25), { part: 'aile', inset: 1 });
+    const fwr = node(fw, 472.25, 741.75, qh, qh);
+    add(fwr, R(472.25, 744.75, 591.25, 871.25), { part: 'aile', inset: 1 });
+
+    // Parois latérales + rabat intérieur à languettes
+    const lw = node(root, 266.75, 621.25, qh, qb);
+    add(lw, R(135.75, 502.25, 266.75, 740.25), { art: has('sideL'), part: 'side' });
+    const lf = node(lw, 135.75, 621.25, qh, qb);
+    add(lf, path([[135.75, 502.25], [3.75, 502.25], [3.75, 549.25], [0, 550.75], [0, 595.75], [3.75, 597.25], [3.75, 645.25], [0, 646.75], [0, 691.75], [3.75, 693.25], [3.75, 740.25], [135.75, 740.25]]), { part: 'rabat', inset: 1 });
+    const rw = node(root, 473.75, 621.25, qh, qb);
+    add(rw, R(473.75, 502.25, 604.75, 740.25), { art: has('sideR'), part: 'side' });
+    const rf = node(rw, 604.75, 621.25, qh, qb);
+    add(rf, path([[604.75, 502.25], [736.75, 502.25], [736.75, 549.25], [740.5, 550.75], [740.5, 595.75], [736.75, 597.25], [736.75, 645.25], [740.5, 646.75], [740.5, 691.75], [736.75, 693.25], [736.75, 740.25], [604.75, 740.25]]), { part: 'rabat', inset: 1 });
+
+    // Cloisons (pièces à part) : 4 longues (235 × 75,5) et 4 courtes (208 × 65,5), fentes aux croisements (2 mm × 34 mm).
+    const dividers = [];
+    const stripOutline = (len, hh, slots) => {
+      const pts = [[0, 0], [len, 0], [len, hh]];
+      for (let i = slots.length - 1; i >= 0; i--) pts.push([slots[i] + 1, hh], [slots[i] + 1, hh - 34], [slots[i] - 1, hh - 34], [slots[i] - 1, hh]);
+      pts.push([0, hh]);
+      return pts;
+    };
+    const addStrip = (long, i, flatX, flatY) => {
+      const len = long ? 235 : 208;
+      const hh = long ? 75.5 : 65.5;
+      const slots = long ? [20, 88.3, 156.7, 225] : [15, 71, 127, 183];
+      const uv = stripOutline(len, hh, slots);
+      // repère de la pièce : longue = hauteur selon x, longueur selon z (centrée) ; courte = longueur selon x (centrée), hauteur selon z
+      const pts = uv.map(([u, v]) => (long ? [M * v * qh, (u - len / 2) * qb] : [M * (u - len / 2) * qa, v * qh]));
+      const g = new THREE.Group();
+      g.add(panel(pts, { part: 'cloison', only3d: true }));
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.concat([pts[0]]).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      g.add(l);
+      content.add(g);
+      const ox = long ? flatX : flatX + len / 2; // origine du repère de la pièce sur la feuille
+      const oy = long ? flatY + len / 2 : flatY;
+      dividers.push({ g, long, i, fx: M * (ox - 370.25) * qa, fz: (oy - 621.25) * qb });
+    };
+    [958.5, 1034, 1109.5, 1185].forEach((x, i) => addStrip(true, i, x, 503.75));
+    [449.75, 525.25, 600.75, 676.25].forEach((y, i) => addStrip(false, i, 750.5, y));
+    // grille : positions de croisement mesurées depuis le coin arrière gauche du plancher
+    const gx = [15, 71, 127, 183].map((v) => (v - 103.5) * qa);
+    const gz = [23, 91.3, 159.7, 228].map((v) => (v - 120.5) * qb);
+
+    // Patron 2D : contours de coupe (bords extérieurs) et plis (pointillés bleus)
+    cutOpen(root, R(266.75, 500.75, 473.75, 741.75));
+    cutOpen(bw, [[268.25, 500.75], [268.25, 369.75]]);
+    cutOpen(bw, [[472.25, 369.75], [472.25, 500.75]]);
+    cutOpen(bwl, R(149.25, 371.25, 268.25, 497.75).slice(0, 4));
+    cutOpen(bwr, R(472.25, 371.25, 591.25, 497.75).slice(0, 4));
+    cutOpen(hd, path([[272, 129.5], [272, 17.556], [272.819, 12.384], [275.378, 7.363], [279.363, 3.378], [284.384, 0.819], [289.556, 0], [460.944, 0], [466.116, 0.819], [471.137, 3.378], [475.122, 7.363], [477.681, 12.384], [478.5, 17.556], [478.5, 129.5]]));
+    cutOpen(bd, [[268.25, 368.25], [268.25, 249.6]]);
+    cutOpen(bd, [[472.25, 249.6], [472.25, 368.25]]);
+    cutOpen(bd2, [[268.25, 248.8], [268.25, 129.5]]);
+    cutOpen(bd2, [[472.25, 129.5], [472.25, 248.8]]);
+    // découpe en U dans le dos (trou) : 124 mm de large, 62 mm de haut
+    cutOpen(bd, path([[308.15, 248.125], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 248.125]]));
+    cutOpen(fw, frontPts.concat([[268.25, 741.75]]).slice(1, -1));
+    cutOpen(fwl, R(149.25, 744.75, 268.25, 871.25).slice(0, 4));
+    cutOpen(fwr, R(472.25, 744.75, 591.25, 871.25).slice(0, 4));
+    cutOpen(lf, [[135.75, 502.25], [3.75, 502.25], [3.75, 549.25], [0, 550.75], [0, 595.75], [3.75, 597.25], [3.75, 645.25], [0, 646.75], [0, 691.75], [3.75, 693.25], [3.75, 740.25], [135.75, 740.25]]);
+    cutOpen(rf, [[604.75, 502.25], [736.75, 502.25], [736.75, 549.25], [740.5, 550.75], [740.5, 595.75], [736.75, 597.25], [736.75, 645.25], [740.5, 646.75], [740.5, 691.75], [736.75, 693.25], [736.75, 740.25], [604.75, 740.25]]);
+    // fentes du plancher pour les languettes (petits rectangles de 3 mm)
+    [[549.25, 597.25], [645.25, 693.25]].forEach(([y0, y1]) => {
+      cutOpen(root, R(266.75, y0, 269.75, y1));
+      cutOpen(root, R(470.75, y0, 473.75, y1));
+    });
+    // plis : plancher / parois, plis des dos, rabats
+    fl(root, [266.75, 500.75], [473.75, 500.75]);
+    fl(root, [266.75, 741.75], [473.75, 741.75]);
+    fl(bw, [268.25, 368.25], [472.25, 368.25]);
+    fl(bd, [268.25, 248.8], [308.15, 248.8]);
+    fl(bd, [432.35, 248.8], [472.25, 248.8]);
+    fl(bd2, [268.25, 129.5], [472.25, 129.5]);
+    fl(bw, [268.25, 369.75], [268.25, 499.25]);
+    fl(bw, [472.25, 369.75], [472.25, 499.25]);
+    fl(fw, [268.25, 743.25], [268.25, 872.75]);
+    fl(fw, [472.25, 743.25], [472.25, 872.75]);
+    fl(lw, [266.75, 500.75], [266.75, 549.25]);
+    fl(lw, [266.75, 597.25], [266.75, 645.25]);
+    fl(lw, [266.75, 693.25], [266.75, 741.75]);
+    fl(rw, [473.75, 500.75], [473.75, 549.25]);
+    fl(rw, [473.75, 597.25], [473.75, 645.25]);
+    fl(rw, [473.75, 693.25], [473.75, 741.75]);
+    fl(lf, [135.75, 502.25], [135.75, 740.25]);
+    fl(rf, [604.75, 502.25], [604.75, 740.25]);
+
+    function fold(t) {
+      const step = (a, b, ang) => ang * phase(t, a, b);
+      bw.g.rotation.x = step(0.04, 0.2, Math.PI / 2);
+      fw.g.rotation.x = -step(0.04, 0.2, Math.PI / 2);
+      lw.g.rotation.z = M * -step(0.1, 0.26, Math.PI / 2);
+      rw.g.rotation.z = M * step(0.1, 0.26, Math.PI / 2);
+      lf.g.rotation.z = M * -step(0.26, 0.4, Math.PI);
+      rf.g.rotation.z = M * step(0.26, 0.4, Math.PI);
+      lf.g.position.y = 0.01 * phase(t, 0.26, 0.4);
+      rf.g.position.y = 0.01 * phase(t, 0.26, 0.4);
+      bwl.g.rotation.z = M * -step(0.3, 0.42, Math.PI / 2);
+      bwr.g.rotation.z = M * step(0.3, 0.42, Math.PI / 2);
+      fwl.g.rotation.z = M * -step(0.3, 0.42, Math.PI / 2);
+      fwr.g.rotation.z = M * step(0.3, 0.42, Math.PI / 2);
+      bd.g.rotation.x = step(0.42, 0.56, Math.PI);
+      bd2.g.rotation.x = -step(0.5, 0.64, Math.PI);
+      bd.g.position.y = 0.01 * phase(t, 0.42, 0.56);
+      bd2.g.position.y = 0.01 * phase(t, 0.5, 0.64);
+      // cloisons : à plat, puis elles se dressent et se posent dans le plateau, l'une après l'autre
+      dividers.forEach((dv, n) => {
+        const u = phase(t, 0.68 + n * 0.035, 0.82 + n * 0.02);
+        const tx = dv.long ? M * gx[dv.i] : 0;
+        const tz = dv.long ? 0 : gz[dv.i];
+        dv.g.position.set((dv.fx + (tx - dv.fx) * u) * k, 0.002, (dv.fz + (tz - dv.fz) * u) * k);
+        dv.g.rotation.set(0, 0, 0);
+        if (dv.long) dv.g.rotation.z = M * (Math.PI / 2) * u;
+        else dv.g.rotation.x = -(Math.PI / 2) * u;
+        dv.g.visible = true;
+      });
+    }
+
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
+      ['B', [-110 * qa, -120.5 * qb], [-110 * qa, 120.5 * qb], s.depth],
+    ]);
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -1825,7 +2014,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -1835,6 +2024,7 @@ export const DIELINE_ART = {
   'boite-suspendue': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-haute': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-articulee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'plateau-alveoles': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
