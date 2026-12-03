@@ -1707,25 +1707,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang) => ang * phase(t, a, b);
-      bw.g.rotation.x = step(0.04, 0.2, Math.PI / 2);
-      fw.g.rotation.x = -step(0.04, 0.2, Math.PI / 2);
-      lw.g.rotation.z = M * -step(0.1, 0.26, Math.PI / 2);
-      rw.g.rotation.z = M * step(0.1, 0.26, Math.PI / 2);
-      lf.g.rotation.z = M * -step(0.26, 0.4, Math.PI);
-      rf.g.rotation.z = M * step(0.26, 0.4, Math.PI);
-      lf.g.position.y = 0.01 * phase(t, 0.26, 0.4);
-      rf.g.position.y = 0.01 * phase(t, 0.26, 0.4);
-      bwl.g.rotation.z = M * -step(0.3, 0.42, Math.PI / 2);
-      bwr.g.rotation.z = M * step(0.3, 0.42, Math.PI / 2);
-      fwl.g.rotation.z = M * -step(0.3, 0.42, Math.PI / 2);
-      fwr.g.rotation.z = M * step(0.3, 0.42, Math.PI / 2);
-      bd.g.rotation.x = step(0.42, 0.56, Math.PI);
-      bd2.g.rotation.x = -step(0.5, 0.64, Math.PI);
-      bd.g.position.y = 0.01 * phase(t, 0.42, 0.56);
-      bd2.g.position.y = 0.01 * phase(t, 0.5, 0.64);
+      // 1) les quatre ailes de coin d'abord, à plat ; puis les parois avant / arrière ; 2) ensuite les parois latérales et leurs rabats
+      bwl.g.rotation.z = M * -step(0.02, 0.12, Math.PI / 2);
+      bwr.g.rotation.z = M * step(0.02, 0.12, Math.PI / 2);
+      fwl.g.rotation.z = M * -step(0.02, 0.12, Math.PI / 2);
+      fwr.g.rotation.z = M * step(0.02, 0.12, Math.PI / 2);
+      bw.g.rotation.x = step(0.12, 0.24, Math.PI / 2);
+      fw.g.rotation.x = -step(0.12, 0.24, Math.PI / 2);
+      lw.g.rotation.z = M * -step(0.24, 0.34, Math.PI / 2);
+      rw.g.rotation.z = M * step(0.24, 0.34, Math.PI / 2);
+      lf.g.rotation.z = M * -step(0.34, 0.44, Math.PI);
+      rf.g.rotation.z = M * step(0.34, 0.44, Math.PI);
+      lf.g.position.y = 0.01 * phase(t, 0.34, 0.44);
+      rf.g.position.y = 0.01 * phase(t, 0.34, 0.44);
+      bd.g.rotation.x = step(0.46, 0.56, Math.PI);
+      bd2.g.rotation.x = -step(0.52, 0.62, Math.PI);
+      bd.g.position.y = 0.01 * phase(t, 0.46, 0.56);
+      bd2.g.position.y = 0.01 * phase(t, 0.52, 0.62);
       // cloisons : à plat, puis elles se dressent et se posent dans le plateau, l'une après l'autre
       dividers.forEach((dv, n) => {
-        const u = phase(t, 0.68 + n * 0.035, 0.82 + n * 0.02);
+        const u = phase(t, 0.64 + n * 0.03, 0.74 + n * 0.03);
         const tx = dv.long ? M * gx[dv.i] : 0;
         const tz = dv.long ? 0 : gz[dv.i];
         // longues : fentes vers le haut ; courtes : retournées, fentes vers le bas (elles s'emboîtent dans les longues)
