@@ -50,6 +50,11 @@ export const TYPES = {
     dims: { width: 300, depth: 300, height: 100 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'bac-pente': {
+    label: 'Bac ouvert à flancs inclinés',
+    dims: { width: 202, depth: 312, height: 101 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },

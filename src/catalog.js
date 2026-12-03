@@ -61,6 +61,7 @@ export const CATEGORIES = [
       { type: 'porte-gobelets', title: 'Porte-gobelets à poignée', text: 'Porte-gobelets en carton ondulé : dessus à quatre trous, cloison centrale avec poignée, volets formant la cuvette du milieu (modèle 171210).', icon: ICONS.presentoir },
       { type: 'presentoir-ouvert', title: 'Présentoir ouvert à plateau', text: 'Présentoir haut en carton ondulé : dos, côtés et bandeau à arc sous un couvercle à languette, plancher prolongé en plateau à lèvre (modèle 171140).', icon: ICONS.presentoir },
       { type: 'bac-echancre', title: 'Bac ouvert à échancrure', text: 'Bac de comptoir en kraft : quatre parois dont une à échancrure arrondie, fond à quatre rabats rabattus à l’intérieur (modèle 171050).', icon: ICONS.presentoir },
+      { type: 'bac-pente', title: 'Bac ouvert à flancs inclinés', text: 'Bac de comptoir en carton ondulé : flancs inclinés, parois d’extrémité à double épaisseur et pattes d’angle (modèle 171002).', icon: ICONS.presentoir },
     ],
   },
 ];
