@@ -1170,7 +1170,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       gl.rotation.z = body;
       botS1.rotation.x = -step(0.4, 0.5);
       botS2.rotation.x = -step(0.4, 0.5);
-      botBig.rotation.x = -step(0.5, 0.62);
+      botBig.rotation.x = -step(0.69, 0.81);
       botLip.rotation.x = -step(0.58, 0.68);
       dTop1.rotation.x = step(0.62, 0.72);
       dTop2.rotation.x = step(0.62, 0.72);
@@ -2346,10 +2346,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       gl.g.rotation.z = body;
       wC.g.rotation.z = -body;
       wD.g.rotation.z = -body;
-      [0, 2].forEach((i) => (p1s[i].g.rotation.x = -step(0.42, 0.54)));
-      [1, 3].forEach((i) => (p1s[i].g.rotation.x = -step(0.5, 0.62)));
-      [0, 2].forEach((i) => (p2s[i].g.rotation.x = -step(0.64, 0.78)));
-      [1, 3].forEach((i) => (p2s[i].g.rotation.x = -step(0.74, 0.88)));
+      [0, 2].forEach((i) => (p1s[i].g.rotation.x = -step(0.42, 0.55)));
+      [1, 3].forEach((i) => (p1s[i].g.rotation.x = -step(0.69, 0.81)));
+      [0, 2].forEach((i) => (p2s[i].g.rotation.x = -step(0.55, 0.67)));
+      [1, 3].forEach((i) => (p2s[i].g.rotation.x = -step(0.81, 0.93)));
     }
 
     const yDim = -(50 * fh + 25);
