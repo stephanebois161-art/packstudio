@@ -289,7 +289,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
-    if (opts.noFlip) folds.forEach((f) => (f.position.y += 0.006));
+    // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
+    if (opts.noFlip) folds.forEach((f) => (f.position.y += 0.03));
 
     function place(t, o, scale) {
       fold(t, o);
