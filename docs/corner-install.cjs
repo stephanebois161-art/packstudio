@@ -2,7 +2,7 @@
 const fs = require('fs');
 const { execSync } = require('child_process');
 const root = __dirname + '/..';
-const flat = execSync(`node "${__dirname}/flatten-paths.cjs" "${root}/docs/corner-source-paths.json"`, { encoding: 'utf8' });
+const flat = execSync(`node "${__dirname}/flatten-paths.cjs" "${root}/docs/corner-source-paths.json"`, { encoding: 'utf8', env: { ...process.env, FLAT_STEPS: '16' } });
 const get = (name) => flat.split('\n').find((l) => l.startsWith(name + ' = ')).slice(name.length + 3);
 let tpl = fs.readFileSync(`${root}/docs/corner-builder.tpl.js`, 'utf8');
 ['CUT0', 'CUT1', 'CUT2', 'CUT3', 'CUT4', 'CUT5', 'CUT6', 'FOLDS'].forEach((n) => (tpl = tpl.replace(`/*${n}*/`, () => get(n))));
