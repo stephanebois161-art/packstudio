@@ -19,7 +19,6 @@ export const CATEGORIES = [
     icon: ICONS.boite,
     variants: [
       { type: 'boite-pliante', title: 'Boîte à rabats', text: 'Boîte carton classique, rabats rentrants en haut et en bas.', icon: ICONS.boite },
-      { type: 'plateau-alveoles', title: 'Présentoir à alvéoles', text: 'Plateau de comptoir en carton ondulé avec dos haut, parois doublées et cloisons croisées en 3 × 3 alvéoles (modèle 170310).', icon: ICONS.boite },
       { type: 'boite-articulee', title: 'Boîte à couvercle articulé', text: 'Boîte à couvercle oblique articulé sur la face avant, ligne de déchirure perforée, fond à verrouillage (modèle 106016).', icon: ICONS.boite },
       { type: 'boite-haute', title: 'Boîte haute', text: 'Boîte haute à fond automatique, couvercle à languette et rabat à trou rond (modèle 110430).', icon: ICONS.boite },
       { type: 'boite-suspendue', title: 'Boîte à suspendre', text: 'Boîte à couvercle avec languette de suspension à fente européenne, fond à languette (modèle 100027).', icon: ICONS.boite },
@@ -56,6 +55,7 @@ export const CATEGORIES = [
     variants: [
       { type: 'presentoir', title: 'Présentoir à fronton', text: 'Présentoir de comptoir avec fronton imprimé et bac pour vos produits.', icon: ICONS.presentoir },
       { type: 'presentoir-trous', title: 'Présentoir 12 trous', text: 'Présentoir d\'une seule pièce, avec dos imprimé et plateau percé pour douze produits.', icon: ICONS.presentoirTrous },
+      { type: 'plateau-alveoles', title: 'Présentoir à alvéoles', text: 'Plateau de comptoir en carton ondulé avec dos haut, parois doublées et cloisons croisées en 3 × 3 alvéoles (modèle 170310).', icon: ICONS.presentoir },
     ],
   },
 ];
