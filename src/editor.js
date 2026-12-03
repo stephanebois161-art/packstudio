@@ -444,39 +444,18 @@ $$('[data-type]').forEach((b) => b.addEventListener('click', () => setType(b.dat
 // ---------- Animation de pliage (boîte, sac, coffret : 3D ↔ 2D ; présentoir : voir monté) ----------
 let folding = false;
 // Plie ou déplie en `duration` ms : fold(t) reçoit l'avancement (0 → 1), done() s'exécute à la fin.
-// Pause / reprise du pliage : bouton « Pause » (visible pendant l'animation) ou barre d'espace. En pause, la vue reste libre.
-let paused = false;
-const pauseFold = $('#pause-fold');
-function togglePause() {
-  if (!folding) return;
-  paused = !paused;
-  pauseFold.textContent = paused ? '▶ Reprendre' : '⏸ Pause';
-}
-pauseFold.addEventListener('click', togglePause);
-document.addEventListener('keydown', (ev) => {
-  if (ev.code !== 'Space' || !folding || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement?.tagName ?? '')) return;
-  ev.preventDefault();
-  togglePause();
-});
 function animateFold(duration, fold, done) {
   folding = true;
-  paused = false;
-  pauseFold.textContent = '⏸ Pause';
-  pauseFold.hidden = false;
   markers.setVisible(false);
   markers.setEnabled(false);
-  let elapsed = 0;
-  let last = null;
+  const start = performance.now();
   requestAnimationFrame(function step(now) {
-    if (last !== null && !paused) elapsed += now - last;
-    last = now;
-    const t = Math.min(1, elapsed / duration);
-    if (!paused) fold(t);
+    const t = Math.min(1, (now - start) / duration);
+    fold(t);
     if (t < 1) return requestAnimationFrame(step);
     done();
     markers.setVisible(true);
     markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
-    pauseFold.hidden = true;
     folding = false;
   });
 }
