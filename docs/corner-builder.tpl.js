@@ -110,8 +110,10 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
+    const hidden = [G, Bt, Dt, Tuck, E1, E1d, Bf, Df, LugL, LugR].map((nd) => nd.g);
     content.traverse((o) => {
-      if (o.isLine && o.userData.innerContour) o.userData.cutAlways = true;
+      // montée, seuls les contours extérieurs restent tracés : les coupes des rabats repliés (dessus, murets, fonds, pattes) disparaissent
+      if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
       else if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
     });
 
