@@ -2875,9 +2875,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(fl, R(101, 108.5, 303, 420.5), { part: 'front' }); // fentes : seul le trait de coupe est tracé, le fond reste plein (les dents repliées passent dessous, invisibles)
     add(L, [[101, 108.5], [51.5, 108.5], [50, 110], [0, 264], [0, 419], [1.5, 420.5], [101, 420.5]], { art: has('sideL'), up: '-x', part: 'side' });
     add(Rw, [[303, 108.5], [352.5, 108.5], [354, 110], [404, 264], [404, 419], [402.5, 420.5], [303, 420.5]], { art: has('sideR'), up: '+x', part: 'side' });
-    add(T1, R(101, 57.5, 303, 108.5), { art: has('back'), part: 'back' });
+    add(T1, R(101, 57.5, 303, 108.5), { art: has('front'), part: 'front' });
     add(T2, [[102.5, 57.5], [102.5, 3.75], [142.5, 3.75], [144, 0], [180, 0], [181.5, 3.75], [222.5, 3.75], [224, 0], [260, 0], [261.5, 3.75], [301.5, 3.75], [301.5, 57.5]], { part: 'lid', inset: -5 });
-    add(B1, R(101, 420.5, 303, 521.5), { art: has('front'), up: '+z', part: 'front' });
+    add(B1, R(101, 420.5, 303, 521.5), { art: has('back'), up: '+z', part: 'back' });
     add(B2, [[102.5, 521.5], [102.5, 625.25], [142.5, 625.25], [144, 629], [180, 629], [181.5, 625.25], [222.5, 625.25], [224, 629], [260, 629], [261.5, 625.25], [301.5, 625.25], [301.5, 521.5]], { part: 'lid', inset: -5 });
     add(TL, [[51.5, 110], [51.5, 29], [98, 29], [98, 110]], { part: 'lid', inset: 2 });
     add(TR, [[306, 110], [306, 29], [352.5, 29], [352.5, 110]], { part: 'lid', inset: 2 });
@@ -2964,11 +2964,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
 
     const yDim = -(264.5 * qy + 30);
-    return finish(content, k, fold, Q_FLAT, [
+    // le patron est posé tête-bêche (demi-tour autour de la verticale, une fois pour toutes, sans animation) : la paroi basse,
+    // qui est la face avant, est ainsi tournée vers la caméra, sans que la vue ni le bac ne tournent pendant le pliage
+    const res = finish(content, k, fold, Q_FLAT, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [212 * qx + 30, -D / 2], [212 * qx + 30, D / 2], D],
       ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
     ], { pin: true, noFlip: true, lowLift: true });
+    res.group.rotation.y = Math.PI;
+    return res;
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
