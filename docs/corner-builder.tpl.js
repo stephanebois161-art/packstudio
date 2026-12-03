@@ -31,7 +31,6 @@
     // Pièces : A (dos, base), collage, côtés B et D, bandeau C, couvercle et languette, plancher, lèvre, pattes, rabats
     const A = { g: content, hx: 135, hy: 208.75, sx: qa, sz: fh };
     const G = node(A, 30.5, 208.75, 1, fh);
-    G.g.userData.only2d = true; // la patte de collage se replie derrière la paroi : visible sur le patron à plat seulement, jamais de l'extérieur pendant le pliage
     const B = node(A, 239.5, 208.75, qb, fh);
     const C = node(B, 321.5, 130, qa, fh);
     const Dn = node(C, 530.5, 130, qb, fh);
