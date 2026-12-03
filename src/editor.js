@@ -464,12 +464,15 @@ function animateFold(duration, fold, done) {
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 8100, 'boite-poignee': 6500, 'boite-suspendue': 6500, 'boite-haute': 7000, 'boite-articulee': 7000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
-  // Hauteur approximative une fois monté, pour viser le centre de l'emballage.
-  const mountedY = (SCENE_SIZE * state.height) / Math.max(state.width, state.depth, state.height) / 2;
-  stage.flyTo(to2d ? 'top' : 'home', duration, to2d ? 0 : mountedY);
+  // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
+  const fly = stage.beginFly(to2d ? 'top' : 'home');
   animateFold(
     duration,
-    (t) => box.setFold(to2d ? 1 - t : t),
+    (t) => {
+      box.setFold(to2d ? 1 - t : t);
+      stage.focus(box.sceneHeight());
+      fly(ease(t));
+    },
     () => {
       refresh({ view2d: to2d });
       stage.setPreset(to2d ? 'top' : 'home');
@@ -490,10 +493,14 @@ $$('[data-flat]').forEach((b) => b.addEventListener('click', () => applyFlat(b.d
 function showMounted() {
   if (folding || !isDisplay() || !state.flat) return;
   const duration = 2000;
-  stage.flyTo('home', duration, mountedDisplayHeight(state) / 2);
+  const fly = stage.beginFly('home');
   animateFold(
     duration,
-    (t) => box.setFold(ease(t)),
+    (t) => {
+      box.setFold(ease(t));
+      stage.focus(box.sceneHeight());
+      fly(ease(t));
+    },
     () => {
       applyFlat(false);
       toast('Voici votre présentoir monté, à vos dimensions');

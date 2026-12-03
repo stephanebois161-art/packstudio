@@ -272,6 +272,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
     const q0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
     const box3 = new THREE.Box3();
+    const faceBox = new THREE.Box3();
     const size = new THREE.Vector3();
     const folds = [];
     const meshes = [];
@@ -289,7 +290,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       content.quaternion.slerpQuaternions(q0, q1, ease(t));
       content.scale.setScalar(scale);
       content.position.set(0, 0, 0);
-      box3.setFromObject(content); // met à jour les matrices au passage
+      // Boîte englobante des seules faces visibles : les traits du patron (plis, coupes) masqués en 3D ne doivent pas décaler le centre.
+      content.updateMatrixWorld(true);
+      box3.makeEmpty();
+      content.traverseVisible((o) => {
+        if (o.isMesh) box3.union(faceBox.setFromObject(o));
+      });
       const cx = (box3.min.x + box3.max.x) / 2;
       const cz = (box3.min.z + box3.max.z) / 2;
       // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
@@ -316,11 +322,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
-      const h = place(t, o, scale);
       dimGroup.visible = t === 0;
       folds.forEach((f) => (f.visible = t === 0));
       only3d.forEach((f) => (f.visible = t > 0));
       only2d.forEach((f) => (f.visible = t === 0));
+      const h = place(t, o, scale);
       meshes.forEach((m) => (m.castShadow = t > 0));
       return h;
     }

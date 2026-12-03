@@ -119,6 +119,16 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     requestAnimationFrame(step);
   }
 
+  // Prépare un changement de vue synchronisé avec une animation de pliage : renvoie une fonction (e : 0 → 1) qui place la
+  // caméra ; la cible reste, elle, calée sur le centre de l'emballage (stage.focus) pour qu'il ne bouge pas à l'écran.
+  function beginFly(name) {
+    stopInertia();
+    const from = camera.position.clone();
+    const to = presetPosition(name);
+    preset = name;
+    return (e) => camera.position.lerpVectors(from, to, e);
+  }
+
   function setPreset(name) {
     if (!PRESETS[name]) return;
     preset = name;
@@ -155,5 +165,5 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     return out.toDataURL('image/png');
   }
 
-  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, snapshot };
+  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, snapshot };
 }
