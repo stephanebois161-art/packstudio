@@ -1348,6 +1348,166 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
   }
 
+  // ---------- Boîte à couvercle articulé (modèle 106016, PDF source et vidéos) ----------
+  // Ordre à plat : [patte de collage][face avant][côté][face arrière][côté]. Une ligne de déchirure (perforée, oblique sur les
+  // côtés, horizontale à l'arrière) sépare le corps du couvercle ; le couvercle (paroi avant basse, parois latérales trapézoïdales,
+  // paroi arrière haute, dessus + languette d'insertion) ne reste relié au corps que par le pli plein de la face avant.
+  function buildHinged(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 120.6;
+    const qb = B / 60.6;
+    const sv = H / 160.6; // échelle verticale
+    const lf = 22.5 * sv; // paroi avant du couvercle
+    const lb = 46 * sv; // paroi arrière du couvercle
+    const Bt = 59.85 * qb; // profondeur du dessus
+    const k = SCENE_SIZE / Math.max(A, B, H + Bt);
+    const glue = 16 * qa;
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const path = (items) => {
+      const out = [];
+      items.forEach((it) => {
+        if (it.length === 2 && typeof it[0] === 'number') out.push(it);
+        else {
+          const [c1, c2, p3] = it;
+          const p0 = out[out.length - 1];
+          for (let i = 1; i <= 5; i++) {
+            const u = i / 5;
+            const w = 1 - u;
+            out.push([w * w * w * p0[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * p3[0], w * w * w * p0[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * p3[1]]);
+          }
+        }
+      });
+      return out;
+    };
+    const shift = (pts, dx) => pts.map(([x, y]) => [x + dx, y]);
+    const Y = (y) => -H / 2 + (y - 75.35) * sv; // y du PDF -> z du patron (haut du couvercle avant = -H/2)
+    const zf = -H / 2 + lf; // pli plein de la face avant (charnière du couvercle)
+
+    // Corps : face avant (partie basse) au centre ; à gauche côté, face arrière, côté ; à droite patte de collage.
+    content.add(panel(rect(-A / 2, zf, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    const sL1 = hinge(content, -A / 2, 0, k);
+    sL1.add(panel([[0, zf], [-B, -H / 2 + lb], [-B, H / 2], [0, H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
+    const pL3 = hinge(sL1, -B, 0, k);
+    pL3.add(panel(rect(-A, -H / 2 + lb, 0, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    const sL2 = hinge(pL3, -A, 0, k);
+    sL2.add(panel([[0, -H / 2 + lb], [-B, zf], [-B, H / 2], [0, H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
+    const gl = hinge(content, A / 2, 0, k);
+    const gluePts = [[0, -H / 2], [glue, -H / 2 + 2.8 * sv], [glue, H / 2 - 4 * sv], [0, H / 2]];
+    gl.add(panel(gluePts, { part: 'glue', inset: 1, noContour: true }));
+
+    // Couvercle : relié au corps par le pli plein de la face avant (charnière).
+    const lid = hinge(content, 0, zf, k);
+    lid.add(panel(rect(-A / 2, -lf, A / 2, 0), { part: 'lid', only3d: true }));
+    const l1 = hinge(lid, -A / 2, 0, k);
+    l1.add(panel([[0, -lf], [-B, -lf], [-B, lb - lf], [0, 0]], { part: 'lid', only3d: true }));
+    const l3 = hinge(l1, -B, 0, k);
+    l3.add(panel(rect(-A, -lf, 0, lb - lf), { part: 'lid', only3d: true }));
+    const l2 = hinge(l3, -A, 0, k);
+    l2.add(panel([[0, -lf], [-B, -lf], [-B, 0], [0, lb - lf]], { part: 'lid', only3d: true }));
+    // Dessus du couvercle (au-dessus de la paroi arrière) + languette d'insertion à coins arrondis.
+    const topH = hinge(l3, -A / 2, -lf, k);
+    topH.add(panel(rect(-A / 2, -Bt, A / 2, 0), { part: 'lid', only3d: true }));
+    const lipPts = path([[197.7, 14.25], [197.7, 8], [[197.7, 5.878], [198.543, 3.843], [200.043, 2.343]], [[201.543, 0.843], [203.578, 0], [205.7, 0]], [309.3, 0], [[311.422, 0], [313.457, 0.843], [314.957, 2.343]], [[316.457, 3.843], [317.3, 5.878], [317.3, 8]], [317.3, 14.25]]);
+    const lipHinge = hinge(topH, 0, -Bt, k);
+    const lipZ = (y) => -(15 - y) * qb;
+    lipHinge.add(panel([[-60.3 * qa, 0]].concat(lipPts.map(([x, y]) => [-(x - 257.5) * qa, lipZ(y)]), [[60.3 * qa, 0]]), { part: 'lid', only3d: true }));
+
+    // Rabats anti-poussière (haut des parois latérales du couvercle).
+    const dust1 = path([[136.9, 69.35], [139.9, 66.35], [144.985, 44.325], [[145.443, 42.343], [146.559, 40.573], [148.151, 39.307]], [[149.744, 38.04], [151.719, 37.35], [153.754, 37.35]], [192.7, 37.35], [193.7, 71.85], [196.014, 75.218]]);
+    const dust2 = path([[321.3, 71.85], [322.3, 37.35], [361.046, 37.35], [[363.081, 37.35], [365.056, 38.04], [366.649, 39.307]], [[368.241, 40.573], [369.357, 42.343], [369.815, 44.325]], [374.9, 66.35], [377.9, 69.35]]);
+    const dz = (y) => -(75.35 - y) * qb;
+    const d1 = hinge(l1, -B / 2, -lf, k);
+    d1.add(panel(dust1.map(([x, y]) => [-(x - 166.9) * qb, dz(y)]), { part: 'dust', inset: 1, noContour: true }));
+    const d2 = hinge(l2, -B / 2, -lf, k);
+    d2.add(panel(dust2.map(([x, y]) => [-(x - 347.85) * qb, dz(y)]), { part: 'dust', inset: 1, noContour: true }));
+
+    // Fond (rabats relevés sur le plan).
+    const botY = (y) => H / 2 + (y - 235.95) * sv;
+    const bot13 = path([[16, 235.75], [16.5, 236.25], [20.7, 284.25], [62.3, 284.25], [75.128, 271.422], [76.3, 268.593], [76.3, 266.25], [106.25, 266.25], [124.25, 284.25], [130.6, 284.25], [134.6, 280.25], [134.6, 245.66], [130.72, 241.78], [136.2, 235.95]]);
+    const botS1 = [[137, 235.95], [148.03, 266.25], [166.5, 266.25], [196.8, 235.95]];
+    const botS2 = [[318.2, 235.95], [329.23, 266.25], [347.6, 266.25], [377.9, 235.95]];
+    const mb = (pts, c, q) => pts.map(([x, y]) => [-(x - c) * q, botY(y) - H / 2]);
+    const b1 = hinge(content, 0, H / 2, k);
+    b1.add(panel(mb(bot13, 76.3, qa), { part: 'lid', inset: 1, noContour: true }));
+    const b3 = hinge(pL3, -A / 2, H / 2, k);
+    b3.add(panel(mb(shift(bot13, 181.2), 257.5, qa), { part: 'lid', inset: 1, noContour: true }));
+    const bs1 = hinge(sL1, -B / 2, H / 2, k);
+    bs1.add(panel(mb(botS1, 166.9, qb), { part: 'lid', inset: 3, noContour: true }));
+    const bs2 = hinge(sL2, -B / 2, H / 2, k);
+    bs2.add(panel(mb(botS2, 347.85, qb), { part: 'lid', inset: 3, noContour: true }));
+
+    // Patron 2D : les bords extérieurs sont des coupes ; les plis en pointillé bleu ; la ligne de déchirure en traits courts.
+    const cutOpen = (parent, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      parent.add(l);
+    };
+    const perfo = (parent, a, b) => {
+      const dx = b[0] - a[0];
+      const dz2 = b[1] - a[1];
+      const len = Math.hypot(dx, dz2);
+      const n = Math.max(1, Math.round(len / (3 * qb)));
+      for (let i = 0; i < n; i++) {
+        const u0 = i / n;
+        const u1 = u0 + (2 / 3) / n;
+        cutOpen(parent, [[a[0] + dx * u0, a[1] + dz2 * u0], [a[0] + dx * u1, a[1] + dz2 * u1]]);
+      }
+    };
+    cutOpen(b1, mb(bot13, 76.3, qa));
+    cutOpen(b3, mb(shift(bot13, 181.2), 257.5, qa));
+    cutOpen(bs1, mb(botS1, 166.9, qb));
+    cutOpen(bs2, mb(botS2, 347.85, qb));
+    cutOpen(d1, dust1.map(([x, y]) => [-(x - 166.9) * qb, dz(y)]));
+    cutOpen(d2, dust2.map(([x, y]) => [-(x - 347.85) * qb, dz(y)]));
+    cutOpen(lipHinge, [[-60.3 * qa, 0]].concat(lipPts.map(([x, y]) => [-(x - 257.5) * qa, lipZ(y)]), [[60.3 * qa, 0]]));
+    cutOpen(topH, [[-A / 2, 0], [-A / 2, -Bt]]);
+    cutOpen(topH, [[A / 2, -Bt], [A / 2, 0]]);
+    foldLine(lipHinge, [-52 * qa, 0], [52 * qa, 0], k);
+    cutOpen(lid, [[-A / 2, -lf], [A / 2, -lf]]);
+    cutOpen(l1, [[0, -lf], [-B, -lf]]);
+    cutOpen(gl, gluePts);
+    cutOpen(sL2, [[-B, zf], [-B, H / 2]]);
+    perfo(content, [-A / 2 - B, -H / 2 + lb], [-A / 2, zf]); // oblique côté 1
+    perfo(content, [-A / 2 - B - A, -H / 2 + lb], [-A / 2 - B, -H / 2 + lb]); // arrière
+    perfo(content, [-A / 2 - B - A - B, zf], [-A / 2 - B - A, -H / 2 + lb]); // oblique côté 2
+    foldLine(content, [-A / 2, zf], [A / 2, zf], k);
+    [A / 2, -A / 2, -A / 2 - B, -A / 2 - B - A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
+    [[-A / 2, A / 2], [-A / 2 - B, -A / 2], [-A / 2 - B - A, -A / 2 - B], [-A / 2 - 2 * B - A, -A / 2 - B - A]].forEach(([x0, x1]) => foldLine(content, [x0, H / 2], [x1, H / 2], k));
+    // plis de la tête du couvercle (haut des côtés et de l'arrière)
+    foldLine(content, [-A / 2 - B, -H / 2], [-A / 2, -H / 2], k);
+    foldLine(content, [-A / 2 - B - A - B, -H / 2], [-A / 2 - B - A, -H / 2], k);
+    foldLine(content, [-A / 2 - B - A, -H / 2], [-A / 2 - B, -H / 2], k);
+
+    function fold(t, o = 0) {
+      const body = (Math.PI / 2) * phase(t, 0, 0.3);
+      const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      const oLip = phase(o, 0, 0.25);
+      const oLid = phase(o, 0.25, 1);
+      sL1.rotation.z = -body;
+      pL3.rotation.z = -body;
+      sL2.rotation.z = -body;
+      l1.rotation.z = -body;
+      l3.rotation.z = -body;
+      l2.rotation.z = -body;
+      gl.rotation.z = body;
+      b1.rotation.x = -step(0.3, 0.42);
+      b3.rotation.x = -step(0.3, 0.42);
+      bs1.rotation.x = -step(0.42, 0.52);
+      bs2.rotation.x = -step(0.42, 0.52);
+      d1.rotation.x = step(0.56, 0.66);
+      d2.rotation.x = step(0.56, 0.66);
+      topH.rotation.x = step(0.7, 0.84);
+      lipHinge.rotation.x = step(0.86, 0.94) * (1 - oLip);
+      lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
+    }
+
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25)));
+  }
+
   // ---------- Sac à soufflets ----------
   function buildBag(s, art) {
     const A = s.width;
@@ -1658,7 +1818,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -1667,6 +1827,7 @@ export const DIELINE_ART = {
   'boite-poignee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-suspendue': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-haute': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'boite-articulee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-cintree': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-tube': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },

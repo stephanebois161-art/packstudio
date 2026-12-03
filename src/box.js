@@ -40,6 +40,11 @@ export const TYPES = {
     dims: { width: 88, depth: 88, height: 236 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-articulee': {
+    label: 'Boîte à couvercle articulé',
+    dims: { width: 120, depth: 60, height: 160 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'boite-pignon': {
     label: 'Boîte pignon',
     dims: { width: 120, depth: 60, height: 200 },
