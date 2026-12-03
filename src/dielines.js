@@ -1396,7 +1396,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sL2 = hinge(pL3, -A, 0, k);
     sL2.add(panel([[0, -H / 2 + lb], [-B, zf], [-B, H / 2], [0, H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
     const gl = hinge(content, A / 2, 0, k);
-    const gluePts = [[0, -H / 2], [glue, -H / 2 + 2.8 * sv], [glue, H / 2 - 4 * sv], [0, H / 2]];
+    // Patte de collage du PDF : bord libre avec une encoche en V face au pli de la paroi avant du couvercle, bas arrondi.
+    const gluePts = path([[16, 75.35], [0, 78.171], [0, 95.029], [16, 97.85], [0, 103.973], [0, 213.123], [[0, 218.086], [1.539, 222.927], [4.404, 226.979]], [[7.27, 231.031], [11.321, 234.096], [16, 235.75]]]).map(([x, y]) => [(16 - x) * qa, Y(y)]);
     gl.add(panel(gluePts, { part: 'glue', inset: 1, noContour: true }));
 
     // Couvercle : relié au corps par le pli plein de la face avant (charnière).
@@ -1417,8 +1418,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     lipHinge.add(panel([[-60.3 * qa, 0]].concat(lipPts.map(([x, y]) => [-(x - 257.5) * qa, lipZ(y)]), [[60.3 * qa, 0]]), { part: 'lid', only3d: true }));
 
     // Rabats anti-poussière (haut des parois latérales du couvercle).
-    const dust1 = path([[136.9, 69.35], [139.9, 66.35], [144.985, 44.325], [[145.443, 42.343], [146.559, 40.573], [148.151, 39.307]], [[149.744, 38.04], [151.719, 37.35], [153.754, 37.35]], [192.7, 37.35], [193.7, 71.85], [196.014, 75.218]]);
-    const dust2 = path([[321.3, 71.85], [322.3, 37.35], [361.046, 37.35], [[363.081, 37.35], [365.056, 38.04], [366.649, 39.307]], [[368.241, 40.573], [369.357, 42.343], [369.815, 44.325]], [374.9, 66.35], [377.9, 69.35]]);
+    const dust1 = path([[136.9, 75.35], [136.9, 69.35], [139.9, 66.35], [144.985, 44.325], [[145.443, 42.343], [146.559, 40.573], [148.151, 39.307]], [[149.744, 38.04], [151.719, 37.35], [153.754, 37.35]], [192.7, 37.35], [193.7, 71.85], [196.014, 75.218], [196.134, 75.35]]);
+    const dust2 = path([[318.865, 75.35], [318.985, 75.218], [321.3, 71.85], [322.3, 37.35], [361.046, 37.35], [[363.081, 37.35], [365.056, 38.04], [366.649, 39.307]], [[368.241, 40.573], [369.357, 42.343], [369.815, 44.325]], [374.9, 66.35], [377.9, 69.35], [377.9, 75.35]]);
     const dz = (y) => -(75.35 - y) * qb;
     const d1 = hinge(l1, -B / 2, -lf, k);
     d1.add(panel(dust1.map(([x, y]) => [-(x - 166.9) * qb, dz(y)]), { part: 'dust', inset: 1, noContour: true }));
@@ -1469,6 +1470,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(lipHinge, [-52 * qa, 0], [52 * qa, 0], k);
     cutOpen(lid, [[-A / 2, -lf], [A / 2, -lf]]);
     cutOpen(l1, [[0, -lf], [-B, -lf]]);
+    cutOpen(l2, [[-B, -lf], [-B, 0]]); // bord libre de la paroi latérale du couvercle
     cutOpen(gl, gluePts);
     cutOpen(sL2, [[-B, zf], [-B, H / 2]]);
     perfo(content, [-A / 2 - B, -H / 2 + lb], [-A / 2, zf]); // oblique côté 1
