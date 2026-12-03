@@ -2888,10 +2888,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const ownerOf = (x, y) => {
       if (x < 101) return y < 109.2 ? TL : y < 419.7 ? L : BL;
       if (x > 303) return y < 109.2 ? TR : y < 419.7 ? Rw : BR;
-      if (y < 57.6) return T2; // le pli paroi / rabat (y = 57,5) suit le rabat : caché une fois replié
+      if (y < 55) return T2;
       if (y < 108.7) return T1;
       if (y < 420.3) return fl;
-      return y < 521.4 ? B1 : B2; // idem côté fond du bac (pli à y = 521,5)
+      return y < 523 ? B1 : B2;
     };
     const cutOpenAt = (n, pts) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
@@ -2919,7 +2919,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const [x0, y0] = pts[i];
         const [x1, y1] = pts[i + 1];
         const cuts = [];
-        [57.6, 108.7, 109.2, 419.7, 420.3, 521.4].forEach((Y) => {
+        [55, 108.7, 109.2, 419.7, 420.3, 523].forEach((Y) => {
           if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
         });
         [101, 303].forEach((X) => {
