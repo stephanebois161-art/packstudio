@@ -2686,13 +2686,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       B.g.rotation.z = -body;
       C.g.rotation.z = -body;
       Dn.g.rotation.z = -body;
-      Dn.g.scale.x = 1 + (0.5 / 81.5) * (body / (Math.PI / 2)); // D est 0,5 mm plus courte que B sur le PDF : ajustée une fois montée, le tube se ferme sans jour au collage
+      Dn.g.scale.x = 1 + (0.95 / 81.5) * (body / (Math.PI / 2)); // D est plus courte que B sur le PDF : allongée de 1 mm une fois montée, elle déborde légèrement derrière A et ferme le coin sans fente (la patte de collage ne se voit plus de l’extérieur)
       A2.g.rotation.x = -step(0.54, 0.62);
       E1.g.rotation.x = step(0.64, 0.76, Math.PI);
       E1d.g.rotation.x = step(0.64, 0.76, Math.PI);
       Bt.g.rotation.x = step(0.78, 0.84);
       Dt.g.rotation.x = step(0.78, 0.84);
       Lid.g.rotation.x = step(0.85, 0.92);
+      Lid.g.scale.z = 1 + (1.6 / 80.5) * phase(t, 0.85, 0.92); // le couvercle (80,5 mm) rejoint le dos : plus de fente par laquelle on verrait l'intérieur
       Tuck.g.rotation.x = step(0.92, 1);
     }
 
