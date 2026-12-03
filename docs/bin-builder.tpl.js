@@ -112,15 +112,15 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // flancs, puis parois d'extrémité, puis pattes d'angle contre elles, enfin les rabats doubles
+      // 1) flancs, avec leurs pattes d'angle qui se replient en même temps ; 2) parois d'extrémité ; 3) rabats doubles
       L.g.rotation.z = -step(0.05, 0.28);
       Rw.g.rotation.z = step(0.05, 0.28);
       T1.g.rotation.x = step(0.3, 0.42);
       B1.g.rotation.x = -step(0.3, 0.42);
-      TL.g.rotation.x = step(0.44, 0.54);
-      TR.g.rotation.x = step(0.44, 0.54);
-      BL.g.rotation.x = -step(0.44, 0.54);
-      BR.g.rotation.x = -step(0.44, 0.54);
+      TL.g.rotation.x = step(0.05, 0.28);
+      TR.g.rotation.x = step(0.05, 0.28);
+      BL.g.rotation.x = -step(0.05, 0.28);
+      BR.g.rotation.x = -step(0.05, 0.28);
       T2.g.rotation.x = step(0.58, 0.74, Math.PI);
       B2.g.rotation.x = -step(0.58, 0.74, Math.PI);
     }
