@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 // Positions de caméra : vue 3/4 classique, et vue de dessus pour les patrons à plat.
 const PRESETS = {
   home: new THREE.Vector3(4.3, 3.0, 5.6),
+  homeRear: new THREE.Vector3(-4.3, 3.0, -5.6), // vue de l'autre côté : la paroi du dessus du patron (avant du bac) fait face à la caméra
   top: new THREE.Vector3(0, 6.6, 1.6),
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };

@@ -13,7 +13,7 @@
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
-    const M = -1; // patron affiché en miroir (côté imprimé en haut), comme les autres boîtes
+    const M = 1; // pas de retournement du patron : x et y gardent l'orientation du PDF, le bac se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o }));
@@ -113,8 +113,8 @@
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // flancs, puis parois d'extrémité, puis pattes d'angle contre elles, enfin les rabats doubles
-      L.g.rotation.z = step(0.05, 0.28);
-      Rw.g.rotation.z = -step(0.05, 0.28);
+      L.g.rotation.z = -step(0.05, 0.28);
+      Rw.g.rotation.z = step(0.05, 0.28);
       T1.g.rotation.x = step(0.3, 0.42);
       B1.g.rotation.x = -step(0.3, 0.42);
       TL.g.rotation.x = step(0.44, 0.54);
@@ -125,13 +125,11 @@
       B2.g.rotation.x = -step(0.58, 0.74, Math.PI);
     }
 
-    const yDim = -(156 * qy + 30);
-    // la paroi basse (avant) fait face à la caméra : demi-tour par rapport à l'orientation à plat
-    const qFront = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
-    return finish(content, k, fold, qFront, [
+    const yDim = -(264.5 * qy + 30);
+    return finish(content, k, fold, Q_FLAT, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
-      ['B', [W / 2 + H + 40, -D / 2], [W / 2 + H + 40, D / 2], D],
+      ['B', [212 * qx + 30, -D / 2], [212 * qx + 30, D / 2], D],
       ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
-    ]);
+    ], { pin: true, noFlip: true, lowLift: true });
   }
 
