@@ -2427,10 +2427,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(w2, R(0, 412, 250, 474), { art: has('sideR'), part: 'side', noContour: true });
     add(f2, R(0, 474, 250, 549.5), { part: 'lid', inset: 1, noContour: true });
     add(p2, botTab, { part: 'cloison', noContour: true, polyHoles: [P(p2, CUT5)] });
-    add(vLa, R(76, 261, 125, 334.5), { part: 'cloison', inset: 1, noContour: true });
-    add(vLb, R(76, 337.5, 125, 411), { part: 'cloison', inset: 1, noContour: true });
-    add(vRa, R(125, 261, 174, 334.5), { part: 'cloison', inset: 1, noContour: true });
-    add(vRb, R(125, 337.5, 174, 411), { part: 'cloison', inset: 1, noContour: true });
+    add(vLa, R(76, 261, 125, 336), { part: 'cloison', inset: 1, noContour: true });
+    add(vLb, R(76, 336, 125, 411), { part: 'cloison', inset: 1, noContour: true });
+    add(vRa, R(125, 261, 174, 336), { part: 'cloison', inset: 1, noContour: true });
+    add(vRb, R(125, 336, 174, 411), { part: 'cloison', inset: 1, noContour: true });
 
     // Patron 2D : coupes (contour, fentes, trous) et plis du PDF, chaque tracé suivant la pièce qui le porte.
     const ownerOf = (x, y) => {
@@ -2489,8 +2489,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData.cutKeep = true;
     });
 
+    // à plat les demi-fonds font 75,5 mm (PDF) ; montés, les deux cloisons centrales doivent être collées : 0,5 mm de plus chacune
+    const p1z = p1.g.position.z;
+    const p2z = p2.g.position.z;
     function fold(t) {
       const step = (a, b) => (Math.PI / 2) * phase(t, a, b);
+      p1.g.position.z = p1z - 0.5 * qb * k * phase(t, 0.3, 0.5);
+      p2.g.position.z = p2z + 0.5 * qb * k * phase(t, 0.3, 0.5);
       // parois, puis demi-fonds, puis cloisons centrales (dos à dos) ; enfin les volets du milieu du dessus
       w1.g.rotation.x = -step(0.05, 0.3);
       w2.g.rotation.x = step(0.05, 0.3);
