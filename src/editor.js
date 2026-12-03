@@ -466,7 +466,11 @@ function setView(to2d) {
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 8100, 'boite-poignee': 6500, 'boite-suspendue': 6500, 'boite-haute': 7000, 'boite-articulee': 7000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
   if (state.type === 'plateau-alveoles') stage.setPreset(to2d ? 'home' : 'top'); // départ toujours de face, même si la vue a été tournée à la souris
-  const fly = stage.beginFly(to2d ? 'top' : 'home', state.type === 'plateau-alveoles' ? 1 : 0);
+  // Présentoir à alvéoles : le patron ne se retourne pas ; la caméra passe tout de suite de face (la face avant à échancrure reste
+  // visible pendant tout le pliage, on ne voit jamais le dessous), puis rejoint la vue finale une fois le plateau monté.
+  const fly = state.type === 'plateau-alveoles'
+    ? stage.beginPath(to2d ? [[0, 'home'], [0.12, 'front'], [0.85, 'front'], [1, 'top']] : [[0, 'top'], [0.15, 'front'], [0.88, 'front'], [1, 'home']], 0.2)
+    : stage.beginFly(to2d ? 'top' : 'home');
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
@@ -475,10 +479,7 @@ function setView(to2d) {
     (t) => {
       box.setFold(to2d ? 1 - t : t);
       stage.focus(box.sceneHeight());
-      // Présentoir à alvéoles : le patron ne se retourne pas et la caméra reste en vue de face, du dessus (face avant en bas de
-      // l'écran) pendant tout le pliage ; elle ne s'incline vers la vue 3D habituelle qu'une fois le plateau monté.
-      if (state.type === 'plateau-alveoles') fly(ease(Math.min(1, to2d ? t / 0.2 : Math.max(0, (t - 0.8) / 0.2))), t);
-      else fly(ease(t));
+      fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
       refresh({ view2d: to2d });

@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 const PRESETS = {
   home: new THREE.Vector3(4.3, 3.0, 5.6),
   top: new THREE.Vector3(0, 6.6, 1.6),
+  front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };
 
 export function createStage(canvas, { autoRotate = false, interactive = true } = {}) {
@@ -134,6 +135,24 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     };
   }
 
+  // Trajet de caméra par étapes : stops = [[t, nom de vue], …] (t croissant, de 0 à 1) ; entre deux étapes, interpolation douce.
+  // pull : recul supplémentaire, maximal à mi-parcours. Renvoie une fonction (t : 0 → 1).
+  function beginPath(stops, pull = 0) {
+    stopInertia();
+    const pts = stops.map(([t, name]) => [t, presetPosition(name)]);
+    preset = stops[stops.length - 1][1];
+    return (t) => {
+      let i = 0;
+      while (i < pts.length - 2 && t > pts[i + 1][0]) i++;
+      const [t0, a] = pts[i];
+      const [t1, b] = pts[i + 1];
+      const u = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 1;
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      camera.position.lerpVectors(a, b, e);
+      if (pull) camera.position.sub(controls.target).multiplyScalar(1 + pull * Math.sin(Math.PI * t)).add(controls.target);
+    };
+  }
+
   function setPreset(name) {
     if (!PRESETS[name]) return;
     preset = name;
@@ -170,5 +189,5 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     return out.toDataURL('image/png');
   }
 
-  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, snapshot };
+  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot };
 }
