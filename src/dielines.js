@@ -2343,7 +2343,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     content.traverse((o) => {
-      if (o.isLine && o.userData.innerContour) o.userData.cutKeep = true;
+      if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData.cutKeep = true;
     });
 
     function fold(t) {
