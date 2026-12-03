@@ -2872,10 +2872,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const BL = node(L, 50, 419.7, fh, qy);
     const BR = node(Rw, 354, 419.7, fh, qy);
 
-    add(fl, R(101, 108.5, 303, 420.5), { art: has('front'), part: 'front', polyHoles: [P(fl, CUT1), P(fl, CUT2), P(fl, CUT3), P(fl, CUT4)] });
+    add(fl, R(101, 108.5, 303, 420.5), { part: 'front', polyHoles: [P(fl, CUT1), P(fl, CUT2), P(fl, CUT3), P(fl, CUT4)] });
     add(L, [[101, 108.5], [51.5, 108.5], [50, 110], [0, 264], [0, 419], [1.5, 420.5], [101, 420.5]], { art: has('sideL'), part: 'side' });
     add(Rw, [[303, 108.5], [352.5, 108.5], [354, 110], [404, 264], [404, 419], [402.5, 420.5], [303, 420.5]], { art: has('sideR'), part: 'side' });
-    add(T1, R(101, 57.5, 303, 108.5), { art: has('back'), part: 'back' });
+    add(T1, R(101, 57.5, 303, 108.5), { art: has('front'), part: 'front' });
     add(T2, [[102.5, 57.5], [102.5, 3.75], [142.5, 3.75], [144, 0], [180, 0], [181.5, 3.75], [222.5, 3.75], [224, 0], [260, 0], [261.5, 3.75], [301.5, 3.75], [301.5, 57.5]], { part: 'lid', inset: 1 });
     add(B1, R(101, 420.5, 303, 521.5), { art: has('back'), part: 'back' });
     add(B2, [[102.5, 521.5], [102.5, 625.25], [142.5, 625.25], [144, 629], [180, 629], [181.5, 625.25], [222.5, 625.25], [224, 629], [260, 629], [261.5, 625.25], [301.5, 625.25], [301.5, 521.5]], { part: 'lid', inset: 1 });
@@ -2960,7 +2960,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
 
     const yDim = -(156 * qy + 30);
-    return finish(content, k, fold, Q_FLAT, [
+    // la paroi basse (avant) fait face à la caméra : demi-tour par rapport à l'orientation à plat
+    const qFront = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+    return finish(content, k, fold, qFront, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [W / 2 + H + 40, -D / 2], [W / 2 + H + 40, D / 2], D],
       ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
