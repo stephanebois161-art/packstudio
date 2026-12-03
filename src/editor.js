@@ -44,7 +44,7 @@ const box = createPackaging();
 stage.scene.add(box.group);
 const state = box.state;
 const isDisplay = () => state.type === 'presentoir';
-const homeName = () => (state.type === 'bac-pente' ? 'homeRear' : 'home'); // bac à flancs inclinés : plié sur place, on le regarde par son avant (côté opposé)
+const homeName = () => 'home';
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
