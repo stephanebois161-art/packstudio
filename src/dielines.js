@@ -1487,8 +1487,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t, o = 0) {
       const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      const oLip = phase(o, 0, 0.25);
-      const oLid = phase(o, 0.25, 1);
+      const oLid = phase(o, 0, 1); // la languette reste repliée, comme à l'état fermé : seul le couvercle pivote
       sL1.rotation.z = -body;
       pL3.rotation.z = -body;
       sL2.rotation.z = -body;
@@ -1503,7 +1502,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       d1.rotation.x = step(0.56, 0.66);
       d2.rotation.x = step(0.56, 0.66);
       topH.rotation.x = step(0.7, 0.84);
-      lipHinge.rotation.x = step(0.86, 0.94) * (1 - oLip);
+      lipHinge.rotation.x = step(0.86, 0.94);
       lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
     }
 
