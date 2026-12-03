@@ -86,7 +86,6 @@ const ui = {
   seeFlat: $('#see-flat'),
   bar: $('#vp-bar'),
   views: $$('[data-view]'),
-  open: $('#vp-open'),
   dims: $('#vp-dims'),
 };
 
@@ -103,7 +102,6 @@ function refresh(patch) {
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
-  ui.open.hidden = display || state.view2d || state.type === 'sac' || state.type === 'presentoir-trous' || state.type === 'boite-cintree' || state.type === 'boite-pignon' || state.type === 'boite-poignee' || state.type === 'plateau-alveoles' || state.type === 'boite-suspendue';
   const flat = box.flatSize();
   let dims = `A ${state.width} × B ${state.depth} × H ${state.height} mm`;
   if (display && state.flat) {
@@ -489,13 +487,6 @@ function setView(to2d) {
   );
 }
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view === '2d')));
-
-const openRange = $('#open-range');
-openRange.addEventListener('input', () => {
-  box.setOpen(Number(openRange.value));
-  stage.focus(box.sceneHeight());
-  markers.relayout();
-});
 
 $$('[data-flat]').forEach((b) => b.addEventListener('click', () => applyFlat(b.dataset.flat === 'yes')));
 
