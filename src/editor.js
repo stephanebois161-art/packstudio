@@ -471,7 +471,10 @@ function setView(to2d) {
     (t) => {
       box.setFold(to2d ? 1 - t : t);
       stage.focus(box.sceneHeight());
-      fly(ease(t));
+      // Présentoir à alvéoles (vidéo source) : la caméra se place d'emblée de face, en vue basse, et on voit la face avant se dresser
+      // pendant tout le pliage ; elle ne remonte à la vue de dessus qu'à la toute fin du retour à plat.
+      if (state.type === 'plateau-alveoles') fly(ease(Math.min(1, to2d ? Math.max(0, (t - 0.72) / 0.28) : t / 0.28)), t);
+      else fly(ease(t));
     },
     () => {
       refresh({ view2d: to2d });

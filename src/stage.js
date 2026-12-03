@@ -127,9 +127,10 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     const from = camera.position.clone();
     const to = presetPosition(name);
     preset = name;
-    return (e) => {
+    // e : avancement du trajet de la caméra ; w : avancement du pliage (le recul est maximal à mi-pliage)
+    return (e, w = e) => {
       camera.position.lerpVectors(from, to, e);
-      if (pull) camera.position.sub(controls.target).multiplyScalar(1 + pull * Math.sin(Math.PI * e)).add(controls.target);
+      if (pull) camera.position.sub(controls.target).multiplyScalar(1 + pull * Math.sin(Math.PI * w)).add(controls.target);
     };
   }
 
