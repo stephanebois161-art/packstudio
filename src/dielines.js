@@ -297,7 +297,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
     // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
-    if (opts.noFlip) [...folds, ...keepCut, ...alwaysCut].forEach((f) => (f.position.y += 0.03));
+    const lifted = opts.noFlip ? [...folds, ...keepCut, ...alwaysCut] : [];
+    lifted.forEach((f) => (f.userData.y0 = f.position.y));
+    lifted.forEach((f) => (f.position.y += 0.03));
 
     function place(t, o, scale) {
       fold(t, o);
@@ -343,6 +345,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
       dimGroup.visible = t === 0;
+      // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
+      lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? 0.008 : 0.03)));
       folds.forEach((f) => (f.visible = t === 0));
       keepCut.forEach((f) => (f.visible = t < 1));
       only3d.forEach((f) => (f.visible = t > 0));
@@ -2517,7 +2521,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-125 * qa, zTop - 22], [125 * qa, zTop - 22], W],
       ['B', [125 * qa + 28, -76 * qb], [125 * qa + 28, 76 * qb], D],
       ['H', [125 * qa + 28, 76 * qb], [125 * qa + 28, 76 * qb + 62 * fh], H],
-    ], { pin: true, noFlip: true });
+    ], { pin: true, noFlip: true, lowLift: true });
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };

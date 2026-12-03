@@ -146,6 +146,6 @@
       ['A', [-125 * qa, zTop - 22], [125 * qa, zTop - 22], W],
       ['B', [125 * qa + 28, -76 * qb], [125 * qa + 28, 76 * qb], D],
       ['H', [125 * qa + 28, 76 * qb], [125 * qa + 28, 76 * qb + 62 * fh], H],
-    ], { pin: true, noFlip: true });
+    ], { pin: true, noFlip: true, lowLift: true });
   }
 
