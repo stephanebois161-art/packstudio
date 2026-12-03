@@ -219,6 +219,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracé)
       g.add(outside, inside, contour);
       if (noContour) contour.visible = false; // bords qui sont des plis, pas des coupes
+      if (noContour && only3d) contour.userData.only3d = contour.userData.innerContour = false; // sinon finish() le rendrait visible en 3D
       if (only2d) g.userData.only2d = true; // pièce visible seulement sur le patron à plat (repliée à l'intérieur une fois montée)
       polyHoles.forEach((pts) => {
         const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
@@ -1588,6 +1589,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tabU = path([[308.15, 248.8], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 248.8]]);
     const bd = node(bw, 370.25, 368.25, qa, qh); // dos extérieur : prolonge la paroi vers le haut (pli à 368,25 non utilisé)
     add(bd, [[268.25, 368.25], [268.25, 249.6], [308.15, 249.6], ...tabU.slice(1, -1), [432.35, 249.6], [472.25, 249.6], [472.25, 368.25]], { part: 'dos', inset: 1, noContour: true }); // pas de contour : l'encoche en U de la couche extérieure transparaîtrait à travers la couche intérieure
+    // Contour de l'encoche en U : tracé côté extérieur de la couche extérieure, donc visible depuis l'arrière seulement
+    // (de l'intérieur, la couche intérieure le cache).
+    const uLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(bd, tabU).map(([x, z]) => new THREE.Vector3(x * k, -0.004, z * k))), cutMat);
+    uLine.userData.only3d = true;
+    bd.g.add(uLine);
     const bd2 = node(bd, 370.25, 248.8, qa, qh); // couche intérieure : se rabat à 180° au sommet
     add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
     add(bd2, tabU, { part: 'dos', inset: 2 }); // languette : prolonge la couche intérieure au-delà du pli
