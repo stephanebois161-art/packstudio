@@ -2615,14 +2615,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(Dt, [[533.29, 107], [535, 102.5], [536, 53], [587.96, 53], [592.63, 53.63], [596.3, 55.52], [598.97, 58.67], [600.63, 63.08], [608, 95], [611, 98], [611, 107]], { part: 'lid', inset: 1 });
     add(Lid, R(321.5, 25, 530.5, 105.5), { art: has('back'), part: 'lid', inset: 2 });
     add(Tuck, [[323, 25], [529, 25], [529, 13], [528.19, 7.31], [525.75, 3.25], [521.69, 0.81], [516, 0], [336, 0], [330.31, 0.81], [326.25, 3.25], [323.81, 7.31], [323, 13]], { part: 'lid', inset: 3 });
-    add(E1, R(294.5, 225, 403.6, 267), { part: 'lid', inset: 1 });
-    add(E1d, R(448.4, 225, 557.5, 267), { part: 'lid', inset: 1 });
+    add(E1, R(294.5, 225, 403.6, 267), { part: 'lid', inset: -3 });
+    add(E1d, R(448.4, 225, 557.5, 267), { part: 'lid', inset: -3 });
     add(Bf, R(243.1, 310.5, 403.6, 379), { part: 'lid', inset: 1 });
     add(Df, R(448.4, 310.5, 611.5, 379), { part: 'lid', inset: 1 });
     add(A2, R(30.5, 310.5, 239.5, 477.6), { part: 'lid', inset: 2 });
     add(Lip, [[32, 477.6], [238, 477.6], [238, 519.1], ...arcLip, [32, 519.1]], { part: 'lid', inset: 3 });
-    add(LugL, [[32, 479.1], [0, 479.1], [0, 517.6], [30.5, 517.6], [32, 519.1]], { part: 'lid', inset: 4 });
-    add(LugR, [[238, 479.1], [270, 479.1], [270, 517.6], [239.5, 517.6], [238, 519.1]], { part: 'lid', inset: 4 });
+    add(LugL, [[32, 479.1], [0, 479.1], [0, 517.6], [30.5, 517.6], [32, 519.1]], { part: 'lid', inset: 0 });
+    add(LugR, [[238, 479.1], [270, 479.1], [270, 517.6], [239.5, 517.6], [238, 519.1]], { part: 'lid', inset: 0 });
 
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
     const ownerOf = (x, y) => {
