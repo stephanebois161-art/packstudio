@@ -3011,6 +3011,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const iB = CUT0.findIndex((p) => near(p, 299.59, 872.75));
     const notch = CUT0.slice(iA, iB + 1);
 
+    // languette en U (poignée) : découpée dans le dossier P1, elle prolonge le rabat P2 au-delà du pli
+    const under = CUT1.filter((p) => p[1] > 248.9);
+    const tongue = [[308.25, 248.85], ...under, [432.25, 248.85]];
+
     // Pièces : fond, parois avant (Fw) et arrière (Bk), dossier (P1, P2, languette Tb), flancs (L, Rw) et leurs rabats (LO, RO), pattes d'angle
     const fl = { g: content, hx: 370.25, hy: 621.25, sx: qx, sz: qy };
     const Bk = node(fl, 370.25, 500.75, qx, fh);
@@ -3029,8 +3033,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     add(fl, R(266.75, 500.75, 473.75, 741.75), { part: 'front' }); // fentes : seul le trait de coupe est tracé
     add(Bk, R(268.25, 368.25, 472.25, 500.75), { art: has('back'), part: 'back' });
-    add(P1, R(268.25, 248.85, 472.25, 368.25), { art: has('back'), part: 'back' });
-    add(P2, R(268.25, 129.5, 472.25, 248.85), { part: 'lid', inset: -2 });
+    add(P1, R(268.25, 248.85, 472.25, 368.25), { art: has('back'), part: 'back', polyHoles: [P(P1, [[308.25, 249.6], ...under, [432.25, 249.6]])] });
+    add(P2, [[268.25, 129.5], [472.25, 129.5], [472.25, 248.85], [432.25, 248.85], ...under.slice().reverse(), [308.25, 248.85], [268.25, 248.85]], { part: 'lid', inset: -2 });
     add(Tb, [[268.25, 129.5], [272, 125.75], [272, 12.95], [275.79, 3.79], [284.95, 0], [455.55, 0], [464.71, 3.79], [468.5, 12.95], [468.5, 125.75], [472.25, 129.5]], { part: 'lid', inset: 4 });
     add(Fw, [[268.25, 741.75], [472.25, 741.75], [472.25, 872.75], ...notch, [268.25, 872.75]], { art: has('front'), up: '+z', part: 'front' });
     add(L, R(135.75, 500.75, 266.75, 741.75), { art: has('sideL'), up: '-x', part: 'side' });
@@ -3041,6 +3045,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SBR, [[472.25, 369.75], [473.75, 371.25], [552.25, 371.25], [552.25, 497.75], [473.75, 497.75], [472.25, 499.25]], { part: 'lid', inset: 2 });
     add(SFL, [[268.25, 743.25], [266.75, 744.75], [188.25, 744.75], [188.25, 871.25], [266.75, 871.25], [268.25, 872.75]], { part: 'lid', inset: 2 });
     add(SFR, [[472.25, 743.25], [473.75, 744.75], [552.25, 744.75], [552.25, 871.25], [473.75, 871.25], [472.25, 872.75]], { part: 'lid', inset: 2 });
+
+    // le trou de P1 n'a pas de contour propre : le trait de coupe en U vient du PDF
+    P1.g.traverse((o) => o.isLineLoop && o.parent.remove(o));
 
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
     const ownerOf = (x, y) => {
