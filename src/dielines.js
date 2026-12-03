@@ -1582,12 +1582,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(bwl, R(149.25, 371.25, 268.25, 497.75), { part: 'aile', inset: 1 });
     const bwr = node(bw, 472.25, 500.75, qh, qh);
     add(bwr, R(472.25, 371.25, 591.25, 497.75), { part: 'aile', inset: 1 });
-    const bd = node(bw, 370.25, 368.25, qa, qh); // dos : partie basse (repliée contre la paroi)
-    add(bd, R(268.25, 249.6, 472.25, 368.25), { part: 'dos', inset: 1 });
-    const bd2 = node(bd, 370.25, 248.8, qa, qh); // partie haute (remonte contre la paroi)
+    // Dos à double épaisseur (vidéo / rendu final) : la paroi arrière se prolonge vers le haut (dos extérieur, 248 mm au total) ;
+    // la partie haute (dos 2 + tête) se rabat à 180° contre l'intérieur, de sorte que les deux couches sont reliées au sommet par
+    // le double pli. La languette découpée en U (largeur 124 mm), qui appartient à la couche intérieure, dépasse au-dessus du pli.
+    const tabU = path([[308.15, 248.8], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 248.8]]);
+    const bd = node(bw, 370.25, 368.25, qa, qh); // dos extérieur : prolonge la paroi vers le haut (pli à 368,25 non utilisé)
+    add(bd, [[268.25, 368.25], [268.25, 249.6], [308.15, 249.6], ...tabU.slice(1, -1), [432.35, 249.6], [472.25, 249.6], [472.25, 368.25]], { part: 'dos', inset: 1 });
+    const bd2 = node(bd, 370.25, 248.8, qa, qh); // couche intérieure : se rabat à 180° au sommet
     add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
-    const hd = node(bd2, 370.25, 129.5, qa, qh); // tête arrondie (reste debout)
-    add(hd, OUTLINE.slice(0, 22), { art: has('back'), part: 'dos', inset: 3 });
+    add(bd2, tabU, { part: 'dos', inset: 2 }); // languette : prolonge la couche intérieure au-delà du pli
+    const hd = node(bd2, 370.25, 129.5, qa, qh); // tête arrondie : prolonge la couche intérieure vers le bas (plancher)
+    add(hd, OUTLINE.slice(0, 22), { part: 'dos', inset: 2 });
 
     // Paroi avant (échancrure en arc au bord supérieur) + ailes
     const fw = node(root, 370.25, 741.75, qa, qh);
@@ -1721,10 +1726,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       rf.g.rotation.z = M * step(0.34, 0.44, Math.PI);
       lf.g.position.y = 0.01 * phase(t, 0.34, 0.44);
       rf.g.position.y = 0.01 * phase(t, 0.34, 0.44);
-      bd.g.rotation.x = step(0.46, 0.56, Math.PI);
-      bd2.g.rotation.x = -step(0.52, 0.62, Math.PI);
-      bd.g.position.y = 0.01 * phase(t, 0.46, 0.56);
-      bd2.g.position.y = 0.01 * phase(t, 0.52, 0.62);
+      bd2.g.rotation.x = step(0.48, 0.62, Math.PI); // la couche intérieure se rabat vers l'intérieur
+      bd2.g.position.y = 0.01 * phase(t, 0.48, 0.62);
       // cloisons : à plat, puis elles se dressent et se posent dans le plateau, l'une après l'autre
       dividers.forEach((dv, n) => {
         const u = phase(t, 0.64 + n * 0.03, 0.74 + n * 0.03);
