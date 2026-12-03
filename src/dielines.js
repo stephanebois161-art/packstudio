@@ -2946,20 +2946,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // 1) flancs, avec leurs pattes d'angle qui se replient en même temps ; 2) parois d'extrémité ; 3) rabats doubles
-      L.g.rotation.z = -step(0.05, 0.28);
-      Rw.g.rotation.z = step(0.05, 0.28);
-      T1.g.rotation.x = step(0.3, 0.42);
-      B1.g.rotation.x = -step(0.3, 0.42);
-      TL.g.rotation.x = step(0.05, 0.28);
-      TR.g.rotation.x = step(0.05, 0.28);
-      BL.g.rotation.x = -step(0.05, 0.28);
-      BR.g.rotation.x = -step(0.05, 0.28);
-      T2.g.rotation.x = step(0.58, 0.74, Math.PI);
-      B2.g.rotation.x = -step(0.58, 0.74, Math.PI);
-      // montés, les rabats (57,5 mm) ne dépassent pas de la paroi (51 mm) : ils ne ressortent pas sous le fond
-      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.58, 0.74);
-      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.58, 0.74);
+      // 0) à plat, les rabats doubles se replient d'abord sur leurs parois d'extrémité (on ne les voit plus dépasser ensuite) ;
+      // 1) flancs, avec leurs pattes d'angle qui se replient en même temps ; 2) parois d'extrémité, déjà doublées
+      T2.g.rotation.x = step(0.02, 0.14, Math.PI);
+      B2.g.rotation.x = -step(0.02, 0.14, Math.PI);
+      // repliés, les rabats (57,5 mm) ne dépassent pas de la paroi (51 mm) : ils ne ressortent pas sous le fond
+      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.02, 0.14);
+      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.02, 0.14);
+      L.g.rotation.z = -step(0.18, 0.4);
+      Rw.g.rotation.z = step(0.18, 0.4);
+      TL.g.rotation.x = step(0.18, 0.4);
+      TR.g.rotation.x = step(0.18, 0.4);
+      BL.g.rotation.x = -step(0.18, 0.4);
+      BR.g.rotation.x = -step(0.18, 0.4);
+      T1.g.rotation.x = step(0.44, 0.62);
+      B1.g.rotation.x = -step(0.44, 0.62);
     }
 
     const yDim = -(264.5 * qy + 30);
