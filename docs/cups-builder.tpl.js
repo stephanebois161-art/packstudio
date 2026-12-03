@@ -117,7 +117,8 @@
     });
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     content.traverse((o) => {
-      if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData.cutKeep = true;
+      if (o.isLine && o.userData.innerContour) o.userData.cutAlways = true;
+      else if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
     });
 
     // à plat les demi-fonds font 75,5 mm (PDF) ; montés, les deux cloisons centrales doivent être collées : 0,5 mm de plus chacune

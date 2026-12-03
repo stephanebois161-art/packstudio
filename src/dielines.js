@@ -284,10 +284,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const meshes = [];
     const only3d = [];
     const only2d = [];
+    const alwaysCut = []; // traits de coupe toujours visibles (contours de la boîte montée)
     const keepCut = []; // coupes qui restent tracées pendant le pliage (masquées une fois la boîte montée)
     content.traverse((o) => {
       if (o.userData.only2d) only2d.push(o);
       if (o.userData.only3d) only3d.push(o);
+      else if (o.userData.cutAlways) alwaysCut.push(o);
       else if (o.userData.cutKeep) keepCut.push(o);
       else if (o.userData.fold || o.userData.innerContour) folds.push(o);
       if (o.isMesh) meshes.push(o);
@@ -295,7 +297,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
     // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
-    if (opts.noFlip) [...folds, ...keepCut].forEach((f) => (f.position.y += 0.03));
+    if (opts.noFlip) [...folds, ...keepCut, ...alwaysCut].forEach((f) => (f.position.y += 0.03));
 
     function place(t, o, scale) {
       fold(t, o);
@@ -2486,7 +2488,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     content.traverse((o) => {
-      if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData.cutKeep = true;
+      if (o.isLine && o.userData.innerContour) o.userData.cutAlways = true;
+      else if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
     });
 
     // à plat les demi-fonds font 75,5 mm (PDF) ; montés, les deux cloisons centrales doivent être collées : 0,5 mm de plus chacune
