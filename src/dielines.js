@@ -358,7 +358,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
       lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? 0.008 : 0.03)));
       folds.forEach((f) => (f.visible = t === 0));
-      keepCut.forEach((f) => (f.visible = t < 1));
+      keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       only3d.forEach((f) => (f.visible = t > 0));
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
@@ -3119,6 +3119,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
       else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
+
+    // les traits d'une pièce disparaissent dès qu'elle est recouverte (sinon ils transparaissent à travers la pièce qui la couvre)
+    const gone = new Map([[SBL, 0.5], [SBR, 0.5], [SFL, 0.5], [SFR, 0.5], [LO, 0.62], [RO, 0.62], [P2, 0.8], [Tb, 0.8], [fl, 0.6], [L, 0.58], [Rw, 0.58], [Bk, 0.9], [Fw, 0.9], [P1, 0.9]]);
+    content.traverse((o) => o.isLine && o.userData.cutKeep && (o.userData.hideAfter = gone.get([...gone.keys()].find((nd) => nd.g === o.parent)) ?? 1));
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);

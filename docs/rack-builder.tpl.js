@@ -141,6 +141,10 @@
       else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
 
+    // les traits d'une pièce disparaissent dès qu'elle est recouverte (sinon ils transparaissent à travers la pièce qui la couvre)
+    const gone = new Map([[SBL, 0.5], [SBR, 0.5], [SFL, 0.5], [SFR, 0.5], [LO, 0.62], [RO, 0.62], [P2, 0.8], [Tb, 0.8], [fl, 0.6], [L, 0.58], [Rw, 0.58], [Bk, 0.9], [Fw, 0.9], [P1, 0.9]]);
+    content.traverse((o) => o.isLine && o.userData.cutKeep && (o.userData.hideAfter = gone.get([...gone.keys()].find((nd) => nd.g === o.parent)) ?? 1));
+
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // d'après la vidéo : parois avant et arrière, pattes d'angle, flancs, rabats des flancs, puis le dossier se replie en double
