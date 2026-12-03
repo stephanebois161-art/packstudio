@@ -60,6 +60,7 @@ export const CATEGORIES = [
       { type: 'panier-cloisons', title: 'Panier à poignée centrale', text: 'Panier ouvert en carton ondulé : fond et cloisons croisées dans une seule bande, grande cloison centrale à poignée ovale (modèle 120221).', icon: ICONS.presentoir },
       { type: 'porte-gobelets', title: 'Porte-gobelets à poignée', text: 'Porte-gobelets en carton ondulé : dessus à quatre trous, cloison centrale avec poignée, volets formant la cuvette du milieu (modèle 171210).', icon: ICONS.presentoir },
       { type: 'presentoir-ouvert', title: 'Présentoir ouvert à plateau', text: 'Présentoir haut en carton ondulé : dos, côtés et bandeau à arc sous un couvercle à languette, plancher prolongé en plateau à lèvre (modèle 171140).', icon: ICONS.presentoir },
+      { type: 'bac-echancre', title: 'Bac ouvert à échancrure', text: 'Bac de comptoir en kraft : quatre parois dont une à échancrure arrondie, fond à quatre rabats rabattus à l’intérieur (modèle 171050).', icon: ICONS.presentoir },
     ],
   },
 ];
