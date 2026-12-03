@@ -158,7 +158,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], polyHoles = [], only3d = false, only2d = false, noContour = false, lining = false } = {}) {
+    return function panel(pts, { art = false, artInside = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], polyHoles = [], only3d = false, only2d = false, noContour = false, lining = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -209,7 +209,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         outMat.side = THREE.BackSide;
       }
       const outside = new THREE.Mesh(geo, outMat);
-      const inside = new THREE.Mesh(geo, insideMat);
+      // artInside : le décor est sur la face intérieure (visible par l'ouverture, p. ex. le fond d'un présentoir ouvert)
+      let inMat = insideMat;
+      if (artInside) {
+        inMat = makeMaterial(drawFace(u1 - u0, v1 - v0, s, { art: artInside }), s.finish);
+        if (inMat.map) {
+          inMat.map.wrapS = THREE.RepeatWrapping;
+          inMat.map.repeat.x = -1;
+          inMat.map.offset.x = 1;
+        }
+      }
+      const inside = new THREE.Mesh(geo, inMat);
       outside.receiveShadow = inside.receiveShadow = true;
       const outline = pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
       outline.push(outline[0].clone());
@@ -2596,14 +2606,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const at = (x, y) => CUT0.findIndex((p) => p[0] === x && p[1] === y);
     const arcC = CUT0.slice(at(530.5, 156.38), at(321.5, 156.38) + 1);
     const arcLip = CUT0.slice(at(217, 519.1), at(53, 519.1) + 1);
-    add(A, R(30.5, 107, 239.5, 310.5), { art: has('back'), part: 'back' });
+    add(A, R(30.5, 107, 239.5, 310.5), { art: has('back'), artInside: has('front'), part: 'back' });
     add(G, [[30.5, 107], [30.5, 309], [11.5, 303.91], [11.5, 112.09]], { part: 'glue', inset: 1 });
     add(B, [[239.5, 107], [321.5, 107], [321.5, 156.38], [294.5, 156.38], [294.5, 267], [405.1, 267], [405.1, 309], [403.6, 310.5], [239.5, 310.5]], { art: has('sideL'), part: 'side' });
     add(Bt, [[241, 107], [241, 98], [244, 95], [251.37, 63.08], [253.03, 58.67], [255.7, 55.52], [259.37, 53.63], [264.04, 53], [316, 53], [317, 102.5], [317.96, 105.98], [318.71, 107]], { part: 'lid', inset: 1 });
-    add(C, [[321.5, 105.5], [530.5, 105.5], ...arcC], { art: has('front'), part: 'front' });
+    add(C, [[321.5, 105.5], [530.5, 105.5], ...arcC], { art: has('back'), part: 'front' });
     add(Dn, [[530.5, 107], [611.5, 107], [611.5, 310.5], [448.4, 310.5], [446.9, 309], [446.9, 267], [557.5, 267], [557.5, 156.38], [530.5, 156.38]], { art: has('sideR'), part: 'side' });
     add(Dt, [[533.29, 107], [535, 102.5], [536, 53], [587.96, 53], [592.63, 53.63], [596.3, 55.52], [598.97, 58.67], [600.63, 63.08], [608, 95], [611, 98], [611, 107]], { part: 'lid', inset: 1 });
-    add(Lid, R(321.5, 25, 530.5, 105.5), { art: has('front'), part: 'lid', inset: 2 });
+    add(Lid, R(321.5, 25, 530.5, 105.5), { art: has('back'), part: 'lid', inset: 2 });
     add(Tuck, [[323, 25], [529, 25], [529, 13], [528.19, 7.31], [525.75, 3.25], [521.69, 0.81], [516, 0], [336, 0], [330.31, 0.81], [326.25, 3.25], [323.81, 7.31], [323, 13]], { part: 'lid', inset: 3 });
     add(E1, R(294.5, 225, 403.6, 267), { part: 'lid', inset: 1 });
     add(E1d, R(448.4, 225, 557.5, 267), { part: 'lid', inset: 1 });
@@ -2682,7 +2692,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
 
     const yDim = -(208.75 * fh + 24);
-    return finish(content, k, fold, Q_STANDING, [
+    return finish(content, k, fold, Q_GABLE, [
       ['A', [-104.5 * qa, yDim], [104.5 * qa, yDim], W],
       ['B', [-104.5 * qa, yDim - 26], [-(104.5 * qa + 82 * qb), yDim - 26], D],
       ['H', [104.5 * qa + 46, -101.75 * fh], [104.5 * qa + 46, 101.75 * fh], H],
