@@ -121,12 +121,16 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
 
   // Prépare un changement de vue synchronisé avec une animation de pliage : renvoie une fonction (e : 0 → 1) qui place la
   // caméra ; la cible reste, elle, calée sur le centre de l'emballage (stage.focus) pour qu'il ne bouge pas à l'écran.
-  function beginFly(name) {
+  // pull : recul supplémentaire (proportion de la distance) au milieu du trajet, pour les patrons dont les pièces se déploient largement.
+  function beginFly(name, pull = 0) {
     stopInertia();
     const from = camera.position.clone();
     const to = presetPosition(name);
     preset = name;
-    return (e) => camera.position.lerpVectors(from, to, e);
+    return (e) => {
+      camera.position.lerpVectors(from, to, e);
+      if (pull) camera.position.sub(controls.target).multiplyScalar(1 + pull * Math.sin(Math.PI * e)).add(controls.target);
+    };
   }
 
   function setPreset(name) {

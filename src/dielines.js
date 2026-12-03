@@ -266,7 +266,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   }
 
   // ---------- Assemblage commun : orientation, échelle 2D / 3D, centrage, cotes ----------
-  function finish(content, k, fold, q1, dims) {
+  // opts.pin : la pièce de base (à l'origine du contenu) reste en place pendant le pliage au lieu de recentrer la boîte
+  // englobante à chaque image (qui fait dériver tout le patron quand des pièces se déplacent loin du plateau).
+  function finish(content, k, fold, q1, dims, opts = {}) {
+    let pin = null;
     const g = new THREE.Group();
     g.add(content);
     // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
@@ -299,7 +302,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const cx = (box3.min.x + box3.max.x) / 2;
       const cz = (box3.min.z + box3.max.z) / 2;
       // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
-      content.position.set(-cx, -box3.min.y + 0.002, -cz + 0.18 * (1 - ease(t)));
+      // la pièce de base glisse vers le centre pendant le premier tiers du pliage, puis tout se plie autour d'elle
+      if (pin && t > 0) {
+        const w = 1 - ease(Math.min(1, t / 0.33));
+        content.position.set(pin[0] * w, -box3.min.y + 0.002, pin[1] * w);
+      }
+      else content.position.set(-cx, -box3.min.y + 0.002, -cz + 0.18 * (1 - ease(t)));
       content.updateMatrixWorld(true);
       return box3.max.y - box3.min.y;
     }
@@ -311,6 +319,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Format à plat du patron (mm), largeur × hauteur telles qu'affichées en 2D.
     const flatSize = { w: Math.round(size.x / k), l: Math.round(size.z / k) };
     place(0, 0, flatScale);
+    if (opts.pin) pin = [content.position.x, content.position.z];
 
     // Cotes A, B, H sur le patron à plat (positions calculées à plat, côté imprimé).
     const dimGroup = new THREE.Group();
@@ -1728,7 +1737,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
       ['B', [-110 * qa, -120.5 * qb], [-110 * qa, 120.5 * qb], s.depth],
-    ]);
+    ], { pin: true });
   }
 
   // ---------- Sac à soufflets ----------

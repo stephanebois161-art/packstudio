@@ -465,7 +465,7 @@ function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 8100, 'boite-poignee': 6500, 'boite-suspendue': 6500, 'boite-haute': 7000, 'boite-articulee': 7000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
-  const fly = stage.beginFly(to2d ? 'top' : 'home');
+  const fly = stage.beginFly(to2d ? 'top' : 'home', state.type === 'plateau-alveoles' ? 1 : 0);
   animateFold(
     duration,
     (t) => {
