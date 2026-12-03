@@ -2938,10 +2938,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte
     new Map([[T2, -5], [B2, -5], [TL, 2], [TR, 2], [BL, 2], [BR, 2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
-    // montée, coupes (noir) et plis (bleu) restent tracés sur la face imprimée ; ceux des rabats repliés à l'intérieur disparaissent
+    // montée, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et rabats repliés disparaissent
     const hidden = [T2, B2, TL, TR, BL, BR].map((nd) => nd.g);
     content.traverse((o) => {
-      if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
+      // montés, les plis (pointillés bleus) ne se voient plus ; seuls les contours de coupe des faces extérieures restent tracés
+      if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
+      else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
 
     function fold(t) {
