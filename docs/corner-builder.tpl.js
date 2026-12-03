@@ -77,7 +77,7 @@
         if (x > 294.5 && x <= 404) return E1;
         if (x >= 448 && x < 558) return E1d;
       }
-      if (x < 239.5) return x < 30.5 ? G : A;
+      if (x < 239.5) return x <= 30.6 ? G : A;
       if (x < 321.4) return y < 107 ? Bt : B;
       if (x < 530.5) {
         if (y < 105.5) return y < 25 ? Tuck : Lid;
