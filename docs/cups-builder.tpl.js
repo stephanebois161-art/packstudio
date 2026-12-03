@@ -110,7 +110,22 @@
       return out;
     };
     cutRun(splitY(CUT0));
-    [CUT1, CUT2, CUT3, CUT4, CUT5, CUT6, CUT7, CUT8, CUT9].forEach((c) => cutRun(c));
+    // certaines coupes du dessus traversent plusieurs pièces (volets, extrémités) : on les coupe à x = 76, 125 et 174
+    const splitX = (pts) => {
+      const out = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        out.push(pts[i]);
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        (x1 > x0 ? [76, 125, 174] : [174, 125, 76]).forEach((X) => {
+          if ((x0 - X) * (x1 - X) < 0) out.push([X, y0 + ((y1 - y0) * (X - x0)) / (x1 - x0)]);
+        });
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    [CUT1, CUT2, CUT3].forEach((c) => cutRun(splitX(c)));
+    [CUT4, CUT5, CUT6, CUT7, CUT8, CUT9].forEach((c) => cutRun(c));
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
