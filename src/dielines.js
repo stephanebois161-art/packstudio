@@ -3035,7 +3035,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(Bk, R(268.25, 368.25, 472.25, 500.75), { art: has('back'), part: 'back' });
     add(P1, R(268.25, 248.85, 472.25, 368.25), { art: has('back'), part: 'back', polyHoles: [P(P1, [[308.25, 249.6], ...under, [432.25, 249.6]])] });
     add(P2, [[268.25, 129.5], [472.25, 129.5], [472.25, 248.85], [432.25, 248.85], ...under.slice().reverse(), [308.25, 248.85], [268.25, 248.85]], { part: 'lid', inset: -2 });
-    add(Tb, [[268.25, 129.5], [272, 125.75], [272, 12.95], [275.79, 3.79], [284.95, 0], [455.55, 0], [464.71, 3.79], [468.5, 12.95], [468.5, 125.75], [472.25, 129.5]], { part: 'lid', inset: 4 });
+    add(Tb, [[268.25, 129.5], [272, 125.75], [272, 12.95], [275.79, 3.79], [284.95, 0], [455.55, 0], [464.71, 3.79], [468.5, 12.95], [468.5, 125.75], [472.25, 129.5]], { part: 'lid', inset: -4 });
     add(Fw, [[268.25, 741.75], [472.25, 741.75], [472.25, 872.75], ...notch, [268.25, 872.75]], { art: has('front'), up: '+z', part: 'front' });
     add(L, R(135.75, 500.75, 266.75, 741.75), { art: has('sideL'), up: '-x', part: 'side' });
     add(LO, [[3.75, 502.25], [135.75, 502.25], [135.75, 740.25], [3.75, 740.25], [3.75, 693.25], [0, 691.75], [0, 646.75], [3.75, 645.25], [3.75, 597.25], [0, 595.75], [0, 550.75], [3.75, 549.25]], { part: 'lid', inset: -4 });
@@ -3112,7 +3112,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte
-    new Map([[P2, -2], [Tb, 4], [LO, -4], [RO, -4], [SBL, 2], [SBR, 2], [SFL, 2], [SFR, 2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    new Map([[P2, -2], [Tb, -4], [LO, -4], [RO, -4], [SBL, 2], [SBR, 2], [SFL, 2], [SFR, 2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // montée, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et pièces repliées disparaissent
     const hidden = [P2, Tb, LO, RO, SBL, SBR, SFL, SFR].map((nd) => nd.g);
     content.traverse((o) => {
@@ -3134,7 +3134,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LO.g.rotation.z = -step(0.56, 0.68, Math.PI);
       RO.g.rotation.z = step(0.56, 0.68, Math.PI);
       P2.g.rotation.x = step(0.72, 0.88, Math.PI);
-      Tb.g.rotation.x = step(0.88, 0.98, Math.PI);
+      // la languette du haut reste dans le prolongement du rabat et pend à l'intérieur : rien ne dépasse du dossier sauf la languette en U
     }
 
     const yDim = -(621.25 * qy + 30);
