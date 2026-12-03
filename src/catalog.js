@@ -58,6 +58,7 @@ export const CATEGORIES = [
       { type: 'presentoir-trous', title: 'Présentoir 12 trous', text: 'Présentoir d\'une seule pièce, avec dos imprimé et plateau percé pour douze produits.', icon: ICONS.presentoirTrous },
       { type: 'plateau-alveoles', title: 'Présentoir à alvéoles', text: 'Plateau de comptoir en carton ondulé avec dos haut, parois doublées et cloisons croisées en 3 × 3 alvéoles (modèle 170310).', icon: ICONS.presentoir },
       { type: 'panier-cloisons', title: 'Panier à poignée centrale', text: 'Panier ouvert en carton ondulé : fond et cloisons croisées dans une seule bande, grande cloison centrale à poignée ovale (modèle 120221).', icon: ICONS.presentoir },
+      { type: 'porte-gobelets', title: 'Porte-gobelets à poignée', text: 'Porte-gobelets en carton ondulé : dessus à quatre trous, cloison centrale avec poignée, volets formant la cuvette du milieu (modèle 171210).', icon: ICONS.presentoir },
     ],
   },
 ];
