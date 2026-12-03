@@ -1587,7 +1587,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // le double pli. La languette découpée en U (largeur 124 mm), qui appartient à la couche intérieure, dépasse au-dessus du pli.
     const tabU = path([[308.15, 248.8], [308.15, 293.64], [[308.15, 297.598], [309.722, 301.394], [312.521, 304.192]], [[315.319, 306.99], [319.114, 308.563], [323.072, 308.563]], [417.428, 308.563], [[421.386, 308.563], [425.181, 306.99], [427.979, 304.192]], [[430.778, 301.394], [432.35, 297.598], [432.35, 293.64]], [432.35, 248.8]]);
     const bd = node(bw, 370.25, 368.25, qa, qh); // dos extérieur : prolonge la paroi vers le haut (pli à 368,25 non utilisé)
-    add(bd, [[268.25, 368.25], [268.25, 249.6], [308.15, 249.6], ...tabU.slice(1, -1), [432.35, 249.6], [472.25, 249.6], [472.25, 368.25]], { part: 'dos', inset: 1 });
+    add(bd, [[268.25, 368.25], [268.25, 249.6], [308.15, 249.6], ...tabU.slice(1, -1), [432.35, 249.6], [472.25, 249.6], [472.25, 368.25]], { part: 'dos', inset: 1, noContour: true }); // pas de contour : l'encoche en U de la couche extérieure transparaîtrait à travers la couche intérieure
     const bd2 = node(bd, 370.25, 248.8, qa, qh); // couche intérieure : se rabat à 180° au sommet
     add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
     add(bd2, tabU, { part: 'dos', inset: 2 }); // languette : prolonge la couche intérieure au-delà du pli
