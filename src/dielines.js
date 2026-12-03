@@ -143,20 +143,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     insideMat.side = THREE.FrontSide;
     const plainMat = makeMaterial(drawFace(300, 300, s), s.finish);
     plainMat.side = THREE.BackSide;
-    const mats = [insideMat, plainMat];
+    const insideBackMat = insideMat.clone(); // carton brut aussi sur la face extérieure (couches doublées repliées à l'intérieur)
+    insideBackMat.side = THREE.BackSide;
+    const mats = [insideMat, plainMat, insideBackMat];
     mats.forEach((m) => (m.userData.shared = true));
-    plainCache = { key, insideMat, plainMat, mats };
+    plainCache = { key, insideMat, plainMat, insideBackMat, mats };
     return plainCache;
   }
 
   // ---------- Panneau : face extérieure imprimée (dessous à plat), face intérieure en carton brut ----------
   function makePanelFactory(s, k) {
-    const { insideMat, plainMat } = plainMaterials(s);
+    const { insideMat, plainMat, insideBackMat } = plainMaterials(s);
 
     // inset : nombre de « couches » vers l'intérieur. Un rabat replié contre une paroi est légèrement
     // décalé pour rester caché derrière elle (sinon les deux surfaces se confondent et le rabat transparaît).
     // holes : perçages circulaires [x, z, rayon] en mm, dans le même repère que pts.
-    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], polyHoles = [], only3d = false, only2d = false, noContour = false } = {}) {
+    return function panel(pts, { art = false, up = '-z', part = null, crease = false, inset = 0, holes = [], slots = [], polyHoles = [], only3d = false, only2d = false, noContour = false, lining = false } = {}) {
       const [ua, uc] = UP[up];
       const right = [uc, -ua]; // « droite » vue depuis l'extérieur
       const proj = ([x, z]) => [x * right[0] + z * right[1], x * ua + z * uc];
@@ -201,7 +203,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       uv.needsUpdate = true;
       geo.rotateX(-Math.PI / 2);
 
-      let outMat = plainMat;
+      let outMat = lining ? insideBackMat : plainMat;
       if (art || crease) {
         outMat = makeMaterial(drawFace(u1 - u0, v1 - v0, s, { art, crease }), s.finish);
         outMat.side = THREE.BackSide;
@@ -341,7 +343,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       only3d.forEach((f) => (f.visible = t > 0));
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
-      meshes.forEach((m) => (m.castShadow = t > 0));
+      meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
 
@@ -1595,10 +1597,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     uLine.userData.only3d = true;
     bd.g.add(uLine);
     const bd2 = node(bd, 370.25, 248.8, qa, qh); // couche intérieure : se rabat à 180° au sommet
-    add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: 2 });
-    add(bd2, tabU, { part: 'dos', inset: 2 }); // languette : prolonge la couche intérieure au-delà du pli
+    // La couche intérieure est retournée à 180° : son décalage (inset) doit être négatif pour qu'elle passe côté intérieur, et
+    // ses deux faces sont en carton brut (lining), comme le reste de l'intérieur.
+    add(bd2, R(268.25, 129.5, 472.25, 248.8), { part: 'dos', inset: -2, lining: true });
+    add(bd2, tabU, { part: 'dos', inset: -2, lining: true }); // languette : prolonge la couche intérieure au-delà du pli
+    // La paroi arrière et le dos extérieur sont doublés par la couche intérieure, à 0,016 de distance : ils ne projettent pas
+    // d'ombre sur elle (sinon la zone derrière l'encoche en U paraît plus claire que le reste).
+    const keep = [bd2.g, bwl.g, bwr.g];
+    [bw, bd].forEach((n) => n.g.traverse((o) => {
+      let p = o.parent;
+      while (p && p !== n.g && !keep.includes(p)) p = p.parent;
+      if (o.isMesh && p === n.g) o.userData.noCast = true;
+    }));
     const hd = node(bd2, 370.25, 129.5, qa, qh); // tête arrondie : prolonge la couche intérieure vers le bas (plancher)
-    add(hd, OUTLINE.slice(0, 22), { part: 'dos', inset: 2 });
+    add(hd, OUTLINE.slice(0, 22), { part: 'dos', inset: -2, lining: true });
 
     // Paroi avant (échancrure en arc au bord supérieur) + ailes
     const fw = node(root, 370.25, 741.75, qa, qh);
