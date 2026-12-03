@@ -2283,7 +2283,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const r = 20;
         const arc = (ox, oy, a0) => Array.from({ length: 5 }, (_, j) => [ox + r * Math.cos(a0 + (j / 4) * (Math.PI / 2)), oy + r * Math.sin(a0 + (j / 4) * (Math.PI / 2))]);
         const pts = [[xl, 250], [xr, 250], [xr, 429.5], ...arc(xr - r, 429.5, 0), ...arc(xl + r, 429.5, Math.PI / 2), [xl, 429.5]];
-        add(p2, pts, { part: 'cloison', inset: i === 0 ? 3 : 4, noContour: true, polyHoles: [P(p2, stadium(cx))] });
+        add(p2, pts, { part: 'cloison', inset: 0, noContour: true, polyHoles: [P(p2, stadium(cx))] });
       } else {
         const dx = xl - 346.5;
         const pts = [[xl, 250], [xr, 250], [xr, 349], [510 + dx, 349], [497 + dx, 336], [497 + dx, 298], [493 + dx, 298], [493 + dx, 336], [480 + dx, 349], [xl, 349]];
