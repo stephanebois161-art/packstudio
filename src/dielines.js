@@ -2511,11 +2511,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       else if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
     });
 
+    // montées, les deux cloisons centrales sont superposées : on ne garde que le contour de l'une (sinon il paraît doublé)
+    const p2Cuts = [];
+    p2.g.traverse((o) => o.userData.cutAlways && p2Cuts.push(o));
     // à plat les demi-fonds font 75,5 mm (PDF) ; montés, les deux cloisons centrales doivent être collées : 0,5 mm de plus chacune
     const p1z = p1.g.position.z;
     const p2z = p2.g.position.z;
     function fold(t) {
       const step = (a, b) => (Math.PI / 2) * phase(t, a, b);
+      p2Cuts.forEach((l) => (l.visible = t < 0.7));
       p1.g.position.z = p1z - 0.5 * qb * k * phase(t, 0.3, 0.5);
       p2.g.position.z = p2z + 0.5 * qb * k * phase(t, 0.3, 0.5);
       // parois, puis demi-fonds, puis cloisons centrales (dos à dos) ; enfin les volets du milieu du dessus
