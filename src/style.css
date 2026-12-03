@@ -251,6 +251,8 @@ body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-directio
   color: var(--ink-mute); cursor: pointer;
 }
 .vp-seg button[aria-pressed='true'] { background: #fff; color: var(--accent); box-shadow: 0 2px 6px rgba(20, 35, 90, .15); }
+.vp-seg #pause-fold { width: auto; padding: 0 14px; margin-left: 4px; white-space: nowrap; }
+.vp-seg #pause-fold:disabled { opacity: .4; cursor: default; }
 .vp-open { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); }
 .vp-open input { width: 130px; accent-color: var(--accent); }
 .vp-dims { bottom: auto; top: 62px; left: 16px; transform: none; }

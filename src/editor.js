@@ -451,6 +451,7 @@ function togglePause() {
   if (!folding) return;
   paused = !paused;
   pauseFold.textContent = paused ? '▶ Reprendre' : '⏸ Pause';
+  pauseFold.setAttribute('aria-pressed', String(paused));
 }
 pauseFold.addEventListener('click', togglePause);
 document.addEventListener('keydown', (ev) => {
@@ -462,7 +463,8 @@ function animateFold(duration, fold, done) {
   folding = true;
   paused = false;
   pauseFold.textContent = '⏸ Pause';
-  pauseFold.hidden = false;
+  pauseFold.setAttribute('aria-pressed', 'false');
+  pauseFold.disabled = false;
   markers.setVisible(false);
   markers.setEnabled(false);
   let elapsed = 0;
@@ -476,7 +478,9 @@ function animateFold(duration, fold, done) {
     done();
     markers.setVisible(true);
     markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
-    pauseFold.hidden = true;
+    pauseFold.disabled = true;
+    pauseFold.textContent = '⏸ Pause';
+    pauseFold.setAttribute('aria-pressed', 'false');
     folding = false;
   });
 }
