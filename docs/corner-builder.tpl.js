@@ -119,24 +119,25 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // 1) murets bas à double épaisseur ; 2) le tube (collage, côtés, bandeau) ; 3) rabats de fond, plancher, lèvre, pattes ; 4) dessus
-      E1.g.rotation.x = step(0.02, 0.14, Math.PI);
-      E1d.g.rotation.x = step(0.02, 0.14, Math.PI);
-      const body = step(0.16, 0.45);
+      // 1) rabats de fond des côtés ; 2) pattes de la lèvre ; 3) murets bas à double épaisseur (le tout à plat) ;
+      // puis le tube (collage, côtés, bandeau), le plancher, la lèvre, enfin le dessus
+      Bf.g.rotation.x = -step(0.02, 0.12);
+      Df.g.rotation.x = -step(0.02, 0.12);
+      LugL.g.rotation.z = step(0.14, 0.24);
+      LugR.g.rotation.z = -step(0.14, 0.24);
+      E1.g.rotation.x = step(0.26, 0.38, Math.PI);
+      E1d.g.rotation.x = step(0.26, 0.38, Math.PI);
+      const body = step(0.4, 0.56);
       G.g.rotation.z = body;
       B.g.rotation.z = -body;
       C.g.rotation.z = -body;
       Dn.g.rotation.z = -body;
-      Bf.g.rotation.x = -step(0.47, 0.57);
-      Df.g.rotation.x = -step(0.47, 0.57);
-      A2.g.rotation.x = -step(0.58, 0.7);
-      Lip.g.rotation.x = -step(0.7, 0.8);
-      LugL.g.rotation.z = step(0.8, 0.88);
-      LugR.g.rotation.z = -step(0.8, 0.88);
-      Bt.g.rotation.x = step(0.72, 0.82);
-      Dt.g.rotation.x = step(0.72, 0.82);
-      Lid.g.rotation.x = step(0.82, 0.93);
-      Tuck.g.rotation.x = step(0.93, 1);
+      A2.g.rotation.x = -step(0.58, 0.68);
+      Lip.g.rotation.x = -step(0.68, 0.76);
+      Bt.g.rotation.x = step(0.78, 0.85);
+      Dt.g.rotation.x = step(0.78, 0.85);
+      Lid.g.rotation.x = step(0.86, 0.94);
+      Tuck.g.rotation.x = step(0.94, 1);
     }
 
     const yDim = -(208.75 * fh + 24);
