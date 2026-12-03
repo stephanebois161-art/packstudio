@@ -75,7 +75,7 @@
       if (y >= 310.5) return x <= 239.7 ? A2 : x < 425 ? Bf : Df;
       if (y >= 224 && y < 267) {
         if (x > 294.5 && x <= 404) return E1;
-        if (x >= 448 && x < 558) return E1d;
+        if (x >= 448 && x < 557.4) return E1d;
       }
       if (x < 239.5) return x <= 30.6 ? G : A;
       if (x < 321.4) return y < 107 ? Bt : B;
