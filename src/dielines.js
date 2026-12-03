@@ -2628,7 +2628,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const ownerOf = (x, y) => {
       if (y >= 477.6) return x < 32 ? LugL : x > 238 ? LugR : Lip;
       if (y >= 310.5) return x <= 239.7 ? A2 : x < 425 ? Bf : Df;
-      if (y >= 225 && y < 267) {
+      if (y >= 224 && y < 267) {
         if (x > 294.5 && x <= 404) return E1;
         if (x >= 448 && x < 558) return E1d;
       }
