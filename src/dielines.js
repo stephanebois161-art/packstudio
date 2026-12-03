@@ -273,7 +273,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const g = new THREE.Group();
     g.add(content);
     // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
-    const q0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
+    const q0 = opts.noFlip ? new THREE.Quaternion() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI); // noFlip : le patron ne se retourne pas, il se plie à l'endroit
     const box3 = new THREE.Box3();
     const faceBox = new THREE.Box3();
     const size = new THREE.Vector3();
@@ -287,6 +287,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       else if (o.userData.fold || o.userData.innerContour) folds.push(o);
       if (o.isMesh) meshes.push(o);
     });
+
+    // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
+    if (opts.noFlip) folds.forEach((f) => (f.position.y += 0.006));
 
     function place(t, o, scale) {
       fold(t, o);
@@ -1553,7 +1556,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return out;
     };
     // nœud = charnière + échelle propre (sx : horizontal, sz : vertical du patron)
-    const M = -1; // le patron est affiché en miroir (côté imprimé en haut) : x inversé pour retrouver l'orientation du PDF
+    const M = 1; // pas de retournement du patron : x et y gardent l'orientation du PDF (voir finish, noFlip)
     const root = { g: content, hx: 370.25, hy: 621.25, sx: qa, sz: qb };
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
@@ -1736,8 +1739,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
-      ['B', [-110 * qa, -120.5 * qb], [-110 * qa, 120.5 * qb], s.depth],
-    ], { pin: true });
+      ['B', [110 * qa, -120.5 * qb], [110 * qa, 120.5 * qb], s.depth],
+    ], { pin: true, noFlip: true });
   }
 
   // ---------- Sac à soufflets ----------
