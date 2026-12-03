@@ -111,7 +111,8 @@
     });
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     content.traverse((o) => {
-      if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData.cutKeep = true;
+      if (o.isLine && o.userData.innerContour) o.userData.cutAlways = true;
+      else if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
     });
 
     function fold(t) {
