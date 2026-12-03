@@ -38,7 +38,7 @@
     const BL = node(L, 50, 419.7, fh, qy);
     const BR = node(Rw, 354, 419.7, fh, qy);
 
-    add(fl, R(101, 108.5, 303, 420.5), { part: 'front', polyHoles: [P(fl, CUT1), P(fl, CUT2), P(fl, CUT3), P(fl, CUT4)] });
+    add(fl, R(101, 108.5, 303, 420.5), { part: 'front' }); // fentes : seul le trait de coupe est tracé, le fond reste plein (les dents repliées passent dessous, invisibles)
     add(L, [[101, 108.5], [51.5, 108.5], [50, 110], [0, 264], [0, 419], [1.5, 420.5], [101, 420.5]], { art: has('sideL'), part: 'side' });
     add(Rw, [[303, 108.5], [352.5, 108.5], [354, 110], [404, 264], [404, 419], [402.5, 420.5], [303, 420.5]], { art: has('sideR'), part: 'side' });
     add(T1, R(101, 57.5, 303, 108.5), { art: has('front'), part: 'front' });
@@ -123,6 +123,9 @@
       BR.g.rotation.x = -step(0.05, 0.28);
       T2.g.rotation.x = step(0.58, 0.74, Math.PI);
       B2.g.rotation.x = -step(0.58, 0.74, Math.PI);
+      // montés, les rabats (57,5 mm) ne dépassent pas de la paroi (51 mm) : ils ne ressortent pas sous le fond
+      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.58, 0.74);
+      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.58, 0.74);
     }
 
     const yDim = -(264.5 * qy + 30);
