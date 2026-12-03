@@ -2664,6 +2664,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
+    // les traits suivent le décalage (inset) de la pièce qui les porte : sinon ils flottent à côté d'elle une fois la boîte montée
+    new Map([[G, 4], [Bt, 1], [Dt, 1], [Lid, 2], [Tuck, 3], [E1, -3], [E1d, -3], [Bf, 1], [Df, 1], [A2, 2], [Lip, 3], [LugL, 0], [LugR, 0]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     const hidden = [G, Bt, Dt, Tuck, E1, E1d, Bf, Df, LugL, LugR].map((nd) => nd.g);
     content.traverse((o) => {
