@@ -113,20 +113,20 @@
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 et 2 les deux flancs se relèvent ; 3 et 4 les pattes d'angle se replient contre eux ;
-      // 5 les parois d'extrémité se lèvent et leurs rabats doubles se replient par-dessus
+      // 5 les parois d'extrémité se lèvent ; 6 leurs rabats doubles se replient par-dessus
       L.g.rotation.z = -step(0.05, 0.28);
       Rw.g.rotation.z = step(0.05, 0.28);
       TL.g.rotation.x = step(0.32, 0.46);
       TR.g.rotation.x = step(0.32, 0.46);
       BL.g.rotation.x = -step(0.32, 0.46);
       BR.g.rotation.x = -step(0.32, 0.46);
-      T1.g.rotation.x = step(0.5, 0.68);
-      B1.g.rotation.x = -step(0.5, 0.68);
-      T2.g.rotation.x = step(0.54, 0.76, Math.PI);
-      B2.g.rotation.x = -step(0.54, 0.76, Math.PI);
+      T1.g.rotation.x = step(0.5, 0.66);
+      B1.g.rotation.x = -step(0.5, 0.66);
+      T2.g.rotation.x = step(0.7, 0.88, Math.PI);
+      B2.g.rotation.x = -step(0.7, 0.88, Math.PI);
       // repliés, les rabats (57,5 mm) ne dépassent pas de la paroi (51 mm) : ils ne ressortent pas sous le fond
-      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.54, 0.76);
-      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.54, 0.76);
+      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.7, 0.88);
+      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.7, 0.88);
     }
 
     const yDim = -(264.5 * qy + 30);
