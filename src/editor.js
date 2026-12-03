@@ -465,7 +465,11 @@ function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 8100, 'boite-poignee': 6500, 'boite-suspendue': 6500, 'boite-haute': 7000, 'boite-articulee': 7000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
+  if (state.type === 'plateau-alveoles') stage.setPreset(to2d ? 'home' : 'top'); // départ toujours de face, même si la vue a été tournée à la souris
   const fly = stage.beginFly(to2d ? 'top' : 'home', state.type === 'plateau-alveoles' ? 1 : 0);
+  // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
+  const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
+  stage.controls.autoRotate = false;
   animateFold(
     duration,
     (t) => {
@@ -479,6 +483,7 @@ function setView(to2d) {
     () => {
       refresh({ view2d: to2d });
       stage.setPreset(to2d ? 'top' : 'home');
+      stage.controls.autoRotate = wasRotating && !to2d;
     }
   );
 }
