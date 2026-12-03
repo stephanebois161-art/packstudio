@@ -2674,24 +2674,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // 1) rabats de fond des côtés ; 2) pattes de la lèvre ; 3) murets bas à double épaisseur (le tout à plat) ;
-      // puis le tube (collage, côtés, bandeau), le plancher, la lèvre, enfin le dessus
+      // 1) rabats de fond des côtés ; 2) pattes de la lèvre ; 3) lèvre ; 4) murets bas à double épaisseur (le tout à plat) ;
+      // puis le tube (collage, côtés, bandeau), le plancher, enfin le dessus
       Bf.g.rotation.x = -step(0.02, 0.12);
       Df.g.rotation.x = -step(0.02, 0.12);
       LugL.g.rotation.z = step(0.14, 0.24);
       LugR.g.rotation.z = -step(0.14, 0.24);
-      E1.g.rotation.x = step(0.26, 0.38, Math.PI);
-      E1d.g.rotation.x = step(0.26, 0.38, Math.PI);
-      const body = step(0.4, 0.56);
+      Lip.g.rotation.x = -step(0.26, 0.36);
+      E1.g.rotation.x = step(0.38, 0.5, Math.PI);
+      E1d.g.rotation.x = step(0.38, 0.5, Math.PI);
+      const body = step(0.52, 0.66);
       G.g.rotation.z = body;
       B.g.rotation.z = -body;
       C.g.rotation.z = -body;
       Dn.g.rotation.z = -body;
-      A2.g.rotation.x = -step(0.58, 0.68);
-      Lip.g.rotation.x = -step(0.68, 0.76);
-      Bt.g.rotation.x = step(0.78, 0.85);
-      Dt.g.rotation.x = step(0.78, 0.85);
-      Lid.g.rotation.x = step(0.86, 0.94);
+      A2.g.rotation.x = -step(0.68, 0.78);
+      Bt.g.rotation.x = step(0.8, 0.86);
+      Dt.g.rotation.x = step(0.8, 0.86);
+      Lid.g.rotation.x = step(0.87, 0.94);
       Tuck.g.rotation.x = step(0.94, 1);
     }
 
