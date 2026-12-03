@@ -1388,13 +1388,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const zf = -H / 2 + lf; // pli plein de la face avant (charnière du couvercle)
 
     // Corps : face avant (partie basse) au centre ; à gauche côté, face arrière, côté ; à droite patte de collage.
-    content.add(panel(rect(-A / 2, zf, A / 2, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    content.add(panel(rect(-A / 2, zf, A / 2, H / 2), { art: has('back'), part: 'back', only3d: true }));
     const sL1 = hinge(content, -A / 2, 0, k);
-    sL1.add(panel([[0, zf], [-B, -H / 2 + lb], [-B, H / 2], [0, H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
+    sL1.add(panel([[0, zf], [-B, -H / 2 + lb], [-B, H / 2], [0, H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
     const pL3 = hinge(sL1, -B, 0, k);
-    pL3.add(panel(rect(-A, -H / 2 + lb, 0, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    pL3.add(panel(rect(-A, -H / 2 + lb, 0, H / 2), { art: has('front'), part: 'front', only3d: true }));
     const sL2 = hinge(pL3, -A, 0, k);
-    sL2.add(panel([[0, -H / 2 + lb], [-B, zf], [-B, H / 2], [0, H / 2]], { art: has('sideR'), part: 'side', only3d: true }));
+    sL2.add(panel([[0, -H / 2 + lb], [-B, zf], [-B, H / 2], [0, H / 2]], { art: has('sideL'), part: 'side', only3d: true }));
     const gl = hinge(content, A / 2, 0, k);
     // Patte de collage du PDF : bord libre avec une encoche en V face au pli de la paroi avant du couvercle, bas arrondi.
     const gluePts = path([[16, 75.35], [0, 78.171], [0, 95.029], [16, 97.85], [0, 103.973], [0, 213.123], [[0, 218.086], [1.539, 222.927], [4.404, 226.979]], [[7.27, 231.031], [11.321, 234.096], [16, 235.75]]]).map(([x, y]) => [(16 - x) * qa, Y(y)]);
@@ -1507,7 +1507,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25)));
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25))); // la face avant est celle du dessus du couvercle et de la languette
   }
 
   // ---------- Sac à soufflets ----------

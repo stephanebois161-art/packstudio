@@ -58,14 +58,14 @@ src.fold.forEach((d) => {
 });
 
 // Libellés des zones
-text(px(76.3), py(170), 'FACE AVANT', { size: 4.6, weight: 700, fill: '#2b3a7a' });
+text(px(76.3), py(170), 'FACE ARRIÈRE', { size: 4.6, weight: 700, fill: '#2b3a7a' });
 text(px(76.3), py(176), `L = ${fr(120.6)} mm`, { size: 3.2, fill: '#2b3a7a' });
-text(px(257.5), py(180), 'FACE ARRIÈRE', { size: 4.6, weight: 700, fill: '#2b3a7a' });
+text(px(257.5), py(180), 'FACE AVANT', { size: 4.6, weight: 700, fill: '#2b3a7a' });
 text(px(166.9), py(190), 'CÔTÉ', { size: 4.2, weight: 700, fill: '#2b3a7a' });
 text(px(348), py(190), 'CÔTÉ', { size: 4.2, weight: 700, fill: '#2b3a7a' });
 text(px(8) - 1, py(160), 'PATTE DE COLLAGE', { size: 2.9, fill: '#555', rotate: -90 });
-text(px(76.3), py(88), 'COUVERCLE — PAROI AVANT', { size: 2.6, weight: 700, fill: '#a35a00' });
-text(px(257.5), py(100), 'COUVERCLE — PAROI ARRIÈRE', { size: 3, weight: 700, fill: '#a35a00' });
+text(px(76.3), py(88), 'COUVERCLE — PAROI ARRIÈRE', { size: 2.6, weight: 700, fill: '#a35a00' });
+text(px(257.5), py(100), 'COUVERCLE — PAROI AVANT', { size: 3, weight: 700, fill: '#a35a00' });
 text(px(257.5), py(48), 'COUVERCLE — DESSUS', { size: 3.4, weight: 700, fill: '#a35a00' });
 text(px(257.5), py(8), "LANGUETTE D'INSERTION", { size: 2.4, fill: '#a35a00' });
 text(px(166.9), py(100), 'PAROI LATÉRALE', { size: 2.2, fill: '#a35a00' });
@@ -79,18 +79,18 @@ text(px(257.5), py(262), 'FOND', { size: 2.8, fill: '#2b3a7a' });
 
 // Cotes
 const topY = py(0) - 12;
-dimH(16, 136.6, topY, `Face avant ${fr(120.6)}`);
+dimH(16, 136.6, topY, `Face arrière ${fr(120.6)}`);
 dimH(136.6, 197.2, topY, `Côté ${fr(60.6)}`);
-dimH(197.2, 317.8, topY, `Face arrière ${fr(120.6)}`);
+dimH(197.2, 317.8, topY, `Face avant ${fr(120.6)}`);
 dimH(317.8, 377.9, topY, `Côté ${fr(60.1)}`);
 dimH(0, 16, topY, `${fr(16)}`);
 dimH(0, 377.9, topY - 9, `Largeur à plat ${fr(377.9)}`);
 const lx = px(0) - 14;
-dimV(lx, 75.35, 97.85, `Paroi avant couvercle ${fr(22.5)}`);
-dimV(lx, 97.85, 235.95, `Corps avant ${fr(138.1)}`);
+dimV(lx, 75.35, 97.85, `Paroi arrière couvercle ${fr(22.5)}`);
+dimV(lx, 97.85, 235.95, `Corps arrière ${fr(138.1)}`);
 dimV(lx, 235.95, 284.25, `Fond ${fr(48.3)}`);
-dimV(px(377.9) + 12, 74.85, 120.85, `Paroi arrière couvercle ${fr(46)}`, 1);
-dimV(px(377.9) + 12, 120.85, 235.95, `Corps arrière ${fr(115.1)}`, 1);
+dimV(px(377.9) + 12, 74.85, 120.85, `Paroi avant couvercle ${fr(46)}`, 1);
+dimV(px(377.9) + 12, 120.85, 235.95, `Corps avant ${fr(115.1)}`, 1);
 
 // Légende
 const ly = py(284.25) + 26;
@@ -107,7 +107,7 @@ text(20, ny, 'NOTES', { size: 3.4, anchor: 'start', weight: 700, fill: '#14213d'
 [
   "Tracé de coupe et plis : fichier source du modèle 106016, sans retouche. Le trait de saignée du PDF n'est pas repris.",
   "Une ligne de déchirure perforée (oblique sur les côtés, horizontale à l'arrière) sépare le couvercle du corps.",
-  "Le couvercle reste relié à la face avant par le pli plein : il s'ouvre en pivotant autour de cette charnière.",
+  "Le couvercle reste relié à la face arrière par le pli plein : il s'ouvre en pivotant autour de cette charnière.",
   "Dessus du couvercle de 59,85 mm avec languette d'insertion de 15 mm ; rabats anti-poussière sur les côtés ; fond à verrouillage.",
 ].forEach((t, i) => text(20, ny + 6 + i * 5.6, t, { size: 3.3, anchor: 'start', fill: '#222' }));
 
