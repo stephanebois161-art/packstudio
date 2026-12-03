@@ -2682,6 +2682,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       Lip.g.rotation.x = -step(0.26, 0.36);
       const body = step(0.38, 0.52);
       G.g.rotation.z = body;
+      G.g.visible = t < 0.53; // la patte de collage, repliée derrière la paroi D, n'est plus visible de l'extérieur une fois le tube fermé
       B.g.rotation.z = -body;
       C.g.rotation.z = -body;
       Dn.g.rotation.z = -body;
