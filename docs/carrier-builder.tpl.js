@@ -55,6 +55,9 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
 
+    // les plis (bleu) restent visibles pendant tout le pliage, comme les autres traits du patron ; ils disparaissent une fois le porte-bouteilles monté
+    content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
+
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 et 2 les deux grands côtés (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ; 5 volets de poignée (à 90° vers l'intérieur : ils se rejoignent face à face au milieu et forment la poignée à double épaisseur)
