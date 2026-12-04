@@ -3440,8 +3440,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const FOLDS = [[125,100,125,0],[227,100,227,252.2],[226.29,252.5,25.71,252.5],[25,252.2,25,100],[328,100,328,252.2],[327.29,252.5,227.71,252.5],[428,100,428,0],[530,100,530,252.2],[529.29,252.5,328.71,252.5],[630,252.5,530.71,252.5],[220.1,259.74,176.85,303],[523.1,259.74,479.85,303],[530.71,252.5,630.29,252.5]];
 
     // Pièces : grand côté A (fr) au centre, bouts (E1, E2), grand côté B (SB), patte de collage (G), volets de poignée (H1, H2), rabats du fond
-    const fr = { g: content, hx: 126, hy: 252.5, sx: qL, sz: qh };
-    const E1 = node(fr, 227, 252.5, qS, qh);
+    const E1 = { g: content, hx: 277.5, hy: 252.5, sx: qS, sz: qh }; // le bout central reste en place : les deux grands côtés se rabattent autour de lui
+    const fr = node(E1, 227, 252.5, qL, qh);
     const SB = node(E1, 328, 252.5, qL, qh);
     const E2 = node(SB, 530, 252.5, qS, qh);
     const G = node(fr, 25, 252.5, qS, qh);
@@ -3472,18 +3472,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     function fold(t) {
-      const body = (Math.PI / 2) * phase(t, 0, 0.4);
-      E1.g.rotation.z = body;
-      SB.g.rotation.z = body;
-      E2.g.rotation.z = body;
-      G.g.rotation.z = -body;
-      // volets de poignée repliés sur l'intérieur des triangles, puis rabats du fond : bouts d'abord, grands côtés ensuite
-      H1.g.rotation.z = -(Math.PI) * phase(t, 0.42, 0.58);
-      H2.g.rotation.z = -(Math.PI) * phase(t, 0.42, 0.58);
-      FE1.g.rotation.x = -(Math.PI / 2) * phase(t, 0.6, 0.72);
-      FE2.g.rotation.x = -(Math.PI / 2) * phase(t, 0.6, 0.72);
-      FA.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.9);
-      FB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.9);
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // ordre noté : 1 et 2 les deux grands côtés (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ; 5 volets de poignée
+      fr.g.rotation.z = -step(0.03, 0.18);
+      SB.g.rotation.z = step(0.03, 0.18);
+      G.g.rotation.z = -step(0.18, 0.3);
+      E2.g.rotation.z = step(0.18, 0.3);
+      FE1.g.rotation.x = -step(0.34, 0.46);
+      FE2.g.rotation.x = -step(0.34, 0.46);
+      FA.g.rotation.x = -step(0.5, 0.62);
+      FB.g.rotation.x = -step(0.5, 0.62);
+      H1.g.rotation.z = -step(0.68, 0.84, Math.PI);
+      H2.g.rotation.z = -step(0.68, 0.84, Math.PI);
     }
 
     const yDim = -(H + 100 * qh + 30);
