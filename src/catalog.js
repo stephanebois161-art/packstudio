@@ -46,6 +46,7 @@ export const CATEGORIES = [
     icon: ICONS.coffret,
     variants: [
       { type: 'coffret', title: 'Coffret à couvercle', text: 'Fond et couvercle séparés, pour un déballage premium.', icon: ICONS.coffret },
+      { type: 'boite-postale', title: 'Boîte postale à couvercle', text: 'Coffret d’expédition en carton ondulé : fond, parois, flancs doubles et couvercle à languette.', icon: ICONS.coffret },
     ],
   },
   {
