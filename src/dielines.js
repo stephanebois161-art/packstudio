@@ -3152,7 +3152,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
   // ---------- Présentoir tube à dossier haut (modèle 170180, PDF source et vidéos) : carton ondulé E ----------
   // Tube collé [patte | dos haut | flanc incliné | face basse | flanc incliné] ; le dos monte à 241 mm, la face avant à 90 mm,
-  // les flancs suivent la pente. Fond fermé par quatre rabats ; deux ailes découpées dans le dos se replient vers l'intérieur.
+  // les flancs suivent la pente. Fond fermé par quatre rabats ; deux ailes découpées dans le dos se replient vers l'extérieur.
   // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (languette et verrouillage du fond simplifiés).
   function buildStand(s, art) {
     const W = s.width;
@@ -3197,8 +3197,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(sR, [[317.8, 241.2], [317.8, 150.9], [377.4, 120.6], [377.4, 241.2]], { art: has('sideR'), part: 'side' });
     add(bk, [[16, 0], [136.6, 0], [136.6, 241.2], [16, 241.2]], { art: has('back'), part: 'back', polyHoles: [P(bk, wingL), P(bk, wingR)] });
     add(gl, [[16, 121.6], [0, 129.6], [0, 236.6], [16, 241.2]], { part: 'glue', inset: 1 });
-    add(wL, wingL.map((p, i) => (i === 0 ? [56.2, 241.2] : p)), { part: 'lid', inset: 1, noContour: true });
-    add(wR, wingR.map((p, i) => (i === 0 ? [96.4, 241.2] : p)), { part: 'lid', inset: 1, noContour: true });
+    add(wL, wingL.map((p, i) => (i === 0 ? [56.2, 241.2] : p)), { part: 'lid', inset: -1, noContour: true });
+    add(wR, wingR.map((p, i) => (i === 0 ? [96.4, 241.2] : p)), { part: 'lid', inset: -1, noContour: true });
     add(fB, [[17, 241.2], [135.6, 241.2], [135.6, 287.5], [109.6, 287.5], [105.6, 283.5], [105.6, 271.5], [47, 271.5], [47, 283.5], [43, 287.5], [17, 287.5]], { part: 'lid', inset: 2 });
     add(fL, [[137.3, 241.2], [196.2, 241.2], [196.2, 287.5], [171.6, 287.5], [167.6, 283.5], [167.6, 272.2]], { part: 'lid', inset: 1 });
     add(fF, [[197.9, 241.2], [317.1, 241.2], [286.3, 271.5], [286.3, 283.5], [282.3, 287.5], [267.75, 287.5], [267.75, 271.5], [247.25, 271.5], [247.25, 287.5], [232.7, 287.5], [228.7, 283.5], [228.7, 271.5]], { part: 'lid', inset: 3 });
@@ -3238,9 +3238,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sL.g.rotation.z = -body;
       bk.g.rotation.z = -body;
       gl.g.rotation.z = -body;
-      // ailes du dos vers l'intérieur, puis les rabats du fond : flancs, dos, face basse en dernier
-      wL.g.rotation.z = -(Math.PI / 2) * phase(t, 0.5, 0.62);
-      wR.g.rotation.z = (Math.PI / 2) * phase(t, 0.5, 0.62);
+      // ailes du dos vers l'extérieur, puis les rabats du fond : flancs, dos, face basse en dernier
+      wL.g.rotation.z = (Math.PI / 2) * phase(t, 0.5, 0.62);
+      wR.g.rotation.z = -(Math.PI / 2) * phase(t, 0.5, 0.62);
       fL.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
       fR.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
       fB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.88);
