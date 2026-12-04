@@ -77,7 +77,7 @@ export const TYPES = {
   },
   'boite-postale': {
     label: 'Boîte postale à couvercle',
-    dims: { width: 240, depth: 150, height: 45 },
+    dims: { width: 315, depth: 202, height: 62 },
     placements: { front: 'Couvercle et face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'bac-echancre': {

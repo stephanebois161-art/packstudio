@@ -1,14 +1,14 @@
-  // ---------- Boîte postale à couvercle (coffret d'expédition), tracé relevé sur l'image de patron fournie ----------
-  // Fond central 240 × 150 mm ; parois avant et arrière de 45 mm ; deux flancs à double épaisseur ; couvercle articulé sur la paroi arrière,
-  // avec languette d'enfoncement arrondie et deux rabats latéraux. Pas de PDF source : cotes relevées sur l'image (1 px = 1 mm).
+  // ---------- Boîte postale à couvercle (coffret d'expédition), tracé relevé sur le patron fourni (cotes : fond 315 × 202 mm, parois 62 mm) ----------
+  // Fond central ; parois avant et arrière avec pattes d'angle ; deux flancs à double épaisseur (dents de verrouillage) ; couvercle de 202 mm articulé
+  // sur la paroi arrière, avec languette arrondie d'enfoncement et deux rabats latéraux. Les contours sont relevés sur l'image (1,1 px par mm).
   function buildMailer(s, art) {
     const L = s.width;
     const Wd = s.depth;
     const Ht = s.height;
-    const qL = L / 240;
-    const qW = Wd / 150;
-    const qH = Ht / 45;
-    const k = SCENE_SIZE / Math.max(L + 2 * Ht, Wd + 2 * Ht + 20);
+    const qL = L / 315;
+    const qW = Wd / 202;
+    const qH = Ht / 62;
+    const k = SCENE_SIZE / Math.max(L + 2 * Ht + 280 * qH, Wd + 2 * Ht + 200);
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
@@ -18,37 +18,49 @@
     const polys = [];
     const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const mir = (pts, cx) => pts.map(([x, y]) => [2 * cx - x, y]).reverse();
 
-    // Pièces : fond (fl), parois arrière (BW) et avant (FW), couvercle (LID) avec languette (TK) et rabats (DL, DR), flancs (SL1, SR1) et leur double (SL2, SR2)
-    const fl = { g: content, hx: 260, hy: 365, sx: qL, sz: qW };
-    const BW = node(fl, 260, 290, qL, qH);
-    const LID = node(BW, 260, 245, qL, qW);
-    const TK = node(LID, 260, 95, qL, qH);
-    const DL = node(LID, 140, 165, qH, qW);
-    const DR = node(LID, 380, 165, qH, qW);
-    const FW = node(fl, 260, 440, qL, qH);
-    const SL1 = node(fl, 140, 365, qH, qW);
-    const SL2 = node(SL1, 95, 365, qH, qW);
-    const SR1 = node(fl, 380, 365, qH, qW);
-    const SR2 = node(SR1, 425, 365, qH, qW);
+    // Pièces : fond (fl), parois arrière (BW) et avant (FW) avec leurs pattes d'angle, couvercle (LID) avec languette (TK) et rabats (DL, DR), flancs (SL1, SR1) et leur double (SL2, SR2)
+    const fl = { g: content, hx: 157.5, hy: 101, sx: qL, sz: qW };
+    const BW = node(fl, 157.5, 0, qL, qH);
+    const BWL = node(BW, 0, -31, qH, qH);
+    const BWR = node(BW, 315, -31, qH, qH);
+    const LID = node(BW, 158.25, -62, qL, qW);
+    const TK = node(LID, 158.25, -264.5, qL, qH);
+    const DL = node(LID, 5.5, -163, qH, qW);
+    const DR = node(LID, 311, -163, qH, qW);
+    const FW = node(fl, 157.5, 202, qL, qH);
+    const FWL = node(FW, 0, 233, qH, qH);
+    const FWR = node(FW, 315, 233, qH, qH);
+    const SL1 = node(fl, 0, 101, qH, qW);
+    const SL2 = node(SL1, -62, 101, qH, qW);
+    const SR1 = node(fl, 315, 101, qH, qW);
+    const SR2 = node(SR1, 377, 101, qH, qW);
 
-    add(fl, R(140, 290, 380, 440), { part: 'front' });
-    add(BW, R(140, 245, 380, 290), { art: has('back'), part: 'back' });
-    add(LID, R(140, 95, 380, 245), { art: has('front'), part: 'lid' });
-    add(TK, [[150, 95], [150, 70], [166, 49], [354, 49], [370, 70], [370, 95]], { part: 'lid', inset: 1 });
-    add(DL, [[140, 102], [112, 102], [95, 118], [95, 212], [112, 228], [140, 228]], { part: 'lid', inset: 1 });
-    add(DR, [[380, 102], [408, 102], [425, 118], [425, 212], [408, 228], [380, 228]], { part: 'lid', inset: 1 });
-    add(FW, R(140, 440, 380, 485), { art: has('front'), up: '+z', part: 'front' });
-    add(SL1, R(95, 290, 140, 440), { art: has('sideL'), up: '-x', part: 'side' });
-    add(SL2, R(40, 295, 95, 435), { part: 'lid', inset: -4, lining: true });
-    add(SR1, R(380, 290, 425, 440), { art: has('sideR'), up: '+x', part: 'side' });
-    add(SR2, R(425, 295, 480, 435), { part: 'lid', inset: -4, lining: true });
+    const slot = (x0, y0, x1, y1) => R(x0, y0, x1, y1);
+    const dust = [[5.5, -264.5], [-43.6, -245.5], [-60, -229], [-60, -88], [-43.6, -72.7], [5.5, -62.7]];
+    add(fl, R(0, 0, 315, 202), { part: 'front', polyHoles: [slot(2, 44, 6.5, 80), slot(2, 124, 6.5, 160), slot(308.5, 44, 313, 80), slot(308.5, 124, 313, 160)].map((h) => P(fl, h)) });
+    add(BW, R(0, -62, 315, 0), { art: has('back'), part: 'back' });
+    add(BWL, R(-82, -62, 0, 0), { part: 'lid', inset: 1 });
+    add(BWR, R(315, -62, 397, 0), { part: 'lid', inset: 1 });
+    add(LID, R(5.5, -264.5, 311, -62), { art: has('front'), part: 'lid' });
+    add(TK, [[1.8, -264.5], [-52.7, -264.5], [-55.5, -283.6], [-43.6, -306.4], [-20.9, -322.7], [1.8, -331.8], [313.6, -331.8], [336.4, -322.7], [359, -306.4], [371, -283.6], [368, -264.5], [313.6, -264.5]], { part: 'lid', inset: 1 });
+    add(DL, dust, { part: 'lid', inset: 1 });
+    add(DR, mir(dust, 158.25), { part: 'lid', inset: 1 });
+    add(FW, R(0, 202, 315, 264), { art: has('front'), up: '+z', part: 'front' });
+    add(FWL, R(-80, 202, 0, 264), { part: 'lid', inset: 1 });
+    add(FWR, R(315, 202, 395, 264), { part: 'lid', inset: 1 });
+    add(SL1, R(-62, 0, 0, 202), { art: has('sideL'), up: '-x', part: 'side' });
+    add(SL2, [[-130, 0], [-62, 0], [-62, 202], [-130, 202], [-130, 162], [-134.5, 162], [-134.5, 124], [-130, 124], [-130, 80], [-134.5, 80], [-134.5, 42], [-130, 42]], { part: 'lid', inset: -4, lining: true });
+    add(SR1, R(315, 0, 377, 202), { art: has('sideR'), up: '+x', part: 'side' });
+    add(SR2, [[377, 0], [445, 0], [445, 42], [449.5, 42], [449.5, 80], [445, 80], [445, 124], [449.5, 124], [449.5, 162], [445, 162], [445, 202], [377, 202]], { part: 'lid', inset: -4, lining: true });
 
     // Patron 2D : les plis, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [
-      [140, 290, 380, 290], [140, 440, 380, 440], [140, 290, 140, 440], [380, 290, 380, 440],
-      [140, 245, 380, 245], [150, 95, 370, 95], [140, 102, 140, 228], [380, 102, 380, 228],
-      [95, 290, 95, 440], [425, 290, 425, 440],
+      [0, 0, 315, 0], [0, 202, 315, 202], [0, 0, 0, 202], [315, 0, 315, 202],
+      [0, -62, 0, 0], [315, -62, 315, 0], [0, -62, 315, -62], [5.5, -264.5, 311, -264.5],
+      [1.8, -331.8, 1.8, -264.5], [313.6, -331.8, 313.6, -264.5], [5.5, -264.5, 5.5, -62.7], [311, -264.5, 311, -62.7],
+      [0, 202, 0, 264], [315, 202, 315, 264], [-62, 0, -62, 202], [377, 0, 377, 202],
     ];
     const ownerOf = makeOwner(polys);
     FOLDS.forEach(([x0, y0, x1, y1]) => {
@@ -60,24 +72,28 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // flancs et leur double, parois avant et arrière, puis couvercle, languette et rabats
-      SL1.g.rotation.z = -step(0.03, 0.18);
-      SR1.g.rotation.z = step(0.03, 0.18);
-      SL2.g.rotation.z = -step(0.2, 0.34, Math.PI);
-      SR2.g.rotation.z = step(0.2, 0.34, Math.PI);
-      BW.g.rotation.x = step(0.36, 0.5);
-      FW.g.rotation.x = -step(0.36, 0.5);
-      LID.g.rotation.x = step(0.54, 0.7);
-      DL.g.rotation.z = -step(0.72, 0.8);
-      DR.g.rotation.z = step(0.72, 0.8);
-      TK.g.rotation.x = step(0.82, 0.94);
+      // parois avant et arrière, pattes d'angle vers l'intérieur, flancs, double des flancs (180°), puis couvercle, rabats et languette
+      BW.g.rotation.x = step(0.03, 0.16);
+      FW.g.rotation.x = -step(0.03, 0.16);
+      BWL.g.rotation.z = -step(0.18, 0.28);
+      BWR.g.rotation.z = step(0.18, 0.28);
+      FWL.g.rotation.z = -step(0.18, 0.28);
+      FWR.g.rotation.z = step(0.18, 0.28);
+      SL1.g.rotation.z = -step(0.3, 0.42);
+      SR1.g.rotation.z = step(0.3, 0.42);
+      SL2.g.rotation.z = -step(0.44, 0.56, Math.PI);
+      SR2.g.rotation.z = step(0.44, 0.56, Math.PI);
+      LID.g.rotation.x = step(0.58, 0.74);
+      DL.g.rotation.z = -step(0.76, 0.84);
+      DR.g.rotation.z = step(0.76, 0.84);
+      TK.g.rotation.x = step(0.86, 0.96);
     }
 
-    const yDim = -(365 * qW + 60);
+    const yDim = -(332 * qH + 40);
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-L / 2, yDim], [L / 2, yDim], L],
-      ['B', [L / 2 + 40 * qH + 60, -Wd / 2], [L / 2 + 40 * qH + 60, Wd / 2], Wd],
-      ['H', [L / 2 + 40 * qH + 90, yDim], [L / 2 + 40 * qH + 90 + Ht, yDim], Ht],
+      ['B', [L / 2 + 180 * qH, -Wd / 2], [L / 2 + 180 * qH, Wd / 2], Wd],
+      ['H', [L / 2 + 210 * qH, yDim], [L / 2 + 210 * qH + Ht, yDim], Ht],
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
