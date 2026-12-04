@@ -13,7 +13,7 @@
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
-    const M = 1; // même convention que les autres modèles à manchon : patron inversé gauche-droite à plat
+    const M = -1; // patron inversé gauche-droite à plat, comme sur l'image de travail ; il se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
@@ -24,7 +24,9 @@
     const FOLDS = /*FOLDS*/;
 
     // Pièces : grand côté A (fr) au centre, bouts (E1, E2), grand côté B (SB), patte de collage (G), volets de poignée (H1, H2), rabats du fond
-    const E1 = { g: content, hx: 277.5, hy: 252.5, sx: qS, sz: qh }; // le bout central reste en place : les deux grands côtés se rabattent autour de lui
+    const stage = new THREE.Group(); // ensemble qui se redresse en fin de pliage (le manchon se plie d'abord à plat, sur place)
+    content.add(stage);
+    const E1 = { g: stage, hx: 277.5, hy: 252.5, sx: qS, sz: qh }; // le bout central reste en place : les deux grands côtés se rabattent autour de lui
     const fr = node(E1, 227, 252.5, qL, qh);
     const SB = node(E1, 328, 252.5, qL, qh);
     const E2 = node(SB, 530, 252.5, qS, qh);
@@ -60,24 +62,26 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté : 1 et 2 les deux grands côtés (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ; 5 volets de poignée (à 90° vers l'intérieur : ils se rejoignent face à face au milieu et forment la poignée à double épaisseur)
-      fr.g.rotation.z = -step(0.03, 0.18);
-      SB.g.rotation.z = step(0.03, 0.18);
-      G.g.rotation.z = -step(0.18, 0.3);
-      E2.g.rotation.z = step(0.18, 0.3);
+      // ordre noté : 1 et 2 les deux grands côtés se relèvent à 90° (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ;
+      // 5 volets de poignée (à 90° vers l'intérieur) ; enfin le manchon se redresse sur ses rabats
+      fr.g.rotation.z = step(0.03, 0.18);
+      SB.g.rotation.z = -step(0.03, 0.18);
+      G.g.rotation.z = step(0.18, 0.3);
+      E2.g.rotation.z = -step(0.18, 0.3);
       FE1.g.rotation.x = -step(0.34, 0.46);
       FE2.g.rotation.x = -step(0.34, 0.46);
       FA.g.rotation.x = -step(0.5, 0.62);
       FB.g.rotation.x = -step(0.5, 0.62);
-      H1.g.rotation.z = -step(0.68, 0.84);
-      H2.g.rotation.z = -step(0.68, 0.84);
+      H1.g.rotation.z = step(0.66, 0.8);
+      H2.g.rotation.z = step(0.66, 0.8);
+      stage.rotation.x = step(0.86, 1);
     }
 
     const yDim = -(H + 100 * qh + 30);
-    return finish(content, k, fold, Q_STANDING, [
+    return finish(content, k, fold, Q_FLAT, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
       ['H', [W / 2 + D + 25, -H], [W / 2 + D + 25, 0], H],
-    ]);
+    ], { pin: true, noFlip: true, lowLift: true });
   }
 
