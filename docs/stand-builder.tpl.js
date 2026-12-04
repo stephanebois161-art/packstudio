@@ -91,14 +91,14 @@
       sL.g.rotation.z = -body;
       bk.g.rotation.z = -body;
       gl.g.rotation.z = -body;
-      // ailes du dos vers l'extérieur, puis les rabats du fond : flancs, dos, face basse en dernier
-      wL.g.rotation.z = (Math.PI / 2) * phase(t, 0.5, 0.62);
-      wR.g.rotation.z = -(Math.PI / 2) * phase(t, 0.5, 0.62);
-      tg.g.rotation.x = -(Math.PI / 2) * phase(t, 0.5, 0.62);
-      fL.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
-      fR.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
-      fB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.88);
-      fF.g.rotation.x = -(Math.PI / 2) * phase(t, 0.88, 1);
+      // rabats du fond (flancs, dos, face basse) puis, en dernier, les ailes et la languette du dos vers l'extérieur ; jusque-là cette zone reste telle quelle
+      wL.g.rotation.z = (Math.PI / 2) * phase(t, 0.86, 1);
+      wR.g.rotation.z = -(Math.PI / 2) * phase(t, 0.86, 1);
+      tg.g.rotation.x = -(Math.PI / 2) * phase(t, 0.86, 1);
+      fL.g.rotation.x = -(Math.PI / 2) * phase(t, 0.5, 0.6);
+      fR.g.rotation.x = -(Math.PI / 2) * phase(t, 0.5, 0.6);
+      fB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.72);
+      fF.g.rotation.x = -(Math.PI / 2) * phase(t, 0.74, 0.84);
     }
 
     const yDim = -(H + 30);
