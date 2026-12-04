@@ -3414,7 +3414,87 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Porte-bouteilles à poignée (modèle 170050, PDF source et vidéos) : carton ondulé ----------
+  // Manchon collé [patte | grand côté | bout | grand côté | bout] ; chaque grand côté se prolonge par un triangle de poignée
+  // et un volet à trou qui se replie à 180° sur ce triangle. Fond fermé par quatre rabats.
+  // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (la fermeture du fond est simplifiée).
+  function buildCarrier(s, art) {
+    const W = s.width;
+    const D = s.depth;
+    const H = s.height;
+    const qL = W / 202;
+    const qS = D / 101;
+    const qh = H / 152.5;
+    const k = SCENE_SIZE / Math.max(W + 2 * D + 10, H + 100 * qh + 80 * qS);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // même convention que les autres modèles à manchon : patron inversé gauche-droite à plat
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const polys = [];
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const CUT3 = [[42.25,50],[42.29,49.16],[42.41,48.33],[42.62,47.53],[42.9,46.75],[43.25,46],[43.68,45.28],[44.18,44.61],[44.74,43.99],[45.36,43.43],[46.03,42.93],[46.75,42.5],[47.5,42.15],[48.28,41.87],[49.08,41.66],[49.91,41.54],[50.75,41.5],[99.75,41.5],[100.59,41.54],[101.42,41.66],[102.22,41.87],[103,42.15],[103.75,42.5],[104.47,42.93],[105.14,43.43],[105.76,43.99],[106.32,44.61],[106.82,45.28],[107.25,46],[107.6,46.75],[107.88,47.53],[108.09,48.33],[108.21,49.16],[108.25,50],[108.21,50.84],[108.09,51.67],[107.88,52.47],[107.6,53.25],[107.25,54],[106.82,54.72],[106.32,55.39],[105.76,56.01],[105.14,56.57],[104.47,57.07],[103.75,57.5],[103,57.85],[102.22,58.13],[101.42,58.34],[100.59,58.46],[99.75,58.5],[50.75,58.5],[49.91,58.46],[49.08,58.34],[48.28,58.13],[47.5,57.85],[46.75,57.5],[46.03,57.07],[45.36,56.57],[44.74,56.01],[44.18,55.39],[43.68,54.72],[43.25,54],[42.9,53.25],[42.62,52.47],[42.41,51.67],[42.29,50.84],[42.25,50]];
+    const CUT4 = [[345.25,50],[345.29,49.16],[345.41,48.33],[345.62,47.53],[345.9,46.75],[346.25,46],[346.68,45.28],[347.18,44.61],[347.74,43.99],[348.36,43.43],[349.03,42.93],[349.75,42.5],[350.5,42.15],[351.28,41.87],[352.08,41.66],[352.91,41.54],[353.75,41.5],[402.75,41.5],[403.59,41.54],[404.42,41.66],[405.22,41.87],[406,42.15],[406.75,42.5],[407.47,42.93],[408.14,43.43],[408.76,43.99],[409.32,44.61],[409.82,45.28],[410.25,46],[410.6,46.75],[410.88,47.53],[411.09,48.33],[411.21,49.16],[411.25,50],[411.21,50.84],[411.09,51.67],[410.88,52.47],[410.6,53.25],[410.25,54],[409.82,54.72],[409.32,55.39],[408.76,56.01],[408.14,56.57],[407.47,57.07],[406.75,57.5],[406,57.85],[405.22,58.13],[404.42,58.34],[403.59,58.46],[402.75,58.5],[353.75,58.5],[352.91,58.46],[352.08,58.34],[351.28,58.13],[350.5,57.85],[349.75,57.5],[349.03,57.07],[348.36,56.57],[347.74,56.01],[347.18,55.39],[346.68,54.72],[346.25,54],[345.9,53.25],[345.62,52.47],[345.41,51.67],[345.29,50.84],[345.25,50]];
+    const FOLDS = [[125,100,125,0],[227,100,227,252.2],[226.29,252.5,25.71,252.5],[25,252.2,25,100],[328,100,328,252.2],[327.29,252.5,227.71,252.5],[428,100,428,0],[530,100,530,252.2],[529.29,252.5,328.71,252.5],[630,252.5,530.71,252.5],[220.1,259.74,176.85,303],[523.1,259.74,479.85,303],[530.71,252.5,630.29,252.5]];
+
+    // Pièces : grand côté A (fr) au centre, bouts (E1, E2), grand côté B (SB), patte de collage (G), volets de poignée (H1, H2), rabats du fond
+    const fr = { g: content, hx: 126, hy: 252.5, sx: qL, sz: qh };
+    const E1 = node(fr, 227, 252.5, qS, qh);
+    const SB = node(E1, 328, 252.5, qL, qh);
+    const E2 = node(SB, 530, 252.5, qS, qh);
+    const G = node(fr, 25, 252.5, qS, qh);
+    const H1 = node(fr, 125, 100, qL, qh);
+    const H2 = node(SB, 428, 100, qL, qh);
+    const FE1 = node(E1, 277.5, 252.5, qS, qS);
+    const FE2 = node(E2, 580, 252.5, qS, qS);
+    const FA = node(fr, 126, 252.5, qL, qS);
+    const FB = node(SB, 429, 252.5, qL, qS);
+
+    add(fr, [[25, 252.5], [25, 100], [125, 100], [125, 0], [227, 100], [227, 252.5]], { art: has('front'), part: 'front' });
+    add(E1, R(227, 100, 328, 252.5), { art: has('sideL'), part: 'side' });
+    add(SB, [[328, 252.5], [328, 100], [428, 100], [428, 0], [530, 100], [530, 252.5]], { art: has('back'), part: 'back' });
+    add(E2, R(530, 100, 630, 252.5), { art: has('sideR'), part: 'side' });
+    add(G, [[25, 100], [0, 106.7], [0, 220.18], [6.99, 240.49], [25, 252.2]], { part: 'glue', inset: 1 });
+    add(H1, R(25.5, 0, 125, 100), { part: 'lid', inset: -2, lining: true, polyHoles: [P(H1, CUT3)] });
+    add(H2, R(328.5, 0, 428, 100), { part: 'lid', inset: -2, lining: true, polyHoles: [P(H2, CUT4)] });
+    add(FE1, [[227.7, 252.5], [327.3, 252.5], [277.09, 303], [246.19, 303]], { part: 'lid', inset: 1 });
+    add(FE2, [[530.7, 252.5], [629.5, 252.5], [580.09, 303], [549.19, 303]], { part: 'lid', inset: 1 });
+    add(FA, [[26, 252.5], [226.3, 252.5], [220.1, 259.74], [224, 263.64], [224, 329.5], [220, 333.5], [207.35, 333.5], [176.85, 303], [126, 303], [126, 305.34], [99.5, 333.5], [33.03, 333.5]], { part: 'lid', inset: 2 });
+    add(FB, [[329, 252.5], [529.3, 252.5], [523.1, 259.74], [527, 263.64], [527, 329.5], [523, 333.5], [510.35, 333.5], [479.85, 303], [429, 303], [429, 305.34], [402.5, 333.5], [336.03, 333.5]], { part: 'lid', inset: 2 });
+
+    // Patron 2D : plis du PDF ; chaque tracé suit la pièce qui le contient (attribution géométrique).
+    const ownerOf = makeOwner(polys);
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+
+    function fold(t) {
+      const body = (Math.PI / 2) * phase(t, 0, 0.4);
+      E1.g.rotation.z = body;
+      SB.g.rotation.z = body;
+      E2.g.rotation.z = body;
+      G.g.rotation.z = -body;
+      // volets de poignée repliés sur l'intérieur des triangles, puis rabats du fond : bouts d'abord, grands côtés ensuite
+      H1.g.rotation.z = -(Math.PI) * phase(t, 0.42, 0.58);
+      H2.g.rotation.z = -(Math.PI) * phase(t, 0.42, 0.58);
+      FE1.g.rotation.x = -(Math.PI / 2) * phase(t, 0.6, 0.72);
+      FE2.g.rotation.x = -(Math.PI / 2) * phase(t, 0.6, 0.72);
+      FA.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.9);
+      FB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.9);
+    }
+
+    const yDim = -(H + 100 * qh + 30);
+    return finish(content, k, fold, Q_STANDING, [
+      ['A', [-W / 2, yDim], [W / 2, yDim], W],
+      ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
+      ['H', [W / 2 + D + 25, -H], [W / 2 + D + 25, 0], H],
+    ]);
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -3430,6 +3510,7 @@ export const DIELINE_ART = {
   'bac-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-cloison': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'porte-bouteilles': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-echancre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-ouvert': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'porte-gobelets': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
