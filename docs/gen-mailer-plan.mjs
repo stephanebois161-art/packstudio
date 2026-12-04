@@ -5,7 +5,8 @@ import fs from 'fs';
 const poly = (pts) => 'M' + pts.map((p) => p.join(' ')).join('L') + 'Z';
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 const mir = (pts, cx) => pts.map(([x, y]) => [2 * cx - x, y]).reverse();
-const dust = [[0, -264.5], [-43.6, -245.5], [-60, -229], [-60, -88], [-43.6, -72.7], [0, -62]];
+const bez = (p0, c, p2, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [(1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p2[0], (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p2[1]]; });
+const dust = [[0, -264.5], ...bez([-47.3, -248.2], [-65.5, -241.9], [-65.5, -226]), ...bez([-65.5, -100], [-65.5, -83.2], [-47.3, -77.3]), [0, -62]];
 const arc = Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * (Math.PI / 2); return [-55 * Math.cos(a), -264.5 - 67.3 * Math.sin(a)]; });
 const tuck = [[0, -264.5], ...arc, ...arc.slice().reverse().map(([x, y]) => [315 - x, y]), [315, -264.5]];
 // coordonnées du patron en mm (origine : coin haut gauche du fond) ; translatées plus bas pour tenir dans le cadre

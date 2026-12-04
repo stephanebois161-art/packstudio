@@ -3549,7 +3549,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const SR2 = node(SR1, 377, 101, qH, qW);
 
     const slot = (x0, y0, x1, y1) => R(x0, y0, x1, y1);
-    const dust = [[0, -264.5], [-43.6, -245.5], [-60, -229], [-60, -88], [-43.6, -72.7], [0, -62]];
+    const bez = (p0, c, p2, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [(1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c[0] + u * u * p2[0], (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c[1] + u * u * p2[1]]; });
+    const dust = [[0, -264.5], ...bez([-47.3, -248.2], [-65.5, -241.9], [-65.5, -226]), ...bez([-65.5, -100], [-65.5, -83.2], [-47.3, -77.3]), [0, -62]];
     // épaules arrondies de la languette : quart d'ellipse de chaque côté (55 mm de large, 67 mm de haut)
     const arc = Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * (Math.PI / 2); return [-55 * Math.cos(a), -264.5 - 67.3 * Math.sin(a)]; });
     const tuck = [[0, -264.5], ...arc, ...arc.slice().reverse().map(([x, y]) => [315 - x, y]), [315, -264.5]];
