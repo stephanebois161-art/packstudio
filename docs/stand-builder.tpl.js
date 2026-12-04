@@ -13,7 +13,7 @@
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
-    const M = -1; // patron en miroir : une fois retourné à plat (voir finish), il apparaît comme dans le PDF
+    const M = 1; // à plat, le patron apparaît inversé gauche-droite par rapport au PDF (demande : dos haut à droite)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), o));
@@ -82,13 +82,13 @@
 
     function fold(t) {
       const body = (Math.PI / 2) * phase(t, 0, 0.5);
-      sR.g.rotation.z = -body;
-      sL.g.rotation.z = body;
-      bk.g.rotation.z = body;
-      gl.g.rotation.z = body;
+      sR.g.rotation.z = body;
+      sL.g.rotation.z = -body;
+      bk.g.rotation.z = -body;
+      gl.g.rotation.z = -body;
       // ailes du dos vers l'intérieur, puis les rabats du fond : flancs, dos, face basse en dernier
-      wL.g.rotation.z = (Math.PI / 2) * phase(t, 0.5, 0.62);
-      wR.g.rotation.z = -(Math.PI / 2) * phase(t, 0.5, 0.62);
+      wL.g.rotation.z = -(Math.PI / 2) * phase(t, 0.5, 0.62);
+      wR.g.rotation.z = (Math.PI / 2) * phase(t, 0.5, 0.62);
       fL.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
       fR.g.rotation.x = -(Math.PI / 2) * phase(t, 0.62, 0.74);
       fB.g.rotation.x = -(Math.PI / 2) * phase(t, 0.76, 0.88);
@@ -99,7 +99,7 @@
     return finish(content, k, fold, Q_STANDING, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
-      ['H', [-(W / 2 + D + 25), -H], [-(W / 2 + D + 25), 0], H],
+      ['H', [W / 2 + D + 25, -H], [W / 2 + D + 25, 0], H],
     ]);
   }
 
