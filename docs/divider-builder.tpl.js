@@ -38,8 +38,8 @@
     const UR = node(Bk, 509, 380, qd, qh);
     const EL = node(UL, 50, 430, qd, qh);
     const ER = node(UR, 666, 430, qd, qh);
-    const ML = node(UL, 128, 456, qd, qx);
-    const MR = node(UR, 587, 456, qd, qx);
+    const ML = node(UL, 128, 456, qd, (qx * 151) / 150.5); // 151 mm de chaque côté : les deux pièces de cloison se touchent au centre
+    const MR = node(UR, 587, 456, qd, (qx * 151) / 150.5);
     const LL = node(ML, 128, 606.5, qd, qh);
     const LR = node(MR, 587, 606.5, qd, qh);
     const ELL = node(LL, 50, 630, qd, qh);
@@ -62,8 +62,8 @@
     add(ER, [[666, 405], [667.5, 406.5], [716, 406.5], [716, 456], [666, 456]], { part: 'lid', inset: 2 });
     add(ML, [[50, 456], [204, 456], [204, 606.5], [50, 606.5], [50, 557.5], [55, 557.5], [55, 505.5], [50, 505.5]], { part: 'lid', inset: 1 });
     add(MR, [[666, 456], [512, 456], [512, 606.5], [666, 606.5], [666, 557.5], [661, 557.5], [661, 505.5], [666, 505.5]], { part: 'lid', inset: 1 });
-    add(LL, [[50, 606.5], [204, 606.5], [204, 716.5], [207, 719.5], [207, 757.5], [204, 757.5], [50, 655]], { part: 'lid', inset: 2 });
-    add(LR, [[666, 606.5], [512, 606.5], [512, 716.5], [509, 719.5], [509, 757.5], [512, 757.5], [666, 655]], { part: 'lid', inset: 2 });
+    add(LL, [[50, 606.5], [204, 606.5], [204, 716.5], [207, 719.5], [207, 757.5], [204, 757.5], [50, 655]], { part: 'lid', inset: 0 });
+    add(LR, [[666, 606.5], [512, 606.5], [512, 716.5], [509, 719.5], [509, 757.5], [512, 757.5], [666, 655]], { part: 'lid', inset: 0 });
     add(ELL, [[0, 606.5], [50, 606.5], [50, 655], [48.5, 653.5], [0, 653.5]], { part: 'lid', inset: 3 });
     add(ELR, [[716, 606.5], [666, 606.5], [666, 655], [667.5, 653.5], [716, 653.5]], { part: 'lid', inset: 3 });
 
@@ -128,7 +128,7 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte
-    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 2], [LR, 2], [ELL, 3], [ELR, 3], [F7, -2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 0], [LR, 0], [ELL, 3], [ELR, 3], [F7, -2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // monté, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et pièces repliées disparaissent
     const hidden = [P2b, Tb, EL, ER, ML, MR, LL, LR, ELL, ELR, F7].map((nd) => nd.g);
     content.traverse((o) => {
