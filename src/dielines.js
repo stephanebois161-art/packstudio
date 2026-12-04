@@ -3416,7 +3416,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
   // ---------- Porte-bouteilles à poignée (modèle 170050, PDF source et vidéos) : carton ondulé ----------
   // Manchon collé [patte | grand côté | bout | grand côté | bout] ; chaque grand côté se prolonge par un triangle de poignée
-  // et un volet à trou qui se replie à 180° sur ce triangle. Fond fermé par quatre rabats.
+  // et un volet à trou qui se rabat à 90° vers l'intérieur ; les deux volets se rejoignent face à face au milieu. Fond fermé par quatre rabats.
   // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (la fermeture du fond est simplifiée).
   function buildCarrier(s, art) {
     const W = s.width;
@@ -3457,8 +3457,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SB, [[328, 252.5], [328, 100], [428, 100], [428, 0], [530, 100], [530, 252.5]], { art: has('back'), part: 'back' });
     add(E2, R(530, 100, 630, 252.5), { art: has('sideR'), part: 'side' });
     add(G, [[25, 100], [0, 106.7], [0, 220.18], [6.99, 240.49], [25, 252.2]], { part: 'glue', inset: 1 });
-    add(H1, R(25.5, 0, 125, 100), { part: 'lid', inset: -2, lining: true, polyHoles: [P(H1, CUT3)] });
-    add(H2, R(328.5, 0, 428, 100), { part: 'lid', inset: -2, lining: true, polyHoles: [P(H2, CUT4)] });
+    add(H1, R(25.5, 0, 125, 100), { part: 'lid', polyHoles: [P(H1, CUT3)] });
+    add(H2, R(328.5, 0, 428, 100), { part: 'lid', inset: 0.5, polyHoles: [P(H2, CUT4)] });
     add(FE1, [[227.7, 252.5], [327.3, 252.5], [277.09, 303], [246.19, 303]], { part: 'lid', inset: 1 });
     add(FE2, [[530.7, 252.5], [629.5, 252.5], [580.09, 303], [549.19, 303]], { part: 'lid', inset: 1 });
     add(FA, [[26, 252.5], [226.3, 252.5], [220.1, 259.74], [224, 263.64], [224, 329.5], [220, 333.5], [207.35, 333.5], [176.85, 303], [126, 303], [126, 305.34], [99.5, 333.5], [33.03, 333.5]], { part: 'lid', inset: 2 });
@@ -3473,7 +3473,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté : 1 et 2 les deux grands côtés (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ; 5 volets de poignée
+      // ordre noté : 1 et 2 les deux grands côtés (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ; 5 volets de poignée (à 90° vers l'intérieur : ils se rejoignent face à face au milieu et forment la poignée à double épaisseur)
       fr.g.rotation.z = -step(0.03, 0.18);
       SB.g.rotation.z = step(0.03, 0.18);
       G.g.rotation.z = -step(0.18, 0.3);
@@ -3482,8 +3482,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       FE2.g.rotation.x = -step(0.34, 0.46);
       FA.g.rotation.x = -step(0.5, 0.62);
       FB.g.rotation.x = -step(0.5, 0.62);
-      H1.g.rotation.z = -step(0.68, 0.84, Math.PI);
-      H2.g.rotation.z = -step(0.68, 0.84, Math.PI);
+      H1.g.rotation.z = -step(0.68, 0.84);
+      H2.g.rotation.z = -step(0.68, 0.84);
     }
 
     const yDim = -(H + 100 * qh + 30);
