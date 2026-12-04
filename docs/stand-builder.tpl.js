@@ -16,7 +16,8 @@
     const M = 1; // à plat, le patron apparaît inversé gauche-droite par rapport au PDF (demande : dos haut à droite)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
-    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), o));
+    const polys = [];
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
     const CUT1 = /*CUT1*/;
     const CUT2 = /*CUT2*/;
     const CUT3 = /*CUT3*/;
@@ -57,19 +58,7 @@
     add(fR, [[318.5, 241.2], [377.4, 241.2], [348.1, 272.2], [348.1, 283.5], [344.1, 287.5], [318.8, 287.5], [318.8, 241.9]], { part: 'lid', inset: 1 });
 
     // Patron 2D : plis et coupes intérieures du PDF, chacun suivant la pièce qui le porte.
-    const ownerOf = (x, y) => {
-      if (y > 241.4) {
-        if (x < 136) return fB;
-        if (x < 197) return fL;
-        if (x < 317.8) return fF;
-        return fR;
-      }
-      if (x < 16) return gl;
-      if (x < 136.6) return bk;
-      if (x < 197.2) return sL;
-      if (x < 317.8) return fr;
-      return sR;
-    };
+    const ownerOf = makeOwner(polys); // attribution géométrique : voir makeOwner
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       const before = n.g.children.length;

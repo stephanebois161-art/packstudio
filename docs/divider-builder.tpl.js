@@ -16,7 +16,8 @@
     const M = 1; // le patron garde l'orientation du PDF et se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
-    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o }));
+    const polys = [];
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o })));
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const CUT0 = /*CUT0*/;
     const CUT1 = /*CUT1*/;
@@ -68,25 +69,7 @@
     add(ELR, [[716, 606.5], [666, 606.5], [666, 655], [667.5, 653.5], [716, 653.5]], { part: 'lid', inset: 3 });
 
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
-    const ownerOf = (x, y) => {
-      // pointe de la pièce de cloison (x = 207 / 509, sous la paroi avant) : le trait suit sa pièce, pas les volets de la paroi avant
-      if (y > 719 && (x < 207.5 || x > 508.5)) return x < 358 ? LL : LR;
-      if (x < 207 || x > 509) {
-        // colonnes latérales
-        const left = x < 207;
-        if (y < 456.8) return left ? (x < 49.5 ? EL : UL) : (x > 666.5 ? ER : UR);
-        const ear = x < 49.5 || x > 666.5; // le bord haut de l'oreille de la pièce de cloison (y = 606,5) lui appartient, pas au volet
-        if (y < (ear ? 606.25 : 606.9)) return left ? ML : MR;
-        return left ? (x < 49.5 ? ELL : LL) : (x > 666.5 ? ELR : LR);
-      }
-      if (y < 150.3) return Tb;
-      if (y < 226.6) return P2b;
-      if (y < 303.3) return P2a;
-      if (y < 457.2) return Bk;
-      if (y < 615.7) return fl;
-      if (y < 666.8) return Fw;
-      return F7;
-    };
+    const ownerOf = makeOwner(polys); // attribution géométrique : voir makeOwner
     const cutOpenAt = (n, pts) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
       l.userData.innerContour = true;
@@ -109,17 +92,10 @@
     const splitAt = (pts) => {
       const out = [];
       for (let i = 0; i + 1 < pts.length; i++) {
-        out.push(pts[i]);
         const [x0, y0] = pts[i];
         const [x1, y1] = pts[i + 1];
-        const cuts = [];
-        [150.3, 226.6, 303.3, 456.8, 457.2, 606.9, 615.7, 666.8].forEach((Y) => {
-          if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
-        });
-        [49.5, 206.9, 509.1, 666.5].forEach((X) => {
-          if ((x0 - X) * (x1 - X) < 0) cuts.push((X - x0) / (x1 - x0));
-        });
-        cuts.sort((a, b) => a - b).forEach((u) => out.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]));
+        const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+        for (let j = 0; j < n; j++) out.push([x0 + ((x1 - x0) * j) / n, y0 + ((y1 - y0) * j) / n]);
       }
       out.push(pts[pts.length - 1]);
       return out;

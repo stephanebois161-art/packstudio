@@ -16,7 +16,8 @@
     const M = 1; // pas de retournement : le patron se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
-    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o }));
+    const polys = [];
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o })));
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const CUT0 = /*CUT0*/;
     const CUT1 = /*CUT1*/;
@@ -71,24 +72,7 @@
     P1.g.traverse((o) => o.isLineLoop && o.parent.remove(o));
 
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
-    const ownerOf = (x, y) => {
-      if (y < 500.3) {
-        if (x < 268) return SBL;
-        if (x > 472.5) return SBR;
-        if (y < 129.2) return Tb;
-        if (y < 248.85) return P2;
-        if (y < 368.2) return P1;
-        return Bk;
-      }
-      if (y < 742.2) {
-        if (x < 266.6) return x < 135.7 ? LO : L;
-        if (x > 473.9) return x > 606.3 ? RO : Rw;
-        return fl;
-      }
-      if (x < 268) return SFL;
-      if (x > 472.5) return SFR;
-      return Fw;
-    };
+    const ownerOf = makeOwner(polys); // attribution géométrique : voir makeOwner
     const cutOpenAt = (n, pts) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
       l.userData.innerContour = true;
@@ -111,17 +95,10 @@
     const splitAt = (pts) => {
       const out = [];
       for (let i = 0; i + 1 < pts.length; i++) {
-        out.push(pts[i]);
         const [x0, y0] = pts[i];
         const [x1, y1] = pts[i + 1];
-        const cuts = [];
-        [129.2, 248.85, 368.2, 500.3, 742.2].forEach((Y) => {
-          if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
-        });
-        [135.7, 266.6, 268, 472.5, 473.9, 606.3].forEach((X) => {
-          if ((x0 - X) * (x1 - X) < 0) cuts.push((X - x0) / (x1 - x0));
-        });
-        cuts.sort((a, b) => a - b).forEach((u) => out.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]));
+        const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+        for (let j = 0; j < n; j++) out.push([x0 + ((x1 - x0) * j) / n, y0 + ((y1 - y0) * j) / n]);
       }
       out.push(pts[pts.length - 1]);
       return out;
