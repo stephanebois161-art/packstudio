@@ -85,10 +85,11 @@
     }
 
     const yDim = -(H + 100 * qh + 30);
+    const xH = 75.5 * qS + 202 * qL + 25;
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
-      ['H', [W / 2 + D + 25, -H], [W / 2 + D + 25, 0], H],
+      ['H', [xH, -H], [xH, 0], H], // cote de hauteur à droite du patron, hors des pièces
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
