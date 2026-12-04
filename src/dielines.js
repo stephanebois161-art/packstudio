@@ -3224,7 +3224,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      const before = n.g.children.length;
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+      // plis de la zone des ailes : ils restent affichés pendant tout le pliage
+      if (n === bk && Math.min(x0, x1) >= 55 && Math.max(x0, x1) <= 97 && Math.min(y0, y1) >= 144) n.g.children.slice(before).forEach((o) => (o.userData.cutKeep = true));
     });
     // les ailes n'ont pas de contour fermé : leur charnière est un pli (bleu), seuls les tracés de coupe du PDF sont dessinés
     const loops = [];
@@ -3234,6 +3237,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[CUT1, bk], [CUT2, bk], [CUT3, bk], [CUT4, tg], [CUT5, tg]].forEach(([c, n]) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, c).map(([x, z]) => new THREE.Vector3(x * k, n === tg ? -0.0155 : -0.0015, z * k))), cutMat); // la languette est décalée de 2 couches (inset -2) : ses traits passent au-dessus
       l.userData.innerContour = true;
+      l.userData.cutKeep = true; // traits de coupe de la zone des ailes : affichés pendant tout le pliage
       n.g.add(l);
     });
 
