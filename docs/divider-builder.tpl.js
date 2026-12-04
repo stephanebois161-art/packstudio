@@ -145,7 +145,7 @@
     });
 
     // les traits d'une pièce repliée et recouverte disparaissent dès qu'elle est couverte (sinon ils transparaissent à travers la paroi qui la masque) : flancs et cloison, dont les plis arrivent contre la paroi avant, une fois celle-ci relevée
-    slots.forEach((o) => ((o.userData.innerContour = false), (o.userData.cutAlways = false), (o.userData.cutKeep = true), (o.userData.hideAfter = 0.62)));
+    slots.forEach((o) => ((o.userData.innerContour = false), (o.userData.cutAlways = false), (o.userData.cutKeep = true), (o.userData.hideAfter = 0.5)));
     const gone = new Map([[F7, 0.77], [P2b, 0.95], [Tb, 0.95], [EL, 0.16], [ER, 0.16], [ELL, 0.28], [ELR, 0.28], [UL, 0.62], [UR, 0.62], [ML, 0.62], [MR, 0.62], [LL, 0.62], [LR, 0.62]]);
     content.traverse((o) => o.isLine && o.userData.cutKeep && (o.userData.hideAfter = gone.get([...gone.keys()].find((nd) => nd.g === o.parent)) ?? 1));
 
