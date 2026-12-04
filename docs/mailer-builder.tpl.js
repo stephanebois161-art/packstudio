@@ -27,6 +27,8 @@
     const BWR = node(BW, 315, -31, qH, qH);
     const LID = node(BW, 157.5, -62, qL, qW);
     const TK = node(LID, 157.5, -264.5, qL, qH);
+    const EarL = node(TK, 0, -298, qH, qH);
+    const EarR = node(TK, 315, -298, qH, qH);
     const DL = node(LID, 0, -163, qH, qW);
     const DR = node(LID, 315, -163, qH, qW);
     const FW = node(fl, 157.5, 202, qL, qH);
@@ -42,13 +44,17 @@
     const dust = [[0, -264.5], ...bez([-47.3, -248.2], [-65.5, -241.9], [-65.5, -226]), ...bez([-65.5, -100], [-65.5, -83.2], [-47.3, -77.3]), [0, -62]];
     // épaules arrondies de la languette : quart d'ellipse de chaque côté (55 mm de large, 67 mm de haut)
     const arc = Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * (Math.PI / 2); return [-55 * Math.cos(a), -264.5 - 67.3 * Math.sin(a)]; });
-    const tuck = [[0, -264.5], ...arc, ...arc.slice().reverse().map(([x, y]) => [315 - x, y]), [315, -264.5]];
+    const earL = [[0, -264.5], ...arc];
+    const earR = [[315, -264.5], ...arc.map(([x, y]) => [315 - x, y]).reverse()];
     add(fl, R(0, 0, 315, 202), { part: 'front', polyHoles: [slot(2, 44, 6.5, 80), slot(2, 124, 6.5, 160), slot(308.5, 44, 313, 80), slot(308.5, 124, 313, 160)].map((h) => P(fl, h)) });
     add(BW, R(0, -62, 315, 0), { art: has('back'), part: 'back' });
     add(BWL, R(-82, -62, 0, 0), { part: 'lid', inset: 1 });
     add(BWR, R(315, -62, 397, 0), { part: 'lid', inset: 1 });
     add(LID, R(0, -264.5, 315, -62), { art: has('front'), part: 'lid' });
-    add(TK, tuck, { part: 'lid', inset: 1 });
+    add(TK, R(0, -331.8, 315, -264.5), { part: 'lid', inset: 1 });
+    // petites oreilles de la languette : elles se replient à 90° et entrent dans la boîte avec la languette (jamais visibles à l'extérieur)
+    add(EarL, earL, { part: 'lid', inset: 1 });
+    add(EarR, earR, { part: 'lid', inset: 1 });
     add(DL, dust, { part: 'lid', inset: 1 });
     add(DR, mir(dust, 157.5), { part: 'lid', inset: 1 });
     add(FW, R(0, 202, 315, 264), { art: has('front'), up: '+z', part: 'front' });
@@ -90,7 +96,9 @@
       LID.g.rotation.x = step(0.58, 0.74);
       DL.g.rotation.z = -step(0.76, 0.84);
       DR.g.rotation.z = step(0.76, 0.84);
-      TK.g.rotation.x = step(0.86, 0.96);
+      EarL.g.rotation.z = -step(0.78, 0.86);
+      EarR.g.rotation.z = step(0.78, 0.86);
+      TK.g.rotation.x = step(0.88, 0.98);
     }
 
     const yDim = -(332 * qH + 40);
