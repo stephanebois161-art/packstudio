@@ -3401,7 +3401,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté : 1 les deux flancs, 2 les pièces de cloison, 3 les volets à plat, 4 le dos (avec tout ce qui y tient), 6 la paroi avant, 7 le double pli du haut
+      // ordre noté : 1 les deux flancs, 2 les pièces de cloison, 3 les volets à plat, 4 le dos (avec tout ce qui y tient) en même temps que 6 la paroi avant, 7 le double pli du haut
       UL.g.rotation.z = -step(0.04, 0.16);
       UR.g.rotation.z = step(0.04, 0.16);
       EL.g.rotation.z = -step(0.1, 0.18);
@@ -3413,8 +3413,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ML.g.rotation.x = -step(0.36, 0.48);
       MR.g.rotation.x = -step(0.36, 0.48);
       Bk.g.rotation.x = step(0.5, 0.66);
-      Fw.g.rotation.x = -step(0.68, 0.8);
-      P2b.g.rotation.x = step(0.82, 0.96, Math.PI);
+      Fw.g.rotation.x = -step(0.5, 0.66);
+      P2b.g.rotation.x = step(0.7, 0.9, Math.PI);
     }
 
     const yDim = -(561.75 * qd + 30);
