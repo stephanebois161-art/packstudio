@@ -1,0 +1,160 @@
+  // ---------- Présentoir à cloison centrale et flancs inclinés (modèle 170110, PDF source et vidéos) : carton ondulé ----------
+  // Fond 302 × 209,5 mm ; dos haut (pli double à 180°) ; deux flancs inclinés rattachés au dos ; chacun se prolonge par un volet
+  // qui se couche sur le fond puis par une pièce qui se dresse au centre : les deux pièces forment la cloison centrale à double épaisseur.
+  // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (dents et fentes ne s'emboîtent pas vraiment).
+  function buildDivider(s, art) {
+    const W = s.width;
+    const D = s.depth;
+    const H = s.height;
+    const qx = W / 302;
+    const qd = D / 209.5;
+    const qh = H / 230;
+    const k = SCENE_SIZE / Math.max(W, D, 2 * H + 10);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // le patron garde l'orientation du PDF et se plie sur place (voir finish, noFlip)
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o }));
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const CUT0 = /*CUT0*/;
+    const CUT1 = /*CUT1*/;
+    const CUT2 = /*CUT2*/;
+    const CUT3 = /*CUT3*/;
+    const CUT4 = /*CUT4*/;
+    const FOLDS = /*FOLDS*/;
+
+    // Pièces : fond (fl), dos (Bk) prolongé par P2a et P2b (replié sur P2a), languettes du haut (Tb), paroi avant (Fw),
+    // flancs (UL, UR) avec leur oreille (EL, ER), volets couchés sur le fond (ML, MR) et pièces de cloison dressées (LL, LR)
+    const fl = { g: content, hx: 358, hy: 561.75, sx: qx, sz: qd };
+    const Bk = node(fl, 358, 457, qx, qh);
+    const P2a = node(Bk, 358, 303.5, qx, qh);
+    const P2b = node(P2a, 358, 226.75, qx, qh);
+    const Tb = node(P2b, 358, 150.5, qx, qh);
+    const Fw = node(fl, 358, 666.5, qx, qh);
+    const UL = node(Bk, 207, 380, qd, qh);
+    const UR = node(Bk, 509, 380, qd, qh);
+    const EL = node(UL, 50, 430, qd, qh);
+    const ER = node(UR, 666, 430, qd, qh);
+    const ML = node(UL, 128, 456, qd, qx);
+    const MR = node(UR, 587, 456, qd, qx);
+    const LL = node(ML, 128, 606.5, qd, qh);
+    const LR = node(MR, 587, 606.5, qd, qh);
+    const ELL = node(LL, 50, 630, qd, qh);
+    const ELR = node(LR, 666, 630, qd, qh);
+
+    // la partie basse de la paroi avant : bord du PDF entre les dents (extrait du contour)
+    const front = [[207, 666.5], [509, 666.5], [507.5, 671.5], [507.5, 720.25], [458.5, 720.25], [457, 724], [410, 724], [408.5, 720.25], [360.5, 720.25], [355.5, 720.25], [307.5, 720.25], [306, 724], [259, 724], [257.5, 720.25], [208.5, 720.25], [208.5, 671.5]];
+    add(fl, R(207, 457, 509, 666.5), { part: 'front' }); // les fentes ne sont tracées qu'en trait de coupe
+    add(Bk, R(207, 303.5, 509, 457), { art: has('back'), part: 'back' });
+    add(P2a, R(207, 226.75, 509, 303.5), { art: has('back'), part: 'back' });
+    add(P2b, R(207, 150.5, 509, 226.75), { part: 'lid', inset: -2, lining: true });
+    add(Tb, [[208.5, 150.5], [208.5, 5], [209.96, 1.46], [213.5, 0], [350.5, 0], [354.04, 1.46], [355.5, 5], [355.5, 150.5]], { part: 'lid', inset: -4, lining: true });
+    add(Tb, [[360.5, 150.5], [360.5, 5], [361.96, 1.46], [365.5, 0], [502.5, 0], [506.04, 1.46], [507.5, 5], [507.5, 150.5]], { part: 'lid', inset: -4, lining: true });
+    add(Fw, front, { art: has('front'), up: '+z', part: 'front' });
+    add(UL, [[207, 303.5], [50, 405], [50, 456], [207, 457]], { art: has('sideL'), up: '-x', part: 'side' });
+    add(UR, [[509, 303.5], [666, 405], [666, 456], [509, 457]], { art: has('sideR'), up: '+x', part: 'side' });
+    add(EL, [[50, 405], [48.5, 406.5], [0, 406.5], [0, 456], [50, 456]], { part: 'lid', inset: 2 });
+    add(ER, [[666, 405], [667.5, 406.5], [716, 406.5], [716, 456], [666, 456]], { part: 'lid', inset: 2 });
+    add(ML, [[50, 456], [204, 456], [204, 606.5], [50, 606.5], [50, 557.5], [55, 557.5], [55, 505.5], [50, 505.5]], { part: 'lid', inset: 1 });
+    add(MR, [[666, 456], [512, 456], [512, 606.5], [666, 606.5], [666, 557.5], [661, 557.5], [661, 505.5], [666, 505.5]], { part: 'lid', inset: 1 });
+    add(LL, [[50, 606.5], [204, 606.5], [204, 716.5], [207, 719.5], [207, 757.5], [204, 757.5], [50, 655]], { part: 'lid', inset: 2 });
+    add(LR, [[666, 606.5], [512, 606.5], [512, 716.5], [509, 719.5], [509, 757.5], [512, 757.5], [666, 655]], { part: 'lid', inset: 2 });
+    add(ELL, [[0, 606.5], [50, 606.5], [50, 655], [48.5, 653.5], [0, 653.5]], { part: 'lid', inset: 3 });
+    add(ELR, [[716, 606.5], [666, 606.5], [666, 655], [667.5, 653.5], [716, 653.5]], { part: 'lid', inset: 3 });
+
+    // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
+    const ownerOf = (x, y) => {
+      if (x < 207 || x > 509) {
+        // colonnes latérales
+        const left = x < 207;
+        if (y < 456.8) return left ? (x < 49.5 ? EL : UL) : (x > 666.5 ? ER : UR);
+        if (y < 606.9) return left ? ML : MR;
+        return left ? (x < 49.5 ? ELL : LL) : (x > 666.5 ? ELR : LR);
+      }
+      if (y < 150.3) return Tb;
+      if (y < 226.6) return P2b;
+      if (y < 303.3) return P2a;
+      if (y < 457.2) return Bk;
+      if (y < 666.8) return fl;
+      return Fw;
+    };
+    const cutOpenAt = (n, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      n.g.add(l);
+    };
+    const cutRun = (pts) => {
+      let run = null;
+      const flush = () => run && run.pts.length > 1 && cutOpenAt(run.n, run.pts);
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const n = ownerOf((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+        if (!run || run.n !== n) {
+          flush();
+          run = { n, pts: [pts[i]] };
+        }
+        run.pts.push(pts[i + 1]);
+      }
+      flush();
+    };
+    // le contour passe d'une pièce à l'autre : on le coupe aux lignes de plis
+    const splitAt = (pts) => {
+      const out = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        out.push(pts[i]);
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        const cuts = [];
+        [150.3, 226.6, 303.3, 456.8, 457.2, 606.9, 666.8].forEach((Y) => {
+          if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
+        });
+        [49.5, 206.9, 509.1, 666.5].forEach((X) => {
+          if ((x0 - X) * (x1 - X) < 0) cuts.push((X - x0) / (x1 - x0));
+        });
+        cuts.sort((a, b) => a - b).forEach((u) => out.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]));
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    cutRun(splitAt([...CUT0, CUT0[0]]));
+    [CUT1, CUT2, CUT3, CUT4].forEach((c) => cutRun(c));
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    // les traits suivent le décalage (inset) de la pièce qui les porte
+    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 2], [LR, 2], [ELL, 3], [ELR, 3]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    // monté, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et pièces repliées disparaissent
+    const hidden = [P2b, Tb, EL, ER, ML, MR, LL, LR, ELL, ELR].map((nd) => nd.g);
+    content.traverse((o) => {
+      if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
+      else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
+    });
+
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // dos, double pli du dos, flancs, volets à plat sur le fond, cloison qui se dresse, oreilles, paroi avant
+      Bk.g.rotation.x = step(0.04, 0.18);
+      P2b.g.rotation.x = step(0.2, 0.32, Math.PI);
+      UL.g.rotation.z = -step(0.34, 0.46);
+      UR.g.rotation.z = step(0.34, 0.46);
+      EL.g.rotation.z = -step(0.48, 0.56);
+      ER.g.rotation.z = step(0.48, 0.56);
+      ML.g.rotation.x = -step(0.5, 0.6);
+      MR.g.rotation.x = -step(0.5, 0.6);
+      LL.g.rotation.x = -step(0.62, 0.74);
+      LR.g.rotation.x = -step(0.62, 0.74);
+      ELL.g.rotation.z = -step(0.74, 0.8);
+      ELR.g.rotation.z = step(0.74, 0.8);
+      Fw.g.rotation.x = -step(0.82, 0.96);
+    }
+
+    const yDim = -(561.75 * qd + 30);
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-W / 2, yDim], [W / 2, yDim], W],
+      ['B', [358 * qx + 30, -D / 2], [358 * qx + 30, D / 2], D],
+      ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
+    ], { pin: true, noFlip: true, lowLift: true });
+  }
+

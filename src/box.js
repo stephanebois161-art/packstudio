@@ -65,6 +65,11 @@ export const TYPES = {
     dims: { width: 121, depth: 61, height: 241 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'presentoir-cloison': {
+    label: 'Présentoir à cloison centrale',
+    dims: { width: 302, depth: 210, height: 230 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },

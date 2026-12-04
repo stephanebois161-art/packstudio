@@ -3265,7 +3265,167 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Présentoir à cloison centrale et flancs inclinés (modèle 170110, PDF source et vidéos) : carton ondulé ----------
+  // Fond 302 × 209,5 mm ; dos haut (pli double à 180°) ; deux flancs inclinés rattachés au dos ; chacun se prolonge par un volet
+  // qui se couche sur le fond puis par une pièce qui se dresse au centre : les deux pièces forment la cloison centrale à double épaisseur.
+  // Le patron 2D reprend les tracés du PDF ; la 3D en est une approximation (dents et fentes ne s'emboîtent pas vraiment).
+  function buildDivider(s, art) {
+    const W = s.width;
+    const D = s.depth;
+    const H = s.height;
+    const qx = W / 302;
+    const qd = D / 209.5;
+    const qh = H / 230;
+    const k = SCENE_SIZE / Math.max(W, D, 2 * H + 10);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // le patron garde l'orientation du PDF et se plie sur place (voir finish, noFlip)
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const add = (n, pts, o = {}) => n.g.add(panel(P(n, pts), { only3d: true, noContour: true, ...o }));
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const CUT0 = [[207,303.5],[207,150.5],[208.5,149.5],[208.5,5],[208.52,4.51],[208.6,4.02],[208.72,3.55],[208.88,3.09],[209.09,2.65],[209.34,2.23],[209.63,1.83],[209.96,1.46],[210.33,1.13],[210.73,0.84],[211.15,0.59],[211.59,0.38],[212.05,0.22],[212.52,0.1],[213.01,0.02],[213.5,0],[350.5,0],[350.99,0.02],[351.48,0.1],[351.95,0.22],[352.41,0.38],[352.85,0.59],[353.27,0.84],[353.67,1.13],[354.04,1.46],[354.37,1.83],[354.66,2.23],[354.91,2.65],[355.12,3.09],[355.28,3.55],[355.4,4.02],[355.48,4.51],[355.5,5],[355.5,50],[358,51],[360.5,50],[360.5,5],[360.52,4.51],[360.6,4.02],[360.72,3.55],[360.88,3.09],[361.09,2.65],[361.34,2.23],[361.63,1.83],[361.96,1.46],[362.33,1.13],[362.73,0.84],[363.15,0.59],[363.59,0.38],[364.05,0.22],[364.52,0.1],[365.01,0.02],[365.5,0],[502.5,0],[502.99,0.02],[503.48,0.1],[503.95,0.22],[504.41,0.38],[504.85,0.59],[505.27,0.84],[505.67,1.13],[506.04,1.46],[506.37,1.83],[506.66,2.23],[506.91,2.65],[507.12,3.09],[507.28,3.55],[507.4,4.02],[507.48,4.51],[507.5,5],[507.5,149.5],[509,150.5],[509,303.5],[666,405],[667.5,406.5],[716,406.5],[716,456],[666,456],[666,505.5],[661,505.5],[661,557.5],[666,557.5],[666,606.5],[716,606.5],[716,653.5],[667.5,653.5],[666,655],[512,757.5],[509,757.5],[509,719.5],[512,716.5],[512,457],[511.99,456.8],[511.95,456.61],[511.89,456.42],[511.8,456.25],[511.69,456.09],[511.56,455.94],[511.42,455.81],[511.25,455.7],[511.07,455.61],[510.89,455.55],[510.69,455.51],[510.5,455.5],[510.31,455.51],[510.11,455.55],[509.93,455.61],[509.75,455.7],[509.58,455.81],[509.44,455.94],[509.31,456.09],[509.2,456.25],[509.11,456.42],[509.05,456.61],[509.01,456.8],[509,457],[509,666.5],[507.5,671.5],[507.5,720.25],[458.5,720.25],[457,724],[410,724],[408.5,720.25],[360.5,720.25],[360.5,669],[360.48,668.67],[360.41,668.35],[360.31,668.04],[360.17,667.75],[359.99,667.48],[359.77,667.24],[359.53,667.02],[359.25,666.84],[358.95,666.69],[358.64,666.58],[358.32,666.52],[358,666.5],[357.68,666.52],[357.36,666.58],[357.05,666.69],[356.75,666.84],[356.47,667.02],[356.23,667.24],[356.01,667.48],[355.83,667.75],[355.69,668.04],[355.59,668.35],[355.52,668.67],[355.5,669],[355.5,720.25],[307.5,720.25],[306,724],[259,724],[257.5,720.25],[208.5,720.25],[208.5,671.5],[207,666.5],[207,457],[206.99,456.8],[206.95,456.61],[206.89,456.42],[206.8,456.25],[206.69,456.09],[206.56,455.94],[206.42,455.81],[206.25,455.7],[206.07,455.61],[205.89,455.55],[205.69,455.51],[205.5,455.5],[205.31,455.51],[205.11,455.55],[204.93,455.61],[204.75,455.7],[204.58,455.81],[204.44,455.94],[204.31,456.09],[204.2,456.25],[204.11,456.42],[204.05,456.61],[204.01,456.8],[204,457],[204,716.5],[207,719.5],[207,757.5],[204,757.5],[50,655],[48.5,653.5],[0,653.5],[0,606.5],[50,606.5],[50,557.5],[55,557.5],[55,505.5],[50,505.5],[50,456],[0,456],[0,406.5],[48.5,406.5],[50,405],[207,303.5]];
+    const CUT1 = [[358,104.5],[358,51]];
+    const CUT2 = [[257.5,615.5],[257.5,610.5],[307.5,610.5],[307.5,615.5],[257.5,615.5]];
+    const CUT3 = [[408.5,615.5],[408.5,610.5],[458.5,610.5],[458.5,615.5],[408.5,615.5]];
+    const CUT4 = [[355.5,104.5],[358,103.5],[360.5,104.5],[360.5,148],[360.48,148.33],[360.41,148.65],[360.31,148.96],[360.17,149.25],[359.99,149.52],[359.77,149.76],[359.53,149.98],[359.25,150.17],[358.95,150.31],[358.64,150.42],[358.32,150.48],[358,150.5],[357.68,150.48],[357.36,150.42],[357.05,150.31],[356.75,150.17],[356.47,149.98],[356.23,149.76],[356.01,149.52],[355.83,149.25],[355.69,148.96],[355.59,148.65],[355.52,148.33],[355.5,148],[355.5,104.5]];
+    const FOLDS = [[207,457,509,457],[509,615.5,458.5,615.5],[408.5,615.5,307.5,615.5],[257.5,615.5,207,615.5],[207,457,207,303.5],[207,303.5,509,303.5],[509,303.5,509,457],[207,226.75,509,226.75],[207,150.5,358,150.5],[358,150.5,509,150.5],[509,666.5,358,666.5],[358,666.5,207,666.5],[507.5,671.5,360.5,671.5],[355.5,671.5,208.5,671.5],[204.38,456,50,456],[50,456,50,405],[204,606.5,50,606.5],[50,655,50,606.5],[666,405,666,456],[666,456,511.62,456],[666,606.5,512,606.5],[666,606.5,666,655]];
+
+    // Pièces : fond (fl), dos (Bk) prolongé par P2a et P2b (replié sur P2a), languettes du haut (Tb), paroi avant (Fw),
+    // flancs (UL, UR) avec leur oreille (EL, ER), volets couchés sur le fond (ML, MR) et pièces de cloison dressées (LL, LR)
+    const fl = { g: content, hx: 358, hy: 561.75, sx: qx, sz: qd };
+    const Bk = node(fl, 358, 457, qx, qh);
+    const P2a = node(Bk, 358, 303.5, qx, qh);
+    const P2b = node(P2a, 358, 226.75, qx, qh);
+    const Tb = node(P2b, 358, 150.5, qx, qh);
+    const Fw = node(fl, 358, 666.5, qx, qh);
+    const UL = node(Bk, 207, 380, qd, qh);
+    const UR = node(Bk, 509, 380, qd, qh);
+    const EL = node(UL, 50, 430, qd, qh);
+    const ER = node(UR, 666, 430, qd, qh);
+    const ML = node(UL, 128, 456, qd, qx);
+    const MR = node(UR, 587, 456, qd, qx);
+    const LL = node(ML, 128, 606.5, qd, qh);
+    const LR = node(MR, 587, 606.5, qd, qh);
+    const ELL = node(LL, 50, 630, qd, qh);
+    const ELR = node(LR, 666, 630, qd, qh);
+
+    // la partie basse de la paroi avant : bord du PDF entre les dents (extrait du contour)
+    const front = [[207, 666.5], [509, 666.5], [507.5, 671.5], [507.5, 720.25], [458.5, 720.25], [457, 724], [410, 724], [408.5, 720.25], [360.5, 720.25], [355.5, 720.25], [307.5, 720.25], [306, 724], [259, 724], [257.5, 720.25], [208.5, 720.25], [208.5, 671.5]];
+    add(fl, R(207, 457, 509, 666.5), { part: 'front' }); // les fentes ne sont tracées qu'en trait de coupe
+    add(Bk, R(207, 303.5, 509, 457), { art: has('back'), part: 'back' });
+    add(P2a, R(207, 226.75, 509, 303.5), { art: has('back'), part: 'back' });
+    add(P2b, R(207, 150.5, 509, 226.75), { part: 'lid', inset: -2, lining: true });
+    add(Tb, [[208.5, 150.5], [208.5, 5], [209.96, 1.46], [213.5, 0], [350.5, 0], [354.04, 1.46], [355.5, 5], [355.5, 150.5]], { part: 'lid', inset: -4, lining: true });
+    add(Tb, [[360.5, 150.5], [360.5, 5], [361.96, 1.46], [365.5, 0], [502.5, 0], [506.04, 1.46], [507.5, 5], [507.5, 150.5]], { part: 'lid', inset: -4, lining: true });
+    add(Fw, front, { art: has('front'), up: '+z', part: 'front' });
+    add(UL, [[207, 303.5], [50, 405], [50, 456], [207, 457]], { art: has('sideL'), up: '-x', part: 'side' });
+    add(UR, [[509, 303.5], [666, 405], [666, 456], [509, 457]], { art: has('sideR'), up: '+x', part: 'side' });
+    add(EL, [[50, 405], [48.5, 406.5], [0, 406.5], [0, 456], [50, 456]], { part: 'lid', inset: 2 });
+    add(ER, [[666, 405], [667.5, 406.5], [716, 406.5], [716, 456], [666, 456]], { part: 'lid', inset: 2 });
+    add(ML, [[50, 456], [204, 456], [204, 606.5], [50, 606.5], [50, 557.5], [55, 557.5], [55, 505.5], [50, 505.5]], { part: 'lid', inset: 1 });
+    add(MR, [[666, 456], [512, 456], [512, 606.5], [666, 606.5], [666, 557.5], [661, 557.5], [661, 505.5], [666, 505.5]], { part: 'lid', inset: 1 });
+    add(LL, [[50, 606.5], [204, 606.5], [204, 716.5], [207, 719.5], [207, 757.5], [204, 757.5], [50, 655]], { part: 'lid', inset: 2 });
+    add(LR, [[666, 606.5], [512, 606.5], [512, 716.5], [509, 719.5], [509, 757.5], [512, 757.5], [666, 655]], { part: 'lid', inset: 2 });
+    add(ELL, [[0, 606.5], [50, 606.5], [50, 655], [48.5, 653.5], [0, 653.5]], { part: 'lid', inset: 3 });
+    add(ELR, [[716, 606.5], [666, 606.5], [666, 655], [667.5, 653.5], [716, 653.5]], { part: 'lid', inset: 3 });
+
+    // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
+    const ownerOf = (x, y) => {
+      if (x < 207 || x > 509) {
+        // colonnes latérales
+        const left = x < 207;
+        if (y < 456.8) return left ? (x < 49.5 ? EL : UL) : (x > 666.5 ? ER : UR);
+        if (y < 606.9) return left ? ML : MR;
+        return left ? (x < 49.5 ? ELL : LL) : (x > 666.5 ? ELR : LR);
+      }
+      if (y < 150.3) return Tb;
+      if (y < 226.6) return P2b;
+      if (y < 303.3) return P2a;
+      if (y < 457.2) return Bk;
+      if (y < 666.8) return fl;
+      return Fw;
+    };
+    const cutOpenAt = (n, pts) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      n.g.add(l);
+    };
+    const cutRun = (pts) => {
+      let run = null;
+      const flush = () => run && run.pts.length > 1 && cutOpenAt(run.n, run.pts);
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const n = ownerOf((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+        if (!run || run.n !== n) {
+          flush();
+          run = { n, pts: [pts[i]] };
+        }
+        run.pts.push(pts[i + 1]);
+      }
+      flush();
+    };
+    // le contour passe d'une pièce à l'autre : on le coupe aux lignes de plis
+    const splitAt = (pts) => {
+      const out = [];
+      for (let i = 0; i + 1 < pts.length; i++) {
+        out.push(pts[i]);
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        const cuts = [];
+        [150.3, 226.6, 303.3, 456.8, 457.2, 606.9, 666.8].forEach((Y) => {
+          if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
+        });
+        [49.5, 206.9, 509.1, 666.5].forEach((X) => {
+          if ((x0 - X) * (x1 - X) < 0) cuts.push((X - x0) / (x1 - x0));
+        });
+        cuts.sort((a, b) => a - b).forEach((u) => out.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]));
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    };
+    cutRun(splitAt([...CUT0, CUT0[0]]));
+    [CUT1, CUT2, CUT3, CUT4].forEach((c) => cutRun(c));
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    // les traits suivent le décalage (inset) de la pièce qui les porte
+    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 2], [LR, 2], [ELL, 3], [ELR, 3]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    // monté, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et pièces repliées disparaissent
+    const hidden = [P2b, Tb, EL, ER, ML, MR, LL, LR, ELL, ELR].map((nd) => nd.g);
+    content.traverse((o) => {
+      if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
+      else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
+    });
+
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // dos, double pli du dos, flancs, volets à plat sur le fond, cloison qui se dresse, oreilles, paroi avant
+      Bk.g.rotation.x = step(0.04, 0.18);
+      P2b.g.rotation.x = step(0.2, 0.32, Math.PI);
+      UL.g.rotation.z = -step(0.34, 0.46);
+      UR.g.rotation.z = step(0.34, 0.46);
+      EL.g.rotation.z = -step(0.48, 0.56);
+      ER.g.rotation.z = step(0.48, 0.56);
+      ML.g.rotation.x = -step(0.5, 0.6);
+      MR.g.rotation.x = -step(0.5, 0.6);
+      LL.g.rotation.x = -step(0.62, 0.74);
+      LR.g.rotation.x = -step(0.62, 0.74);
+      ELL.g.rotation.z = -step(0.74, 0.8);
+      ELR.g.rotation.z = step(0.74, 0.8);
+      Fw.g.rotation.x = -step(0.82, 0.96);
+    }
+
+    const yDim = -(561.75 * qd + 30);
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-W / 2, yDim], [W / 2, yDim], W],
+      ['B', [358 * qx + 30, -D / 2], [358 * qx + 30, D / 2], D],
+      ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
+    ], { pin: true, noFlip: true, lowLift: true });
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -3280,6 +3440,7 @@ export const DIELINE_ART = {
   'bac-pente': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'presentoir-cloison': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-echancre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-ouvert': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'porte-gobelets': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
