@@ -69,6 +69,8 @@
 
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
     const ownerOf = (x, y) => {
+      // pointe de la pièce de cloison (x = 207 / 509, sous la paroi avant) : le trait suit sa pièce, pas les volets de la paroi avant
+      if (y > 719 && (x < 207.5 || x > 508.5)) return x < 358 ? LL : LR;
       if (x < 207 || x > 509) {
         // colonnes latérales
         const left = x < 207;
