@@ -3228,10 +3228,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const loops = [];
     bk.g.traverse((o) => o.isLineLoop && loops.push(o));
     loops.forEach((o) => o.parent.remove(o));
-    [CUT1, CUT2, CUT3, CUT4, CUT5].forEach((c) => {
-      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(bk, c).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+    // les deux petits triangles tracés dans la languette suivent la languette (sinon elle les recouvre)
+    [[CUT1, bk], [CUT2, bk], [CUT3, bk], [CUT4, tg], [CUT5, tg]].forEach(([c, n]) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, c).map(([x, z]) => new THREE.Vector3(x * k, n === tg ? -0.0155 : -0.0015, z * k))), cutMat); // la languette est décalée de 2 couches (inset -2) : ses traits passent au-dessus
       l.userData.innerContour = true;
-      bk.g.add(l);
+      n.g.add(l);
     });
 
     function fold(t) {
