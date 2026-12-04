@@ -3299,7 +3299,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const P2a = node(Bk, 358, 303.5, qx, qh);
     const P2b = node(P2a, 358, 226.75, qx, qh);
     const Tb = node(P2b, 358, 150.5, qx, qh);
-    const Fw = node(fl, 358, 666.5, qx, qh);
+    const Fw = node(fl, 358, 615.5, qx, qh);
+    const F7 = node(Fw, 358, 666.5, qx, qh);
     const UL = node(Bk, 207, 380, qd, qh);
     const UR = node(Bk, 509, 380, qd, qh);
     const EL = node(UL, 50, 430, qd, qh);
@@ -3313,13 +3314,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // la partie basse de la paroi avant : bord du PDF entre les dents (extrait du contour)
     const front = [[207, 666.5], [509, 666.5], [507.5, 671.5], [507.5, 720.25], [458.5, 720.25], [457, 724], [410, 724], [408.5, 720.25], [360.5, 720.25], [355.5, 720.25], [307.5, 720.25], [306, 724], [259, 724], [257.5, 720.25], [208.5, 720.25], [208.5, 671.5]];
-    add(fl, R(207, 457, 509, 666.5), { part: 'front' }); // les fentes ne sont tracées qu'en trait de coupe
+    add(fl, R(207, 457, 509, 615.5), { part: 'front' }); // les fentes ne sont tracées qu'en trait de coupe
     add(Bk, R(207, 303.5, 509, 457), { art: has('back'), part: 'back' });
     add(P2a, R(207, 226.75, 509, 303.5), { art: has('back'), part: 'back' });
     add(P2b, R(207, 150.5, 509, 226.75), { part: 'lid', inset: -2, lining: true });
     add(Tb, [[208.5, 150.5], [208.5, 5], [209.96, 1.46], [213.5, 0], [350.5, 0], [354.04, 1.46], [355.5, 5], [355.5, 150.5]], { part: 'lid', inset: -4, lining: true });
     add(Tb, [[360.5, 150.5], [360.5, 5], [361.96, 1.46], [365.5, 0], [502.5, 0], [506.04, 1.46], [507.5, 5], [507.5, 150.5]], { part: 'lid', inset: -4, lining: true });
-    add(Fw, front, { art: has('front'), up: '+z', part: 'front' });
+    add(Fw, R(207, 615.5, 509, 666.5), { art: has('front'), up: '+z', part: 'front' });
+    add(F7, [[208.5, 666.5], [355.5, 666.5], [355.5, 720.25], [307.5, 720.25], [306, 724], [259, 724], [257.5, 720.25], [208.5, 720.25]], { part: 'lid', inset: -2, lining: true });
+    add(F7, [[360.5, 666.5], [507.5, 666.5], [507.5, 720.25], [458.5, 720.25], [457, 724], [410, 724], [408.5, 720.25], [360.5, 720.25]], { part: 'lid', inset: -2, lining: true });
     add(UL, [[207, 303.5], [50, 405], [50, 456], [207, 457]], { art: has('sideL'), up: '-x', part: 'side' });
     add(UR, [[509, 303.5], [666, 405], [666, 456], [509, 457]], { art: has('sideR'), up: '+x', part: 'side' });
     add(EL, [[50, 405], [48.5, 406.5], [0, 406.5], [0, 456], [50, 456]], { part: 'lid', inset: 2 });
@@ -3344,8 +3347,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (y < 226.6) return P2b;
       if (y < 303.3) return P2a;
       if (y < 457.2) return Bk;
-      if (y < 666.8) return fl;
-      return Fw;
+      if (y < 615.7) return fl;
+      if (y < 666.8) return Fw;
+      return F7;
     };
     const cutOpenAt = (n, pts) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
@@ -3373,7 +3377,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const [x0, y0] = pts[i];
         const [x1, y1] = pts[i + 1];
         const cuts = [];
-        [150.3, 226.6, 303.3, 456.8, 457.2, 606.9, 666.8].forEach((Y) => {
+        [150.3, 226.6, 303.3, 456.8, 457.2, 606.9, 615.7, 666.8].forEach((Y) => {
           if ((y0 - Y) * (y1 - Y) < 0) cuts.push((Y - y0) / (y1 - y0));
         });
         [49.5, 206.9, 509.1, 666.5].forEach((X) => {
@@ -3391,9 +3395,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte
-    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 2], [LR, 2], [ELL, 3], [ELR, 3]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    new Map([[P2b, -2], [Tb, -4], [EL, 2], [ER, 2], [ML, 1], [MR, 1], [LL, 2], [LR, 2], [ELL, 3], [ELR, 3], [F7, -2]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // monté, seuls les contours de coupe (noir) des faces extérieures restent tracés ; plis et pièces repliées disparaissent
-    const hidden = [P2b, Tb, EL, ER, ML, MR, LL, LR, ELL, ELR].map((nd) => nd.g);
+    const hidden = [P2b, Tb, EL, ER, ML, MR, LL, LR, ELL, ELR, F7].map((nd) => nd.g);
     content.traverse((o) => {
       if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
       else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
@@ -3401,20 +3405,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté : 1 les deux flancs, 2 les pièces de cloison, 3 les volets à plat, 4 le dos (avec tout ce qui y tient) en même temps que 6 la paroi avant, 7 le double pli du haut
-      UL.g.rotation.z = -step(0.04, 0.16);
-      UR.g.rotation.z = step(0.04, 0.16);
-      EL.g.rotation.z = -step(0.1, 0.18);
-      ER.g.rotation.z = step(0.1, 0.18);
-      LL.g.rotation.x = -step(0.2, 0.32);
-      LR.g.rotation.x = -step(0.2, 0.32);
-      ELL.g.rotation.z = -step(0.28, 0.36);
-      ELR.g.rotation.z = step(0.28, 0.36);
-      ML.g.rotation.x = -step(0.36, 0.48);
-      MR.g.rotation.x = -step(0.36, 0.48);
-      Bk.g.rotation.x = step(0.5, 0.66);
-      Fw.g.rotation.x = -step(0.5, 0.66);
-      P2b.g.rotation.x = step(0.7, 0.9, Math.PI);
+      // ordre noté : 1 flancs, 2 pièces de cloison, 3 volets à plat, 4 dos, 5 fond (fixe), 6 paroi avant, 7 volets de la paroi avant (à 180°), 8 double pli du haut
+      UL.g.rotation.z = -step(0.03, 0.12);
+      UR.g.rotation.z = step(0.03, 0.12);
+      EL.g.rotation.z = -step(0.08, 0.14);
+      ER.g.rotation.z = step(0.08, 0.14);
+      LL.g.rotation.x = -step(0.14, 0.24);
+      LR.g.rotation.x = -step(0.14, 0.24);
+      ELL.g.rotation.z = -step(0.2, 0.26);
+      ELR.g.rotation.z = step(0.2, 0.26);
+      ML.g.rotation.x = -step(0.26, 0.36);
+      MR.g.rotation.x = -step(0.26, 0.36);
+      Bk.g.rotation.x = step(0.38, 0.5);
+      Fw.g.rotation.x = -step(0.52, 0.62);
+      F7.g.rotation.x = -step(0.64, 0.76, Math.PI);
+      P2b.g.rotation.x = step(0.78, 0.94, Math.PI);
     }
 
     const yDim = -(561.75 * qd + 30);
