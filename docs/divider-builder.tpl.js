@@ -134,20 +134,20 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // dos, double pli du dos, flancs, volets à plat sur le fond, cloison qui se dresse, oreilles, paroi avant
-      Bk.g.rotation.x = step(0.04, 0.18);
-      P2b.g.rotation.x = step(0.2, 0.32, Math.PI);
-      UL.g.rotation.z = -step(0.34, 0.46);
-      UR.g.rotation.z = step(0.34, 0.46);
-      EL.g.rotation.z = -step(0.48, 0.56);
-      ER.g.rotation.z = step(0.48, 0.56);
-      ML.g.rotation.x = -step(0.5, 0.6);
-      MR.g.rotation.x = -step(0.5, 0.6);
-      LL.g.rotation.x = -step(0.62, 0.74);
-      LR.g.rotation.x = -step(0.62, 0.74);
-      ELL.g.rotation.z = -step(0.74, 0.8);
-      ELR.g.rotation.z = step(0.74, 0.8);
-      Fw.g.rotation.x = -step(0.82, 0.96);
+      // ordre noté : 1 les deux flancs, 2 les pièces de cloison, 3 les volets à plat, 4 le dos (avec tout ce qui y tient), 6 la paroi avant, 7 le double pli du haut
+      UL.g.rotation.z = -step(0.04, 0.16);
+      UR.g.rotation.z = step(0.04, 0.16);
+      EL.g.rotation.z = -step(0.1, 0.18);
+      ER.g.rotation.z = step(0.1, 0.18);
+      LL.g.rotation.x = -step(0.2, 0.32);
+      LR.g.rotation.x = -step(0.2, 0.32);
+      ELL.g.rotation.z = -step(0.28, 0.36);
+      ELR.g.rotation.z = step(0.28, 0.36);
+      ML.g.rotation.x = -step(0.36, 0.48);
+      MR.g.rotation.x = -step(0.36, 0.48);
+      Bk.g.rotation.x = step(0.5, 0.66);
+      Fw.g.rotation.x = -step(0.68, 0.8);
+      P2b.g.rotation.x = step(0.82, 0.96, Math.PI);
     }
 
     const yDim = -(561.75 * qd + 30);
