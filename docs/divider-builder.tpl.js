@@ -122,7 +122,13 @@
       return out;
     };
     cutRun(splitAt([...CUT0, CUT0[0]]));
-    [CUT1, CUT2, CUT3, CUT4].forEach((c) => cutRun(c));
+    [CUT1, CUT4].forEach((c) => cutRun(c));
+    // fentes du fond : tracées à plat puis masquées une fois la paroi avant relevée (les dents des volets les recouvrent)
+    const slots = [];
+    [CUT2, CUT3].forEach((c) => {
+      cutOpenAt(fl, c);
+      slots.push(fl.g.children[fl.g.children.length - 1]);
+    });
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
@@ -135,6 +141,11 @@
       if (o.isLine && o.userData.fold) o.userData.cutKeep = true;
       else if (o.isLine && o.userData.innerContour) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
+
+    // les traits d'une pièce repliée et recouverte disparaissent dès la fin de son pli (sinon ils flottent devant la paroi qui la couvre)
+    slots.forEach((o) => ((o.userData.innerContour = false), (o.userData.cutAlways = false), (o.userData.cutKeep = true), (o.userData.hideAfter = 0.62)));
+    const gone = new Map([[F7, 0.77], [P2b, 0.95], [Tb, 0.95], [EL, 0.16], [ER, 0.16], [ELL, 0.28], [ELR, 0.28]]);
+    content.traverse((o) => o.isLine && o.userData.cutKeep && (o.userData.hideAfter = gone.get([...gone.keys()].find((nd) => nd.g === o.parent)) ?? 1));
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
@@ -152,6 +163,8 @@
       Bk.g.rotation.x = step(0.38, 0.5);
       Fw.g.rotation.x = -step(0.52, 0.62);
       F7.g.rotation.x = -step(0.64, 0.76, Math.PI);
+      // repliés, les volets (53,5 mm avec les dents) ne dépassent pas de la paroi (51 mm) : les dents s'arrêtent au fond, sans traverser
+      F7.g.scale.z = 1 - (3 / 53.5) * phase(t, 0.64, 0.76);
       P2b.g.rotation.x = step(0.78, 0.94, Math.PI);
     }
 
