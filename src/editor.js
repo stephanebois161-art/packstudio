@@ -43,7 +43,6 @@ const stage = createStage($('#editor-canvas'));
 const box = createPackaging();
 stage.scene.add(box.group);
 const state = box.state;
-window.__dbg = { box, stage }; // DEBUGTMP
 const isDisplay = () => state.type === 'presentoir';
 const homeName = () => 'home';
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
