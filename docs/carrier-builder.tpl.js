@@ -17,6 +17,7 @@
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
+    const layers = []; // rabats du fond : à plat ils sont posés sur le sol (parallèles à lui), ils ne se décalent d'une couche qu'une fois repliés (voir fold)
     const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const CUT3 = /*CUT3*/;
@@ -45,10 +46,14 @@
     add(G, [[25, 100], [0, 106.7], [0, 220.18], [6.99, 240.49], [25, 252.2]], { part: 'glue', inset: 1 });
     add(H1, R(25.5, 0, 125, 100), { part: 'lid', polyHoles: [P(H1, CUT3)] });
     add(H2, R(328.5, 0, 428, 100), { part: 'lid', inset: 0.5, polyHoles: [P(H2, CUT4)] });
-    add(FE1, [[227.7, 252.5], [327.3, 252.5], [277.09, 303], [246.19, 303]], { part: 'lid', inset: 1 });
-    add(FE2, [[530.7, 252.5], [629.5, 252.5], [580.09, 303], [549.19, 303]], { part: 'lid', inset: 1 });
-    add(FA, [[26, 252.5], [226.3, 252.5], [220.1, 259.74], [224, 263.64], [224, 329.5], [220, 333.5], [207.35, 333.5], [176.85, 303], [126, 303], [126, 305.34], [99.5, 333.5], [33.03, 333.5]], { part: 'lid', inset: 2 });
-    add(FB, [[329, 252.5], [529.3, 252.5], [523.1, 259.74], [527, 263.64], [527, 329.5], [523, 333.5], [510.35, 333.5], [479.85, 303], [429, 303], [429, 305.34], [402.5, 333.5], [336.03, 333.5]], { part: 'lid', inset: 2 });
+    add(FE1, [[227.7, 252.5], [327.3, 252.5], [277.09, 303], [246.19, 303]], { part: 'lid' });
+    layers.push([FE1.g.children[FE1.g.children.length - 1], 1]);
+    add(FE2, [[530.7, 252.5], [629.5, 252.5], [580.09, 303], [549.19, 303]], { part: 'lid' });
+    layers.push([FE2.g.children[FE2.g.children.length - 1], 1]);
+    add(FA, [[26, 252.5], [226.3, 252.5], [220.1, 259.74], [224, 263.64], [224, 329.5], [220, 333.5], [207.35, 333.5], [176.85, 303], [126, 303], [126, 305.34], [99.5, 333.5], [33.03, 333.5]], { part: 'lid' });
+    layers.push([FA.g.children[FA.g.children.length - 1], 2]);
+    add(FB, [[329, 252.5], [529.3, 252.5], [523.1, 259.74], [527, 263.64], [527, 329.5], [523, 333.5], [510.35, 333.5], [479.85, 303], [429, 303], [429, 305.34], [402.5, 333.5], [336.03, 333.5]], { part: 'lid' });
+    layers.push([FB.g.children[FB.g.children.length - 1], 2]);
 
     // Patron 2D : plis du PDF ; chaque tracé suit la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
@@ -74,6 +79,8 @@
       FB.g.rotation.x = -step(0.5, 0.62);
       H1.g.rotation.z = step(0.66, 0.8);
       H2.g.rotation.z = step(0.66, 0.8);
+      // décalage d'épaisseur des rabats repliés (pour qu'ils ne se superposent pas au même niveau), appliqué au fil du pli
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.34, 0.62)));
       stage.rotation.x = step(0.86, 1);
     }
 
