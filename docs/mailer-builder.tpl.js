@@ -25,10 +25,10 @@
     const BW = node(fl, 157.5, 0, qL, qH);
     const BWL = node(BW, 0, -31, qH, qH);
     const BWR = node(BW, 315, -31, qH, qH);
-    const LID = node(BW, 158.25, -62, qL, qW);
-    const TK = node(LID, 158.25, -264.5, qL, qH);
-    const DL = node(LID, 5.5, -163, qH, qW);
-    const DR = node(LID, 311, -163, qH, qW);
+    const LID = node(BW, 157.5, -62, qL, qW);
+    const TK = node(LID, 157.5, -264.5, qL, qH);
+    const DL = node(LID, 0, -163, qH, qW);
+    const DR = node(LID, 315, -163, qH, qW);
     const FW = node(fl, 157.5, 202, qL, qH);
     const FWL = node(FW, 0, 233, qH, qH);
     const FWR = node(FW, 315, 233, qH, qH);
@@ -38,15 +38,18 @@
     const SR2 = node(SR1, 377, 101, qH, qW);
 
     const slot = (x0, y0, x1, y1) => R(x0, y0, x1, y1);
-    const dust = [[5.5, -264.5], [-43.6, -245.5], [-60, -229], [-60, -88], [-43.6, -72.7], [5.5, -62.7]];
+    const dust = [[0, -264.5], [-43.6, -245.5], [-60, -229], [-60, -88], [-43.6, -72.7], [0, -62]];
+    // épaules arrondies de la languette : quart d'ellipse de chaque côté (55 mm de large, 67 mm de haut)
+    const arc = Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * (Math.PI / 2); return [-55 * Math.cos(a), -264.5 - 67.3 * Math.sin(a)]; });
+    const tuck = [[0, -264.5], ...arc, ...arc.slice().reverse().map(([x, y]) => [315 - x, y]), [315, -264.5]];
     add(fl, R(0, 0, 315, 202), { part: 'front', polyHoles: [slot(2, 44, 6.5, 80), slot(2, 124, 6.5, 160), slot(308.5, 44, 313, 80), slot(308.5, 124, 313, 160)].map((h) => P(fl, h)) });
     add(BW, R(0, -62, 315, 0), { art: has('back'), part: 'back' });
     add(BWL, R(-82, -62, 0, 0), { part: 'lid', inset: 1 });
     add(BWR, R(315, -62, 397, 0), { part: 'lid', inset: 1 });
-    add(LID, R(5.5, -264.5, 311, -62), { art: has('front'), part: 'lid' });
-    add(TK, [[1.8, -264.5], [-52.7, -264.5], [-55.5, -283.6], [-43.6, -306.4], [-20.9, -322.7], [1.8, -331.8], [313.6, -331.8], [336.4, -322.7], [359, -306.4], [371, -283.6], [368, -264.5], [313.6, -264.5]], { part: 'lid', inset: 1 });
+    add(LID, R(0, -264.5, 315, -62), { art: has('front'), part: 'lid' });
+    add(TK, tuck, { part: 'lid', inset: 1 });
     add(DL, dust, { part: 'lid', inset: 1 });
-    add(DR, mir(dust, 158.25), { part: 'lid', inset: 1 });
+    add(DR, mir(dust, 157.5), { part: 'lid', inset: 1 });
     add(FW, R(0, 202, 315, 264), { art: has('front'), up: '+z', part: 'front' });
     add(FWL, R(-80, 202, 0, 264), { part: 'lid', inset: 1 });
     add(FWR, R(315, 202, 395, 264), { part: 'lid', inset: 1 });
@@ -58,8 +61,8 @@
     // Patron 2D : les plis, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [
       [0, 0, 315, 0], [0, 202, 315, 202], [0, 0, 0, 202], [315, 0, 315, 202],
-      [0, -62, 0, 0], [315, -62, 315, 0], [0, -62, 315, -62], [5.5, -264.5, 311, -264.5],
-      [1.8, -331.8, 1.8, -264.5], [313.6, -331.8, 313.6, -264.5], [5.5, -264.5, 5.5, -62.7], [311, -264.5, 311, -62.7],
+      [0, -62, 0, 0], [315, -62, 315, 0], [0, -62, 315, -62], [0, -264.5, 315, -264.5],
+      [0, -331.8, 0, -264.5], [315, -331.8, 315, -264.5], [0, -264.5, 0, -62], [315, -264.5, 315, -62],
       [0, 202, 0, 264], [315, 202, 315, 264], [-62, 0, -62, 202], [377, 0, 377, 202],
     ];
     const ownerOf = makeOwner(polys);
