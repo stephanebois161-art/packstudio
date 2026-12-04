@@ -75,7 +75,8 @@
         // colonnes latérales
         const left = x < 207;
         if (y < 456.8) return left ? (x < 49.5 ? EL : UL) : (x > 666.5 ? ER : UR);
-        if (y < 606.9) return left ? ML : MR;
+        const ear = x < 49.5 || x > 666.5; // le bord haut de l'oreille de la pièce de cloison (y = 606,5) lui appartient, pas au volet
+        if (y < (ear ? 606.25 : 606.9)) return left ? ML : MR;
         return left ? (x < 49.5 ? ELL : LL) : (x > 666.5 ? ELR : LR);
       }
       if (y < 150.3) return Tb;
@@ -146,7 +147,7 @@
 
     // les traits d'une pièce repliée et recouverte disparaissent dès qu'elle est couverte (sinon ils transparaissent à travers la paroi qui la masque) : flancs et cloison, dont les plis arrivent contre la paroi avant, une fois celle-ci relevée
     slots.forEach((o) => ((o.userData.innerContour = false), (o.userData.cutAlways = false), (o.userData.cutKeep = true), (o.userData.hideAfter = 0.5)));
-    const gone = new Map([[F7, 0.77], [P2b, 0.95], [Tb, 0.95], [EL, 0.02], [ER, 0.02], [ELL, 0.02], [ELR, 0.02], [UL, 0.62], [UR, 0.62], [ML, 0.62], [MR, 0.62], [LL, 0.62], [LR, 0.62]]);
+    const gone = new Map([[F7, 0.77], [P2b, 0.95], [Tb, 0.95], [EL, 0.16], [ER, 0.16], [ELL, 0.28], [ELR, 0.28], [UL, 0.62], [UR, 0.62], [ML, 0.62], [MR, 0.62], [LL, 0.62], [LR, 0.62]]);
     content.traverse((o) => o.isLine && o.userData.cutKeep && (o.userData.hideAfter = gone.get([...gone.keys()].find((nd) => nd.g === o.parent)) ?? 1));
 
     function fold(t) {
