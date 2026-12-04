@@ -3484,20 +3484,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 et 2 les deux grands côtés se relèvent à 90° (avec leur patte et leur bout) ; 3 rabats des bouts ; 4 rabats des grands côtés ;
-      // 5 volets de poignée (à 90° vers l'intérieur) ; enfin le manchon se redresse sur ses rabats
+      // 5 volets de poignée (à 90° vers l'intérieur) . Le manchon se redresse dès qu'il est refermé (fond parallèle au sol, jamais perpendiculaire) ; les rabats du fond se replient ensuite, posés sur le sol
       fr.g.rotation.z = step(0.03, 0.18);
       SB.g.rotation.z = -step(0.03, 0.18);
       G.g.rotation.z = step(0.18, 0.3);
       E2.g.rotation.z = -step(0.18, 0.3);
-      FE1.g.rotation.x = -step(0.34, 0.46);
-      FE2.g.rotation.x = -step(0.34, 0.46);
-      FA.g.rotation.x = -step(0.5, 0.62);
-      FB.g.rotation.x = -step(0.5, 0.62);
-      H1.g.rotation.z = step(0.66, 0.8);
-      H2.g.rotation.z = step(0.66, 0.8);
+      FE1.g.rotation.x = -step(0.5, 0.6);
+      FE2.g.rotation.x = -step(0.5, 0.6);
+      FA.g.rotation.x = -step(0.62, 0.72);
+      FB.g.rotation.x = -step(0.62, 0.72);
+      H1.g.rotation.z = step(0.76, 0.9);
+      H2.g.rotation.z = step(0.76, 0.9);
       // décalage d'épaisseur des rabats repliés (pour qu'ils ne se superposent pas au même niveau), appliqué au fil du pli
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.34, 0.62)));
-      stage.rotation.x = step(0.86, 1);
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.5, 0.72)));
+      stage.rotation.x = step(0.32, 0.46);
     }
 
     const yDim = -(H + 100 * qh + 30);
