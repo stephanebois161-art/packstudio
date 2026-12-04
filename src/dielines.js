@@ -3197,8 +3197,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(sR, [[317.8, 241.2], [317.8, 150.9], [377.4, 120.6], [377.4, 241.2]], { art: has('sideR'), part: 'side' });
     add(bk, [[16, 0], [136.6, 0], [136.6, 241.2], [16, 241.2]], { art: has('back'), part: 'back', polyHoles: [P(bk, wingL), P(bk, wingR)] });
     add(gl, [[16, 121.6], [0, 129.6], [0, 236.6], [16, 241.2]], { part: 'glue', inset: 1 });
-    add(wL, wingL.map((p, i) => (i === 0 ? [56.2, 241.2] : p)), { part: 'lid', inset: 1 });
-    add(wR, wingR.map((p, i) => (i === 0 ? [96.4, 241.2] : p)), { part: 'lid', inset: 1 });
+    add(wL, wingL.map((p, i) => (i === 0 ? [56.2, 241.2] : p)), { part: 'lid', inset: 1, noContour: true });
+    add(wR, wingR.map((p, i) => (i === 0 ? [96.4, 241.2] : p)), { part: 'lid', inset: 1, noContour: true });
     add(fB, [[17, 241.2], [135.6, 241.2], [135.6, 287.5], [109.6, 287.5], [105.6, 283.5], [105.6, 271.5], [47, 271.5], [47, 283.5], [43, 287.5], [17, 287.5]], { part: 'lid', inset: 2 });
     add(fL, [[137.3, 241.2], [196.2, 241.2], [196.2, 287.5], [171.6, 287.5], [167.6, 283.5], [167.6, 272.2]], { part: 'lid', inset: 1 });
     add(fF, [[197.9, 241.2], [317.1, 241.2], [286.3, 271.5], [286.3, 283.5], [282.3, 287.5], [267.75, 287.5], [267.75, 271.5], [247.25, 271.5], [247.25, 287.5], [232.7, 287.5], [228.7, 283.5], [228.7, 271.5]], { part: 'lid', inset: 3 });
@@ -3222,7 +3222,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
-    [CUT3, CUT4, CUT5].forEach((c) => {
+    // les ailes n'ont pas de contour fermé : leur charnière est un pli (bleu), seuls les tracés de coupe du PDF sont dessinés
+    const loops = [];
+    bk.g.traverse((o) => o.isLineLoop && loops.push(o));
+    loops.forEach((o) => o.parent.remove(o));
+    [CUT1, CUT2, CUT3, CUT4, CUT5].forEach((c) => {
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(bk, c).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
       l.userData.innerContour = true;
       bk.g.add(l);
