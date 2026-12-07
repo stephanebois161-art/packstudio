@@ -80,7 +80,8 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les plis restent visibles pendant le pliage, puis disparaissent une fois la boîte montée
-    content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
+    // plis et traits de coupe sont tracés au-dessus des faces (sinon les bords des pièces de base disparaissent sous elles) pendant le pliage
+    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
