@@ -4616,7 +4616,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       FB.g.rotation.x = -step(0.56, 0.62);
       FHl.g.rotation.x = KHl.g.rotation.x = step(0.64, 0.71);
       FHu.g.rotation.x = KHu.g.rotation.x = -step(0.72, 0.8);
-      TS1.g.rotation.x = TS2.g.rotation.x = step(0.82, 0.9);
+      TS1.g.rotation.x = TS2.g.rotation.x = step(0.82, 0.9, Math.PI / 4);
       edges.forEach((l) => (l.visible = t >= 0.98));
       layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.02, 0.88)));
     }
