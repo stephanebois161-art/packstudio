@@ -317,7 +317,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
     // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
     const lifted = opts.noFlip ? [...folds, ...keepCut, ...alwaysCut] : [];
+    // opts.hardware : les traits sont posés à 0,6 mm (échelle de la scène) au-dessus de LEUR face (le builder les place dans le groupe de la pièce qui les porte) ;
+    // c'est le tampon de profondeur du GPU qui cache alors tout trait recouvert par une autre pièce, sans calcul de visibilité à part.
+    const hw = !!opts.hardware;
     lifted.forEach((f) => (f.userData.y0 = f.position.y));
+    lifted.forEach((f) => (f.userData.vy = f.geometry.attributes.position.getY(0)));
     lifted.forEach((f) => (f.position.y += 0.03));
 
     // Occlusion des traits : un pli ou une coupe n'est tracé que s'il est visible depuis la caméra, c'est-à-dire non caché par une AUTRE pièce
@@ -436,9 +440,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
       dimGroup.visible = t === 0;
-      occlude = t > 0;
+      occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : 0.03)));
+      lifted.forEach((f) => (f.position.y = hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : 0.03)));
       folds.forEach((f) => (f.visible = t === 0));
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       only3d.forEach((f) => (f.visible = t > 0));
@@ -4696,10 +4700,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
-    const add = (n, pts, o = {}) => (polys.push({ n, pts, only2d: !!o.only2d }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
-    // traits d'une pièce qui, une fois recouverte, ne doivent plus se voir en 3D à partir de la progression t
-const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    const lay = (n, ins) => layers.push([n.g.children[n.g.children.length - 1], ins]);
+    const panelOf = new Map(); // groupe de la face de chaque pièce : les traits y sont placés pour suivre son décalage de couche
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts, only2d: !!o.only2d });
+      const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      n.g.add(pg);
+      if (!panelOf.has(n) && !o.only2d && !o.only3d) panelOf.set(n, pg);
+    };
+        const lay = (n, ins, a = 0.03, b = 0.85) => layers.push([n.g.children[n.g.children.length - 1], ins, a, b]); // a, b : moment du pliage de la pièce (le décalage de couche n'apparaît qu'à ce moment)
     const mx = (pts) => pts.map(([x, y]) => [700.34 - x, y]).reverse(); // symétrie par rapport à l'axe du patron (x = 350,17)
     const cub = (a, b, c, d, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
 
@@ -4736,63 +4744,52 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
     const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const slots = [rect(194.72, 475.25, 199.67, 544.25), rect(500.67, 475.25, 505.62, 544.25), rect(257.17, 609.05, 319.17, 613.95), rect(381.17, 609.05, 443.17, 613.95)];
     add(FL, [[194.67, 406.5], [505.67, 406.5], [505.67, 614], [194.67, 614]], { art: has('front'), part: 'front', polyHoles: slots.map((r) => P(FL, r)) });
-    // les fentes du fond sont recouvertes par la paroi avant (et ses languettes) une fois celle-ci relevée
-    FL.g.children[FL.g.children.length - 1].traverse((o) => o.isLine && o.userData.innerContour && (o.userData.hideAfter = 0.6));
     add(BW, [[195.67, 303], [504.67, 303], [504.67, 406.5], [195.67, 406.5]], { art: has('back'), part: 'back' });
     // en 3D le dos est plein (la languette découpée le comble avant son pliage, puis reste derrière) ; le patron à plat porte l'encoche
     add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', only3d: true });
     add(P2, notch, { art: has('back'), part: 'back', only2d: true });
-    // l'arc (trait de coupe) reste visible en 3D tant que le haut du dos n'est pas replié, puis se masque
-    const arcLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(P2, arc).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
-    P2.g.add(arcLine);
     add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
-    lay(P1, -2);
+    lay(P1, -2, 0.75, 0.85);
     add(P1, tongue, { part: 'lid', inset: 1 });
-    lay(P1, -2);
+    lay(P1, -2, 0.75, 0.85);
     add(F0, f0, { part: 'lid', inset: 1 });
-    lay(F0, -3);
+    lay(F0, -3, 0.75, 0.85);
     add(SR, sr, { art: has('sideR'), part: 'side' });
     add(SL, mx(sr), { art: has('sideL'), part: 'side' });
     add(RR, rr, { part: 'lid', inset: 1 });
-    lay(RR, -2);
+    lay(RR, -2, 0.34, 0.44);
     add(RL, mx(rr), { part: 'lid', inset: 1 });
-    lay(RL, -2);
+    lay(RL, -2, 0.34, 0.44);
     add(GR, gr, { part: 'lid', inset: 1 });
-    late(GR, 0.44);
-    lay(GR, 1);
+    lay(GR, 1, 0.14, 0.21);
     add(GL, mx(gr), { part: 'lid', inset: 1 });
-    late(GL, 0.44);
-    lay(GL, 1);
+    lay(GL, 1, 0.14, 0.21);
     add(FW, [[194.67, 614], [505.67, 614], [505.67, 665], [194.67, 665]], { art: has('front'), part: 'front' });
     add(FW2, fw2, { part: 'lid', inset: 1 });
-    lay(FW2, -2);
+    lay(FW2, -2, 0.65, 0.73);
     add(FCR, fcr, { part: 'lid', inset: 1 });
-    late(FCR, 0.73);
-    lay(FCR, 2);
+    lay(FCR, 2, 0.46, 0.53);
     add(FCL, mx(fcr), { part: 'lid', inset: 1 });
-    late(FCL, 0.73);
-    lay(FCL, 2);
+    lay(FCL, 2, 0.46, 0.53);
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
     FOLDS.forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
-      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+      foldLine(panelOf.get(n) || n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
-    content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = !o.material.isLineDashedMaterial)));
-    arcLine.userData.hideAfter = 0.76;
-    arcLine.userData.deepCull = false;
+    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
     const edges = [];
     const outer = [FW, SR, SL, BW, P2, P1, F0, RR, RL, FW2];
     polys.filter((p) => outer.includes(p.n) && !p.only2d).forEach(({ n, pts }) => {
-      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, 0.0006, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
       l.visible = false;
-      n.g.add(l);
+      (panelOf.get(n) || n.g).add(l);
       edges.push(l);
     });
 
@@ -4812,7 +4809,7 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       FW2.g.rotation.x = -step(0.65, 0.73, Math.PI);
       P1.g.rotation.x = step(0.75, 0.85, Math.PI);
       edges.forEach((l) => (l.visible = t >= 0.98));
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.0025 * phase(t, 0.03, 0.85)));
+      layers.forEach(([pg, ins, a, b]) => (pg.position.y = ins * 0.0025 * phase(t, a, b)));
     }
 
     // cotes : A (311) sous le patron, B (207,5) à droite, H (102) à gauche
@@ -4822,7 +4819,7 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
