@@ -131,6 +131,10 @@
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    // les traits (coupes, plis) d'une pièce qui vient de se replier à l'intérieur ne se voient plus : une fois pliée, ce n'est plus qu'un bord de papier
+    const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
+    [[GR, 0.18], [GL, 0.18], [RR, 0.39], [RL, 0.39], [FCR, 0.5], [FCL, 0.5], [FW2, 0.69], [P1, 0.8]].forEach(([n, t]) => hideAt(n, t));
+    panelOf.get(FL).traverse((o) => o.isLine && o.userData.innerContour && (o.userData.hideAfter = 0.6)); // fentes du fond, recouvertes par la paroi avant
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
