@@ -30,6 +30,7 @@ export const CATEGORIES = [
       { type: 'boite-couvercle', title: 'Boîte à couvercle arrondi', text: 'Couvercle arrondi avec encoche pour le pouce et fond à verrouillage automatique.', icon: ICONS.boite },
       { type: 'boite-carree', title: 'Boîte postale carrée ouverte', text: 'Boîte postale carrée ouverte : fond à quatre parois, paroi arrière doublée, couvercle articulé à languette (300 × 300 × 50 mm).', icon: ICONS.boite },
       { type: 'caisse-carree', title: 'Caisse carrée à fond automatique', text: 'Caisse carrée à fond automatique : quatre faces collées, dessus à grand rabat et languette, fond à quatre rabats emboîtés (250 × 250 × 130 mm).', icon: ICONS.boite },
+      { type: 'boite-cadeau', title: 'Boîte cadeau haute', text: 'Boîte cadeau haute et étroite : quatre faces collées, dessus à grand rabat et languette, encoche pour le doigt, fond à quatre rabats emboîtés (80 × 80 × 204 mm).', icon: ICONS.boite },
       { type: 'boite-burger', title: 'Boîte hamburger à couvercle', text: 'Boîte à couvercle articulé pour restauration rapide : fond et couvercle à parois et ailettes de coin, languette de verrouillage (95,6 × 103,6 × 65,6 mm).', icon: ICONS.boite },
       { type: 'boite-essence', title: 'Boîte à insertion (tuck)', text: 'Étui en carton à rabats de bout et languette d’insertion, avec cloison intérieure (35,6 × 25,6 × 121,6 mm).', icon: ICONS.boite },
     ],
