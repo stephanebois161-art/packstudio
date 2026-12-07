@@ -4669,7 +4669,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const layers = []; // pièces repliées à l'intérieur : à plat elles touchent le sol, elles ne se décalent d'une couche qu'une fois repliées
     const FOLDS = [[88.06,408.7,138.57,613.2],[92.67,406.5,143.67,613],[194.67,406.5,194.67,475.25],[194.67,544.25,194.67,614],[193.67,613,144.67,613],[194.67,406.5,505.67,406.5],[505.67,406.5,505.67,475.25],[505.67,544.25,505.67,614],[505.67,614,443.17,614],[381.17,614,319.17,614],[257.17,614,194.67,614],[505.67,665,194.67,665],[504.17,670,196.17,670],[555.67,613,506.67,613],[505.67,614,505.67,544.25],[556.67,613,607.67,406.5],[561.77,613.2,612.28,408.7],[195.67,303,504.67,303],[504.67,306,504.67,405.5],[195.67,405.5,195.67,306],[195.67,202.5,234.67,202.5],[465.67,202.5,504.67,202.5],[195.67,199.5,234.67,199.5],[465.67,199.5,504.67,199.5],[201.17,102,499.17,102]];
     // bords des pièces qui sont des plis (donc sans trait de coupe) : un bord est un pli s'il est entièrement porté par un trait de pli du PDF
-    const SKIP = [...FOLDS];
+    // jonctions sans trait dans le PDF (plis interrompus ou pièces d'un seul tenant) : ni coupe ni pli
+    const SKIP = [...FOLDS, [195.67, 198, 504.67, 198], [194.67, 406.5, 194.67, 614], [505.67, 406.5, 505.67, 614], [194.67, 614, 505.67, 614]];
     const onSeg = ([x, y], [x0, y0, x1, y1]) => {
       const dx = x1 - x0;
       const dy = y1 - y0;
@@ -4689,7 +4690,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const FL = { g: content, hx: 350.17, hy: 510.25, sx: qa, sz: qb };
     const BW = node(FL, 350.17, 406.5, qa, qh);
     const P2 = node(BW, 350.17, 303, qa, qh);
-    const P1 = node(P2, 350.17, 201, qa, qh);
+    const P1 = node(P2, 350.17, 198, qa, qh);
     const F0 = node(P1, 350.17, 102, qa, qh);
     const SR = node(FL, 505.67, 406.5, qh, qb);
     const SL = node(FL, 194.67, 406.5, qh, qb);
@@ -4707,13 +4708,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const FCL = node(SL, 169.34, 613, qh, qh);
 
     const f0 = [[201.17, 102], [201.17, 26], ...cub([201.17, 26], [201.17, 11.64], [212.81, 0], [227.17, 0]).slice(1), [473.17, 0], ...cub([473.17, 0], [487.53, 0], [499.17, 11.64], [499.17, 26]).slice(1), [499.17, 102]];
-    const lens = cub([234.67, 203.5], [305, 247.83], [395.34, 247.83], [465.67, 203.5], 10);
+    const lens = [[234.67, 198.5], [234.67, 202.5], ...cub([234.67, 202.5], [305, 247.83], [395.34, 247.83], [465.67, 202.5], 10).slice(1), [465.67, 198.5]];
     const fw2 = [[194.67, 665], [196.17, 670], [196.17, 719], [257.17, 719], [258.67, 722.75], [317.67, 722.75], [319.17, 719], [381.17, 719], [382.67, 722.75], [441.67, 722.75], [443.17, 719], [504.17, 719], [504.17, 670], [505.67, 665]];
 
     add(FL, [[194.67, 406.5], [505.67, 406.5], [505.67, 614], [194.67, 614]], { art: has('front'), part: 'front' });
     add(BW, [[195.67, 303], [504.67, 303], [504.67, 406.5], [195.67, 406.5]], { art: has('back'), part: 'back' });
-    add(P2, [[195.67, 201], [504.67, 201], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', polyHoles: [P(P2, lens)] });
-    add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 201], [195.67, 201]], { part: 'lid', inset: 1 });
+    add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', polyHoles: [P(P2, lens)] });
+    add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
     lay(P1, -2);
     add(F0, f0, { part: 'lid', inset: 1 });
     lay(F0, -3);
