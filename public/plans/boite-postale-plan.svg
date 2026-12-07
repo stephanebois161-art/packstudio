@@ -1,45 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900">
 <rect width="100%" height="100%" fill="#fff"/>
 <rect x="6" y="6" width="1488" height="888" fill="none" stroke="#222" stroke-width="1.2"/>
-<text x="40" y="48" font-size="22" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Boîte postale à couvercle (tracé relevé sur image) — Plan de découpe (patron à plat)</text>
-<text x="40" y="76" font-size="12" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Tracé de coupe et plis relevés sur l’image de patron fournie (pas de PDF source), face imprimée vers le haut · fond 315 × 202 × 62 mm · cannelure E 1,5 mm · unité : mm</text>
+<text x="40" y="48" font-size="22" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Boîte postale à couvercle (fichier source) — Plan de découpe (patron à plat)</text>
+<text x="40" y="76" font-size="12" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Tracé de coupe et plis repris du fichier source (PDF 翻盖礼品盒_315×202×62 mm), face imprimée vers le haut · fond 315 × 202 × 62 mm · cannelure E 1,5 mm · unité : mm</text>
 <path d="M40 90H1460" stroke="#14213d" stroke-width="1"/>
-<rect x="90" y="112" width="702" height="715.1999999999999" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>
-<path d="M135 332L450 332L450 534L135 534Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 270L450 270L450 332L135 332Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M53 270L135 270L135 332L53 332Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M450 270L532 270L532 332L450 332Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 67.5L450 67.5L450 270L135 270Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 67.5L80 67.5L80.67714126726742 56.971960502792456L82.69189160376655 46.70315627856604L85.99464116963976 36.94643936752851L90.50406530937789 27.942052520716572L96.10912703473988 19.911713626145342L102.67181112391398 13.053156278566007L110.03052251432493 7.535260922122859L118.00406530937789 3.4938964533361627L126.3961044227873 1.0285746779472333L135 0.19999999999998863L450 0.19999999999998863L458.6038955772127 1.0285746779472333L466.9959346906221 3.4938964533361627L474.9694774856751 7.535260922122859L482.328188876086 13.053156278566007L488.8908729652601 19.911713626145342L494.4959346906221 27.942052520716572L499.00535883036025 36.94643936752851L502.3081083962334 46.70315627856604L504.3228587327326 56.971960502792456L505 67.5L450 67.5Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 67.5L87.7 83.80000000000001L83.434375 85.525L79.7375 87.55000000000001L76.609375 89.875L74.05 92.5L72.059375 95.42500000000001L70.6375 98.64999999999998L69.784375 102.17500000000001L69.5 106L69.5 232L69.784375 236.0296875L70.6375 239.71875L72.059375 243.0671875L74.05 246.075L76.609375 248.7421875L79.7375 251.06875L83.434375 253.0546875L87.7 254.7L135 270Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M450 270L497.3 254.7L501.565625 253.0546875L505.2625 251.06875L508.390625 248.7421875L510.95 246.075L512.940625 243.0671875L514.3625 239.71875L515.215625 236.0296875L515.5 232L515.5 106L515.215625 102.17500000000001L514.3625 98.64999999999998L512.940625 95.42500000000001L510.95 92.5L508.390625 89.875L505.2625 87.55000000000001L501.565625 85.525L497.3 83.80000000000001L450 67.5Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 534L450 534L450 596L135 596Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M55 534L135 534L135 596L55 596Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M450 534L530 534L530 596L450 596Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M73 332L135 332L135 534L73 534Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M450 332L512 332L512 534L450 534Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M5 332L73 332L73 534L5 534L5 494L0.5 494L0.5 456L5 456L5 412L0.5 412L0.5 374L5 374Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M512 332L580 332L580 374L584.5 374L584.5 412L580 412L580 456L584.5 456L584.5 494L580 494L580 534L512 534Z" transform="translate(90 112) scale(1.2)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M135 332L450 332" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 534L450 534" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 332L135 534" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M450 332L450 534" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 270L135 332" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M450 270L450 332" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 270L450 270" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 67.5L450 67.5" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 0.19999999999998863L135 67.5" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M450 0.19999999999998863L450 67.5" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 67.5L135 270" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M450 67.5L450 270" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M135 534L135 596" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M450 534L450 596" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M73 332L73 534" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<path d="M512 332L512 534" transform="translate(90 112) scale(1.2)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
-<g stroke="#555" stroke-width="0.8" fill="none"><path d="M90 843.1999999999999V855.1999999999999M792 843.1999999999999V855.1999999999999M90 849.1999999999999H792"/></g>
-<text x="441" y="867.2" font-size="12" text-anchor="middle" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Largeur à plat 584 mm</text>
-<g stroke="#555" stroke-width="0.8" fill="none"><path d="M62 112H74M62 827.1999999999999H74M68 112V827.1999999999999"/></g>
-<text x="60" y="469.59999999999997" font-size="12" text-anchor="middle" fill="#333" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif" transform="rotate(-90 60 469.59999999999997)">Hauteur à plat 596 mm</text>
+<rect x="90" y="112" width="707.5" height="737.5" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>
+<path d="M126 1L127 0L439 0L440 1C469.83 1 494 21.71 494 47.25C494 54.98 487.73 61.25 480 61.25L440 61.25L439.75 61.25C439.34 61.25 439 61.58 439 62C439 62.31 439.2 62.6 439.49 62.7L490.63 81.32C496.56 83.47 500.5 89.1 500.5 95.41L500.5 231.09C500.5 237.39 496.56 243.03 490.63 245.18L439.49 263.79C439.2 263.9 439 264.18 439 264.5C439 264.91 439.34 265.25 439.75 265.25L440 265.25L521 265.25L521 323.5L443 323.5L440.2 325.6C440.08 325.69 440 325.84 440 326C440 326.28 440.22 326.5 440.5 326.5L502.5 326.5L504 327L563.75 327L563.75 368L566 368.5L566 406.5L563.75 407L563.75 448L566 448.5L566 486.5L563.75 487L563.75 528L504 528L502.5 528.5L440.5 528.5L440 528.5C439.72 528.5 439.5 528.72 439.5 529C439.5 529.16 439.58 529.3 439.7 529.4L442.5 531.5L520.5 531.5L520.5 590L439.5 590L45.5 590L45.5 531.5L123.5 531.5L126.3 529.4C126.43 529.3 126.5 529.16 126.5 529C126.5 528.72 126.28 528.5 126 528.5L63.5 528.5L62 528L2.25 528L2.25 487L0 486.5L0 448.5L2.25 448L2.25 407L0 406.5L0 368.5L2.25 368L2.25 327L62 327L63.5 326.5L125.5 326.5L125.5 326.5C125.78 326.5 126 326.28 126 326C126 325.84 125.93 325.69 125.8 325.6L123 323.5L45 323.5L45 265.25L126 265.25L126.25 265.25C126.66 265.25 127 264.91 127 264.5C127 264.18 126.8 263.9 126.51 263.79L75.37 245.18C69.44 243.03 65.5 237.39 65.5 231.09L65.5 95.41C65.5 89.1 69.44 83.47 75.37 81.32L126.51 62.7C126.8 62.6 127 62.31 127 62C127 61.58 126.66 61.25 126.25 61.25L126 61.25L86 61.25C78.27 61.25 72 54.98 72 47.25C72 21.71 96.18 1 126 1ZM440.5 367.5L439 368.5L439 406.5L440.5 407.5M125.5 367.5L127 368.5L127 406.5L125.5 407.5M440.5 447.5L439 448.5L439 486.5L440.5 487.5M125.5 447.5L127 448.5L127 486.5L125.5 487.5" transform="translate(90 112) scale(1.25)" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 62L439 62" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M439 62L439 264.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M439 264.5L127 264.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M127 264.5L127 62" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440 1L440 61.25" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M126 61.25L126 1" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M126 326L126 265.25" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440 265.25L440 326" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440.5 326.5L125.5 326.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M126 528.5L440 528.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M126.5 529L126.5 590" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M439.5 590L439.5 529" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440.5 326.5L440.5 367.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440.5 407.5L440.5 447.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M440.5 487.5L440.5 528.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M125.5 528.5L125.5 487.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M125.5 447.5L125.5 407.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M125.5 367.5L125.5 326.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M63.5 528.5L63.5 326.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<path d="M502.5 326.5L502.5 528.5" transform="translate(90 112) scale(1.25)" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<g stroke="#555" stroke-width="0.8" fill="none"><path d="M90 865.5V877.5M797.5 865.5V877.5M90 871.5H797.5"/></g>
+<text x="443.8" y="889.5" font-size="12" text-anchor="middle" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Largeur à plat 566 mm</text>
+<g stroke="#555" stroke-width="0.8" fill="none"><path d="M62 112H74M62 849.5H74M68 112V849.5"/></g>
+<text x="60" y="480.75" font-size="12" text-anchor="middle" fill="#333" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif" transform="rotate(-90 60 480.75)">Hauteur à plat 590 mm</text>
 <rect x="950" y="140" width="500" height="34" fill="none" stroke="#bbb" stroke-width="0.8"/>
 <text x="960" y="162" font-size="11" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">LÉGENDE</text>
 <path d="M1050 160h40" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
@@ -47,8 +37,8 @@
 <path d="M1270 160h40" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
 <text x="1318" y="164" font-size="12" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Pli (rainage)</text>
 <text x="960" y="260" font-size="12" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">NOTES</text>
-<text x="960" y="282" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Tracé relevé sur l'image fournie : 1 px = 1 mm ; cotes à confirmer avec le fichier de découpe d'origine.</text>
-<text x="960" y="302" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Fond central 315 × 202 mm entouré des parois avant et arrière (62 mm, avec pattes d’angle) et de deux flancs à double épaisseur.</text>
+<text x="960" y="282" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Coupe (violet du PDF) et plis (rouge du PDF) repris sans retouche ; saignée verte non reprise.</text>
+<text x="960" y="302" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Fond central 315 × 202 mm, parois avant et arrière de 62 mm avec pattes d’angle, flancs à double épaisseur.</text>
 <text x="960" y="322" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Couvercle articulé sur la paroi arrière, avec languette arrondie et deux rabats latéraux.</text>
 <text x="960" y="342" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Les flancs doubles se replient à 180° vers l'intérieur.</text>
 <text x="960" y="420" font-size="12" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">CARACTÉRISTIQUES (source PDF)</text>
@@ -59,7 +49,7 @@
 <text x="960" y="482" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Matière · épaisseur</text>
 <text x="1150" y="482" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Carton ondulé E (3 couches) · 1,5 mm</text>
 <text x="960" y="502" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Surface du patron</text>
-<text x="1150" y="502" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">630 × 334 mm</text>
+<text x="1150" y="502" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">566 × 590 mm</text>
 <rect x="1020" y="830" width="440" height="52" fill="#fff" stroke="#14213d" stroke-width="1.2"/>
 <path d="M1020 856H1460M1260 830V882M1350 856V882" stroke="#14213d" stroke-width="0.8"/>
 <text x="1028" y="841" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">PRODUIT</text>
@@ -67,7 +57,7 @@
 <text x="1268" y="841" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">DOCUMENT</text>
 <text x="1268" y="852" font-size="12" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Plan de découpe</text>
 <text x="1028" y="867" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">MODÈLE · UNITÉ</text>
-<text x="1028" y="878" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">relevé sur image · mm</text>
+<text x="1028" y="878" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">fichier source · mm</text>
 <text x="1268" y="867" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">INDICE</text>
 <text x="1268" y="878" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">A</text>
 <text x="1358" y="867" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">ÉTABLI PAR</text>
