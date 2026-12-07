@@ -96,28 +96,28 @@
     // en 3D le dos est plein (la languette découpée le comble avant son pliage, puis reste derrière) ; le patron à plat porte l'encoche
     add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', only3d: true });
     add(P2, notch, { art: has('back'), part: 'back', only2d: true });
-    add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
+    add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1, lining: true });
     lay(P1, -2, 0.75, 0.85);
-    add(P1, tongue, { part: 'lid', inset: 1 });
+    add(P1, tongue, { part: 'lid', inset: 1, lining: true });
     lay(P1, -2, 0.75, 0.85);
-    add(F0, f0, { part: 'lid', inset: 1 });
+    add(F0, f0, { part: 'lid', inset: 1, lining: true });
     lay(F0, -3, 0.75, 0.85);
     add(SR, sr, { art: has('sideR'), part: 'side' });
     add(SL, mx(sr), { art: has('sideL'), part: 'side' });
-    add(RR, rr, { part: 'lid', inset: 1 });
+    add(RR, rr, { part: 'lid', inset: 1, lining: true });
     lay(RR, -2, 0.34, 0.44);
-    add(RL, mx(rr), { part: 'lid', inset: 1 });
+    add(RL, mx(rr), { part: 'lid', inset: 1, lining: true });
     lay(RL, -2, 0.34, 0.44);
-    add(GR, gr, { part: 'lid', inset: 1 });
+    add(GR, gr, { part: 'lid', inset: 1, lining: true });
     lay(GR, 1, 0.14, 0.21);
-    add(GL, mx(gr), { part: 'lid', inset: 1 });
+    add(GL, mx(gr), { part: 'lid', inset: 1, lining: true });
     lay(GL, 1, 0.14, 0.21);
     add(FW, [[194.67, 614], [505.67, 614], [505.67, 665], [194.67, 665]], { art: has('front'), part: 'front' });
-    add(FW2, fw2, { part: 'lid', inset: 1 });
+    add(FW2, fw2, { part: 'lid', inset: 1, lining: true });
     lay(FW2, -2, 0.65, 0.73);
-    add(FCR, fcr, { part: 'lid', inset: 1 });
+    add(FCR, fcr, { part: 'lid', inset: 1, lining: true });
     lay(FCR, 2, 0.46, 0.53);
-    add(FCL, mx(fcr), { part: 'lid', inset: 1 });
+    add(FCL, mx(fcr), { part: 'lid', inset: 1, lining: true });
     lay(FCL, 2, 0.46, 0.53);
 
     // pièces repliées à l'intérieur : elles ne projettent pas d'ombre (sinon elles tachent de gris les parois qu'elles doublent)
