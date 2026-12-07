@@ -4772,6 +4772,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(FCL, mx(fcr), { part: 'lid', inset: 1 });
     lay(FCL, 2, 0.46, 0.53);
 
+    // pièces repliées à l'intérieur : elles ne projettent pas d'ombre (sinon elles tachent de gris les parois qu'elles doublent)
+    [RR, RL, GR, GL, FW2, FCR, FCL, P1].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
+
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
     FOLDS.forEach(([x0, y0, x1, y1]) => {
