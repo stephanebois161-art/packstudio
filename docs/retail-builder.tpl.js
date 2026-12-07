@@ -1,0 +1,154 @@
+  // ---------- Présentoir de comptoir à dos haut (311 × 207,5 × 102 mm), contours repris du fichier source ----------
+  // Fond 311 × 207,5 mm ; paroi arrière de 102 mm prolongée par un dos haut (panneau doublé, avec rabat arrondi qui se glisse derrière) et deux ailettes d'angle ;
+  // parois latérales en pente (102 mm à l'arrière, 51 mm à l'avant) à rebord doublé ; paroi avant de 51 mm doublée, avec deux ailettes d'angle. Le patron 2D reprend les tracés du PDF.
+  function buildRetail(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 311;
+    const qb = B / 207.5;
+    const qh = H / 102;
+    const k = SCENE_SIZE / Math.max(311 * qa + 2 * 195 * qh + 10, 406.5 * qh + 207.5 * qb + 110 * qh + 10);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // le patron garde son orientation et se plie sur place (voir finish, noFlip)
+    const rotp = (n, u, v) => (n.a ? [u * Math.cos(n.a) - v * Math.sin(n.a), u * Math.sin(n.a) + v * Math.cos(n.a)] : [u, v]);
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    // pièce articulée sur un pli diagonal : son repère est tourné pour que l'axe du pli soit l'axe de rotation (rotation.x)
+    const nodeD = (parent, hx, hy, tx, ty, sx, sz, poly) => {
+      const dx = (tx - hx) * sx;
+      const dz = (ty - hy) * sz;
+      const a = Math.atan2(-dz, dx);
+      const outer = hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k);
+      const al = new THREE.Group();
+      al.rotation.y = a;
+      outer.add(al);
+      const g = new THREE.Group();
+      al.add(g);
+      const len = Math.hypot(dx, dz);
+      const cx = poly.reduce((t, p) => t + p[0], 0) / poly.length;
+      const cy = poly.reduce((t, p) => t + p[1], 0) / poly.length;
+      const side = (-(cx - hx) * sx * dz + (cy - hy) * sz * dx) / len;
+      return { g, hx, hy, sx, sz, a, sgn: side < 0 ? 1 : -1 };
+    };
+    const P = (n, pts) => pts.map(([X, Y]) => rotp(n, M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz));
+    const polys = [];
+    const layers = []; // pièces repliées à l'intérieur : à plat elles touchent le sol, elles ne se décalent d'une couche qu'une fois repliées
+    const FOLDS = /*FOLDS*/;
+    // bords des pièces qui sont des plis (donc sans trait de coupe) : un bord est un pli s'il est entièrement porté par un trait de pli du PDF
+    const SKIP = [...FOLDS];
+    const onSeg = ([x, y], [x0, y0, x1, y1]) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const l2 = dx * dx + dy * dy;
+      const t = l2 ? ((x - x0) * dx + (y - y0) * dy) / l2 : 0;
+      if (t < -0.001 || t > 1.001) return false;
+      return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
+    };
+    const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
+    const lay = (n, ins) => layers.push([n.g.children[n.g.children.length - 1], ins]);
+    const mx = (pts) => pts.map(([x, y]) => [700.34 - x, y]).reverse(); // symétrie par rapport à l'axe du patron (x = 350,17)
+    const cub = (a, b, c, d, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
+
+    // Pièces : fond (FL), paroi arrière (BW), dos haut (P2 puis P1 replié derrière, rabat F0), ailettes d'angle arrière (GL, GR), parois latérales (SL, SR) et rebords (RL, RR),
+    // paroi avant (FW) doublée (FW2), ailettes d'angle avant (FCL, FCR)
+    const FL = { g: content, hx: 350.17, hy: 510.25, sx: qa, sz: qb };
+    const BW = node(FL, 350.17, 406.5, qa, qh);
+    const P2 = node(BW, 350.17, 303, qa, qh);
+    const P1 = node(P2, 350.17, 201, qa, qh);
+    const F0 = node(P1, 350.17, 102, qa, qh);
+    const SR = node(FL, 505.67, 406.5, qh, qb);
+    const SL = node(FL, 194.67, 406.5, qh, qb);
+    const gr = [[504.67, 306], [607.67, 331.44], [607.67, 403.5], [507.67, 403.5], [505.26, 404.59], [504.67, 405.5]];
+    const sr = [[505.67, 406.5], [607.67, 406.5], [556.67, 613], [505.67, 613]];
+    const rr = [[607.67, 406.5], [612.28, 408.7], [700.34, 455.02], [668.8, 514.98], [671.42, 518.05], [640.69, 576.47], [636.68, 576.05], [605.13, 636.01], [561.77, 613.2], [556.67, 613]];
+    const fcr = [[506.67, 613], [555.67, 613], [555.67, 719], [508.67, 719], [508.67, 616], [507.58, 613.59]];
+    const RR = nodeD(SR, 607.67, 406.5, 556.67, 613, qh, qb, rr);
+    const RL = nodeD(SL, 92.67, 406.5, 143.67, 613, qh, qb, mx(rr));
+    const GR = node(BW, 504.67, 306, qh, qh);
+    const GL = node(BW, 195.67, 306, qh, qh);
+    const FW = node(FL, 350.17, 614, qa, qh);
+    const FW2 = node(FW, 350.17, 665, qa, qh);
+    const FCR = node(SR, 531, 613, qh, qh);
+    const FCL = node(SL, 169.34, 613, qh, qh);
+
+    const f0 = [[201.17, 102], [201.17, 26], ...cub([201.17, 26], [201.17, 11.64], [212.81, 0], [227.17, 0]).slice(1), [473.17, 0], ...cub([473.17, 0], [487.53, 0], [499.17, 11.64], [499.17, 26]).slice(1), [499.17, 102]];
+    const lens = cub([234.67, 203.5], [305, 247.83], [395.34, 247.83], [465.67, 203.5], 10);
+    const fw2 = [[194.67, 665], [196.17, 670], [196.17, 719], [257.17, 719], [258.67, 722.75], [317.67, 722.75], [319.17, 719], [381.17, 719], [382.67, 722.75], [441.67, 722.75], [443.17, 719], [504.17, 719], [504.17, 670], [505.67, 665]];
+
+    add(FL, [[194.67, 406.5], [505.67, 406.5], [505.67, 614], [194.67, 614]], { art: has('front'), part: 'front' });
+    add(BW, [[195.67, 303], [504.67, 303], [504.67, 406.5], [195.67, 406.5]], { art: has('back'), part: 'back' });
+    add(P2, [[195.67, 201], [504.67, 201], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', polyHoles: [P(P2, lens)] });
+    add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 201], [195.67, 201]], { part: 'lid', inset: 1 });
+    lay(P1, -2);
+    add(F0, f0, { part: 'lid', inset: 1 });
+    lay(F0, -3);
+    add(SR, sr, { art: has('sideR'), part: 'side' });
+    add(SL, mx(sr), { art: has('sideL'), part: 'side' });
+    add(RR, rr, { part: 'lid', inset: 1 });
+    lay(RR, -2);
+    add(RL, mx(rr), { part: 'lid', inset: 1 });
+    lay(RL, -2);
+    add(GR, gr, { part: 'lid', inset: 1 });
+    lay(GR, 3);
+    add(GL, mx(gr), { part: 'lid', inset: 1 });
+    lay(GL, 3);
+    add(FW, [[194.67, 614], [505.67, 614], [505.67, 665], [194.67, 665]], { art: has('front'), part: 'front' });
+    add(FW2, fw2, { part: 'lid', inset: 1 });
+    lay(FW2, -2);
+    add(FCR, fcr, { part: 'lid', inset: 1 });
+    lay(FCR, 4);
+    add(FCL, mx(fcr), { part: 'lid', inset: 1 });
+    lay(FCL, 4);
+
+    // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
+    const ownerOf = makeOwner(polys);
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
+    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+
+    // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edges = [];
+    const outer = [FW, SR, SL, BW, P2, P1, F0, RR, RL, FW2];
+    polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+      l.visible = false;
+      n.g.add(l);
+      edges.push(l);
+    });
+
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // rebords des parois latérales, dos haut et paroi avant se doublent à plat ; puis côtés, arrière et ailettes, avant et ailettes avant
+      RR.g.rotation.x = RR.sgn * step(0.02, 0.1, Math.PI);
+      RL.g.rotation.x = RL.sgn * step(0.02, 0.1, Math.PI);
+      P1.g.rotation.x = step(0.1, 0.18, Math.PI);
+      FW2.g.rotation.x = -step(0.1, 0.18, Math.PI);
+      SR.g.rotation.z = step(0.2, 0.3);
+      SL.g.rotation.z = -step(0.2, 0.3);
+      BW.g.rotation.x = step(0.32, 0.42);
+      GR.g.rotation.z = step(0.44, 0.5);
+      GL.g.rotation.z = -step(0.44, 0.5);
+      FW.g.rotation.x = -step(0.52, 0.62);
+      FCR.g.rotation.x = FCL.g.rotation.x = -step(0.64, 0.72);
+      edges.forEach((l) => (l.visible = t >= 0.98));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.02, 0.72)));
+    }
+
+    // cotes : A (311) sous le patron, B (207,5) à droite, H (102) à gauche
+    const zBot = 215 * qh + 25;
+    const xR = 155.5 * qa + 195 * qh + 25;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [xR, -B / 2], [xR, B / 2], B],
+      ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
+    ], { pin: true, noFlip: true, lowLift: true });
+  }
+
