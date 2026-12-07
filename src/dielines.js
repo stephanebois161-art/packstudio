@@ -4718,9 +4718,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const FCL = node(SL, 169.34, 613, qh, qh);
 
     const f0 = [[201.17, 102], [201.17, 26], ...cub([201.17, 26], [201.17, 11.64], [212.81, 0], [227.17, 0]).slice(1), [473.17, 0], ...cub([473.17, 0], [487.53, 0], [499.17, 11.64], [499.17, 26]).slice(1), [499.17, 102]];
-    // languette en demi-lune du dos : seul l'arc est un trait de coupe dans le PDF (la languette reste attachée au pli) ; on le perce d'une fente de 0,4 mm
+    // languette en demi-lune du dos : découpée dans le dos (arc = trait de coupe), elle reste attachée au pli de la partie haute (P1) ; une fois P1 replié à 180°, elle dépasse en arche
     const arc = cub([234.67, 202.5], [305, 247.83], [395.34, 247.83], [465.67, 202.5], 14);
-    const lens = [...arc, ...arc.map(([x, y]) => [x, y - 0.4]).reverse()];
+    const tongue = [[234.67, 198], ...arc, [465.67, 198]];
+    const notch = [[195.67, 198], [234.67, 198], ...arc, [465.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]];
     const fw2 = [[194.67, 665], [196.17, 670], [196.17, 719], [257.17, 719], [258.67, 722.75], [317.67, 722.75], [319.17, 719], [381.17, 719], [382.67, 722.75], [441.67, 722.75], [443.17, 719], [504.17, 719], [504.17, 670], [505.67, 665]];
 
     // quatre fentes de verrouillage de 5 mm dans le fond (le long des parois latérales et du pli avant), découpées dans le PDF
@@ -4728,8 +4729,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const slots = [rect(194.72, 475.25, 199.67, 544.25), rect(500.67, 475.25, 505.62, 544.25), rect(257.17, 609.05, 319.17, 613.95), rect(381.17, 609.05, 443.17, 613.95)];
     add(FL, [[194.67, 406.5], [505.67, 406.5], [505.67, 614], [194.67, 614]], { art: has('front'), part: 'front', polyHoles: slots.map((r) => P(FL, r)) });
     add(BW, [[195.67, 303], [504.67, 303], [504.67, 406.5], [195.67, 406.5]], { art: has('back'), part: 'back' });
-    add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', polyHoles: [P(P2, lens)] });
+    add(P2, notch, { art: has('back'), part: 'back' });
     add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
+    lay(P1, -2);
+    add(P1, tongue, { part: 'lid', inset: 1 });
     lay(P1, -2);
     add(F0, f0, { part: 'lid', inset: 1 });
     lay(F0, -3);
