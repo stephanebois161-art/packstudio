@@ -4375,28 +4375,28 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lid0 = ld.B.g.position.clone();
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté, pour les deux plateaux en même temps : 1 ailettes d'angle ; 2 parois haut et bas ; 3 parois gauche et droite ; 4 rabats gauche et droite (à l'intérieur) ;
-      // 5 languettes gauche et droite ; 6 rabats haut et bas ; 7 languettes haut et bas. Puis le couvercle se retourne et vient coiffer le fond.
+      // ordre noté, pour les deux plateaux en même temps : 1 ailettes d'angle ; 2 parois haut et bas ; 3 languettes gauche et droite ;
+      // 4 parois gauche et droite ; 5 rabats gauche et droite (à l'intérieur) ; 6 languettes haut et bas ; 7 rabats haut et bas. Puis le couvercle se retourne et vient coiffer le fond.
+      // Les languettes se plient dans le sens inverse du rabat : elles restent à l'intérieur de la boîte.
       trays.forEach((T) => {
         T.cTL.g.rotation.z = -step(0.03, 0.1);
         T.cTR.g.rotation.z = step(0.03, 0.1);
         T.cBL.g.rotation.z = -step(0.03, 0.1);
         T.cBR.g.rotation.z = step(0.03, 0.1);
-        T.WT.g.rotation.x = step(0.11, 0.19);
-        T.WB.g.rotation.x = -step(0.11, 0.19);
-        T.WL.g.rotation.z = -step(0.2, 0.28);
-        T.WR.g.rotation.z = step(0.2, 0.28);
-        T.FL.g.rotation.z = -step(0.29, 0.37, Math.PI);
-        T.FR.g.rotation.z = step(0.29, 0.37, Math.PI);
-        // les languettes se plient dans le sens inverse du rabat : elles restent à l'intérieur de la boîte
-        T.LL.g.rotation.z = step(0.38, 0.44);
-        T.LR.g.rotation.z = -step(0.38, 0.44);
-        T.FT.g.rotation.x = step(0.45, 0.53, Math.PI);
-        T.FB.g.rotation.x = -step(0.45, 0.53, Math.PI);
-        T.LT.g.rotation.x = -step(0.54, 0.6);
-        T.LBt.g.rotation.x = step(0.54, 0.6);
+        T.WT.g.rotation.x = step(0.11, 0.18);
+        T.WB.g.rotation.x = -step(0.11, 0.18);
+        T.LL.g.rotation.z = step(0.19, 0.25);
+        T.LR.g.rotation.z = -step(0.19, 0.25);
+        T.WL.g.rotation.z = -step(0.26, 0.33);
+        T.WR.g.rotation.z = step(0.26, 0.33);
+        T.FL.g.rotation.z = -step(0.34, 0.42, Math.PI);
+        T.FR.g.rotation.z = step(0.34, 0.42, Math.PI);
+        T.LT.g.rotation.x = -step(0.43, 0.49);
+        T.LBt.g.rotation.x = step(0.43, 0.49);
+        T.FT.g.rotation.x = step(0.5, 0.58, Math.PI);
+        T.FB.g.rotation.x = -step(0.5, 0.58, Math.PI);
       });
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.6)));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.58)));
       // le couvercle se retourne, passe au-dessus du fond puis descend sur lui
       const wall = 25 * qh * k;
       const rise = phase(t, 0.64, 0.76) * (wall + 40 * qh * k) - phase(t, 0.91, 0.98) * 40 * qh * k;
