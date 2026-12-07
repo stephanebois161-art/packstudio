@@ -85,6 +85,11 @@ export const TYPES = {
     dims: { width: 302, depth: 204, height: 61 },
     placements: { front: 'Dessus et faces du couvercle', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-rabat': {
+    label: 'Boîte à couvercle rabattable',
+    dims: { width: 305, depth: 202, height: 62 },
+    placements: { front: 'Couvercle et faces visibles', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },
