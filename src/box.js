@@ -100,6 +100,11 @@ export const TYPES = {
     dims: { width: 95.6, depth: 103.6, height: 65.6 },
     placements: { front: 'Dessus du couvercle', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-carree': {
+    label: 'Boîte postale carrée ouverte',
+    dims: { width: 300, depth: 300, height: 50 },
+    placements: { front: 'Fond et couvercle', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },
