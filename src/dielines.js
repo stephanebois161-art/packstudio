@@ -4159,7 +4159,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const cub = (a, b, c, d, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
 
     // Pièces : fond (BS), parois gauche/droite (WL, WR) et leurs ailettes, paroi arrière (WB) avec bande (SP) et rabat (LB), paroi avant (FW), couvercle (LD) avec côtés (LSL, LSR) et languette (LP)
-    const BS = { g: content, hx: 198.5, hy: 268.5, sx: qx, sz: qy };
+    // le patron est posé à plat tourné d'un demi-tour : le couvercle (avec son encoche) en haut, la paroi arrière doublée en bas
+    const rot = new THREE.Group();
+    rot.rotation.y = Math.PI;
+    content.add(rot);
+    const BS = { g: rot, hx: 198.5, hy: 268.5, sx: qx, sz: qy };
     const WL = node(BS, 48.5, 268.5, qh, qy);
     const WR = node(BS, 348.5, 268.5, qh, qy);
     const TFL = node(WL, 24, 120, qh, qx);
@@ -4223,13 +4227,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LD.g.rotation.x = -step(0.66, 0.92);
     }
 
-    // cotes : A (300) sous le patron, B (300) à gauche, H (50) à droite
+    // cotes dans le repère tourné : A (300) au-dessus du patron, B (300) à droite, H (50) à gauche
     const xSide = 198.5 * qx + 20;
     const zBot = 543 * qy + 40;
     return finish(content, k, fold, Q_FLAT, [
-      ['A', [-W / 2, zBot], [W / 2, zBot], W],
-      ['B', [-xSide, -D / 2], [-xSide, D / 2], D],
-      ['H', [xSide, -Ht / 2], [xSide, Ht / 2], Ht],
+      ['A', [-W / 2, -zBot], [W / 2, -zBot], W],
+      ['B', [xSide, -D / 2], [xSide, D / 2], D],
+      ['H', [-xSide, -Ht / 2], [-xSide, Ht / 2], Ht],
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
