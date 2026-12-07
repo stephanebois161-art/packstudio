@@ -1,7 +1,9 @@
 // Insère buildMailer (docs/mailer-builder.tpl.js) dans src/dielines.js et l'enregistre (réinstallable sans effet sur les autres modèles).
 const fs = require('fs');
 const root = __dirname + '/..';
-const tpl = fs.readFileSync(`${root}/docs/mailer-builder.tpl.js`, 'utf8').split('\r\n').join('\n');
+const paths = JSON.parse(fs.readFileSync(`${root}/docs/mailer-source-paths.json`, 'utf8'));
+const folds = paths.fold.map((d) => [...d.matchAll(/-?\d+\.?\d*/g)].map((m) => +m[0]));
+const tpl = fs.readFileSync(`${root}/docs/mailer-builder.tpl.js`, 'utf8').split('\r\n').join('\n').replace('/*FOLDS*/', () => JSON.stringify(folds));
 let raw = fs.readFileSync(`${root}/src/dielines.js`, 'utf8');
 const crlf = raw.includes('\r\n');
 let src = raw.split('\r\n').join('\n');
