@@ -160,6 +160,9 @@
     });
     // plis et traits de coupe sont tracés au-dessus des faces (sinon les bords des pièces de base disparaissent sous elles) pendant le pliage
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    // une fois le couvercle posé, les traits du fond (cachés dessous) ne doivent plus transparaître ; ceux du couvercle disparaissent juste après
+    trays[0].B.g.traverse((o) => o.isLine && (o.userData.hideAfter = 0.88));
+    trays[1].B.g.traverse((o) => o.isLine && (o.userData.hideAfter = 0.95));
 
     const lid0 = ld.B.g.position.clone();
     function fold(t) {
