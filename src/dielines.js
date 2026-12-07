@@ -352,11 +352,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           occluders = meshes.filter(shown);
         }
         camera.getWorldPosition(camP);
-        const list = occluders.filter((m) => m.parent !== l.parent && m.parent.parent !== l.parent);
         const n = attr.count;
         pa.fromBufferAttribute(attr, 0);
         pb.fromBufferAttribute(attr, n - 1);
         pc.copy(pa).add(pb).multiplyScalar(0.5);
+        // la face qui porte le trait ne le cache que si la caméra la regarde par le dos (trait d'une pièce repliée à l'envers, tourné vers la paroi)
+        pa.copy(pc);
+        l.localToWorld(pa);
+        rd.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
+        const fromBack = rd.dot(camP.clone().sub(pa)) < -0.002;
+        // un pli (pointillé) porté par la face tournée vers la paroi est simplement derrière le papier : jamais visible
+        if (fromBack && l.material.isLineDashedMaterial) {
+          dr.count = 0;
+          return;
+        }
+        const list = fromBack ? occluders : occluders.filter((m) => m.parent !== l.parent && m.parent.parent !== l.parent);
         let visible = false;
         for (const i of [0, (n >> 1) & ~1, n - 1]) {
           pa.fromBufferAttribute(attr, i).lerp(pc, 0.12);
