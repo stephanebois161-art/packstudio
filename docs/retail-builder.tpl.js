@@ -119,7 +119,7 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
-    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = true)));
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });

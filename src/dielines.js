@@ -330,6 +330,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const pb = new THREE.Vector3();
     const pc = new THREE.Vector3();
     const rd = new THREE.Vector3();
+    const nW = new THREE.Vector3();
     let seenFrame = -1;
     let occluders = [];
     const shown = (o) => {
@@ -359,7 +360,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         // la face qui porte le trait ne le cache que si la caméra la regarde par le dos (trait d'une pièce repliée à l'envers, tourné vers la paroi)
         pa.copy(pc);
         l.localToWorld(pa);
-        rd.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
+        rd.setFromMatrixColumn(l.parent.matrixWorld, 1);
+        const sy = rd.length();
+        nW.copy(rd).normalize();
+        rd.copy(nW);
         const fromBack = rd.dot(camP.clone().sub(pa)) < -0.002;
         // un pli (pointillé) porté par la face tournée vers la paroi est simplement derrière le papier : jamais visible
         if (fromBack && l.material.isLineDashedMaterial) {
@@ -371,11 +375,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         for (const i of [0, (n >> 1) & ~1, n - 1]) {
           pa.fromBufferAttribute(attr, i).lerp(pc, 0.12);
           l.localToWorld(pa);
+          // deepCull : le test se fait sur la surface du papier (et non au-dessus du trait soulevé), pour que des couches repliées très serrées se cachent entre elles
+          if (l.userData.deepCull) pa.addScaledVector(nW, -l.position.y * sy);
           rd.copy(pa).sub(camP);
           const dist = rd.length();
           rc.set(camP, rd.normalize());
           rc.near = 0;
-          rc.far = dist - 0.004;
+          rc.far = dist - (l.userData.deepCull ? 0.0008 : 0.004);
           if (!rc.intersectObjects(list, false).length) {
             visible = true;
             break;
@@ -4761,7 +4767,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
-    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = true)));
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
