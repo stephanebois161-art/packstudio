@@ -320,6 +320,62 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     lifted.forEach((f) => (f.userData.y0 = f.position.y));
     lifted.forEach((f) => (f.position.y += 0.03));
 
+    // Occlusion des traits : un pli ou une coupe n'est tracé que s'il est visible depuis la caméra, c'est-à-dire non caché par une AUTRE pièce
+    // (la face qui porte le trait ne compte pas : les plis se voient par transparence du patron pendant le pliage). Évite les traits qui transparaissent
+    // à travers le couvercle, les parois ou les rabats repliés, quelle que soit la complexité du pliage. Actif seulement en 3D (t > 0).
+    let occlude = false;
+    const rc = new THREE.Raycaster();
+    const camP = new THREE.Vector3();
+    const pa = new THREE.Vector3();
+    const pb = new THREE.Vector3();
+    const pc = new THREE.Vector3();
+    const rd = new THREE.Vector3();
+    let seenFrame = -1;
+    let occluders = [];
+    const shown = (o) => {
+      for (; o; o = o.parent) if (!o.visible) return false;
+      return true;
+    };
+    const lineCache = [];
+    content.traverse((l) => {
+      if (!l.isLine) return;
+      const attr = l.geometry.attributes.position;
+      l.onBeforeRender = (renderer, scene, camera) => {
+        const dr = l.geometry.drawRange;
+        if (!occlude || !attr || attr.count < 2) {
+          dr.count = Infinity;
+          return;
+        }
+        const frame = renderer.info.render.frame;
+        if (frame !== seenFrame) {
+          seenFrame = frame;
+          occluders = meshes.filter(shown);
+        }
+        camera.getWorldPosition(camP);
+        const list = occluders.filter((m) => m.parent !== l.parent && m.parent.parent !== l.parent);
+        const n = attr.count;
+        pa.fromBufferAttribute(attr, 0);
+        pb.fromBufferAttribute(attr, n - 1);
+        pc.copy(pa).add(pb).multiplyScalar(0.5);
+        let visible = false;
+        for (const i of [0, (n >> 1) & ~1, n - 1]) {
+          pa.fromBufferAttribute(attr, i).lerp(pc, 0.12);
+          l.localToWorld(pa);
+          rd.copy(pa).sub(camP);
+          const dist = rd.length();
+          rc.set(camP, rd.normalize());
+          rc.near = 0;
+          rc.far = dist - 0.004;
+          if (!rc.intersectObjects(list, false).length) {
+            visible = true;
+            break;
+          }
+        }
+        dr.count = visible ? Infinity : 0;
+      };
+      lineCache.push(l);
+    });
+
     function place(t, o, scale) {
       fold(t, o);
       content.quaternion.slerpQuaternions(q0, q1, ease(t));
@@ -364,6 +420,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
       dimGroup.visible = t === 0;
+      occlude = t > 0;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
       lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? 0.008 : 0.03)));
       folds.forEach((f) => (f.visible = t === 0));
