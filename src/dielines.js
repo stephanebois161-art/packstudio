@@ -3938,14 +3938,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // rabats de bout à plat (antipoussière, grand rabat puis languette), contre-paroi à l'intérieur, puis les quatre faces se relèvent autour de la face avant
-      [D1u, D2u, TKu, LPu].forEach((n, i) => (n.g.rotation.x = step(i < 2 ? 0.03 : i === 2 ? 0.14 : 0.24, i < 2 ? 0.14 : i === 2 ? 0.24 : 0.32)));
-      [D1d, D2d, TKd, LPd].forEach((n, i) => (n.g.rotation.x = -step(i < 2 ? 0.03 : i === 2 ? 0.14 : 0.24, i < 2 ? 0.14 : i === 2 ? 0.24 : 0.32)));
-      SB.g.rotation.z = -step(0.34, 0.42);
-      FL.g.rotation.z = -step(0.42, 0.5);
-      SD1.g.rotation.z = step(0.52, 0.64);
-      BK.g.rotation.z = step(0.64, 0.76);
-      SD2.g.rotation.z = step(0.76, 0.9);
+      // ordre noté : 1 bande et 2 contre-paroi (à l'intérieur) ; 3 à 6 les faces se relèvent et forment l'étui ;
+      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut
+      SB.g.rotation.z = -step(0.03, 0.1);
+      FL.g.rotation.z = -step(0.1, 0.17);
+      SD1.g.rotation.z = step(0.19, 0.29);
+      BK.g.rotation.z = step(0.29, 0.39);
+      SD2.g.rotation.z = step(0.39, 0.49);
+      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.51, 0.58);
+      TKd.g.rotation.x = -step(0.59, 0.66);
+      LPd.g.rotation.x = -step(0.67, 0.73);
+      D1u.g.rotation.x = D2u.g.rotation.x = step(0.75, 0.82);
+      TKu.g.rotation.x = step(0.83, 0.9);
+      LPu.g.rotation.x = step(0.91, 0.98);
     }
 
     // cotes : A (35,6) et B (25,6) sous le patron, H (121,6) à droite
