@@ -4696,7 +4696,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
+    const add = (n, pts, o = {}) => (polys.push({ n, pts, only2d: !!o.only2d }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
+    // traits d'une pièce qui, une fois recouverte, ne doivent plus se voir en 3D à partir de la progression t
+const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.isLine && (o.userData.hideAfter = t));
     const lay = (n, ins) => layers.push([n.g.children[n.g.children.length - 1], ins]);
     const mx = (pts) => pts.map(([x, y]) => [700.34 - x, y]).reverse(); // symétrie par rapport à l'axe du patron (x = 350,17)
     const cub = (a, b, c, d, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
@@ -4734,8 +4736,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const slots = [rect(194.72, 475.25, 199.67, 544.25), rect(500.67, 475.25, 505.62, 544.25), rect(257.17, 609.05, 319.17, 613.95), rect(381.17, 609.05, 443.17, 613.95)];
     add(FL, [[194.67, 406.5], [505.67, 406.5], [505.67, 614], [194.67, 614]], { art: has('front'), part: 'front', polyHoles: slots.map((r) => P(FL, r)) });
+    // les fentes du fond sont recouvertes par la paroi avant (et ses languettes) une fois celle-ci relevée
+    FL.g.children[FL.g.children.length - 1].traverse((o) => o.isLine && o.userData.innerContour && (o.userData.hideAfter = 0.6));
     add(BW, [[195.67, 303], [504.67, 303], [504.67, 406.5], [195.67, 406.5]], { art: has('back'), part: 'back' });
-    add(P2, notch, { art: has('back'), part: 'back' });
+    // en 3D le dos est plein (la languette découpée le comble avant son pliage, puis reste derrière) ; le patron à plat porte l'encoche
+    add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', only3d: true });
+    add(P2, notch, { art: has('back'), part: 'back', only2d: true });
     add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
     lay(P1, -2);
     add(P1, tongue, { part: 'lid', inset: 1 });
@@ -4749,15 +4755,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(RL, mx(rr), { part: 'lid', inset: 1 });
     lay(RL, -2);
     add(GR, gr, { part: 'lid', inset: 1 });
+    late(GR, 0.44);
     lay(GR, 1);
     add(GL, mx(gr), { part: 'lid', inset: 1 });
+    late(GL, 0.44);
     lay(GL, 1);
     add(FW, [[194.67, 614], [505.67, 614], [505.67, 665], [194.67, 665]], { art: has('front'), part: 'front' });
     add(FW2, fw2, { part: 'lid', inset: 1 });
     lay(FW2, -2);
     add(FCR, fcr, { part: 'lid', inset: 1 });
+    late(FCR, 0.73);
     lay(FCR, 2);
     add(FCL, mx(fcr), { part: 'lid', inset: 1 });
+    late(FCL, 0.73);
     lay(FCL, 2);
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -4773,7 +4783,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
     const edges = [];
     const outer = [FW, SR, SL, BW, P2, P1, F0, RR, RL, FW2];
-    polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
+    polys.filter((p) => outer.includes(p.n) && !p.only2d).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
       l.visible = false;
