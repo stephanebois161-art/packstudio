@@ -4438,6 +4438,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // plateaux pliés : les fentes de coupe des coins (entre ailettes et parois) ne se voient plus, seuls les plis du bord restent jusqu'à la fin
     trays.forEach((T) => T.B.g.traverse((o) => o.isLine && !o.userData.fold && (o.userData.hideAfter = Math.min(o.userData.hideAfter ?? 1, 0.6))));
 
+    // boîte fermée : fines arêtes grises sur les bords extérieurs du fond et du couvercle (sinon le tout se lit comme un bloc blanc sans repère : on ne voit ni la jonction ni les arêtes)
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edges = [];
+    const edge = (n, pts) => {
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+      l.visible = false;
+      n.g.add(l);
+      edges.push(l);
+    };
+    edge(tr.WT, trTop);
+    edge(tr.WB, mkY(trTop));
+    edge(tr.WL, trSideW);
+    edge(tr.WR, mxT(trSideW));
+    edge(ld.B, [[293.5, 57], [400.5, 57], [400.5, 163], [293.5, 163]]);
+    edge(ld.WT, ldTop);
+    edge(ld.WB, mkY(ldTop));
+    edge(ld.WL, ldSideW);
+    edge(ld.WR, mxL(ldSideW));
+
     const lid0 = ld.B.g.position.clone();
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
@@ -4462,6 +4482,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         T.FT.g.rotation.x = step(0.5, 0.58, Math.PI);
         T.FB.g.rotation.x = -step(0.5, 0.58, Math.PI);
       });
+      edges.forEach((l) => (l.visible = t >= 0.98));
       layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.58)));
       // le couvercle se retourne, passe au-dessus du fond puis descend sur lui
       const wall = 25 * qh * k;
