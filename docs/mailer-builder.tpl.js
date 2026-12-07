@@ -1,4 +1,4 @@
-  // ---------- Boîte postale à couvercle (coffret d'expédition), contours repris du fichier source « 翻盖礼品盒_315×202×62 mm » ----------
+  // ---------- Boîte postale à couvercle (coffret d'expédition), contours repris du fichier source fourni ----------
   // Fond central 315 × 202 mm ; parois avant et arrière de 62 mm avec pattes d'angle ; deux flancs à double épaisseur (dents de verrouillage) ;
   // couvercle de 202 mm articulé sur la paroi arrière, avec rabats latéraux arrondis et languette à petites oreilles qui entre avec elle.
   function buildMailer(s, art) {

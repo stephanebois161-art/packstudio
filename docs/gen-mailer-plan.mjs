@@ -19,7 +19,7 @@ add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}">`);
 add('<rect width="100%" height="100%" fill="#fff"/>');
 add(`<rect x="6" y="6" width="${VW - 12}" height="${VH - 12}" fill="none" stroke="#222" stroke-width="1.2"/>`);
 text(40, 48, 'Boîte postale à couvercle (fichier source) — Plan de découpe (patron à plat)', { size: 22, anchor: 'start', weight: 700, fill: '#14213d' });
-text(40, 76, 'Tracé de coupe et plis repris du fichier source (PDF 翻盖礼品盒_315×202×62 mm), face imprimée vers le haut · fond 315 × 202 × 62 mm · cannelure E 1,5 mm · unité : mm', { size: 12, anchor: 'start', fill: '#555' });
+text(40, 76, 'Tracé de coupe et plis repris du fichier source (PDF), face imprimée vers le haut · fond 315 × 202 × 62 mm · cannelure E 1,5 mm · unité : mm', { size: 12, anchor: 'start', fill: '#555' });
 add(`<path d="M40 90H${VW - 40}" stroke="#14213d" stroke-width="1"/>`);
 
 const tr = `translate(${X0} ${Y0}) scale(${S})`;
