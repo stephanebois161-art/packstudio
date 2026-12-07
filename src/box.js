@@ -140,6 +140,11 @@ export const TYPES = {
     dims: { width: 311, depth: 207.5, height: 102 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'caisse-carree': {
+    label: 'Caisse carrée',
+    dims: { width: 250, depth: 250, height: 130 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
