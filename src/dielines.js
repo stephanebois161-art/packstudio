@@ -2107,36 +2107,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
-    // Repères du patron : toutes les cotes utiles, en mm.
-    const f = (n) => String(Math.round(n * 10) / 10);
-    const lp0 = L - r;
-    const zr = z1 + ap + lp0; // 2e pli
-    const xr = A / 2 + 10;
-    const zc = z1 + T / 2; // centre du plateau
-    const sl = 11.1 * (A / 110);
-    const notes = [
-      // Le long de la feuille (à droite du patron)
-      ['note', [xr, z0 - tab], [xr, z0], f(tab)],
-      ['note', [xr, z0], [xr, z1], 'Plancher ' + f(L)],
-      ['note', [xr, z1], [xr, z1 + ap], 'Jupe ' + f(ap)],
-      ['note', [xr, z1 + ap], [xr, zr], 'Plateau ' + f(lp0)],
-      ['note', [xr, zr], [xr, z1 + T], f(z1 + T - zr)],
-      ['note', [xr + 12, z1 - r], [xr + 12, z1], f(r)],
-      // Dans la largeur (au-dessus du patron)
-      ['note', [-A / 2, z0 - tab - 10], [-inner, z0 - tab - 10], f(w)],
-      ['note', [-inner, z0 - tab - 10], [inner, z0 - tab - 10], f(A - 2 * w)],
-      ['note', [inner, z0 - tab - 10], [A / 2, z0 - tab - 10], f(w)],
-      // Longueur totale
-      ['note', [-A / 2 - 55, z0 - tab], [-A / 2 - 55, z1 + T + H], 'Total ' + f(tab + L + T + H)],
-      // Trous : entraxes et diamètre
-      ['note', [q + 0.255 * q + 8, zc - 1.5 * u], [q + 0.255 * q + 8, zc - 0.5 * u], f(u)],
-      ['note', [0, zc - 1.5 * u - 0.255 * q - 8], [q, zc - 1.5 * u - 0.255 * q - 8], f(q)],
-      ['note', [0, zc + 1.5 * u + 0.255 * q + 7], null, 'Ø ' + f(0.51 * q) + ' ×12'],
-      // Fentes du dos
-      ['note', [inner + 8, z1 + T - sl], [inner + 8, z1 + T + sl], 'Fente ' + f(2 * sl)],
-    ];
+    // patron simplifié : seules les cotes A, B et H sont affichées
     return finish(content, k, fold, q1, [
-      ...notes,
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
       ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
