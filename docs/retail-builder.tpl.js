@@ -132,8 +132,9 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
-    content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = true)));
+    content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = !o.material.isLineDashedMaterial)));
     arcLine.userData.hideAfter = 0.76;
+    arcLine.userData.deepCull = false;
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
@@ -173,6 +174,6 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, lift: 0.002 });
+    ], { pin: true, noFlip: true, lowLift: true });
   }
 
