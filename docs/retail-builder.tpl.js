@@ -97,9 +97,9 @@
     add(SR, sr, { art: has('sideR'), part: 'side' });
     add(SL, mx(sr), { art: has('sideL'), part: 'side' });
     add(RR, rr, { part: 'lid', inset: 1 });
-    lay(RR, -5);
+    lay(RR, -2);
     add(RL, mx(rr), { part: 'lid', inset: 1 });
-    lay(RL, -5);
+    lay(RL, -2);
     add(GR, gr, { part: 'lid', inset: 1 });
     lay(GR, 1);
     add(GL, mx(gr), { part: 'lid', inset: 1 });
@@ -108,9 +108,9 @@
     add(FW2, fw2, { part: 'lid', inset: 1 });
     lay(FW2, -2);
     add(FCR, fcr, { part: 'lid', inset: 1 });
-    lay(FCR, 4);
+    lay(FCR, 2);
     add(FCL, mx(fcr), { part: 'lid', inset: 1 });
-    lay(FCL, 4);
+    lay(FCL, 2);
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
@@ -149,7 +149,7 @@
       FW2.g.rotation.x = -step(0.65, 0.73, Math.PI);
       P1.g.rotation.x = step(0.75, 0.85, Math.PI);
       edges.forEach((l) => (l.visible = t >= 0.98));
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.85)));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.0025 * phase(t, 0.03, 0.85)));
     }
 
     // cotes : A (311) sous le patron, B (207,5) à droite, H (102) à gauche
