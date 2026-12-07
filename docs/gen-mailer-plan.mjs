@@ -24,6 +24,8 @@ add(`<path d="M40 90H${VW - 40}" stroke="#14213d" stroke-width="1"/>`);
 
 const tr = `translate(${X0} ${Y0}) scale(${S})`;
 add(`<rect x="${X0}" y="${Y0}" width="${SW*S}" height="${SH*S}" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>`);
+// trait de saignée (vert), 5 mm autour de la coupe
+src.bleed.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" stroke="#3fae4a" stroke-width="0.9" stroke-linejoin="round"/>`));
 src.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
 src.fold.forEach((d) => {
   const dots = [...d.matchAll(/M([\d.]+) ([\d.]+)L\1 \2(?=M|$)/g)];
@@ -42,19 +44,21 @@ add(`<text x="${vx - 8}" y="${Y0 + SH * S / 2}" font-size="12" text-anchor="midd
 
 // Légende
 const lx = 960, ly = 160;
-add(`<rect x="${lx - 10}" y="${ly - 20}" width="500" height="34" fill="none" stroke="#bbb" stroke-width="0.8"/>`);
+add(`<rect x="${lx - 10}" y="${ly - 20}" width="590" height="34" fill="none" stroke="#bbb" stroke-width="0.8"/>`);
 text(lx, ly + 2, 'LÉGENDE', { size: 11, anchor: 'start', weight: 700, fill: '#14213d' });
 add(`<path d="M${lx + 90} ${ly}h40" ${CUT} fill="none"/>`);
 text(lx + 146, ly + 4, 'Trait de coupe (couteau)', { size: 12, anchor: 'start' });
 add(`<path d="M${lx + 310} ${ly}h40" ${FOLD}/>`);
 text(lx + 358, ly + 4, 'Pli (rainage)', { size: 12, anchor: 'start' });
+add(`<path d="M${lx + 450} ${ly}h40" stroke="#3fae4a" stroke-width="1.2" fill="none"/>`);
+text(lx + 498, ly + 4, 'Saignée', { size: 12, anchor: 'start' });
 
 // Notes et caractéristiques
 const ny = 260;
 text(lx, ny, 'NOTES', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' });
 [
-  "Coupe (violet du PDF) et plis (rouge du PDF) repris sans retouche ; saignée verte non reprise.",
-  "Fond central 315 × 202 mm, parois avant et arrière de 62 mm avec pattes d’angle, flancs à double épaisseur.",
+  "Coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Fond 315 × 202 mm ; parois de 62 mm avec pattes d’angle ; flancs doubles.",
   "Couvercle articulé sur la paroi arrière, avec languette arrondie et deux rabats latéraux.",
   "Les flancs doubles se replient à 180° vers l'intérieur.",
 ].forEach((t, i) => text(lx, ny + 22 + i * 20, t, { size: 11.5, anchor: 'start' }));
