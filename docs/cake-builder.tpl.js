@@ -166,6 +166,8 @@
     // les pièces repliées à l'intérieur (ailettes, languettes, rabats) : leur contour disparaît dès qu'elles sont en place (on ne le verrait pas sur une vraie boîte), leurs plis restent pendant le mouvement
     [[['cTL', 'cTR', 'cBL', 'cBR'], 0.1], [['LL', 'LR'], 0.25], [['FL', 'FR'], 0.42], [['LT', 'LBt'], 0.49], [['FT', 'FB'], 0.58]].forEach(([keys, tEnd]) =>
       trays.forEach((T) => keys.forEach((key) => T[key].g.children.forEach((c) => 'part' in c.userData && c.children.forEach((o) => o.isLine && !o.userData.fold && (o.userData.hideAfter = tEnd))))));
+    // plateaux pliés : les fentes de coupe des coins (entre ailettes et parois) ne se voient plus, seuls les plis du bord restent jusqu'à la fin
+    trays.forEach((T) => T.B.g.traverse((o) => o.isLine && !o.userData.fold && (o.userData.hideAfter = Math.min(o.userData.hideAfter ?? 1, 0.6))));
 
     const lid0 = ld.B.g.position.clone();
     function fold(t) {
