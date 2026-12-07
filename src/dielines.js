@@ -4388,12 +4388,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         T.WR.g.rotation.z = step(0.2, 0.28);
         T.FL.g.rotation.z = -step(0.29, 0.37, Math.PI);
         T.FR.g.rotation.z = step(0.29, 0.37, Math.PI);
-        T.LL.g.rotation.z = -step(0.38, 0.44);
-        T.LR.g.rotation.z = step(0.38, 0.44);
+        // les languettes se plient dans le sens inverse du rabat : elles restent à l'intérieur de la boîte
+        T.LL.g.rotation.z = step(0.38, 0.44);
+        T.LR.g.rotation.z = -step(0.38, 0.44);
         T.FT.g.rotation.x = step(0.45, 0.53, Math.PI);
         T.FB.g.rotation.x = -step(0.45, 0.53, Math.PI);
-        T.LT.g.rotation.x = step(0.54, 0.6);
-        T.LBt.g.rotation.x = -step(0.54, 0.6);
+        T.LT.g.rotation.x = -step(0.54, 0.6);
+        T.LBt.g.rotation.x = step(0.54, 0.6);
       });
       layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.6)));
       // le couvercle se retourne, passe au-dessus du fond puis descend sur lui
