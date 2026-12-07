@@ -28,6 +28,7 @@ export const CATEGORIES = [
       { type: 'boite-cintree', title: 'Boîte cintrée', text: 'Boîte ouverte en haut, faces avant et arrière en arc, fond à dents (modèle 171495).', icon: ICONS.boite },
       { type: 'boite-tube', title: 'Boîte tube', text: 'Boîte tube kraft à couvercle avec languette, rabats latéraux et fond à dents (modèle 102010).', icon: ICONS.boite },
       { type: 'boite-couvercle', title: 'Boîte à couvercle arrondi', text: 'Couvercle arrondi avec encoche pour le pouce et fond à verrouillage automatique.', icon: ICONS.boite },
+      { type: 'boite-essence', title: 'Boîte à insertion (tuck)', text: 'Étui en carton à rabats de bout et languette d’insertion, avec cloison intérieure (35,6 × 25,6 × 121,6 mm).', icon: ICONS.boite },
     ],
   },
   {

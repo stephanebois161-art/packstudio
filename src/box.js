@@ -90,6 +90,11 @@ export const TYPES = {
     dims: { width: 305, depth: 202, height: 62 },
     placements: { front: 'Couvercle et faces visibles', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-essence': {
+    label: 'Boîte à insertion (tuck)',
+    dims: { width: 35.6, depth: 25.6, height: 121.6 },
+    placements: { front: 'Face avant seule', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },
