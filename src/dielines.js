@@ -4742,6 +4742,9 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
     // en 3D le dos est plein (la languette découpée le comble avant son pliage, puis reste derrière) ; le patron à plat porte l'encoche
     add(P2, [[195.67, 198], [504.67, 198], [504.67, 303], [195.67, 303]], { art: has('back'), part: 'back', only3d: true });
     add(P2, notch, { art: has('back'), part: 'back', only2d: true });
+    // l'arc (trait de coupe) reste visible en 3D tant que le haut du dos n'est pas replié, puis se masque
+    const arcLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(P2, arc).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+    P2.g.add(arcLine);
     add(P1, [[195.67, 103.47], [201.17, 102], [499.17, 102], [504.67, 103.47], [504.67, 198], [195.67, 198]], { part: 'lid', inset: 1 });
     lay(P1, -2);
     add(P1, tongue, { part: 'lid', inset: 1 });
@@ -4778,6 +4781,7 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
     });
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
     content.traverse((o) => o.isLine && ((o.userData.cutKeep = true), (o.userData.deepCull = true)));
+    arcLine.userData.hideAfter = 0.76;
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
