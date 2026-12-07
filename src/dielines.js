@@ -438,7 +438,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       dimGroup.visible = t === 0;
       occlude = t > 0;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? 0.008 : 0.03)));
+      lifted.forEach((f) => (f.position.y = f.userData.y0 + (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : 0.03)));
       folds.forEach((f) => (f.visible = t === 0));
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       only3d.forEach((f) => (f.visible = t > 0));
@@ -4821,7 +4821,7 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, lift: 0.002 });
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };

@@ -173,6 +173,6 @@ const late = (n, t) => n.g.children[n.g.children.length - 1].traverse((o) => o.i
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, lift: 0.002 });
   }
 
