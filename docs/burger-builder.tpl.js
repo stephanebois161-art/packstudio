@@ -137,9 +137,9 @@
       LR.g.rotation.z = step(0.34, 0.42, WA);
       LF.g.rotation.x = step(0.43, 0.5, WA);
       [FFL, FFR].forEach((n) => (n.g.rotation.x = n.sgn * step(0.51, 0.58)));
-      // la partie 1 de la languette se replie contre l'intérieur de la paroi avant (180°), la partie 2 est alors parallèle au sol
-      T1.g.rotation.x = -step(0.6, 0.68, Math.PI);
-      T2.g.rotation.x = step(0.68, 0.74, WA);
+      // la languette sert d'appui au couvercle : la partie 1 part vers l'intérieur de la boîte (90° par rapport à la paroi), la partie 2 est parallèle au sol
+      T1.g.rotation.x = -step(0.6, 0.68);
+      T2.g.rotation.x = -step(0.68, 0.74, lean);
       LT.g.rotation.x = step(0.76, 0.94, WA);
     }
 
