@@ -4708,7 +4708,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const FCL = node(SL, 169.34, 613, qh, qh);
 
     const f0 = [[201.17, 102], [201.17, 26], ...cub([201.17, 26], [201.17, 11.64], [212.81, 0], [227.17, 0]).slice(1), [473.17, 0], ...cub([473.17, 0], [487.53, 0], [499.17, 11.64], [499.17, 26]).slice(1), [499.17, 102]];
-    const lens = [[234.67, 198.5], [234.67, 202.5], ...cub([234.67, 202.5], [305, 247.83], [395.34, 247.83], [465.67, 202.5], 10).slice(1), [465.67, 198.5]];
+    // languette en demi-lune du dos : seul l'arc est un trait de coupe dans le PDF (la languette reste attachée au pli) ; on le perce d'une fente de 0,4 mm
+    const arc = cub([234.67, 202.5], [305, 247.83], [395.34, 247.83], [465.67, 202.5], 14);
+    const lens = [...arc, ...arc.map(([x, y]) => [x, y - 0.4]).reverse()];
     const fw2 = [[194.67, 665], [196.17, 670], [196.17, 719], [257.17, 719], [258.67, 722.75], [317.67, 722.75], [319.17, 719], [381.17, 719], [382.67, 722.75], [441.67, 722.75], [443.17, 719], [504.17, 719], [504.17, 670], [505.67, 665]];
 
     // quatre fentes de verrouillage de 5 mm dans le fond (le long des parois latérales et du pli avant), découpées dans le PDF
