@@ -4592,7 +4592,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // étui fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
     const edges = [];
-    const outer = [FR, S1, BK, S2, FHl, FHu, KHl, KHu];
+    const outer = [FR, S1, BK, S2, FHl, FHu, KHl, KHu, TS1, TS2];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
