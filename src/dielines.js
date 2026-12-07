@@ -4739,13 +4739,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SR, sr, { art: has('sideR'), part: 'side' });
     add(SL, mx(sr), { art: has('sideL'), part: 'side' });
     add(RR, rr, { part: 'lid', inset: 1 });
-    lay(RR, -2);
+    lay(RR, -5);
     add(RL, mx(rr), { part: 'lid', inset: 1 });
-    lay(RL, -2);
+    lay(RL, -5);
     add(GR, gr, { part: 'lid', inset: 1 });
-    lay(GR, 3);
+    lay(GR, 1);
     add(GL, mx(gr), { part: 'lid', inset: 1 });
-    lay(GL, 3);
+    lay(GL, 1);
     add(FW, [[194.67, 614], [505.67, 614], [505.67, 665], [194.67, 665]], { art: has('front'), part: 'front' });
     add(FW2, fw2, { part: 'lid', inset: 1 });
     lay(FW2, -2);
