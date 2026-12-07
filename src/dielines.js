@@ -3889,7 +3889,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const mY = (pts) => pts.map(([x, y]) => [x, YB - y]).reverse(); // symétrie des deux bouts (axe y = 95,65)
 
     // Pièces : face avant (FA, la base à plat), bande (SB) et contre-paroi (FL) à gauche, côtés (SD1, SD2), face arrière (BK) avec son rabat à languette
-    const FA = { g: content, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
+    // le patron est posé à plat tourné d'un quart de tour (sens horaire) : le tube est à l'horizontale, la contre-paroi en haut
+    const rot = new THREE.Group();
+    rot.rotation.y = -Math.PI / 2;
+    content.add(rot);
+    const FA = { g: rot, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
     const SB = node(FA, 47.9, 95.65, qb, qh);
     const FL = node(SB, 35.1, 95.65, qa, qh);
     const SD1 = node(FA, 83.5, 95.65, qb, qh);
@@ -3953,13 +3957,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LPu.g.rotation.x = step(0.91, 0.98);
     }
 
-    // cotes : A (35,6) et B (25,6) sous le patron, H (121,6) à droite
-    const yBot = 60.8 * qh + 34.85 * qb + 22;
-    const xR = 0.5 * W + 2 * D + W + 40;
+    // cotes dans le repère tourné : A (35,6) à gauche et B (25,6) à droite, verticales ; H (121,6) horizontale en dessous
+    const xLeft = -(60.8 * qh + 34.85 * qb + 22);
+    const xRight = 60.8 * qh + 34.85 * qb + 22;
+    const zBot = 53.4 * qa + 50.7 * qb + 20;
     return finish(content, k, fold, Q_FLAT, [
-      ['A', [-W / 2, yBot], [W / 2, yBot], W],
-      ['B', [W / 2, yBot], [W / 2 + D, yBot], D],
-      ['H', [xR, -Ht / 2], [xR, Ht / 2], Ht],
+      ['A', [xLeft, -W / 2], [xLeft, W / 2], W],
+      ['B', [xRight, W / 2], [xRight, W / 2 + D], D],
+      ['H', [-Ht / 2, zBot], [Ht / 2, zBot], Ht],
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
