@@ -4605,7 +4605,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // 1 patte de collage ; 2 à 4 les côtés et la face arrière se rabattent autour de la face avant ; l'étui se dresse ; fond : côtés, arrière, avant ;
-      // dessus : pignons, moitiés basses des grands rabats (elles ferment le dessus), moitiés hautes (elles forment la poignée)
+      // dessus : moitiés basses des grands rabats (elles ferment le dessus), moitiés hautes (elles forment la poignée), puis en dernier les pignons
       G.g.rotation.z = -step(0.02, 0.07);
       S1.g.rotation.z = step(0.08, 0.14);
       BK.g.rotation.z = step(0.14, 0.2);
@@ -4614,9 +4614,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SB1.g.rotation.x = SB2.g.rotation.x = -step(0.42, 0.48);
       KB.g.rotation.x = -step(0.49, 0.55);
       FB.g.rotation.x = -step(0.56, 0.62);
-      TS1.g.rotation.x = TS2.g.rotation.x = step(0.64, 0.7);
-      FHl.g.rotation.x = KHl.g.rotation.x = step(0.71, 0.78);
-      FHu.g.rotation.x = KHu.g.rotation.x = -step(0.79, 0.88);
+      FHl.g.rotation.x = KHl.g.rotation.x = step(0.64, 0.71);
+      FHu.g.rotation.x = KHu.g.rotation.x = -step(0.72, 0.8);
+      TS1.g.rotation.x = TS2.g.rotation.x = step(0.82, 0.9);
       edges.forEach((l) => (l.visible = t >= 0.98));
       layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.02, 0.88)));
     }
