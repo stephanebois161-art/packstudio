@@ -70,8 +70,8 @@
     add(P3, [[545, 274.25], [795, 274.25], [795, 404.25], [545, 404.25]], { art: has('back'), part: 'back' });
     add(P4, [[795, 274.25], [1044.5, 274.25], [1044.5, 404.25], [795, 404.25]], { art: has('sideL'), part: 'side' });
     add(T1, [[45, 274.25], [45, 24.25], [295, 24.25], [295, 274.25]], { part: 'lid' });
-    add(TT, tt, { part: 'lid', inset: 1, lining: true });
-    lay(TT, -1, 0.85, 0.92);
+    add(TT, tt, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
+    lay(TT, 2, 0.85, 0.92);
     add(T2, t2, { part: 'lid', inset: 1, lining: true });
     lay(T2, 1, 0.65, 0.7);
     add(T4, mx(t2), { part: 'lid', inset: 1, lining: true });

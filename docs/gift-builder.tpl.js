@@ -72,8 +72,8 @@
     add(P3, [...notch, [256, 296.25], [176, 296.25]], { art: has('back'), part: 'back' });
     add(P4, [[256, 92.25], [335.5, 92.25], [335.5, 296.25], [256, 296.25]], { art: has('sideL'), part: 'side' });
     add(T1, [[16, 92.25], [16, 12.25], [96, 12.25], [96, 92.25]], { part: 'lid' });
-    add(TT, tt, { part: 'lid', inset: 1, lining: true });
-    lay(TT, -1, 0.85, 0.92);
+    add(TT, tt, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
+    lay(TT, 2, 0.85, 0.92);
     add(T2, t2, { part: 'lid', inset: 1, lining: true });
     lay(T2, 1, 0.65, 0.7);
     add(T4, mx(t2), { part: 'lid', inset: 1, lining: true });
