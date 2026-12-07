@@ -52,6 +52,7 @@ export const CATEGORIES = [
     variants: [
       { type: 'coffret', title: 'Coffret à couvercle', text: 'Fond et couvercle séparés, pour un déballage premium.', icon: ICONS.coffret },
       { type: 'boite-poignee-carree', title: 'Coffret à poignée', text: 'Étui à poignée : faces de 302 mm à grand rabat à trou, côtés à pignon fendu, fond à quatre rabats (302 × 152 × 182 mm).', icon: ICONS.coffret },
+      { type: 'boite-patisserie', title: 'Boîte pâtisserie à fenêtre', text: 'Boîte pâtisserie à couvercle à fenêtre : plateau à côtés doublés, couvercle articulé avec volet et languette, présentoir surélevé replié dans la boîte (200 × 150 × 51 mm).', icon: ICONS.boite },
       { type: 'boite-gateau', title: 'Boîte carrée à couvercle', text: 'Boîte carrée à couvercle indépendant : fond et couvercle à parois doublées et ailettes d’angle (102 × 101 × 25 mm).', icon: ICONS.coffret },
       { type: 'boite-rabat', title: 'Boîte à couvercle rabattable', text: 'Boîte en carton à couvercle rabattable : fond à pattes d’angle et couvercle articulé sur la paroi (305 × 202 × 62 mm).', icon: ICONS.coffret },
       { type: 'boite-chaussures', title: 'Boîte à couvercle (chaussures)', text: 'Boîte en carton avec couvercle indépendant : fond et couvercle à parois et pattes d’angle (302 × 204 × 61 mm).', icon: ICONS.coffret },

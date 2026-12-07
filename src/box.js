@@ -150,6 +150,11 @@ export const TYPES = {
     dims: { width: 80, depth: 80, height: 204 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-patisserie': {
+    label: 'Boîte pâtisserie',
+    dims: { width: 200, depth: 150, height: 51 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
