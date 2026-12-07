@@ -132,20 +132,21 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // rebords des parois latérales, dos haut et paroi avant se doublent à plat ; puis côtés, arrière et ailettes, avant et ailettes avant
-      RR.g.rotation.x = RR.sgn * step(0.02, 0.1, Math.PI);
-      RL.g.rotation.x = RL.sgn * step(0.02, 0.1, Math.PI);
-      P1.g.rotation.x = step(0.1, 0.18, Math.PI);
-      FW2.g.rotation.x = -step(0.1, 0.18, Math.PI);
-      SR.g.rotation.z = step(0.2, 0.3);
-      SL.g.rotation.z = -step(0.2, 0.3);
-      BW.g.rotation.x = step(0.32, 0.42);
-      GR.g.rotation.z = step(0.44, 0.5);
-      GL.g.rotation.z = -step(0.44, 0.5);
-      FW.g.rotation.x = -step(0.52, 0.62);
-      FCR.g.rotation.x = FCL.g.rotation.x = -step(0.64, 0.72);
+      // ordre : 1 paroi arrière (avec le dos), 2 ailettes d'angle arrière, 3 parois latérales, 4 rebords des parois latérales, 5 ailettes d'angle avant,
+      // 6 paroi avant, 7 doublure de la paroi avant, 8 dos haut replié (avec son rabat)
+      BW.g.rotation.x = step(0.03, 0.12);
+      GR.g.rotation.z = step(0.14, 0.21);
+      GL.g.rotation.z = -step(0.14, 0.21);
+      SR.g.rotation.z = step(0.23, 0.32);
+      SL.g.rotation.z = -step(0.23, 0.32);
+      RR.g.rotation.x = RR.sgn * step(0.34, 0.44, Math.PI);
+      RL.g.rotation.x = RL.sgn * step(0.34, 0.44, Math.PI);
+      FCR.g.rotation.x = FCL.g.rotation.x = -step(0.46, 0.53);
+      FW.g.rotation.x = -step(0.55, 0.63);
+      FW2.g.rotation.x = -step(0.65, 0.73, Math.PI);
+      P1.g.rotation.x = step(0.75, 0.85, Math.PI);
       edges.forEach((l) => (l.visible = t >= 0.98));
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.02, 0.72)));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.85)));
     }
 
     // cotes : A (311) sous le patron, B (207,5) à droite, H (102) à gauche
