@@ -110,6 +110,11 @@ export const TYPES = {
     dims: { width: 102, depth: 101, height: 25 },
     placements: { front: 'Dessus du couvercle', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-poignee-carree': {
+    label: 'Coffret à poignée',
+    dims: { width: 302, depth: 152, height: 182 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-echancre': {
     label: 'Bac ouvert à échancrure',
     dims: { width: 200.6, depth: 150.6, height: 100.8 },
