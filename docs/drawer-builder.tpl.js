@@ -184,11 +184,11 @@
       T.wall.g.rotation.x = step(0.04, 0.2);
       Bt.wall.g.rotation.x = -step(0.04, 0.2);
       // les ailerons partent à 90° vers l'extérieur, puis continuent de 90° dans le même sens : ils se plaquent à 180° contre la face imprimée de la doublure
-      // ailerons (parties 1 et 2) : ils se plient de 90° vers la face imprimée (0,28–0,33) pendant que le liseré est couché à plat vers l'extérieur ; ils se plaquent à 180° contre la doublure à la fin
-      T.wgl.g.rotation.z = step(0.28, 0.33) + step(0.5, 0.54);
-      T.wgr.g.rotation.z = -step(0.28, 0.33) - step(0.5, 0.54);
-      Bt.wgl.g.rotation.z = step(0.28, 0.33) + step(0.5, 0.54);
-      Bt.wgr.g.rotation.z = -step(0.28, 0.33) - step(0.5, 0.54);
+      // ailerons (parties 1 et 2) : ils se plient de 90° vers la face imprimée (0,28–0,33) pendant que le liseré est couché à plat vers l'extérieur ; ils restent à 90° : une fois la doublure retournée, ils se retrouvent parallèles à la paroi latérale (partie 2), à ras d'elle, et non contre la doublure (partie 3)
+      T.wgl.g.rotation.z = step(0.28, 0.33);
+      T.wgr.g.rotation.z = -step(0.28, 0.33);
+      Bt.wgl.g.rotation.z = step(0.28, 0.33);
+      Bt.wgr.g.rotation.z = -step(0.28, 0.33);
       Lf.wall.g.rotation.z = -step(0.04, 0.2);
       Rt.wall.g.rotation.z = step(0.04, 0.2);
       // liseré haut et bas : couché à plat vers l'extérieur (pic. 1), redressé, puis rabattu vers l'intérieur ; doublure et languette descendent ensuite
