@@ -5476,8 +5476,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       Bt.lip.g.rotation.x = step(0.22, 0.27) - step(0.34, 0.4) - step(0.4, 0.45);
       T.lin.g.rotation.x = step(0.46, 0.5);
       Bt.lin.g.rotation.x = -step(0.46, 0.5);
-      T.tab.g.rotation.x = step(0.5, 0.52);
-      Bt.tab.g.rotation.x = -step(0.5, 0.52);
+      T.tab.g.rotation.x = -step(0.5, 0.52);
+      Bt.tab.g.rotation.x = step(0.5, 0.52);
       // côtés gauche et droit (vidéo, de 2,2 s à 3,4 s) : le liseré (avec la doublure) se couche vers l'extérieur (2,2 s), se redresse (2,5 s), se rabat par-dessus la boîte (2,9 s)
       // à plat vers l'intérieur (c'est le liseré du bord), puis la doublure descend le long de la paroi, à l'intérieur (3,1 s à 3,4 s) : état final, comme pour le haut et le bas
       Lf.lip.g.rotation.z = step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6);
