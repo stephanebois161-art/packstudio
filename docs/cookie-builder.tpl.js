@@ -42,11 +42,11 @@
     // Pièces : face avant à fenêtre (P3, base), faces latérales P2 et P4, face arrière P1, patte de collage G ; dessus : grand rabat (L) et languette (TT), petits rabats T2, T4 ; fond : B1 à B4
     const stage = new THREE.Group(); // l'étui se dresse après avoir été plié à plat, sur place
     content.add(stage);
-    const P1 = { g: stage, hx: 76.3, hy: 155.55, sx: qa, sz: qh }; // base : la face arrière, pour que la face à fenêtre finisse devant sans que la boîte tourne
-    const P2 = node(P1, 136.6, 155.55, qb, qh);
-    const P3 = node(P2, 197.2, 155.55, qa, qh);
-    const P4 = node(P3, 317.8, 155.55, qb, qh);
+    const P3 = { g: stage, hx: 257.5, hy: 155.55, sx: qa, sz: qh }; // base : la face à fenêtre ; les faces se plient vers le dessous (face imprimée dessus), la boîte se dresse devant la caméra sans tourner
+    const P2 = node(P3, 197.2, 155.55, qb, qh);
+    const P1 = node(P2, 136.6, 155.55, qa, qh);
     const G = node(P1, 16, 155.55, qb, qh);
+    const P4 = node(P3, 317.8, 155.55, qb, qh);
     const L = node(P3, 257.5, 74.85, qa, qb);
     const TT = node(L, 257.5, 15, qa, qb);
     const T2 = node(P2, 166.5, 75.35, qb, qb);
@@ -69,23 +69,23 @@
     add(P2, [[136.6, 75.35], [197.2, 75.35], [197.2, 235.75], [136.6, 235.75]], { art: has('sideL'), part: 'side' });
     add(P1, [[16, 75.35], [136.6, 75.35], [136.6, 235.75], [16, 235.75]], { art: has('back'), part: 'back' });
     add(P4, [[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]], { art: has('sideR'), part: 'side' });
-    add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: 1, lining: true });
-    lay(G, 1, 0.02, 0.1);
+    add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: -1, lining: true });
+    lay(G, -1, 0.2, 0.26);
     add(L, lid, { part: 'lid' });
-    add(TT, tab, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
-    lay(TT, 2, 0.85, 0.92);
-    add(T2, t2, { part: 'lid', inset: 1, lining: true });
-    lay(T2, 1, 0.65, 0.7);
-    add(T4, t4, { part: 'lid', inset: 1, lining: true });
-    lay(T4, 1, 0.65, 0.7);
-    add(B1, b1, { part: 'lid', inset: 1, lining: true });
-    lay(B1, 3, 0.5, 0.56);
-    add(B2, b2, { part: 'lid', inset: 1, lining: true });
-    lay(B2, 1, 0.43, 0.49);
-    add(B3, b3, { part: 'lid', inset: 1, lining: true });
-    lay(B3, 4, 0.57, 0.63);
-    add(B4, b4, { part: 'lid', inset: 1, lining: true });
-    lay(B4, 1, 0.43, 0.49);
+    add(TT, tab, { part: 'lid', inset: 1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
+    lay(TT, -2, 0.85, 0.92);
+    add(T2, t2, { part: 'lid', inset: -1, lining: true });
+    lay(T2, -1, 0.65, 0.7);
+    add(T4, t4, { part: 'lid', inset: -1, lining: true });
+    lay(T4, -1, 0.65, 0.7);
+    add(B1, b1, { part: 'lid', inset: -1, lining: true });
+    lay(B1, -3, 0.5, 0.56);
+    add(B2, b2, { part: 'lid', inset: -1, lining: true });
+    lay(B2, -1, 0.43, 0.49);
+    add(B3, b3, { part: 'lid', inset: -1, lining: true });
+    lay(B3, -4, 0.57, 0.63);
+    add(B4, b4, { part: 'lid', inset: -1, lining: true });
+    lay(B4, -1, 0.43, 0.49);
     [G, T2, T4, B1, B2, B3, B4, TT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -98,7 +98,7 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[G, 0.24], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
+    [[G, 0.26], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
@@ -115,27 +115,27 @@
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // faces latérales, face arrière, patte de collage ; l'étui se dresse ; fond : petits rabats, rabat arrière, rabat avant à languette ; dessus : petits rabats, grand rabat, languette
-      P2.g.rotation.z = -step(0.02, 0.1);
-      G.g.rotation.z = step(0.02, 0.1);
-      P3.g.rotation.z = -step(0.1, 0.18);
-      P4.g.rotation.z = -step(0.18, 0.24);
+      P2.g.rotation.z = -step(0.02, 0.12);
+      P4.g.rotation.z = step(0.02, 0.12);
+      P1.g.rotation.z = -step(0.12, 0.2);
+      G.g.rotation.z = -step(0.2, 0.26);
       stage.rotation.x = step(0.28, 0.4);
-      B2.g.rotation.x = B4.g.rotation.x = -step(0.43, 0.49);
-      B1.g.rotation.x = -step(0.5, 0.56);
-      B3.g.rotation.x = -step(0.57, 0.63);
-      T2.g.rotation.x = T4.g.rotation.x = step(0.65, 0.7);
-      L.g.rotation.x = step(0.72, 0.84);
-      TT.g.rotation.x = step(0.85, 0.92);
+      B2.g.rotation.x = B4.g.rotation.x = step(0.43, 0.49);
+      B1.g.rotation.x = step(0.5, 0.56);
+      B3.g.rotation.x = step(0.57, 0.63);
+      T2.g.rotation.x = T4.g.rotation.x = -step(0.65, 0.7);
+      L.g.rotation.x = -step(0.72, 0.84);
+      TT.g.rotation.x = -step(0.85, 0.92);
       edges.forEach((l) => (l.visible = t >= 0.98));
       layers.forEach(([pg, ins, a, b]) => (pg.position.y = ins * 0.0025 * phase(t, a, b)));
     }
 
     // cotes : A (120,6) et B (60,6) sous le patron, H (161,1) à droite
     const zBot = 80.4 * qh + 46.5 * qb + 22;
-    const xR = A / 2 + 38 * qb;
+    const xR = -A / 2 - (60.1 + 22) * qb;
     return finish(content, k, fold, Q_FLAT, [
-      ['A', [-A / 2 - B - A, zBot], [-A / 2 - B, zBot], A],
-      ['B', [-A / 2 - B, zBot], [-A / 2, zBot], B],
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [A / 2, zBot], [A / 2 + B, zBot], B],
       ['H', [xR, -H / 2], [xR, H / 2], H],
     ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
