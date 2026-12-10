@@ -5294,7 +5294,25 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
     const M = 1; // le patron garde son orientation et se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
-    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const rotp = (n, u, v) => (n.a ? [u * Math.cos(n.a) - v * Math.sin(n.a), u * Math.sin(n.a) + v * Math.cos(n.a)] : [u, v]);
+    const P = (n, pts) => pts.map(([X, Y]) => rotp(n, M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz));
+    // pièce articulée sur un pli diagonal : son repère est tourné pour que l'axe du pli soit l'axe de rotation (rotation.x)
+    const nodeD = (parent, hx, hy, tx, ty, sx, sz, poly) => {
+      const dx = (tx - hx) * sx;
+      const dz = (ty - hy) * sz;
+      const a = Math.atan2(-dz, dx);
+      const outer = hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k);
+      const al = new THREE.Group();
+      al.rotation.y = a;
+      outer.add(al);
+      const g = new THREE.Group();
+      al.add(g);
+      const len = Math.hypot(dx, dz);
+      const cx = poly.reduce((t, p) => t + p[0], 0) / poly.length;
+      const cy = poly.reduce((t, p) => t + p[1], 0) / poly.length;
+      const side = (-(cx - hx) * sx * dz + (cy - hy) * sz * dx) / len;
+      return { g, hx, hy, sx, sz, a, sgn: side < 0 ? 1 : -1 };
+    };
     const polys = [];
     // les quatre diagonales d'angle sont des plis (et non des coupes), de la pointe de l'ailette jusqu'au coin du fond
     const FOLDS = [...[[126.5,125.5,327.1,125.5],[327.1,125.5,327.1,236.1],[327.1,236.1,126.5,236.1],[126.5,236.1,126.5,125.5],[75.5,236.1,75.5,125.5],[65.5,225.6,65.5,136],[15,225.1,15,136.5],[378.1,125.5,378.1,236.1],[388.1,136,388.1,225.6],[438.6,136.5,438.6,225.1],[136,65,317.6,65],[136,65,136,15.5],[136.5,15,317.1,15],[317.6,15.5,317.6,65],[317.6,296.6,136,296.6],[317.6,296.6,317.6,346.1],[317.1,346.6,136.5,346.6],[136,346.1,136,296.6],[473.6,124.5,676.7,124.5],[676.7,237.1,473.6,237.1],[676.7,290.1,473.6,290.1],[676.7,402.7,473.6,402.7],[127,125.5,127,75],[127,75,326.6,75],[326.6,75,326.6,125.5],[101.75,100.25,77.38,75.88],[127,125.5,76.5,125.5],[376.22,75.88,351.85,100.25],[377.1,125.5,326.6,125.5],[326.6,236.1,326.6,286.6],[326.6,286.6,127,286.6],[127,286.6,127,236.1],[77.38,285.72,101.75,261.35],[76.5,236.1,127,236.1],[351.85,261.35,376.22,285.72],[326.6,236.1,377.1,236.1],[575.15,180.8,575.15,180.8]], [127, 125.5, 101.75, 100.25], [326.6, 125.5, 351.85, 100.25], [127, 236.1, 101.75, 261.35], [326.6, 236.1, 351.85, 261.35]];
@@ -5341,8 +5359,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // ailette d'angle = deux triangles articulés l'un sur la paroi haute (ou basse), l'autre sur la paroi latérale, réunis par la diagonale
       const cfal = node(wall, 127, Y(100), qh, qh);
       const cfar = node(wall, 326.6, Y(100), qh, qh);
-      const cfbl = node(Lf.wall, 101.75, Y(125.5), qh, qh);
-      const cfbr = node(Rt.wall, 351.85, Y(125.5), qh, qh);
+      const cbPts = [[127, 125.5], [76.5, 125.5], [76.5, 78], [77.9, 76.6]];
+      // le deuxième triangle est articulé sur la diagonale du premier : le pli reste continu pendant tout le mouvement
+      const cfbl = nodeD(cfal, 127, Y(125.5), 77.9, Y(76.6), qh, qh, R(cbPts));
+      const cfbr = nodeD(cfar, 326.6, Y(125.5), 375.7, Y(76.6), qh, qh, R(mxx(cbPts)));
       add(wall, R([[127, 125.5], [326.6, 125.5], [326.6, 75], [127, 75]]), { art: has(bottom ? 'back' : 'front'), part: bottom ? 'back' : 'front' });
       add(lip, R([[127, 75], [326.6, 75], [326.6, 64.5], [127, 64.5]]), { part: 'lid', inset: 1, lining: true });
       add(lin, R([[136, 65], [317.6, 65], [317.6, 15.5], [136, 15.5]]), { part: 'lid', inset: 1, lining: true });
@@ -5439,10 +5459,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       T.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
       Bt.cfal.g.rotation.z = -step(0.04, 0.2, Math.PI);
       Bt.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
-      T.cfbl.g.rotation.x = step(0.04, 0.2);
-      T.cfbr.g.rotation.x = step(0.04, 0.2);
-      Bt.cfbl.g.rotation.x = -step(0.04, 0.2);
-      Bt.cfbr.g.rotation.x = -step(0.04, 0.2);
+      [T, Bt].forEach((S) => { S.cfbl.g.rotation.x = S.cfbl.sgn * step(0.04, 0.2, Math.PI); S.cfbr.g.rotation.x = S.cfbr.sgn * step(0.04, 0.2, Math.PI); });
       // les huit pièces (quatre parois, quatre ailettes d'angle) se plient en même temps vers l'intérieur
       T.wall.g.rotation.x = step(0.04, 0.2);
       Bt.wall.g.rotation.x = -step(0.04, 0.2);

@@ -14,7 +14,25 @@
     const content = new THREE.Group();
     const M = 1; // le patron garde son orientation et se plie sur place (voir finish, noFlip)
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
-    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const rotp = (n, u, v) => (n.a ? [u * Math.cos(n.a) - v * Math.sin(n.a), u * Math.sin(n.a) + v * Math.cos(n.a)] : [u, v]);
+    const P = (n, pts) => pts.map(([X, Y]) => rotp(n, M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz));
+    // pièce articulée sur un pli diagonal : son repère est tourné pour que l'axe du pli soit l'axe de rotation (rotation.x)
+    const nodeD = (parent, hx, hy, tx, ty, sx, sz, poly) => {
+      const dx = (tx - hx) * sx;
+      const dz = (ty - hy) * sz;
+      const a = Math.atan2(-dz, dx);
+      const outer = hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k);
+      const al = new THREE.Group();
+      al.rotation.y = a;
+      outer.add(al);
+      const g = new THREE.Group();
+      al.add(g);
+      const len = Math.hypot(dx, dz);
+      const cx = poly.reduce((t, p) => t + p[0], 0) / poly.length;
+      const cy = poly.reduce((t, p) => t + p[1], 0) / poly.length;
+      const side = (-(cx - hx) * sx * dz + (cy - hy) * sz * dx) / len;
+      return { g, hx, hy, sx, sz, a, sgn: side < 0 ? 1 : -1 };
+    };
     const polys = [];
     // les quatre diagonales d'angle sont des plis (et non des coupes), de la pointe de l'ailette jusqu'au coin du fond
     const FOLDS = [.../*FOLDS*/, [127, 125.5, 101.75, 100.25], [326.6, 125.5, 351.85, 100.25], [127, 236.1, 101.75, 261.35], [326.6, 236.1, 351.85, 261.35]];
@@ -61,8 +79,10 @@
       // ailette d'angle = deux triangles articulés l'un sur la paroi haute (ou basse), l'autre sur la paroi latérale, réunis par la diagonale
       const cfal = node(wall, 127, Y(100), qh, qh);
       const cfar = node(wall, 326.6, Y(100), qh, qh);
-      const cfbl = node(Lf.wall, 101.75, Y(125.5), qh, qh);
-      const cfbr = node(Rt.wall, 351.85, Y(125.5), qh, qh);
+      const cbPts = [[127, 125.5], [76.5, 125.5], [76.5, 78], [77.9, 76.6]];
+      // le deuxième triangle est articulé sur la diagonale du premier : le pli reste continu pendant tout le mouvement
+      const cfbl = nodeD(cfal, 127, Y(125.5), 77.9, Y(76.6), qh, qh, R(cbPts));
+      const cfbr = nodeD(cfar, 326.6, Y(125.5), 375.7, Y(76.6), qh, qh, R(mxx(cbPts)));
       add(wall, R([[127, 125.5], [326.6, 125.5], [326.6, 75], [127, 75]]), { art: has(bottom ? 'back' : 'front'), part: bottom ? 'back' : 'front' });
       add(lip, R([[127, 75], [326.6, 75], [326.6, 64.5], [127, 64.5]]), { part: 'lid', inset: 1, lining: true });
       add(lin, R([[136, 65], [317.6, 65], [317.6, 15.5], [136, 15.5]]), { part: 'lid', inset: 1, lining: true });
@@ -159,10 +179,7 @@
       T.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
       Bt.cfal.g.rotation.z = -step(0.04, 0.2, Math.PI);
       Bt.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
-      T.cfbl.g.rotation.x = step(0.04, 0.2);
-      T.cfbr.g.rotation.x = step(0.04, 0.2);
-      Bt.cfbl.g.rotation.x = -step(0.04, 0.2);
-      Bt.cfbr.g.rotation.x = -step(0.04, 0.2);
+      [T, Bt].forEach((S) => { S.cfbl.g.rotation.x = S.cfbl.sgn * step(0.04, 0.2, Math.PI); S.cfbr.g.rotation.x = S.cfbr.sgn * step(0.04, 0.2, Math.PI); });
       // les huit pièces (quatre parois, quatre ailettes d'angle) se plient en même temps vers l'intérieur
       T.wall.g.rotation.x = step(0.04, 0.2);
       Bt.wall.g.rotation.x = -step(0.04, 0.2);
