@@ -129,8 +129,8 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.36); hideAt(S.lin, 0.42); hideAt(S.tab, 0.47); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.69); hideAt(S.tab, 0.69); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.47); hideAt(S.lin, 0.69); hideAt(S.tab, 0.69); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
@@ -149,6 +149,7 @@
     // le tiroir ressort du fourreau de 60 mm
     const slideX = 60 * qa * k;
     const base = (575.15 - 226.8) * qa * k;
+    const SIDE_SIGN = -1;
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
@@ -165,23 +166,23 @@
       T.wall.g.rotation.x = step(0.14, 0.22);
       Bt.wall.g.rotation.x = -step(0.06, 0.14); // la paroi proche se relève avant la paroi lointaine (vidéo)
       // les ailerons partent à 90° vers l'extérieur, puis se rabattent à 90° vers l'intérieur, contre la paroi latérale (de -90° à +90°)
-      T.wgl.g.rotation.z = -step(0.24, 0.3) + step(0.64, 0.7, Math.PI);
-      T.wgr.g.rotation.z = step(0.24, 0.3) - step(0.64, 0.7, Math.PI);
-      Bt.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.64, 0.7, Math.PI);
-      Bt.wgr.g.rotation.z = step(0.18, 0.24) - step(0.64, 0.7, Math.PI);
-      Lf.wall.g.rotation.z = -step(0.26, 0.32);
-      Rt.wall.g.rotation.z = step(0.26, 0.32);
-      T.lip.g.rotation.x = step(0.34, 0.39);
-      Bt.lip.g.rotation.x = -step(0.34, 0.39);
-      T.lin.g.rotation.x = step(0.4, 0.45);
-      Bt.lin.g.rotation.x = -step(0.4, 0.45);
-      T.tab.g.rotation.x = step(0.45, 0.48);
-      Bt.tab.g.rotation.x = -step(0.45, 0.48);
-      Lf.lip.g.rotation.z = -step(0.5, 0.55);
-      Rt.lip.g.rotation.z = step(0.5, 0.55);
-      // doublures gauche et droite (vidéo 2,5 s à 3,1 s) : elles se dressent au-dessus du liseré, puis se rabattent à plat vers l'intérieur
-      Lf.lin.g.rotation.z = -step(0.55, 0.6) + step(0.61, 0.67);
-      Rt.lin.g.rotation.z = step(0.55, 0.6) - step(0.61, 0.67);
+      T.wgl.g.rotation.z = -step(0.24, 0.3) + step(0.38, 0.43, Math.PI);
+      T.wgr.g.rotation.z = step(0.24, 0.3) - step(0.38, 0.43, Math.PI);
+      Bt.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.38, 0.43, Math.PI);
+      Bt.wgr.g.rotation.z = step(0.18, 0.24) - step(0.38, 0.43, Math.PI);
+      Lf.wall.g.rotation.z = -step(0.3, 0.37);
+      Rt.wall.g.rotation.z = step(0.3, 0.37);
+      T.lip.g.rotation.x = step(0.4, 0.44);
+      Bt.lip.g.rotation.x = -step(0.4, 0.44);
+      T.lin.g.rotation.x = step(0.44, 0.48);
+      Bt.lin.g.rotation.x = -step(0.44, 0.48);
+      T.tab.g.rotation.x = step(0.48, 0.5);
+      Bt.tab.g.rotation.x = -step(0.48, 0.5);
+      // côtés gauche et droit (vidéo, de 2,2 s à 3,4 s) : le liseré se couche vers l'extérieur ; la doublure se dresse (90°), passe au-dessus de la boîte (90°), puis s'incline vers l'intérieur (45°)
+      Lf.lip.g.rotation.z = step(0.44, 0.5);
+      Rt.lip.g.rotation.z = -step(0.44, 0.5);
+      Lf.lin.g.rotation.z = SIDE_SIGN * (step(0.5, 0.55) + step(0.57, 0.62) + step(0.64, 0.68, Math.PI / 4));
+      Rt.lin.g.rotation.z = -SIDE_SIGN * (step(0.5, 0.55) + step(0.57, 0.62) + step(0.64, 0.68, Math.PI / 4));
       Lf.tab.g.rotation.z = 0;
       Rt.tab.g.rotation.z = 0;
       SC.g.rotation.x = -step(0.72, 0.77);
