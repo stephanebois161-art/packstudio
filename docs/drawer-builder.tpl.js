@@ -129,7 +129,7 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.12); hideAt(S.cfar, 0.12); hideAt(S.cfbl, 0.12); hideAt(S.cfbr, 0.12); hideAt(S.wgl, 0.25); hideAt(S.wgr, 0.25); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
     [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.65); hideAt(S.tab, 0.7); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
@@ -155,23 +155,24 @@
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
       // ordre de la vidéo : les ailettes d'angle se lèvent en tentes (dès le début), les parois haute et basse se relèvent, les ailerons partent à 90° vers l'extérieur,
       // les parois gauche et droite se relèvent (les ailettes viennent se plaquer contre la paroi haute / basse), puis liserés à l'horizontale, doublures à la verticale, côtés
-      T.cfal.g.rotation.z = -step(0.03, 0.3, Math.PI);
-      T.cfar.g.rotation.z = step(0.03, 0.3, Math.PI);
-      Bt.cfal.g.rotation.z = -step(0.03, 0.3, Math.PI);
-      Bt.cfar.g.rotation.z = step(0.03, 0.3, Math.PI);
-      T.cfbl.g.rotation.x = step(0.03, 0.3);
-      T.cfbr.g.rotation.x = step(0.03, 0.3);
-      Bt.cfbl.g.rotation.x = -step(0.03, 0.3);
-      Bt.cfbr.g.rotation.x = -step(0.03, 0.3);
-      T.wall.g.rotation.x = step(0.14, 0.22);
-      Bt.wall.g.rotation.x = -step(0.06, 0.14); // la paroi proche se relève avant la paroi lointaine (vidéo)
+      T.cfal.g.rotation.z = -step(0.04, 0.2, Math.PI);
+      T.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
+      Bt.cfal.g.rotation.z = -step(0.04, 0.2, Math.PI);
+      Bt.cfar.g.rotation.z = step(0.04, 0.2, Math.PI);
+      T.cfbl.g.rotation.x = step(0.04, 0.2);
+      T.cfbr.g.rotation.x = step(0.04, 0.2);
+      Bt.cfbl.g.rotation.x = -step(0.04, 0.2);
+      Bt.cfbr.g.rotation.x = -step(0.04, 0.2);
+      // les huit pièces (quatre parois, quatre ailettes d'angle) se plient en même temps vers l'intérieur
+      T.wall.g.rotation.x = step(0.04, 0.2);
+      Bt.wall.g.rotation.x = -step(0.04, 0.2);
       // les ailerons partent à 90° vers l'extérieur, puis se rabattent à 90° vers l'intérieur, contre la paroi latérale (de -90° à +90°)
-      T.wgl.g.rotation.z = -step(0.24, 0.3) + step(0.38, 0.43, Math.PI);
-      T.wgr.g.rotation.z = step(0.24, 0.3) - step(0.38, 0.43, Math.PI);
-      Bt.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.38, 0.43, Math.PI);
-      Bt.wgr.g.rotation.z = step(0.18, 0.24) - step(0.38, 0.43, Math.PI);
-      Lf.wall.g.rotation.z = -step(0.3, 0.37);
-      Rt.wall.g.rotation.z = step(0.3, 0.37);
+      T.wgl.g.rotation.z = -step(0.22, 0.28) + step(0.38, 0.43, Math.PI);
+      T.wgr.g.rotation.z = step(0.22, 0.28) - step(0.38, 0.43, Math.PI);
+      Bt.wgl.g.rotation.z = -step(0.22, 0.28) + step(0.38, 0.43, Math.PI);
+      Bt.wgr.g.rotation.z = step(0.22, 0.28) - step(0.38, 0.43, Math.PI);
+      Lf.wall.g.rotation.z = -step(0.04, 0.2);
+      Rt.wall.g.rotation.z = step(0.04, 0.2);
       T.lip.g.rotation.x = step(0.4, 0.44);
       Bt.lip.g.rotation.x = -step(0.4, 0.44);
       T.lin.g.rotation.x = step(0.44, 0.48);
