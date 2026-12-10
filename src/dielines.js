@@ -5549,12 +5549,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Pièces : face avant à fenêtre (P3, base), faces latérales P2 et P4, face arrière P1, patte de collage G ; dessus : grand rabat (L) et languette (TT), petits rabats T2, T4 ; fond : B1 à B4
     const stage = new THREE.Group(); // l'étui se dresse après avoir été plié à plat, sur place
     content.add(stage);
-    stage.rotation.order = 'YXZ'; // la boîte se dresse puis se retourne : la face à fenêtre regarde la caméra
-    const P3 = { g: stage, hx: 257.5, hy: 155.55, sx: qa, sz: qh };
-    const P2 = node(P3, 197.2, 155.55, qb, qh);
-    const P1 = node(P2, 136.6, 155.55, qa, qh);
-    const G = node(P1, 16, 155.55, qb, qh);
+    const P1 = { g: stage, hx: 76.3, hy: 155.55, sx: qa, sz: qh }; // base : la face arrière, pour que la face à fenêtre finisse devant sans que la boîte tourne
+    const P2 = node(P1, 136.6, 155.55, qb, qh);
+    const P3 = node(P2, 197.2, 155.55, qa, qh);
     const P4 = node(P3, 317.8, 155.55, qb, qh);
+    const G = node(P1, 16, 155.55, qb, qh);
     const L = node(P3, 257.5, 74.85, qa, qb);
     const TT = node(L, 257.5, 15, qa, qb);
     const T2 = node(P2, 166.5, 75.35, qb, qb);
@@ -5578,7 +5577,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(P1, [[16, 75.35], [136.6, 75.35], [136.6, 235.75], [16, 235.75]], { art: has('back'), part: 'back' });
     add(P4, [[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]], { art: has('sideR'), part: 'side' });
     add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: 1, lining: true });
-    lay(G, 1, 0.18, 0.24);
+    lay(G, 1, 0.02, 0.1);
     add(L, lid, { part: 'lid' });
     add(TT, tab, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
     lay(TT, 2, 0.85, 0.92);
@@ -5623,13 +5622,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // faces latérales, face arrière, patte de collage ; l'étui se dresse ; fond : petits rabats, rabat arrière, rabat avant à languette ; dessus : petits rabats, grand rabat, languette
-      P2.g.rotation.z = step(0.02, 0.1);
-      P4.g.rotation.z = -step(0.02, 0.1);
-      P1.g.rotation.z = step(0.1, 0.18);
-      G.g.rotation.z = step(0.18, 0.24);
+      P2.g.rotation.z = -step(0.02, 0.1);
+      G.g.rotation.z = step(0.02, 0.1);
+      P3.g.rotation.z = -step(0.1, 0.18);
+      P4.g.rotation.z = -step(0.18, 0.24);
       stage.rotation.x = step(0.28, 0.4);
-      stage.rotation.y = step(0.28, 0.4, Math.PI);
-      stage.position.z = B * k * phase(t, 0.28, 0.4);
       B2.g.rotation.x = B4.g.rotation.x = -step(0.43, 0.49);
       B1.g.rotation.x = -step(0.5, 0.56);
       B3.g.rotation.x = -step(0.57, 0.63);
@@ -5642,10 +5639,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // cotes : A (120,6) et B (60,6) sous le patron, H (161,1) à droite
     const zBot = 80.4 * qh + 46.5 * qb + 22;
-    const xR = -A / 2 - (60.1 + 22) * qb;
+    const xR = A / 2 + 38 * qb;
     return finish(content, k, fold, Q_FLAT, [
-      ['A', [-A / 2, zBot], [A / 2, zBot], A],
-      ['B', [A / 2, zBot], [A / 2 + B, zBot], B],
+      ['A', [-A / 2 - B - A, zBot], [-A / 2 - B, zBot], A],
+      ['B', [-A / 2 - B, zBot], [-A / 2, zBot], B],
       ['H', [xR, -H / 2], [xR, H / 2], H],
     ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
