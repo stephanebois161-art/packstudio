@@ -129,8 +129,8 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.21); hideAt(S.wgr, 0.21); hideAt(S.lip, 0.36); hideAt(S.lin, 0.42); hideAt(S.tab, 0.47); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.57); hideAt(S.tab, 0.62); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.36); hideAt(S.lin, 0.42); hideAt(S.tab, 0.47); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.69); hideAt(S.tab, 0.69); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
@@ -162,11 +162,11 @@
       T.cfbr.g.rotation.x = step(0.03, 0.3);
       Bt.cfbl.g.rotation.x = -step(0.03, 0.3);
       Bt.cfbr.g.rotation.x = -step(0.03, 0.3);
-      T.wall.g.rotation.x = step(0.08, 0.16);
-      Bt.wall.g.rotation.x = -step(0.08, 0.16);
+      T.wall.g.rotation.x = step(0.14, 0.22);
+      Bt.wall.g.rotation.x = -step(0.06, 0.14); // la paroi proche se relève avant la paroi lointaine (vidéo)
       // les ailerons partent à 90° vers l'extérieur, puis se rabattent à 90° vers l'intérieur, contre la paroi latérale (de -90° à +90°)
-      T.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.64, 0.7, Math.PI);
-      T.wgr.g.rotation.z = step(0.18, 0.24) - step(0.64, 0.7, Math.PI);
+      T.wgl.g.rotation.z = -step(0.24, 0.3) + step(0.64, 0.7, Math.PI);
+      T.wgr.g.rotation.z = step(0.24, 0.3) - step(0.64, 0.7, Math.PI);
       Bt.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.64, 0.7, Math.PI);
       Bt.wgr.g.rotation.z = step(0.18, 0.24) - step(0.64, 0.7, Math.PI);
       Lf.wall.g.rotation.z = -step(0.26, 0.32);
@@ -179,10 +179,11 @@
       Bt.tab.g.rotation.x = -step(0.45, 0.48);
       Lf.lip.g.rotation.z = -step(0.5, 0.55);
       Rt.lip.g.rotation.z = step(0.5, 0.55);
-      Lf.lin.g.rotation.z = -step(0.55, 0.6);
-      Rt.lin.g.rotation.z = step(0.55, 0.6);
-      Lf.tab.g.rotation.z = -step(0.6, 0.63);
-      Rt.tab.g.rotation.z = step(0.6, 0.63);
+      // doublures gauche et droite (vidéo 2,5 s à 3,1 s) : elles se dressent au-dessus du liseré, puis se rabattent à plat vers l'intérieur
+      Lf.lin.g.rotation.z = -step(0.55, 0.6) + step(0.61, 0.67);
+      Rt.lin.g.rotation.z = step(0.55, 0.6) - step(0.61, 0.67);
+      Lf.tab.g.rotation.z = 0;
+      Rt.tab.g.rotation.z = 0;
       SC.g.rotation.x = -step(0.72, 0.77);
       SA.g.rotation.x = step(0.72, 0.77);
       SD.g.rotation.x = -step(0.77, 0.81);
