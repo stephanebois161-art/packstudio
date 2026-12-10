@@ -183,6 +183,8 @@
       Bt.lin.g.rotation.x = -Lt;
       T.tab.g.rotation.x = Tt;
       Bt.tab.g.rotation.x = -Tt;
+      // les languettes finissent à plat DESSUS le fond (leur face est retournée : on les relève de l'épaisseur voulue)
+      [[Lf, 0.38], [Rt, 0.38], [T, 0.58], [Bt, 0.58]].forEach(([S, b]) => { panelOf.get(S.tab).position.y = -4 * 0.0025 * phase(t, b - 0.05, b); });
       SC.g.rotation.x = -step(0.62, 0.67);
       SA.g.rotation.x = step(0.62, 0.67);
       SD.g.rotation.x = -step(0.67, 0.71);
