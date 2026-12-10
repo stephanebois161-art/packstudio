@@ -5384,6 +5384,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SD, [[473.6, 290.1], [676.7, 290.1], [676.7, 402.7], [473.6, 402.7]], { art: has('front'), part: 'front' });
     add(ST, [[473.6, 402.7], [676.7, 402.7], [672.41, 418.7], [477.89, 418.7]], { part: 'lid', inset: 1, lining: true });
 
+    Object.entries({ T, B: Bt, L: Lf, R: Rt }).forEach(([nm, S]) => Object.entries(S).forEach(([key, n]) => n && n.g && (n.g.name = nm + '.' + key)));
     // fentes de coupe du patron (ailettes d'angle) : traits seuls
     const cutMat2 = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
     const slit = (n, pts) => {
