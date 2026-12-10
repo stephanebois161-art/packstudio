@@ -5790,7 +5790,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;
     // le bord de l'extrémité ouverte du fourreau (face du dessus, côté droit) n'est pas tracé
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
-      const off = [SB, SA, SC, SD].includes(n) ? 0.003 : 0.0016; // le tiroir, sous le fourreau : décalage plus faible, pour que ses arêtes ne percent pas le fourreau
+      const isSleeve = [SB, SA, SC, SD].includes(n);
+      const off = 0.003;
       [off, -off].forEach((yy) => {
         const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
         const segs = [];
@@ -5798,6 +5799,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs), edgeMat);
         l.name = 'edge.' + ['SB', 'SA', 'SC', 'SD'].filter((_, j) => n === [SB, SA, SC, SD][j]).join();
         l.visible = false;
+        l.userData.drawerEdge = !isSleeve;
         (panelOf.get(n) || n.g).add(l);
         edges.push(l);
       });
@@ -5806,6 +5808,30 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // le tiroir ressort du fourreau de 40 mm
     const slideX = 40 * qa * k;
     const base = (554.8 - 216.5) * qa * k;
+    // les arêtes du tiroir recouvertes par le fourreau sont coupées une fois pour toutes (état final) : la profondeur de l'écran ne les laisse plus percer quand on dézoome
+    const slideEnd = slideX - 101.8 * qa * k; // extrémité gauche du fourreau, dans le repère du patron
+    let clipped = false;
+    const clipDrawerEdges = () => {
+      content.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(content.matrixWorld).invert();
+      edges.filter((l) => l.userData.drawerEdge).forEach((l) => {
+        const m = new THREE.Matrix4().multiplyMatrices(inv, l.matrixWorld);
+        const mi = new THREE.Matrix4().copy(m).invert();
+        const pos = l.geometry.attributes.position;
+        const out = [];
+        for (let i = 0; i + 1 < pos.count; i += 2) {
+          let a = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m);
+          let b = new THREE.Vector3().fromBufferAttribute(pos, i + 1).applyMatrix4(m);
+          if (a.x > b.x) [a, b] = [b, a];
+          if (a.x >= slideEnd) continue;
+          if (b.x > slideEnd) b = a.clone().lerp(b, (slideEnd - a.x) / (b.x - a.x));
+          out.push(a.applyMatrix4(mi), b.applyMatrix4(mi));
+        }
+        l.geometry.dispose();
+        l.geometry = new THREE.BufferGeometry().setFromPoints(out);
+      });
+      clipped = true;
+    };
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : ailettes d'angle et quatre parois se lèvent ensemble, doublures retournées vers l'intérieur (haut et bas, puis côtés), languettes sur le fond ;
@@ -5848,6 +5874,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ST.g.rotation.x = -step(0.71, 0.75);
       SLV.position.x = base + (slideX - base) * phase(t, 0.8, 0.95);
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
+      if (t >= 0.98 && !clipped) clipDrawerEdges();
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
