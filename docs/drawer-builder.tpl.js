@@ -18,7 +18,8 @@
     const polys = [];
     // les quatre diagonales d'angle sont des plis (et non des coupes), de la pointe de l'ailette jusqu'au coin du fond
     const FOLDS = [.../*FOLDS*/, [127, 125.5, 101.75, 100.25], [326.6, 125.5, 351.85, 100.25], [127, 236.1, 101.75, 261.35], [326.6, 236.1, 351.85, 261.35]];
-    const SKIP = [...FOLDS];
+    // diagonales des ailettes d'angle (pointe de l'ailette jusqu'au coin du fond) : plis partagés par les deux triangles
+    const SKIP = [...FOLDS, ...[[76.5, 78, 127, 125.5], [79.5, 75, 127, 125.5], [76.5, 78, 127, 125.5]].flatMap(([a, b, c, d]) => [[a, b, c, d], [453.6 - a, b, 453.6 - c, d], [a, 361.6 - b, c, 361.6 - d], [453.6 - a, 361.6 - b, 453.6 - c, 361.6 - d]])];
     const onSeg = ([x, y], [x0, y0, x1, y1]) => {
       const dx = x1 - x0;
       const dy = y1 - y0;
@@ -47,7 +48,7 @@
     const kids = []; // [pièce, signe, angle, début, fin, axe]
 
     // --- haut / bas (symétriques) ---
-    const topSet = (bottom) => {
+    const topSet = (bottom, Lf, Rt) => {
       const Y = bottom ? my2 : (y) => y;
       const R = (pts) => (bottom ? myy(pts) : pts);
       const nm = bottom ? 'B' : 'T';
@@ -57,8 +58,11 @@
       const tab = node(lin, 226.8, Y(15.5), qa, qh);
       const wgl = node(lin, 136, Y(40), qb, qh);
       const wgr = node(lin, 317.6, Y(40), qb, qh);
-      const cfl = node(wall, 127, Y(100), qh, qh);
-      const cfr = node(wall, 326.6, Y(100), qh, qh);
+      // ailette d'angle = deux triangles articulés l'un sur la paroi haute (ou basse), l'autre sur la paroi latérale, réunis par la diagonale
+      const cfal = node(wall, 127, Y(100), qh, qh);
+      const cfar = node(wall, 326.6, Y(100), qh, qh);
+      const cfbl = node(Lf.wall, 101.75, Y(125.5), qh, qh);
+      const cfbr = node(Rt.wall, 351.85, Y(125.5), qh, qh);
       add(wall, R([[127, 125.5], [326.6, 125.5], [326.6, 75], [127, 75]]), { art: has(bottom ? 'back' : 'front'), part: bottom ? 'back' : 'front' });
       add(lip, R([[127, 75], [326.6, 75], [326.6, 64.5], [127, 64.5]]), { part: 'lid', inset: 1, lining: true });
       add(lin, R([[136, 65], [317.6, 65], [317.6, 15.5], [136, 15.5]]), { part: 'lid', inset: 1, lining: true });
@@ -67,9 +71,13 @@
       add(wgl, R(wing), { part: 'lid', inset: 1, lining: true });
       add(wgr, R(mxx(wing)), { part: 'lid', inset: 1, lining: true });
       const cf = [[127, 75], [79.5, 75], [76.5, 78], [76.5, 125.5], [127, 125.5]];
-      add(cfl, R(cf), { part: 'lid', inset: 1, lining: true });
-      add(cfr, R(mxx(cf)), { part: 'lid', inset: 1, lining: true });
-      return { wall, lip, lin, tab, wgl, wgr, cfl, cfr, nm };
+      const ca = [[127, 125.5], [127, 75], [79.5, 75], [76.5, 78]];
+      const cb = [[127, 125.5], [76.5, 125.5], [76.5, 78], [79.5, 75]];
+      add(cfal, R(ca), { part: 'lid', inset: 1, lining: true });
+      add(cfar, R(mxx(ca)), { part: 'lid', inset: 1, lining: true });
+      add(cfbl, R(cb), { part: 'lid', inset: 1, lining: true });
+      add(cfbr, R(mxx(cb)), { part: 'lid', inset: 1, lining: true });
+      return { wall, lip, lin, tab, wgl, wgr, cfal, cfar, cfbl, cfbr, nm };
     };
     // --- gauche / droite (symétriques) ---
     const sideSet = (right) => {
@@ -86,10 +94,10 @@
       return { wall, lip, lin, tab };
     };
     const FLRoot = (add(FL, [[126.5, 125.5], [327.1, 125.5], [327.1, 236.1], [126.5, 236.1]], { part: 'lid' }), FL);
-    const T = topSet(false);
-    const Bt = topSet(true);
     const Lf = sideSet(false);
     const Rt = sideSet(true);
+    const T = topSet(false, Lf, Rt);
+    const Bt = topSet(true, Lf, Rt);
 
     // Fourreau : face large SB (à plat, base), patte SA, face étroite SC, face large SD et patte de collage ST
     const SLV = hinge(content, (575.15 - 226.8) * qa, 0, k);
@@ -121,7 +129,7 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfl, 0.07); hideAt(S.cfr, 0.07); hideAt(S.lip, 0.27); hideAt(S.lin, 0.33); hideAt(S.tab, 0.38); hideAt(S.wgl, 0.45); hideAt(S.wgr, 0.45); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.07); hideAt(S.cfar, 0.07); hideAt(S.cfbl, 0.07); hideAt(S.cfbr, 0.07); hideAt(S.lip, 0.27); hideAt(S.lin, 0.33); hideAt(S.tab, 0.38); hideAt(S.wgl, 0.45); hideAt(S.wgr, 0.45); });
     [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.57); hideAt(S.tab, 0.61); });
     hideAt(ST, 0.74);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
@@ -145,10 +153,15 @@
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
       // ordre : 1 ailettes d'angle, 2 parois, 3 liserés et doublures haut et bas, 4 ailerons, 5 liserés et doublures gauche et droite ; puis le fourreau
-      T.cfl.g.rotation.z = -step(0.03, 0.1);
-      T.cfr.g.rotation.z = step(0.03, 0.1);
-      Bt.cfl.g.rotation.z = -step(0.03, 0.1);
-      Bt.cfr.g.rotation.z = step(0.03, 0.1);
+      const G = (3 * Math.PI) / 4; // chaque triangle de l'ailette tourne de 135° : ils se rejoignent le long de la diagonale
+      T.cfal.g.rotation.z = -step(0.03, 0.1, G);
+      T.cfar.g.rotation.z = step(0.03, 0.1, G);
+      Bt.cfal.g.rotation.z = -step(0.03, 0.1, G);
+      Bt.cfar.g.rotation.z = step(0.03, 0.1, G);
+      T.cfbl.g.rotation.x = step(0.03, 0.1, G);
+      T.cfbr.g.rotation.x = step(0.03, 0.1, G);
+      Bt.cfbl.g.rotation.x = -step(0.03, 0.1, G);
+      Bt.cfbr.g.rotation.x = -step(0.03, 0.1, G);
       T.wall.g.rotation.x = step(0.12, 0.22);
       Bt.wall.g.rotation.x = -step(0.12, 0.22);
       Lf.wall.g.rotation.z = -step(0.12, 0.22);
