@@ -28,7 +28,7 @@ edit('editor.html', (s, n) => {
 });
 edit('src/editor.js', (s) => {
   if (!s.includes("'tiroir-fourreau': 'plans")) s = rep(s, "'bac-echancre': 'plans/bac-echancre-plan.svg',", "'bac-echancre': 'plans/bac-echancre-plan.svg', 'tiroir-fourreau': 'plans/tiroir-fourreau-plan.svg',");
-  if (!s.includes("'tiroir-fourreau': 16000")) s = rep(s, "'bac-echancre': 8000,", "'bac-echancre': 8000, 'tiroir-fourreau': 8000,");
+  if (!s.includes("'tiroir-fourreau': 12000")) s = rep(s, "'bac-echancre': 8000,", "'bac-echancre': 8000, 'tiroir-fourreau': 8000,");
   return s;
 });
 console.log('ok');
