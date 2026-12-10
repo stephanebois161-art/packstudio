@@ -5767,6 +5767,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SD, [[453, 208.3], [656.6, 208.3], [656.6, 311.9], [453, 311.9]], { art: has('front'), part: 'front' });
     add(ST, [[453, 311.9], [656.6, 311.9], [652.31, 327.9], [457.28, 327.9]], { part: 'lid', inset: 1, lining: true });
 
+    // le fourreau ne reçoit pas l'ombre du tiroir qui se trouve juste derrière ses faces (sinon une partie de la face paraît plus sombre)
+    SLV.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
     Object.entries({ T, B: Bt, L: Lf, R: Rt }).forEach(([nm, S]) => Object.entries(S).forEach(([key, n]) => n && n.g && (n.g.name = nm + '.' + key)));
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
@@ -5898,6 +5900,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SA.g.rotation.x = step(0.62, 0.67);
       SD.g.rotation.x = -step(0.67, 0.71);
       ST.g.rotation.x = -step(0.71, 0.75);
+      // le fourreau s'élargit légèrement une fois refermé pour envelopper le tiroir (la face du tiroir ne doit pas dépasser du fourreau)
+      const grow = phase(t, 0.62, 0.75);
+      SLV.scale.set(1, 1 + 0.04 * grow, 1 + 0.05 * grow);
       SLV.position.x = base + (slideX - base) * phase(t, 0.8, 0.95);
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
       // les ailettes d'angle, prises entre la paroi et la doublure, disparaissent une fois les doublures rabattues (dans la boîte réelle, elles sont collées dessous)
