@@ -5484,8 +5484,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       Rt.lip.g.rotation.z = -(step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6));
       Lf.lin.g.rotation.z = -step(0.62, 0.68);
       Rt.lin.g.rotation.z = step(0.62, 0.68);
-      Lf.tab.g.rotation.z = -step(0.68, 0.71); // la languette se replie sur le fond (elle ne dépasse plus sous la boîte)
-      Rt.tab.g.rotation.z = step(0.68, 0.71);
+      Lf.tab.g.rotation.z = step(0.68, 0.71); // la languette se replie sur le fond (elle ne dépasse plus sous la boîte)
+      Rt.tab.g.rotation.z = -step(0.68, 0.71);
       SC.g.rotation.x = -step(0.72, 0.77);
       SA.g.rotation.x = step(0.72, 0.77);
       SD.g.rotation.x = -step(0.77, 0.81);
