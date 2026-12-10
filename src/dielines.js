@@ -6063,7 +6063,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
-    const WING = -0.02;
+    const WING = -0.008;
     const lidBase = (941.8 - 303) * qa * k;
     const yFinal = 55 * qh * k + 0.004; // le couvercle retourné repose sur le fond, ses parois descendent autour
     const liftY = 200 * Math.max(qb, qh) * k; // hauteur de passage pendant le retournement
