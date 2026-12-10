@@ -19,7 +19,7 @@
     // les quatre diagonales d'angle sont des plis (et non des coupes), de la pointe de l'ailette jusqu'au coin du fond
     const FOLDS = [.../*FOLDS*/, [127, 125.5, 101.75, 100.25], [326.6, 125.5, 351.85, 100.25], [127, 236.1, 101.75, 261.35], [326.6, 236.1, 351.85, 261.35]];
     // diagonales des ailettes d'angle (pointe de l'ailette jusqu'au coin du fond) : plis partagés par les deux triangles
-    const SKIP = [...FOLDS, ...[[76.5, 78, 127, 125.5], [79.5, 75, 127, 125.5], [76.5, 78, 127, 125.5]].flatMap(([a, b, c, d]) => [[a, b, c, d], [453.6 - a, b, 453.6 - c, d], [a, 361.6 - b, c, 361.6 - d], [453.6 - a, 361.6 - b, 453.6 - c, 361.6 - d]])];
+    const SKIP = [...FOLDS, ...[[77.9, 76.6, 127, 125.5]].flatMap(([a, b, c, d]) => [[a, b, c, d], [453.6 - a, b, 453.6 - c, d], [a, 361.6 - b, c, 361.6 - d], [453.6 - a, 361.6 - b, 453.6 - c, 361.6 - d]])];
     const onSeg = ([x, y], [x0, y0, x1, y1]) => {
       const dx = x1 - x0;
       const dy = y1 - y0;
@@ -71,8 +71,8 @@
       add(wgl, R(wing), { part: 'lid', inset: 1, lining: true });
       add(wgr, R(mxx(wing)), { part: 'lid', inset: 1, lining: true });
       const cf = [[127, 75], [79.5, 75], [76.5, 78], [76.5, 125.5], [127, 125.5]];
-      const ca = [[127, 125.5], [127, 75], [79.5, 75], [76.5, 78]];
-      const cb = [[127, 125.5], [76.5, 125.5], [76.5, 78], [79.5, 75]];
+      const ca = [[127, 125.5], [127, 75], [79.5, 75], [77.9, 76.6]]; // les deux triangles partagent exactement la diagonale (aucune fente entre eux)
+      const cb = [[127, 125.5], [76.5, 125.5], [76.5, 78], [77.9, 76.6]];
       add(cfal, R(ca), { part: 'lid', inset: 1, lining: true });
       add(cfar, R(mxx(ca)), { part: 'lid', inset: 1, lining: true });
       add(cfbl, R(cb), { part: 'lid', inset: 1, lining: true });
