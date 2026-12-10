@@ -5429,7 +5429,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.12); hideAt(S.cfar, 0.12); hideAt(S.cfbl, 0.12); hideAt(S.cfbr, 0.12); hideAt(S.wgl, 0.25); hideAt(S.wgr, 0.25); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.12); hideAt(S.cfar, 0.12); hideAt(S.cfbl, 0.12); hideAt(S.cfbr, 0.12); hideAt(S.wgl, 0.31); hideAt(S.wgr, 0.31); hideAt(S.lip, 0.44); hideAt(S.lin, 0.48); hideAt(S.tab, 0.51); });
     [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.65); hideAt(S.tab, 0.7); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
@@ -5464,18 +5464,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       T.wall.g.rotation.x = step(0.04, 0.2);
       Bt.wall.g.rotation.x = -step(0.04, 0.2);
       // les ailerons partent à 90° vers l'extérieur, puis continuent de 90° dans le même sens : ils se plaquent à 180° contre la face imprimée de la doublure
-      T.wgl.g.rotation.z = -step(0.22, 0.28) - step(0.38, 0.43);
-      T.wgr.g.rotation.z = step(0.22, 0.28) + step(0.38, 0.43);
-      Bt.wgl.g.rotation.z = -step(0.22, 0.28) - step(0.38, 0.43);
-      Bt.wgr.g.rotation.z = step(0.22, 0.28) + step(0.38, 0.43);
+      // ailerons (parties 1 et 2) : ils se plient de 90° vers la face imprimée (0,28–0,33) pendant que le liseré est couché à plat vers l'extérieur ; ils se plaquent à 180° contre la doublure à la fin
+      T.wgl.g.rotation.z = step(0.28, 0.33) + step(0.5, 0.54);
+      T.wgr.g.rotation.z = -step(0.28, 0.33) - step(0.5, 0.54);
+      Bt.wgl.g.rotation.z = step(0.28, 0.33) + step(0.5, 0.54);
+      Bt.wgr.g.rotation.z = -step(0.28, 0.33) - step(0.5, 0.54);
       Lf.wall.g.rotation.z = -step(0.04, 0.2);
       Rt.wall.g.rotation.z = step(0.04, 0.2);
-      T.lip.g.rotation.x = step(0.4, 0.44);
-      Bt.lip.g.rotation.x = -step(0.4, 0.44);
-      T.lin.g.rotation.x = step(0.44, 0.48);
-      Bt.lin.g.rotation.x = -step(0.44, 0.48);
-      T.tab.g.rotation.x = step(0.48, 0.5);
-      Bt.tab.g.rotation.x = -step(0.48, 0.5);
+      // liseré haut et bas : couché à plat vers l'extérieur (pic. 1), redressé, puis rabattu vers l'intérieur ; doublure et languette descendent ensuite
+      T.lip.g.rotation.x = -step(0.22, 0.27) + step(0.34, 0.4) + step(0.4, 0.45);
+      Bt.lip.g.rotation.x = step(0.22, 0.27) - step(0.34, 0.4) - step(0.4, 0.45);
+      T.lin.g.rotation.x = step(0.46, 0.5);
+      Bt.lin.g.rotation.x = -step(0.46, 0.5);
+      T.tab.g.rotation.x = step(0.5, 0.52);
+      Bt.tab.g.rotation.x = -step(0.5, 0.52);
       // côtés gauche et droit (vidéo, de 2,2 s à 3,4 s) : le liseré (avec la doublure) se couche vers l'extérieur (2,2 s), se redresse (2,5 s), se rabat par-dessus la boîte (2,9 s)
       // à plat vers l'intérieur (c'est le liseré du bord), puis la doublure descend le long de la paroi, à l'intérieur (3,1 s à 3,4 s) : état final, comme pour le haut et le bas
       Lf.lip.g.rotation.z = step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6);
