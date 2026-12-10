@@ -129,8 +129,8 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.12); hideAt(S.cfar, 0.12); hideAt(S.cfbl, 0.12); hideAt(S.cfbr, 0.12); hideAt(S.lin, 0.52); hideAt(S.tab, 0.56); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lin, 0.34); hideAt(S.tab, 0.38); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.12); hideAt(S.cfar, 0.12); hideAt(S.cfbl, 0.12); hideAt(S.cfbr, 0.12); hideAt(S.lin, 0.58); hideAt(S.tab, 0.6); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lin, 0.38); hideAt(S.tab, 0.4); });
     hideAt(ST, 0.74);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
@@ -162,21 +162,31 @@
       Bt.wall.g.rotation.x = -step(0.04, 0.2);
       Lf.wall.g.rotation.z = -step(0.04, 0.2);
       Rt.wall.g.rotation.z = step(0.04, 0.2);
-      // ordre du schéma : 1 parois et ailettes, 2 doublures gauche et droite, 3 leurs languettes, 4 doublures haut et bas, 5 leurs languettes
-      // doublures haut et bas : retournées de 180° vers l'intérieur (par-dessus le bord), puis la languette se couche sur le fond
-      T.lin.g.rotation.x = step(0.4, 0.52, Math.PI);
-      Bt.lin.g.rotation.x = -step(0.4, 0.52, Math.PI);
-      T.tab.g.rotation.x = -step(0.52, 0.56);
-      Bt.tab.g.rotation.x = step(0.52, 0.56);
-      // doublures gauche et droite : même geste
-      Lf.lin.g.rotation.z = -step(0.22, 0.34, Math.PI);
-      Rt.lin.g.rotation.z = step(0.22, 0.34, Math.PI);
-      Lf.tab.g.rotation.z = step(0.34, 0.38);
-      Rt.tab.g.rotation.z = -step(0.34, 0.38);
-      SC.g.rotation.x = -step(0.6, 0.65);
-      SA.g.rotation.x = step(0.6, 0.65);
-      SD.g.rotation.x = -step(0.65, 0.69);
-      ST.g.rotation.x = -step(0.69, 0.74);
+      // ordre du schéma : 1 parois et ailettes, 2 doublures gauche et droite avec leurs languettes, 3 doublures haut et bas avec leurs languettes
+      // les languettes restent parallèles au sol pendant tout le mouvement : elles se contre-tournent de la rotation de la paroi et de la doublure,
+      // se retournent par-dessus quand la doublure est couchée à l'horizontale, et finissent à plat sur le fond, vers l'intérieur
+      const W = step(0.04, 0.2);
+      const lining = (a, b) => {
+        const m = a + (b - a) * 0.35;
+        const m2 = a + (b - a) * 0.65;
+        const L = step(a, m) + step(m2, b);
+        const P = step(m, m2, Math.PI);
+        return [L, P - W - L];
+      };
+      const [Ls, Ts] = lining(0.22, 0.38);
+      const [Lt, Tt] = lining(0.42, 0.58);
+      Lf.lin.g.rotation.z = -Ls;
+      Rt.lin.g.rotation.z = Ls;
+      Lf.tab.g.rotation.z = -Ts;
+      Rt.tab.g.rotation.z = Ts;
+      T.lin.g.rotation.x = Lt;
+      Bt.lin.g.rotation.x = -Lt;
+      T.tab.g.rotation.x = Tt;
+      Bt.tab.g.rotation.x = -Tt;
+      SC.g.rotation.x = -step(0.62, 0.67);
+      SA.g.rotation.x = step(0.62, 0.67);
+      SD.g.rotation.x = -step(0.67, 0.71);
+      ST.g.rotation.x = -step(0.71, 0.75);
       SLV.position.x = base + (slideX - base) * phase(t, 0.8, 0.95);
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
       edges.forEach((l) => (l.visible = t >= 0.98));
