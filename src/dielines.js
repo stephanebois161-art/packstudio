@@ -5794,7 +5794,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       [off, -off].forEach((yy) => {
         const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
         const segs = [];
-        q.forEach((p0, i) => { if (!(n === SD && i === 1)) segs.push(p0, q[(i + 1) % q.length]); });
+        q.forEach((p0, i) => { if (!([SB, SA, SC, SD].includes(n) && i === 1)) segs.push(p0, q[(i + 1) % q.length]); });
         const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs), edgeMat);
         l.name = 'edge.' + ['SB', 'SA', 'SC', 'SD'].filter((_, j) => n === [SB, SA, SC, SD][j]).join();
         l.visible = false;
