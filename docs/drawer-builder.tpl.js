@@ -131,7 +131,7 @@
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.21); hideAt(S.wgr, 0.21); hideAt(S.lip, 0.36); hideAt(S.lin, 0.42); hideAt(S.tab, 0.47); });
     [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.57); hideAt(S.tab, 0.62); });
-    hideAt(ST, 0.76);
+    hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
@@ -164,10 +164,11 @@
       Bt.cfbr.g.rotation.x = -step(0.03, 0.3);
       T.wall.g.rotation.x = step(0.08, 0.16);
       Bt.wall.g.rotation.x = -step(0.08, 0.16);
-      T.wgl.g.rotation.z = -step(0.18, 0.24);
-      T.wgr.g.rotation.z = step(0.18, 0.24);
-      Bt.wgl.g.rotation.z = -step(0.18, 0.24);
-      Bt.wgr.g.rotation.z = step(0.18, 0.24);
+      // les ailerons partent à 90° vers l'extérieur, puis se rabattent à 90° vers l'intérieur, contre la paroi latérale (de -90° à +90°)
+      T.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.64, 0.7, Math.PI);
+      T.wgr.g.rotation.z = step(0.18, 0.24) - step(0.64, 0.7, Math.PI);
+      Bt.wgl.g.rotation.z = -step(0.18, 0.24) + step(0.64, 0.7, Math.PI);
+      Bt.wgr.g.rotation.z = step(0.18, 0.24) - step(0.64, 0.7, Math.PI);
       Lf.wall.g.rotation.z = -step(0.26, 0.32);
       Rt.wall.g.rotation.z = step(0.26, 0.32);
       T.lip.g.rotation.x = step(0.34, 0.39);
@@ -182,12 +183,12 @@
       Rt.lin.g.rotation.z = step(0.55, 0.6);
       Lf.tab.g.rotation.z = -step(0.6, 0.63);
       Rt.tab.g.rotation.z = step(0.6, 0.63);
-      SC.g.rotation.x = -step(0.65, 0.7);
-      SA.g.rotation.x = step(0.65, 0.7);
-      SD.g.rotation.x = -step(0.7, 0.74);
-      ST.g.rotation.x = -step(0.74, 0.78);
-      SLV.position.x = base + (slideX - base) * phase(t, 0.82, 0.96);
-      SLV.position.y = -0.004 * phase(t, 0.82, 0.96);
+      SC.g.rotation.x = -step(0.72, 0.77);
+      SA.g.rotation.x = step(0.72, 0.77);
+      SD.g.rotation.x = -step(0.77, 0.81);
+      ST.g.rotation.x = -step(0.81, 0.85);
+      SLV.position.x = base + (slideX - base) * phase(t, 0.88, 0.98);
+      SLV.position.y = -0.004 * phase(t, 0.88, 0.98);
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
