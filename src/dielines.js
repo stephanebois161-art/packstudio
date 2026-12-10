@@ -6052,9 +6052,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     // boîte fermée : fines arêtes sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x2f3754 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
     const edges = [];
-    const outerPieces = [bodyT.T.wall, bodyT.Bt.wall, bodyT.Lf.wall, bodyT.Rt.wall, bodyL.FL, bodyL.T.wall, bodyL.Bt.wall, bodyL.Lf.wall, bodyL.Rt.wall];
+    const outerPieces = [bodyL.T.wall, bodyL.Bt.wall, bodyL.Lf.wall, bodyL.Rt.wall]; // seul le couvercle (le fond est dessous) : arêtes peu nombreuses et claires
     polys.filter((p) => outerPieces.includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
