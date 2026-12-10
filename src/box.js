@@ -170,6 +170,11 @@ export const TYPES = {
     dims: { width: 201.6, depth: 101.6, height: 50.6 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-jeu': {
+    label: 'Boîte de jeu',
+    dims: { width: 361, depth: 261, height: 52 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
