@@ -16,7 +16,8 @@
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
-    const FOLDS = /*FOLDS*/;
+    // les quatre diagonales d'angle sont des plis (et non des coupes), de la pointe de l'ailette jusqu'au coin du fond
+    const FOLDS = [.../*FOLDS*/, [127, 125.5, 101.75, 100.25], [326.6, 125.5, 351.85, 100.25], [127, 236.1, 101.75, 261.35], [326.6, 236.1, 351.85, 261.35]];
     const SKIP = [...FOLDS];
     const onSeg = ([x, y], [x0, y0, x1, y1]) => {
       const dx = x1 - x0;
@@ -115,7 +116,6 @@
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(panelOf.get(n) || n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
-    [[[127, 125.5], [101.75, 100.25]], [[326.6, 125.5], [351.85, 100.25]], [[127, 236.1], [101.75, 261.35]], [[326.6, 236.1], [351.85, 261.35]]].forEach((seg) => slit(FL, seg));
     // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus

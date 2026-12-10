@@ -26,8 +26,10 @@ const tr = `translate(${X0} ${Y0}) scale(${S})`;
 add(`<rect x="${X0}" y="${Y0}" width="${f(SW * S)}" height="${f(SH * S)}" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>`);
 // trait de saignée (vert), 5 mm autour de la coupe
 src.bleed.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" stroke="#3fae4a" stroke-width="0.9" stroke-linejoin="round"/>`));
-src.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
-src.fold.forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
+const dropSeg = (d) => ['M127 125.5L101.75 100.25', 'M326.6 125.5L351.85 100.25', 'M127 236.1L101.75 261.35', 'M326.6 236.1L351.85 261.35'].reduce((t, x) => t.split(x).join(''), d);
+src.cut.forEach((d0) => { const d = dropSeg(d0); add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`); });
+const extraFolds = ['M127 125.5L101.75 100.25', 'M326.6 125.5L351.85 100.25', 'M127 236.1L101.75 261.35', 'M326.6 236.1L351.85 261.35'];
+[...src.fold, ...extraFolds].forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
 
 // Cotes générales
 const bx = X0, bxe = X0 + SW * S, by = Y0 + SH * S + 22;
