@@ -155,6 +155,11 @@ export const TYPES = {
     dims: { width: 200, depth: 150, height: 51 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'tiroir-fourreau': {
+    label: 'Tiroir à fourreau',
+    dims: { width: 200.6, depth: 110.6, height: 51 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },

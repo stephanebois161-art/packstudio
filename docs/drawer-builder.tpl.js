@@ -1,0 +1,188 @@
+  // ---------- Tiroir à fourreau (200,6 × 110,6 × 51 mm), contours repris du fichier source ----------
+  // Deux pièces : un tiroir (fond 200,6 × 110,6 mm, quatre parois de 50 mm doublées : liseré replié, doublure, languette ; ailettes d'angle) et un fourreau (tube à quatre
+  // faces de 112,6 / 53 mm, collé par une patte) dans lequel le tiroir coulisse. Le patron 2D reprend les tracés du PDF (tiroir et fourreau côte à côte).
+  function buildDrawer(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 200.6;
+    const qb = B / 110.6;
+    const qh = H / 51;
+    const k = SCENE_SIZE / (677 * Math.max(qa, qb, qh) + 20);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // le patron garde son orientation et se plie sur place (voir finish, noFlip)
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const polys = [];
+    const FOLDS = /*FOLDS*/;
+    const SKIP = [...FOLDS];
+    const onSeg = ([x, y], [x0, y0, x1, y1]) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const l2 = dx * dx + dy * dy;
+      const t = l2 ? ((x - x0) * dx + (y - y0) * dy) / l2 : 0;
+      if (t < -0.001 || t > 1.001) return false;
+      return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
+    };
+    const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
+    const panelOf = new Map(); // groupe de la face de chaque pièce : les traits y sont placés pour suivre son décalage de couche
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      n.g.add(pg);
+      if (!panelOf.has(n)) panelOf.set(n, pg);
+    };
+    const cub = (a, b, c, d, n = 3) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
+    const mxx = (pts) => pts.map(([x, y]) => [453.6 - x, y]).reverse(); // symétrie droite / gauche du tiroir (x = 226,8)
+    const myy = (pts) => pts.map(([x, y]) => [x, 361.6 - y]).reverse(); // symétrie haut / bas du tiroir (y = 180,8)
+    const mx2 = (x) => 453.6 - x;
+    const my2 = (y) => 361.6 - y;
+
+    // Tiroir : fond (FL), parois haute (WT) et basse (WB), gauche (WLF) et droite (WRT), ailettes d'angle, puis liseré (LP), doublure (LI), languette (TB), ailerons (WG)
+    const FL = { g: content, hx: 226.8, hy: 180.8, sx: qa, sz: qb };
+    const polysAll = {};
+    const kids = []; // [pièce, signe, angle, début, fin, axe]
+
+    // --- haut / bas (symétriques) ---
+    const topSet = (bottom) => {
+      const Y = bottom ? my2 : (y) => y;
+      const R = (pts) => (bottom ? myy(pts) : pts);
+      const nm = bottom ? 'B' : 'T';
+      const wall = node(FL, 226.8, Y(125.5), qa, qh);
+      const lip = node(wall, 226.8, Y(75), qa, qh);
+      const lin = node(lip, 226.8, Y(64.5), qa, qh);
+      const tab = node(lin, 226.8, Y(15.5), qa, qh);
+      const wgl = node(lin, 136, Y(40), qb, qh);
+      const wgr = node(lin, 317.6, Y(40), qb, qh);
+      const cfl = node(wall, 127, Y(100), qh, qh);
+      const cfr = node(wall, 326.6, Y(100), qh, qh);
+      add(wall, R([[127, 125.5], [326.6, 125.5], [326.6, 75], [127, 75]]), { art: has(bottom ? 'back' : 'front'), part: bottom ? 'back' : 'front' });
+      add(lip, R([[127, 75], [326.6, 75], [326.6, 64.5], [127, 64.5]]), { part: 'lid', inset: 1, lining: true });
+      add(lin, R([[136, 65], [317.6, 65], [317.6, 15.5], [136, 15.5]]), { part: 'lid', inset: 1, lining: true });
+      add(tab, R([[136.5, 15], [317.1, 15], [311.64, 0], [141.96, 0]]), { part: 'lid', inset: 1, lining: true });
+      const wing = [[136, 65], [127, 64.5], [79.4, 64.5], [75.4, 60.5], [75.4, 25], [78.4, 22], [87.4, 22], [90.4, 25], [90.4, 39.5], [91.35, 39.71], [102, 15.5], [136, 15.5]];
+      add(wgl, R(wing), { part: 'lid', inset: 1, lining: true });
+      add(wgr, R(mxx(wing)), { part: 'lid', inset: 1, lining: true });
+      const cf = [[127, 75], [79.5, 75], [76.5, 78], [76.5, 125.5], [127, 125.5]];
+      add(cfl, R(cf), { part: 'lid', inset: 1, lining: true });
+      add(cfr, R(mxx(cf)), { part: 'lid', inset: 1, lining: true });
+      return { wall, lip, lin, tab, wgl, wgr, cfl, cfr, nm };
+    };
+    // --- gauche / droite (symétriques) ---
+    const sideSet = (right) => {
+      const X = right ? mx2 : (x) => x;
+      const R = (pts) => (right ? mxx(pts) : pts);
+      const wall = node(FL, X(126.5), 180.8, qh, qb);
+      const lip = node(wall, X(75.5), 180.8, qh, qb);
+      const lin = node(lip, X(65.5), 180.8, qh, qb);
+      const tab = node(lin, X(15), 180.8, qh, qb);
+      add(wall, R([[126.5, 125.5], [126.5, 236.1], [76.5, 236.1], [76.5, 125.5]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
+      add(lip, R([[75.5, 125.5], [65.5, 136], [65.5, 225.6], [75.5, 236.1]]), { part: 'lid', inset: 1, lining: true });
+      add(lin, R([[65.5, 136], [65.5, 225.6], [15, 225.1], [15, 136.5]]), { part: 'lid', inset: 1, lining: true });
+      add(tab, R([[15, 136.5], [15, 225.1], [0, 210.1], [0, 151.5]]), { part: 'lid', inset: 1, lining: true });
+      return { wall, lip, lin, tab };
+    };
+    const FLRoot = (add(FL, [[126.5, 125.5], [327.1, 125.5], [327.1, 236.1], [126.5, 236.1]], { part: 'lid' }), FL);
+    const T = topSet(false);
+    const Bt = topSet(true);
+    const Lf = sideSet(false);
+    const Rt = sideSet(true);
+
+    // Fourreau : face large SB (à plat, base), patte SA, face étroite SC, face large SD et patte de collage ST
+    const SLV = hinge(content, (575.15 - 226.8) * qa, 0, k);
+    const SB = { g: SLV, hx: 575.15, hy: 180.8, sx: qa, sz: qb };
+    const SA = node(SB, 575.15, 124.5, qa, qh);
+    const SC = node(SB, 575.15, 237.1, qa, qh);
+    const SD = node(SC, 575.15, 290.1, qa, qb);
+    const ST = node(SD, 575.15, 402.7, qa, qh);
+    add(SB, [[473.6, 124.5], [676.7, 124.5], [676.7, 237.1], [473.6, 237.1]], { part: 'lid' });
+    add(SA, [[473.6, 124.5], [676.7, 124.5], [676.7, 72], [473.6, 72]], { part: 'back' });
+    add(SC, [[473.6, 237.1], [676.7, 237.1], [676.7, 290.1], [473.6, 290.1]], { part: 'side' });
+    add(SD, [[473.6, 290.1], [676.7, 290.1], [676.7, 402.7], [473.6, 402.7]], { art: has('front'), part: 'front' });
+    add(ST, [[473.6, 402.7], [676.7, 402.7], [672.41, 418.7], [477.89, 418.7]], { part: 'lid', inset: 1, lining: true });
+
+    // fentes de coupe du patron (ailettes d'angle) : traits seuls
+    const cutMat2 = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
+    const slit = (n, pts) => {
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
+      FL.g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(q), cutMat2));
+    };
+    // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
+    const ownerOf = makeOwner(polys);
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(panelOf.get(n) || n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    [[[127, 125.5], [101.75, 100.25]], [[326.6, 125.5], [351.85, 100.25]], [[127, 236.1], [101.75, 261.35]], [[326.6, 236.1], [351.85, 261.35]]].forEach((seg) => slit(FL, seg));
+    // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
+    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
+    const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
+    [T, Bt].forEach((S) => { hideAt(S.cfl, 0.26); hideAt(S.cfr, 0.26); hideAt(S.lip, 0.34); hideAt(S.lin, 0.42); hideAt(S.tab, 0.46); hideAt(S.wgl, 0.52); hideAt(S.wgr, 0.52); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.34); hideAt(S.lin, 0.42); hideAt(S.tab, 0.46); });
+    hideAt(ST, 0.66);
+    [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
+
+    // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edges = [];
+    const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA];
+    polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, 0.0006, z * k));
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+      l.visible = false;
+      (panelOf.get(n) || n.g).add(l);
+      edges.push(l);
+    });
+
+    // le tiroir ressort du fourreau de 60 mm
+    const slideX = 60 * qa * k;
+    const base = (575.15 - 226.8) * qa * k;
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
+      T.wall.g.rotation.x = step(0.03, 0.1);
+      Bt.wall.g.rotation.x = -step(0.03, 0.1);
+      Lf.wall.g.rotation.z = -step(0.11, 0.18);
+      Rt.wall.g.rotation.z = step(0.11, 0.18);
+      T.cfl.g.rotation.z = -step(0.19, 0.26);
+      T.cfr.g.rotation.z = step(0.19, 0.26);
+      Bt.cfl.g.rotation.z = -step(0.19, 0.26);
+      Bt.cfr.g.rotation.z = step(0.19, 0.26);
+      T.lip.g.rotation.x = step(0.27, 0.34);
+      Bt.lip.g.rotation.x = -step(0.27, 0.34);
+      Lf.lip.g.rotation.z = -step(0.27, 0.34);
+      Rt.lip.g.rotation.z = step(0.27, 0.34);
+      T.lin.g.rotation.x = step(0.35, 0.42);
+      Bt.lin.g.rotation.x = -step(0.35, 0.42);
+      Lf.lin.g.rotation.z = -step(0.35, 0.42);
+      Rt.lin.g.rotation.z = step(0.35, 0.42);
+      T.tab.g.rotation.x = step(0.43, 0.46);
+      Bt.tab.g.rotation.x = -step(0.43, 0.46);
+      Lf.tab.g.rotation.z = -step(0.43, 0.46);
+      Rt.tab.g.rotation.z = step(0.43, 0.46);
+      T.wgl.g.rotation.z = step(0.47, 0.52);
+      T.wgr.g.rotation.z = -step(0.47, 0.52);
+      Bt.wgl.g.rotation.z = step(0.47, 0.52);
+      Bt.wgr.g.rotation.z = -step(0.47, 0.52);
+      SC.g.rotation.x = -step(0.54, 0.6);
+      SA.g.rotation.x = step(0.54, 0.6);
+      SD.g.rotation.x = -step(0.6, 0.66);
+      ST.g.rotation.x = -step(0.66, 0.7);
+      SLV.position.x = base + (slideX - base) * phase(t, 0.74, 0.94);
+      SLV.position.y = -0.004 * phase(t, 0.74, 0.94);
+      edges.forEach((l) => (l.visible = t >= 0.98));
+    }
+
+    // cotes : A (200,6) sous le tiroir, B (110,6) à droite, H (51) à gauche
+    const zBot = 181 * Math.max(qb, qh) + 24;
+    const xR = 227 * Math.max(qa, qh) + 24;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [xR, -B / 2], [xR, B / 2], B],
+      ['H', [-xR, -H / 2], [-xR, H / 2], H],
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+  }
+
