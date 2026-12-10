@@ -5409,7 +5409,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.07); hideAt(S.cfar, 0.07); hideAt(S.cfbl, 0.07); hideAt(S.cfbr, 0.07); hideAt(S.lip, 0.27); hideAt(S.lin, 0.33); hideAt(S.tab, 0.38); hideAt(S.wgl, 0.45); hideAt(S.wgr, 0.45); });
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.lip, 0.27); hideAt(S.lin, 0.33); hideAt(S.tab, 0.38); hideAt(S.wgl, 0.45); hideAt(S.wgr, 0.45); });
     [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.57); hideAt(S.tab, 0.61); });
     hideAt(ST, 0.74);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
@@ -5432,16 +5432,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
-      // ordre : 1 ailettes d'angle, 2 parois, 3 liserés et doublures haut et bas, 4 ailerons, 5 liserés et doublures gauche et droite ; puis le fourreau
+      // ordre : 1 les quatre parois et les quatre ailettes d'angle se plient ensemble, 3 liserés et doublures haut et bas, 4 ailerons, 5 liserés et doublures gauche et droite ; puis le fourreau
       const G = (3 * Math.PI) / 4; // chaque triangle de l'ailette tourne de 135° : ils se rejoignent le long de la diagonale
-      T.cfal.g.rotation.z = -step(0.03, 0.1, G);
-      T.cfar.g.rotation.z = step(0.03, 0.1, G);
-      Bt.cfal.g.rotation.z = -step(0.03, 0.1, G);
-      Bt.cfar.g.rotation.z = step(0.03, 0.1, G);
-      T.cfbl.g.rotation.x = step(0.03, 0.1, G);
-      T.cfbr.g.rotation.x = step(0.03, 0.1, G);
-      Bt.cfbl.g.rotation.x = -step(0.03, 0.1, G);
-      Bt.cfbr.g.rotation.x = -step(0.03, 0.1, G);
+      T.cfal.g.rotation.z = -step(0.12, 0.22, G);
+      T.cfar.g.rotation.z = step(0.12, 0.22, G);
+      Bt.cfal.g.rotation.z = -step(0.12, 0.22, G);
+      Bt.cfar.g.rotation.z = step(0.12, 0.22, G);
+      T.cfbl.g.rotation.x = step(0.12, 0.22, G);
+      T.cfbr.g.rotation.x = step(0.12, 0.22, G);
+      Bt.cfbl.g.rotation.x = -step(0.12, 0.22, G);
+      Bt.cfbr.g.rotation.x = -step(0.12, 0.22, G);
       T.wall.g.rotation.x = step(0.12, 0.22);
       Bt.wall.g.rotation.x = -step(0.12, 0.22);
       Lf.wall.g.rotation.z = -step(0.12, 0.22);
