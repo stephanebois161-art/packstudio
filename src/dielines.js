@@ -5410,7 +5410,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.47); hideAt(S.lin, 0.69); hideAt(S.tab, 0.69); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.65); hideAt(S.tab, 0.65); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
@@ -5458,11 +5458,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       Bt.lin.g.rotation.x = -step(0.44, 0.48);
       T.tab.g.rotation.x = step(0.48, 0.5);
       Bt.tab.g.rotation.x = -step(0.48, 0.5);
-      // côtés gauche et droit (vidéo, de 2,2 s à 3,4 s) : le liseré se couche vers l'extérieur ; la doublure se dresse (90°), passe au-dessus de la boîte (90°), puis s'incline vers l'intérieur (45°)
-      Lf.lip.g.rotation.z = step(0.44, 0.5);
-      Rt.lip.g.rotation.z = -step(0.44, 0.5);
-      Lf.lin.g.rotation.z = SIDE_SIGN * (step(0.5, 0.55) + step(0.57, 0.62) + step(0.64, 0.68, Math.PI / 4));
-      Rt.lin.g.rotation.z = -SIDE_SIGN * (step(0.5, 0.55) + step(0.57, 0.62) + step(0.64, 0.68, Math.PI / 4));
+      // côtés gauche et droit (vidéo, de 2,2 s à 3,4 s) : le liseré (avec la doublure) se couche vers l'extérieur (2,2 s), se redresse (2,5 s), se rabat par-dessus la boîte (2,9 s)
+      // à plat vers l'intérieur (c'est le liseré du bord), puis la doublure descend le long de la paroi, à l'intérieur (3,1 s à 3,4 s) : état final, comme pour le haut et le bas
+      Lf.lip.g.rotation.z = step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6);
+      Rt.lip.g.rotation.z = -(step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6));
+      Lf.lin.g.rotation.z = -step(0.62, 0.68);
+      Rt.lin.g.rotation.z = step(0.62, 0.68);
       Lf.tab.g.rotation.z = 0;
       Rt.tab.g.rotation.z = 0;
       SC.g.rotation.x = -step(0.72, 0.77);
