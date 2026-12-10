@@ -5786,7 +5786,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x2b3352, transparent: true, opacity: 0.95 });
     const edges = [];
-    const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA];
+    const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, T.lin, Bt.lin, Lf.lin, Rt.lin, FL, SB, SC, SD, SA]; // arêtes aussi à l’intérieur du tiroir (doublures, fond) pour lire sa profondeur
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, 0.0006, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
@@ -5795,8 +5795,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
-    // le tiroir ressort du fourreau de 60 mm
-    const slideX = 60 * qa * k;
+    // le tiroir ressort du fourreau de 95 mm
+    const slideX = 95 * qa * k;
     const base = (554.8 - 216.5) * qa * k;
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
