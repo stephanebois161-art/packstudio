@@ -5186,35 +5186,35 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(BS, [[104.8, 349], [304.8, 349], [304.8, 499], [104.8, 499]], { part: 'lid' });
     add(WL1, [[104.8, 349], [54.6, 349], [54.6, 499], [104.8, 499]], { art: has('sideL'), part: 'side' });
     add(WL2, [[54.6, 349], [52.1, 349.5], [4.9, 349.5], [4.9, 498.5], [52.1, 498.5], [54.6, 499]], { part: 'lid', inset: 1, lining: true });
-    lay(WL2, 1, 0.02, 0.1);
+    lay(WL2, 1, 0.32, 0.4);
     add(WR1, [[304.8, 349], [355, 349], [355, 499], [304.8, 499]], { art: has('sideR'), part: 'side' });
     add(WR2, mx([[54.6, 349], [52.1, 349.5], [4.9, 349.5], [4.9, 498.5], [52.1, 498.5], [54.6, 499]]), { part: 'lid', inset: 1, lining: true });
-    lay(WR2, 1, 0.02, 0.1);
+    lay(WR2, 1, 0.32, 0.4);
     add(BW, [[105.3, 349], [304.3, 349], [304.3, 298], [105.3, 298]], { art: has('back'), part: 'back' });
     add(BWR, bwr, { part: 'lid', inset: 1, lining: true });
-    lay(BWR, 1, 0.32, 0.38);
+    lay(BWR, 1, 0.03, 0.1);
     add(BWL, mx(bwr), { part: 'lid', inset: 1, lining: true });
-    lay(BWL, 1, 0.32, 0.38);
+    lay(BWL, 1, 0.03, 0.1);
     add(L1, [[105.3, 298], [304.3, 298], [304.3, 148.5], [105.3, 148.5]], { part: 'lid', polyHoles: [P(L1, rrect(138.3, 173.25, 271.3, 273.25, 13))] });
     add(L2, l2, { part: 'lid', inset: 1, lining: true });
-    lay(L2, -1, 0.74, 0.8);
+    lay(L2, -1, 0.68, 0.76);
     add(TB, tb, { part: 'lid', inset: 1, lining: true });
     lay(TB, -1, 0.9, 0.96);
     add(FW, [[105.3, 499], [304.3, 499], [304.3, 549.2], [105.3, 549.2]], { art: has('front'), part: 'front' });
     add(FWR, fwr, { part: 'lid', inset: 1, lining: true });
-    lay(FWR, 1, 0.47, 0.52);
+    lay(FWR, 1, 0.03, 0.1);
     add(FWL, mx(fwr), { part: 'lid', inset: 1, lining: true });
-    lay(FWL, 1, 0.47, 0.52);
+    lay(FWL, 1, 0.03, 0.1);
     add(FL, [[105.3, 549.2], [304.3, 549.2], [303.5, 549.7], [303.5, 575.2], [106.1, 575.2], [106.1, 549.7]], { part: 'lid', inset: 1, lining: true, polyHoles: [P(FL, [[178.8, 550], [230.8, 550], [230.8, 551.2], [178.8, 551.2]])] });
-    lay(FL, 1, 0.54, 0.6);
+    lay(FL, 1, 0.42, 0.48);
     add(LN, [[106.1, 575.2], [303.5, 575.2], [303.5, 724.4], [106.1, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LN, 1, 0.61, 0.66);
+    lay(LN, 1, 0.56, 0.64);
     add(LNR, [[303.5, 575.7], [327.2, 582.05], [327.2, 718.05], [303.5, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LNR, 1, 0.67, 0.7);
+    lay(LNR, 1, 0.49, 0.54);
     add(LNL, mx([[303.5, 575.7], [327.2, 582.05], [327.2, 718.05], [303.5, 724.4]]), { part: 'lid', inset: 1, lining: true });
-    lay(LNL, 1, 0.67, 0.7);
+    lay(LNL, 1, 0.49, 0.54);
     add(LNT, [[106.1, 724.4], [112.45, 748.1], [297.15, 748.1], [303.5, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LNT, 1, 0.7, 0.74);
+    lay(LNT, 1, 0.49, 0.54);
     [WL2, WR2, BWL, BWR, L2, TB, FWL, FWR, FL, LN, LNL, LNR, LNT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -5227,7 +5227,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[WL2, 0.06], [WR2, 0.06], [BWL, 0.35], [BWR, 0.35], [FWL, 0.5], [FWR, 0.5], [FL, 0.57], [LN, 0.63], [LNL, 0.68], [LNR, 0.68], [LNT, 0.72], [L2, 0.77]].forEach(([n, t]) => hideAt(n, t));
+    [[BWL, 0.07], [BWR, 0.07], [FWL, 0.07], [FWR, 0.07], [WL2, 0.36], [WR2, 0.36], [FL, 0.45], [LNL, 0.51], [LNR, 0.51], [LNT, 0.51], [LN, 0.6], [L2, 0.72]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
@@ -5243,23 +5243,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // 1 côtés doublés, 2 côtés, 3 paroi arrière et ailettes, 4 paroi avant et ailettes, 5 rabat et plaque présentoir (pattes), 6 couvercle (volet, puis couvercle et languette)
-      WL2.g.rotation.z = -step(0.02, 0.1, Math.PI);
-      WR2.g.rotation.z = step(0.02, 0.1, Math.PI);
-      WL1.g.rotation.z = -step(0.12, 0.2);
-      WR1.g.rotation.z = step(0.12, 0.2);
-      BW.g.rotation.x = step(0.22, 0.3);
-      BWL.g.rotation.z = -step(0.32, 0.38);
-      BWR.g.rotation.z = step(0.32, 0.38);
-      FW.g.rotation.x = -step(0.4, 0.46);
-      FWL.g.rotation.z = -step(0.47, 0.52);
-      FWR.g.rotation.z = step(0.47, 0.52);
-      FL.g.rotation.x = -step(0.54, 0.6, Math.PI);
-      LN.g.rotation.x = step(0.61, 0.66);
-      LNL.g.rotation.z = -step(0.67, 0.7);
-      LNR.g.rotation.z = step(0.67, 0.7);
-      LNT.g.rotation.x = -step(0.7, 0.74);
-      L2.g.rotation.x = step(0.74, 0.8, Math.PI);
+      // ordre : 1 ailettes d'angle, 2 paroi arrière, 3 côtés et paroi avant, 4 doublure des côtés, 5 rabat avant et pattes de la plaque, 6 plaque présentoir, 7 volet du couvercle, 8 couvercle et languette
+      BWL.g.rotation.z = -step(0.03, 0.1);
+      BWR.g.rotation.z = step(0.03, 0.1);
+      FWL.g.rotation.z = -step(0.03, 0.1);
+      FWR.g.rotation.z = step(0.03, 0.1);
+      BW.g.rotation.x = step(0.12, 0.2);
+      WL1.g.rotation.z = -step(0.22, 0.3);
+      WR1.g.rotation.z = step(0.22, 0.3);
+      FW.g.rotation.x = -step(0.22, 0.3);
+      WL2.g.rotation.z = -step(0.32, 0.4, Math.PI);
+      WR2.g.rotation.z = step(0.32, 0.4, Math.PI);
+      FL.g.rotation.x = -step(0.42, 0.48, Math.PI);
+      LNL.g.rotation.z = -step(0.49, 0.54);
+      LNR.g.rotation.z = step(0.49, 0.54);
+      LNT.g.rotation.x = -step(0.49, 0.54);
+      LN.g.rotation.x = step(0.56, 0.64);
+      L2.g.rotation.x = step(0.68, 0.76, Math.PI);
       L1.g.rotation.x = step(0.8, 0.9);
       TB.g.rotation.x = step(0.9, 0.96);
       edges.forEach((l) => (l.visible = t >= 0.98));
