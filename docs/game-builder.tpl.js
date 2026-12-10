@@ -170,6 +170,8 @@
       });
       // les ailerons, à plat contre la paroi latérale, sont décalés vers l'intérieur : sinon ils se confondent avec la face extérieure de la paroi (teinte différente aux extrémités)
       [bodyT, bodyL].forEach((b) => [b.T, b.Bt].forEach((S) => { panelOf.get(S.wgl).position.y = WING * phase(t, 0.3, 0.36); panelOf.get(S.wgr).position.y = WING * phase(t, 0.3, 0.36); }));
+      // les languettes finissent à plat DESSUS le fond, côté intérieur (leur face est retournée : on les relève pour qu'elles ne passent pas sous le fond)
+      [bodyT, bodyL].forEach((b) => { [[b.T, 0.49], [b.Bt, 0.49], [b.Lf, 0.63], [b.Rt, 0.63]].forEach(([S, e]) => { panelOf.get(S.tab).position.y = -4 * 0.0025 * phase(t, e - 0.04, e); }); });
       // le couvercle glisse au-dessus du fond, se retourne et se pose
       const slide = phase(t, 0.68, 0.8);
       const flip = phase(t, 0.8, 0.9);
