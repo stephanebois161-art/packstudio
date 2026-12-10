@@ -5446,16 +5446,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       Bt.wall.g.rotation.x = -step(0.12, 0.22);
       Lf.wall.g.rotation.z = -step(0.12, 0.22);
       Rt.wall.g.rotation.z = step(0.12, 0.22);
-      T.lip.g.rotation.x = -step(0.24, 0.3); // liseré haut et bas : 90° vers l'extérieur de la boîte
-      Bt.lip.g.rotation.x = step(0.24, 0.3);
-      T.lin.g.rotation.x = -step(0.3, 0.36);
-      Bt.lin.g.rotation.x = step(0.3, 0.36);
-      T.tab.g.rotation.x = -step(0.36, 0.4);
-      Bt.tab.g.rotation.x = step(0.36, 0.4);
-      T.wgl.g.rotation.z = step(0.42, 0.48);
-      T.wgr.g.rotation.z = -step(0.42, 0.48);
-      Bt.wgl.g.rotation.z = step(0.42, 0.48);
-      Bt.wgr.g.rotation.z = -step(0.42, 0.48);
+      T.lip.g.rotation.x = step(0.24, 0.3);
+      Bt.lip.g.rotation.x = -step(0.24, 0.3);
+      T.lin.g.rotation.x = step(0.3, 0.36);
+      Bt.lin.g.rotation.x = -step(0.3, 0.36);
+      T.tab.g.rotation.x = step(0.36, 0.4);
+      Bt.tab.g.rotation.x = -step(0.36, 0.4);
+      // ailerons (parties 1 et 2 du schéma) : 90° vers l'extérieur de la boîte ; la doublure (partie 3) reste inchangée
+      T.wgl.g.rotation.z = -step(0.42, 0.48);
+      T.wgr.g.rotation.z = step(0.42, 0.48);
+      Bt.wgl.g.rotation.z = -step(0.42, 0.48);
+      Bt.wgr.g.rotation.z = step(0.42, 0.48);
       Lf.lip.g.rotation.z = -step(0.5, 0.55);
       Rt.lip.g.rotation.z = step(0.5, 0.55);
       Lf.lin.g.rotation.z = -step(0.55, 0.6);
