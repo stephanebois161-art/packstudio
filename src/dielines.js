@@ -5808,6 +5808,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // le tiroir ressort du fourreau de 40 mm
     const slideX = 40 * qa * k;
     const base = (554.8 - 216.5) * qa * k;
+    // arête verticale du coin avant gauche du tiroir : posée à 1 mm en dehors du coin, elle reste visible quel que soit le zoom
+    {
+      const d = 0.004;
+      const cx = (115.7 - 216.5) * qa * k - d;
+      const cz = 50.8 * qb * k + d;
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(cx, 0.004, cz), new THREE.Vector3(cx, 50.6 * qh * k + 0.008, cz)]), edgeMat);
+      l.visible = false;
+      content.add(l);
+      edges.push(l);
+    }
     // les arêtes du tiroir recouvertes par le fourreau sont coupées une fois pour toutes (état final) : la profondeur de l'écran ne les laisse plus percer quand on dézoome
     const slideEnd = slideX - 101.8 * qa * k; // extrémité gauche du fourreau, dans le repère du patron
     let clipped = false;
