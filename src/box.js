@@ -180,6 +180,11 @@ export const TYPES = {
     dims: { width: 120, depth: 75, height: 35 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-rabats': {
+    label: 'Boîte à rabats croisés',
+    dims: { width: 201, depth: 306, height: 61 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
