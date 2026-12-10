@@ -159,21 +159,24 @@
     // le tiroir ressort du fourreau de 40 mm
     const slideX = 40 * qa * k;
     const base = (554.8 - 216.5) * qa * k;
+    let cornerLine = null;
     // arête verticale du coin avant gauche du tiroir : posée à 1 mm en dehors du coin, elle reste visible quel que soit le zoom
     {
-      const d = 0.004;
-      const cx = (115.7 - 216.5) * qa * k - d;
-      const cz = 50.8 * qb * k + d;
-      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(cx, 0.004, cz), new THREE.Vector3(cx, 50.6 * qh * k + 0.008, cz)]), edgeMat);
+      const cx = (115.7 - 216.5) * qa * k - 0.003;
+      const cz = 50.8 * qb * k + 0.005;
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(cx, 0.0067, cz), new THREE.Vector3(cx, 50.6 * qh * k + 0.0048, cz)]), edgeMat);
       l.visible = false;
       content.add(l);
       edges.push(l);
+      cornerLine = l;
     }
     // les arêtes du tiroir recouvertes par le fourreau sont coupées une fois pour toutes (état final) : la profondeur de l'écran ne les laisse plus percer quand on dézoome
     const slideEnd = slideX - 101.8 * qa * k; // extrémité gauche du fourreau, dans le repère du patron
     let clipped = false;
     const clipDrawerEdges = () => {
       content.updateMatrixWorld(true);
+      let yLo = Infinity;
+      let yHi = -Infinity;
       const inv = new THREE.Matrix4().copy(content.matrixWorld).invert();
       edges.filter((l) => l.userData.drawerEdge).forEach((l) => {
         const m = new THREE.Matrix4().multiplyMatrices(inv, l.matrixWorld);
@@ -183,6 +186,14 @@
         for (let i = 0; i + 1 < pos.count; i += 2) {
           let a = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m);
           let b = new THREE.Vector3().fromBufferAttribute(pos, i + 1).applyMatrix4(m);
+          const cornerX = (115.7 - 216.5) * qa * k;
+          const cornerZ = 50.8 * qb * k;
+          // les arêtes verticales du coin avant gauche sont remplacées par le trait unique tracé plus haut (pas de double trait)
+          if (Math.abs(a.y - b.y) > 0.05 && Math.hypot(a.x - cornerX, a.z - cornerZ) < 0.01 && Math.hypot(b.x - cornerX, b.z - cornerZ) < 0.01) {
+            yLo = Math.min(yLo, a.y, b.y);
+            yHi = Math.max(yHi, a.y, b.y);
+            continue;
+          }
           if (a.x > b.x) [a, b] = [b, a];
           if (a.x >= slideEnd) continue;
           if (b.x > slideEnd) b = a.clone().lerp(b, (slideEnd - a.x) / (b.x - a.x));
@@ -191,6 +202,11 @@
         l.geometry.dispose();
         l.geometry = new THREE.BufferGeometry().setFromPoints(out);
       });
+      // le trait du coin va exactement du fond au bord supérieur de la paroi (pas de pointe)
+      if (cornerLine && yHi > yLo) {
+        const q = cornerLine.geometry.attributes.position;
+        cornerLine.geometry.setFromPoints([new THREE.Vector3(q.getX(0), yLo, q.getZ(0)), new THREE.Vector3(q.getX(0), yHi, q.getZ(0))]);
+      }
       clipped = true;
     };
     function fold(t) {
