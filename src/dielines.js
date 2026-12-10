@@ -5353,8 +5353,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const cf = [[127, 75], [79.5, 75], [76.5, 78], [76.5, 125.5], [127, 125.5]];
       const ca = [[127, 125.5], [127, 75], [79.5, 75], [77.9, 76.6]]; // les deux triangles partagent exactement la diagonale (aucune fente entre eux)
       const cb = [[127, 125.5], [76.5, 125.5], [76.5, 78], [77.9, 76.6]];
-      add(cfal, R(ca), { part: 'lid', inset: 1, lining: true });
-      add(cfar, R(mxx(ca)), { part: 'lid', inset: 1, lining: true });
+      add(cfal, R(ca), { part: 'lid', inset: -2, lining: true }); // retourné de 180° : décalé vers l'intérieur de la boîte
+      add(cfar, R(mxx(ca)), { part: 'lid', inset: -2, lining: true });
       add(cfbl, R(cb), { part: 'lid', inset: 1, lining: true });
       add(cfbr, R(mxx(cb)), { part: 'lid', inset: 1, lining: true });
       return { wall, lip, lin, tab, wgl, wgr, cfal, cfar, cfbl, cfbr, nm };
@@ -5433,15 +5433,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
       // ordre : 1 les quatre parois et les quatre ailettes d'angle se plient ensemble, 3 liserés et doublures haut et bas, 4 ailerons, 5 liserés et doublures gauche et droite ; puis le fourreau
-      const G = (3 * Math.PI) / 4; // chaque triangle de l'ailette tourne de 135° : ils se rejoignent le long de la diagonale
-      T.cfal.g.rotation.z = -step(0.12, 0.22, G);
-      T.cfar.g.rotation.z = step(0.12, 0.22, G);
-      Bt.cfal.g.rotation.z = -step(0.12, 0.22, G);
-      Bt.cfar.g.rotation.z = step(0.12, 0.22, G);
-      T.cfbl.g.rotation.x = step(0.12, 0.22, G);
-      T.cfbr.g.rotation.x = step(0.12, 0.22, G);
-      Bt.cfbl.g.rotation.x = -step(0.12, 0.22, G);
-      Bt.cfbr.g.rotation.x = -step(0.12, 0.22, G);
+      // ailettes d'angle : le triangle articulé sur la paroi haute (ou basse) se retourne de 180°, celui de la paroi latérale de 90° ; les deux se superposent
+      // exactement contre la face intérieure de la paroi haute (ou basse), au ras de la boîte
+      T.cfal.g.rotation.z = -step(0.12, 0.22, Math.PI);
+      T.cfar.g.rotation.z = step(0.12, 0.22, Math.PI);
+      Bt.cfal.g.rotation.z = -step(0.12, 0.22, Math.PI);
+      Bt.cfar.g.rotation.z = step(0.12, 0.22, Math.PI);
+      T.cfbl.g.rotation.x = step(0.12, 0.22);
+      T.cfbr.g.rotation.x = step(0.12, 0.22);
+      Bt.cfbl.g.rotation.x = -step(0.12, 0.22);
+      Bt.cfbr.g.rotation.x = -step(0.12, 0.22);
       T.wall.g.rotation.x = step(0.12, 0.22);
       Bt.wall.g.rotation.x = -step(0.12, 0.22);
       Lf.wall.g.rotation.z = -step(0.12, 0.22);
