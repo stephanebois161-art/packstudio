@@ -135,7 +135,7 @@
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7490, transparent: true, opacity: 0.8 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x2f3754 });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA]; // arêtes aussi à l’intérieur du tiroir (doublures, fond) pour lire sa profondeur
     // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;
@@ -143,7 +143,7 @@
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
       const isSleeve = [SB, SA, SC, SD].includes(n);
       const off = 0.003;
-      [off, -off].forEach((yy) => {
+      [-off].forEach((yy) => {
         const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
         const segs = [];
         q.forEach((p0, i) => { if (!([SB, SA, SC, SD].includes(n) && i === 1)) segs.push(p0, q[(i + 1) % q.length]); });
