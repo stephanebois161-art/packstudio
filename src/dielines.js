@@ -6220,18 +6220,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
-    // inclinaison des parois : le haut de la paroi haute est plus large (137,5 mm) que le fond (120 mm) ; l'écart de 8,73 mm par côté donne l'angle
-    const gam = Math.asin(Math.min(0.9, (8.73 * qa) / (35 * qh)));
-    const wallAng = Math.PI / 2 - gam;
-    const earAng = Math.acos(Math.sin(gam) * Math.sin(gam));
+    // inclinaison des parois : les angles des parois haute/basse (alpha) et latérales (beta) sont ceux pour lesquels l'arête oblique de la paroi haute (pli diagonal) et l'arête de coin
+    // de la paroi latérale sont parallèles : les quatre coins se referment exactement, sans fente
+    const ea = 8.73 * qa;
+    const eb = 35 * qh;
+    const ec = 30.53 * qh;
+    const ed = 5.38 * qb;
+    const K1 = ((ea * ed) / (eb * ec)) ** 2;
+    const K2 = (ed / ec) ** 2;
+    const cosA2 = (K1 + K2) / (1 + K2);
+    const wallAngT = Math.acos(Math.sqrt(cosA2));
+    const wallAngL = Math.acos(Math.min(1, (ea * ed) / (eb * ec * Math.sqrt(cosA2))));
+    const earAng = Math.acos(Math.cos(wallAngT) * Math.cos(wallAngL));
     const EAR_DIR = 1; // sens de la rotation des oreilles : elles viennent se plaquer contre les parois latérales
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre de la vidéo : parois gauche et droite, parois haute et basse (les oreilles partent avec elles), puis les oreilles se rabattent contre les parois latérales
-      Lw.g.rotation.z = -step(0.04, 0.2, wallAng);
-      Rw.g.rotation.z = step(0.04, 0.2, wallAng);
-      Tw.g.rotation.x = step(0.24, 0.42, wallAng);
-      Bw.g.rotation.x = -step(0.24, 0.42, wallAng);
+      Lw.g.rotation.z = -step(0.04, 0.2, wallAngL);
+      Rw.g.rotation.z = step(0.04, 0.2, wallAngL);
+      Tw.g.rotation.x = step(0.24, 0.42, wallAngT);
+      Bw.g.rotation.x = -step(0.24, 0.42, wallAngT);
       earTL.g.rotation.x = EAR_DIR * earTL.sgn * step(0.46, 0.64, earAng);
       earTR.g.rotation.x = EAR_DIR * earTR.sgn * step(0.46, 0.64, earAng);
       earBL.g.rotation.x = EAR_DIR * earBL.sgn * step(0.46, 0.64, earAng);
