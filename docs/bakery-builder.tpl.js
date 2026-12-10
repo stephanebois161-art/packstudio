@@ -141,10 +141,11 @@
       FW.g.rotation.x = -step(0.22, 0.3);
       WL2.g.rotation.z = -step(0.32, 0.4, Math.PI);
       WR2.g.rotation.z = step(0.32, 0.4, Math.PI);
-      FL.g.rotation.x = -step(0.42, 0.48); // le rabat se plie à 90° vers l'intérieur de la boîte
+      FL.g.rotation.x = -step(0.42, 0.48, Math.PI);
       LNL.g.rotation.z = -step(0.49, 0.54);
       LNR.g.rotation.z = step(0.49, 0.54);
       LNT.g.rotation.x = -step(0.49, 0.54);
+      LN.g.rotation.x = step(0.56, 0.64);
       L2.g.rotation.x = step(0.68, 0.76, Math.PI);
       L1.g.rotation.x = step(0.8, 0.9);
       TB.g.rotation.x = step(0.9, 0.96);
