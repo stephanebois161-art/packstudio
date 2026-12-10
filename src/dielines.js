@@ -5524,7 +5524,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
     const layers = []; // pièces repliées à l'intérieur : décalage de couche, appliqué au moment de leur pliage
-    const FOLDS = [[205.2,15,309.8,15],[136.6,75.35,136.6,235.75],[136.2,235.95,16.4,235.95],[16,235.75,16,75.35],[197.2,74.85,317.8,74.85],[317.8,74.85,317.8,235.75],[317.4,235.95,197.6,235.95],[197.2,235.75,197.2,74.85],[318.87,75.35,377.9,75.35],[377.9,235.95,318.2,235.95],[136.9,75.35,196.14,75.35],[196.8,235.95,137,235.95]];
+    const DX = 16 - 377.9; // la face 4 (et ses rabats) est placée à gauche de la face arrière ; la patte de collage passe à droite de l'avant
+    const FOLDS = [[205.2,15,309.8,15],[136.6,75.35,136.6,235.75],[136.2,235.95,16.4,235.95],[16,235.75,16,75.35],[197.2,74.85,317.8,74.85],[317.8,74.85,317.8,235.75],[317.4,235.95,197.6,235.95],[197.2,235.75,197.2,74.85],[318.87,75.35,377.9,75.35],[377.9,235.95,318.2,235.95],[136.9,75.35,196.14,75.35],[196.8,235.95,137,235.95]].map((f) => (Math.min(f[0], f[2]) > 318 ? [f[0] + DX, f[1], f[2] + DX, f[3]] : f));
     const SKIP = FOLDS;
     const onSeg = ([x, y], [x0, y0, x1, y1]) => {
       const dx = x1 - x0;
@@ -5553,17 +5554,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const P3 = { g: stage, hx: 257.5, hy: 155.55, sx: qa, sz: qh };
     const P2 = node(P3, 197.2, 155.55, qb, qh);
     const P1 = node(P2, 136.6, 155.55, qa, qh);
-    const G = node(P1, 16, 155.55, qb, qh);
-    const P4 = node(P3, 317.8, 155.55, qb, qh);
+    const P4 = node(P1, 16, 155.55, qb, qh);
+    const G = node(P3, 317.8, 155.55, qb, qh);
     const L = node(P3, 257.5, 74.85, qa, qb);
     const TT = node(L, 257.5, 15, qa, qb);
     const T2 = node(P2, 166.5, 75.35, qb, qb);
-    const T4 = node(P4, 348.4, 75.35, qb, qb);
+    const T4 = node(P4, 348.4 + DX, 75.35, qb, qb);
     const B1 = node(P1, 76.3, 235.75, qa, qb);
     const B2 = node(P2, 166.9, 235.75, qb, qb);
     const B3 = node(P3, 257.5, 235.75, qa, qb);
-    const B4 = node(P4, 348, 235.75, qb, qb);
+    const B4 = node(P4, 348 + DX, 235.75, qb, qb);
 
+    const sh = (pts) => pts.map(([x, y]) => [x + DX, y]);
     const t2 = [[136.9, 75.35], [136.9, 69.35], [139.9, 66.35], [144.98, 44.33], ...cub([144.98, 44.33], [145.93, 40.24], [149.56, 37.35], [153.75, 37.35]).slice(1), [192.7, 37.35], [193.7, 71.85], [196.01, 75.22], [196.14, 75.35]];
     const t4 = [[318.87, 75.35], [318.99, 75.22], [321.3, 71.85], [322.3, 37.35], [361.05, 37.35], ...cub([361.05, 37.35], [365.24, 37.35], [368.87, 40.24], [369.82, 44.33]).slice(1), [374.9, 66.35], [377.9, 69.35], [377.9, 75.35]];
     const lid = [[197.2, 74.85], [197.2, 14.25], [197.7, 14.25], [204.7, 14.25], [205.2, 15], [309.8, 15], [310.3, 14.25], [317.3, 14.25], [317.8, 14.25], [317.8, 74.85]];
@@ -5576,15 +5578,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(P3, [[197.2, 74.85], [317.8, 74.85], [317.8, 235.75], [197.2, 235.75]], { art: has('front'), part: 'front', polyHoles: [P(P3, rrect(227.35, 115.13, 287.65, 195.68, 10))] });
     add(P2, [[136.6, 75.35], [197.2, 75.35], [197.2, 235.75], [136.6, 235.75]], { art: has('sideL'), part: 'side' });
     add(P1, [[16, 75.35], [136.6, 75.35], [136.6, 235.75], [16, 235.75]], { art: has('back'), part: 'back' });
-    add(P4, [[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]], { art: has('sideR'), part: 'side' });
-    add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: 1, lining: true });
-    lay(G, 1, 0.18, 0.24);
+    add(P4, sh([[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]]), { art: has('sideR'), part: 'side' });
+    add(G, [[317.8, 75.35], [333.8, 79.64], [333.8, 231.46], [317.8, 235.75]], { part: 'glue', inset: 1, lining: true });
+    lay(G, 1, 0.02, 0.1);
     add(L, lid, { part: 'lid' });
     add(TT, tab, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
     lay(TT, 2, 0.85, 0.92);
     add(T2, t2, { part: 'lid', inset: 1, lining: true });
     lay(T2, 1, 0.65, 0.7);
-    add(T4, t4, { part: 'lid', inset: 1, lining: true });
+    add(T4, sh(t4), { part: 'lid', inset: 1, lining: true });
     lay(T4, 1, 0.65, 0.7);
     add(B1, b1, { part: 'lid', inset: 1, lining: true });
     lay(B1, 3, 0.5, 0.56);
@@ -5592,7 +5594,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     lay(B2, 1, 0.43, 0.49);
     add(B3, b3, { part: 'lid', inset: 1, lining: true });
     lay(B3, 4, 0.57, 0.63);
-    add(B4, b4, { part: 'lid', inset: 1, lining: true });
+    add(B4, sh(b4), { part: 'lid', inset: 1, lining: true });
     lay(B4, 1, 0.43, 0.49);
     [G, T2, T4, B1, B2, B3, B4, TT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
@@ -5606,7 +5608,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[G, 0.24], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
+    [[G, 0.1], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
@@ -5624,9 +5626,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // faces latérales, face arrière, patte de collage ; l'étui se dresse ; fond : petits rabats, rabat arrière, rabat avant à languette ; dessus : petits rabats, grand rabat, languette
       P2.g.rotation.z = -step(0.02, 0.1);
-      P4.g.rotation.z = step(0.02, 0.1);
+      G.g.rotation.z = step(0.02, 0.1);
       P1.g.rotation.z = -step(0.1, 0.18);
-      G.g.rotation.z = -step(0.18, 0.24);
+      P4.g.rotation.z = -step(0.18, 0.26);
       stage.rotation.x = step(0.28, 0.4);
       stage.rotation.y = step(0.28, 0.4, Math.PI);
       stage.position.z = B * k * phase(t, 0.28, 0.4);
@@ -5642,10 +5644,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // cotes : A (120,6) et B (60,6) sous le patron, H (161,1) à droite
     const zBot = 80.4 * qh + 46.5 * qb + 22;
-    const xR = A / 2 + (60.1 + 22) * qb;
+    const xR = A / 2 + 38 * qb;
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
-      ['B', [A / 2, zBot], [A / 2 + 60.1 * qb, zBot], B],
+      ['B', [-A / 2 - B, zBot], [-A / 2, zBot], B],
       ['H', [xR, -H / 2], [xR, H / 2], H],
     ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
