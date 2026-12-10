@@ -251,6 +251,8 @@
       ST.g.rotation.x = -step(0.71, 0.75);
       SLV.position.x = base + (slideX - base) * phase(t, 0.8, 0.95);
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
+      // les ailettes d'angle, prises entre la paroi et la doublure, disparaissent une fois les doublures rabattues (dans la boîte réelle, elles sont collées dessous)
+      [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr].forEach((n) => (n.g.visible = t < 0.6)));
       if (t >= 0.98 && !clipped) clipDrawerEdges();
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
