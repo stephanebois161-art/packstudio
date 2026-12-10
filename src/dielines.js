@@ -5358,7 +5358,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const lip = node(wall, X(75.5), 180.8, qh, qb);
       const lin = node(lip, X(65.5), 180.8, qh, qb);
       const tab = node(lin, X(15), 180.8, qh, qb);
-      add(wall, R([[126.5, 125.5], [126.5, 236.1], [76.5, 236.1], [76.5, 125.5]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
+      add(wall, R([[126.5, 125.5], [76.5, 125.5], [75.5, 125.5], [75.5, 236.1], [76.5, 236.1], [126.5, 236.1]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
       add(lip, R([[75.5, 125.5], [65.5, 136], [65.5, 225.6], [75.5, 236.1]]), { part: 'lid', inset: 1, lining: true });
       add(lin, R([[65.5, 136], [65.5, 225.6], [15, 225.1], [15, 136.5]]), { part: 'lid', inset: 1, lining: true });
       add(tab, R([[15, 136.5], [15, 225.1], [0, 210.1], [0, 151.5]]), { part: 'lid', inset: 1, lining: true });
