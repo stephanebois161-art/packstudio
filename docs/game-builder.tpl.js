@@ -140,6 +140,7 @@
       edges.push(l);
     });
 
+    const WING = -0.02;
     const lidBase = (941.8 - 303) * qa * k;
     const yFinal = 55 * qh * k + 0.004; // le couvercle retourné repose sur le fond, ses parois descendent autour
     const liftY = 200 * Math.max(qb, qh) * k; // hauteur de passage pendant le retournement
@@ -167,6 +168,8 @@
         b.Lf.tab.g.rotation.z = step(0.6, 0.63);
         b.Rt.tab.g.rotation.z = -step(0.6, 0.63);
       });
+      // les ailerons, à plat contre la paroi latérale, sont décalés vers l'intérieur : sinon ils se confondent avec la face extérieure de la paroi (teinte différente aux extrémités)
+      [bodyT, bodyL].forEach((b) => [b.T, b.Bt].forEach((S) => { panelOf.get(S.wgl).position.y = WING * phase(t, 0.3, 0.36); panelOf.get(S.wgr).position.y = WING * phase(t, 0.3, 0.36); }));
       // le couvercle glisse au-dessus du fond, se retourne et se pose
       const slide = phase(t, 0.68, 0.8);
       const flip = phase(t, 0.8, 0.9);
