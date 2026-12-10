@@ -165,6 +165,11 @@ export const TYPES = {
     dims: { width: 120.6, depth: 60.6, height: 161.1 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-tiroir': {
+    label: 'Boîte tiroir',
+    dims: { width: 201.6, depth: 101.6, height: 50.6 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
