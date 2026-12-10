@@ -183,11 +183,11 @@
       // les huit pièces (quatre parois, quatre ailettes d'angle) se plient en même temps vers l'intérieur
       T.wall.g.rotation.x = step(0.04, 0.2);
       Bt.wall.g.rotation.x = -step(0.04, 0.2);
-      // les ailerons partent à 90° vers l'extérieur, puis se rabattent à 90° vers l'intérieur, contre la paroi latérale (de -90° à +90°)
-      T.wgl.g.rotation.z = -step(0.22, 0.28) + step(0.38, 0.43, Math.PI);
-      T.wgr.g.rotation.z = step(0.22, 0.28) - step(0.38, 0.43, Math.PI);
-      Bt.wgl.g.rotation.z = -step(0.22, 0.28) + step(0.38, 0.43, Math.PI);
-      Bt.wgr.g.rotation.z = step(0.22, 0.28) - step(0.38, 0.43, Math.PI);
+      // les ailerons partent à 90° vers l'extérieur, puis continuent de 90° dans le même sens : ils se plaquent à 180° contre la face imprimée de la doublure
+      T.wgl.g.rotation.z = -step(0.22, 0.28) - step(0.38, 0.43);
+      T.wgr.g.rotation.z = step(0.22, 0.28) + step(0.38, 0.43);
+      Bt.wgl.g.rotation.z = -step(0.22, 0.28) - step(0.38, 0.43);
+      Bt.wgr.g.rotation.z = step(0.22, 0.28) + step(0.38, 0.43);
       Lf.wall.g.rotation.z = -step(0.04, 0.2);
       Rt.wall.g.rotation.z = step(0.04, 0.2);
       T.lip.g.rotation.x = step(0.4, 0.44);
