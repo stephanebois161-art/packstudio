@@ -138,12 +138,19 @@
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7490, transparent: true, opacity: 0.8 });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA]; // arêtes aussi à l’intérieur du tiroir (doublures, fond) pour lire sa profondeur
+    // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;
+    // le bord de l'extrémité ouverte du fourreau (face du dessus, côté droit) n'est pas tracé
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
-      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, 0.0006, z * k));
-      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
-      l.visible = false;
-      (panelOf.get(n) || n.g).add(l);
-      edges.push(l);
+      [0.003, -0.003].forEach((yy) => {
+        const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
+        const segs = [];
+        q.forEach((p0, i) => { if (!(n === SD && i === 1)) segs.push(p0, q[(i + 1) % q.length]); });
+        const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs), edgeMat);
+        l.name = 'edge.' + ['SB', 'SA', 'SC', 'SD'].filter((_, j) => n === [SB, SA, SC, SD][j]).join();
+        l.visible = false;
+        (panelOf.get(n) || n.g).add(l);
+        edges.push(l);
+      });
     });
 
     // le tiroir ressort du fourreau de 40 mm
