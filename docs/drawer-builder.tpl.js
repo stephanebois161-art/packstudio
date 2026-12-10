@@ -129,9 +129,9 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.08); hideAt(S.cfar, 0.08); hideAt(S.cfbl, 0.08); hideAt(S.cfbr, 0.08); hideAt(S.wgl, 0.18); hideAt(S.wgr, 0.18); hideAt(S.lip, 0.27); hideAt(S.lin, 0.35); hideAt(S.tab, 0.41); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.47); hideAt(S.lin, 0.53); hideAt(S.tab, 0.58); });
-    hideAt(ST, 0.74);
+    [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.21); hideAt(S.wgr, 0.21); hideAt(S.lip, 0.36); hideAt(S.lin, 0.42); hideAt(S.tab, 0.47); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.52); hideAt(S.lin, 0.57); hideAt(S.tab, 0.62); });
+    hideAt(ST, 0.76);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
@@ -152,42 +152,42 @@
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : parois haute et basse, gauche et droite, ailettes d'angle, liserés, doublures, languettes, ailerons ; fourreau : faces, patte ; le fourreau coulisse sur le tiroir
-      // ordre du schéma : 1 les quatre parois et les quatre ailettes d'angle vers l'intérieur, tous ensemble ; 2 ailerons à 90° vers l'extérieur ;
-      // 3 liserés vers l'intérieur, à l'horizontale ; 4 doublures à la verticale contre la paroi ; 5 liserés, doublures et languettes gauche et droite
-      T.cfal.g.rotation.z = -step(0.03, 0.13, Math.PI);
-      T.cfar.g.rotation.z = step(0.03, 0.13, Math.PI);
-      Bt.cfal.g.rotation.z = -step(0.03, 0.13, Math.PI);
-      Bt.cfar.g.rotation.z = step(0.03, 0.13, Math.PI);
-      T.cfbl.g.rotation.x = step(0.03, 0.13);
-      T.cfbr.g.rotation.x = step(0.03, 0.13);
-      Bt.cfbl.g.rotation.x = -step(0.03, 0.13);
-      Bt.cfbr.g.rotation.x = -step(0.03, 0.13);
-      T.wall.g.rotation.x = step(0.03, 0.13);
-      Bt.wall.g.rotation.x = -step(0.03, 0.13);
-      Lf.wall.g.rotation.z = -step(0.03, 0.13);
-      Rt.wall.g.rotation.z = step(0.03, 0.13);
-      T.wgl.g.rotation.z = -step(0.15, 0.21);
-      T.wgr.g.rotation.z = step(0.15, 0.21);
-      Bt.wgl.g.rotation.z = -step(0.15, 0.21);
-      Bt.wgr.g.rotation.z = step(0.15, 0.21);
-      T.lip.g.rotation.x = step(0.23, 0.3);
-      Bt.lip.g.rotation.x = -step(0.23, 0.3);
-      T.lin.g.rotation.x = step(0.32, 0.38);
-      Bt.lin.g.rotation.x = -step(0.32, 0.38);
-      T.tab.g.rotation.x = step(0.38, 0.42);
-      Bt.tab.g.rotation.x = -step(0.38, 0.42);
-      Lf.lip.g.rotation.z = -step(0.44, 0.5);
-      Rt.lip.g.rotation.z = step(0.44, 0.5);
-      Lf.lin.g.rotation.z = -step(0.5, 0.56);
-      Rt.lin.g.rotation.z = step(0.5, 0.56);
-      Lf.tab.g.rotation.z = -step(0.56, 0.6);
-      Rt.tab.g.rotation.z = step(0.56, 0.6);
-      SC.g.rotation.x = -step(0.62, 0.68);
-      SA.g.rotation.x = step(0.62, 0.68);
-      SD.g.rotation.x = -step(0.68, 0.72);
-      ST.g.rotation.x = -step(0.72, 0.76);
-      SLV.position.x = base + (slideX - base) * phase(t, 0.8, 0.96);
-      SLV.position.y = -0.004 * phase(t, 0.8, 0.96);
+      // ordre de la vidéo : les ailettes d'angle se lèvent en tentes (dès le début), les parois haute et basse se relèvent, les ailerons partent à 90° vers l'extérieur,
+      // les parois gauche et droite se relèvent (les ailettes viennent se plaquer contre la paroi haute / basse), puis liserés à l'horizontale, doublures à la verticale, côtés
+      T.cfal.g.rotation.z = -step(0.03, 0.3, Math.PI);
+      T.cfar.g.rotation.z = step(0.03, 0.3, Math.PI);
+      Bt.cfal.g.rotation.z = -step(0.03, 0.3, Math.PI);
+      Bt.cfar.g.rotation.z = step(0.03, 0.3, Math.PI);
+      T.cfbl.g.rotation.x = step(0.03, 0.3);
+      T.cfbr.g.rotation.x = step(0.03, 0.3);
+      Bt.cfbl.g.rotation.x = -step(0.03, 0.3);
+      Bt.cfbr.g.rotation.x = -step(0.03, 0.3);
+      T.wall.g.rotation.x = step(0.08, 0.16);
+      Bt.wall.g.rotation.x = -step(0.08, 0.16);
+      T.wgl.g.rotation.z = -step(0.18, 0.24);
+      T.wgr.g.rotation.z = step(0.18, 0.24);
+      Bt.wgl.g.rotation.z = -step(0.18, 0.24);
+      Bt.wgr.g.rotation.z = step(0.18, 0.24);
+      Lf.wall.g.rotation.z = -step(0.26, 0.32);
+      Rt.wall.g.rotation.z = step(0.26, 0.32);
+      T.lip.g.rotation.x = step(0.34, 0.39);
+      Bt.lip.g.rotation.x = -step(0.34, 0.39);
+      T.lin.g.rotation.x = step(0.4, 0.45);
+      Bt.lin.g.rotation.x = -step(0.4, 0.45);
+      T.tab.g.rotation.x = step(0.45, 0.48);
+      Bt.tab.g.rotation.x = -step(0.45, 0.48);
+      Lf.lip.g.rotation.z = -step(0.5, 0.55);
+      Rt.lip.g.rotation.z = step(0.5, 0.55);
+      Lf.lin.g.rotation.z = -step(0.55, 0.6);
+      Rt.lin.g.rotation.z = step(0.55, 0.6);
+      Lf.tab.g.rotation.z = -step(0.6, 0.63);
+      Rt.tab.g.rotation.z = step(0.6, 0.63);
+      SC.g.rotation.x = -step(0.65, 0.7);
+      SA.g.rotation.x = step(0.65, 0.7);
+      SD.g.rotation.x = -step(0.7, 0.74);
+      ST.g.rotation.x = -step(0.74, 0.78);
+      SLV.position.x = base + (slideX - base) * phase(t, 0.82, 0.96);
+      SLV.position.y = -0.004 * phase(t, 0.82, 0.96);
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
