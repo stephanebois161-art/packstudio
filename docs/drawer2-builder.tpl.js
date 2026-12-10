@@ -141,7 +141,8 @@
     // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;
     // le bord de l'extrémité ouverte du fourreau (face du dessus, côté droit) n'est pas tracé
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
-      [0.003, -0.003].forEach((yy) => {
+      const off = [SB, SA, SC, SD].includes(n) ? 0.003 : 0.0016; // le tiroir, sous le fourreau : décalage plus faible, pour que ses arêtes ne percent pas le fourreau
+      [off, -off].forEach((yy) => {
         const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
         const segs = [];
         q.forEach((p0, i) => { if (!(n === SD && i === 1)) segs.push(p0, q[(i + 1) % q.length]); });
