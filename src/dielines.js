@@ -5206,15 +5206,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(FWL, mx(fwr), { part: 'lid', inset: 1, lining: true });
     lay(FWL, 1, 0.03, 0.1);
     add(FL, [[105.3, 549.2], [304.3, 549.2], [303.5, 549.7], [303.5, 575.2], [106.1, 575.2], [106.1, 549.7]], { part: 'lid', inset: 1, lining: true, polyHoles: [P(FL, [[178.8, 550], [230.8, 550], [230.8, 551.2], [178.8, 551.2]])] });
-    lay(FL, 1, 0.42, 0.48);
+    lay(FL, -1, 0.56, 0.64);
     add(LN, [[106.1, 575.2], [303.5, 575.2], [303.5, 724.4], [106.1, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LN, 1, 0.56, 0.64);
+    lay(LN, -1, 0.56, 0.64);
     add(LNR, [[303.5, 575.7], [327.2, 582.05], [327.2, 718.05], [303.5, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LNR, 1, 0.49, 0.54);
+    lay(LNR, -1, 0.42, 0.5);
     add(LNL, mx([[303.5, 575.7], [327.2, 582.05], [327.2, 718.05], [303.5, 724.4]]), { part: 'lid', inset: 1, lining: true });
-    lay(LNL, 1, 0.49, 0.54);
+    lay(LNL, -1, 0.42, 0.5);
     add(LNT, [[106.1, 724.4], [112.45, 748.1], [297.15, 748.1], [303.5, 724.4]], { part: 'lid', inset: 1, lining: true });
-    lay(LNT, 1, 0.49, 0.54);
+    lay(LNT, -1, 0.42, 0.5);
     [WL2, WR2, BWL, BWR, L2, TB, FWL, FWR, FL, LN, LNL, LNR, LNT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -5227,7 +5227,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[BWL, 0.07], [BWR, 0.07], [FWL, 0.07], [FWR, 0.07], [WL2, 0.36], [WR2, 0.36], [FL, 0.45], [LNL, 0.51], [LNR, 0.51], [LNT, 0.51], [LN, 0.6], [L2, 0.72]].forEach(([n, t]) => hideAt(n, t));
+    [[BWL, 0.07], [BWR, 0.07], [FWL, 0.07], [FWR, 0.07], [WL2, 0.36], [WR2, 0.36], [LNL, 0.46], [LNR, 0.46], [LNT, 0.46], [FL, 0.6], [LN, 0.6], [L2, 0.72]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
@@ -5254,10 +5254,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       FW.g.rotation.x = -step(0.22, 0.3);
       WL2.g.rotation.z = -step(0.32, 0.4, Math.PI);
       WR2.g.rotation.z = step(0.32, 0.4, Math.PI);
-      FL.g.rotation.x = -step(0.42, 0.48, Math.PI);
-      LNL.g.rotation.z = -step(0.49, 0.54);
-      LNR.g.rotation.z = step(0.49, 0.54);
-      LNT.g.rotation.x = -step(0.49, 0.54);
+      
+      LNL.g.rotation.z = -step(0.42, 0.5);
+      LNR.g.rotation.z = step(0.42, 0.5);
+      LNT.g.rotation.x = -step(0.42, 0.5);
+      FL.g.rotation.x = -step(0.56, 0.64, Math.PI); // rabat et plaque se replient ensemble : la plaque ne pend jamais
       LN.g.rotation.x = step(0.56, 0.64);
       L2.g.rotation.x = step(0.68, 0.76, Math.PI);
       L1.g.rotation.x = step(0.8, 0.9);
