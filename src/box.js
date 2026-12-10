@@ -175,6 +175,11 @@ export const TYPES = {
     dims: { width: 361, depth: 261, height: 52 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'plateau-repas': {
+    label: 'Plateau alimentaire',
+    dims: { width: 120, depth: 75, height: 35 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
