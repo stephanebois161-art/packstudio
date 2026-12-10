@@ -6044,7 +6044,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [bodyT, bodyL].forEach((b) => {
       [b.T, b.Bt].forEach((S) => { hideAt(S.wgl, 0.36); hideAt(S.wgr, 0.36); hideAt(S.lip, 0.44); hideAt(S.lin, 0.5); hideAt(S.tab, 0.53); });
-      [b.Lf, b.Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.64); hideAt(S.tab, 0.67); hideAt(S.cfT, 0.2); hideAt(S.cfB, 0.2); });
+      [b.Lf, b.Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.64); hideAt(S.tab, 0.67); hideAt(S.cfT, 0.3); hideAt(S.cfB, 0.3); });
       [b.T, b.Bt, b.Lf, b.Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
     });
     [bodyT, bodyL].forEach((b, i) => {
@@ -6070,9 +6070,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre de la vidéo : parois gauche et droite, rabats d'angle ; parois haute et basse, ailerons ; liserés, doublures, languettes (haut et bas, puis côtés) ; le couvercle se retourne sur le fond
       [bodyT, bodyL].forEach((b) => {
-        b.Lf.wall.g.rotation.z = -step(0.04, 0.12);
-        b.Rt.wall.g.rotation.z = step(0.04, 0.12);
-        [b.Lf, b.Rt].forEach((S) => { S.cfT.g.rotation.x = step(0.12, 0.18); S.cfB.g.rotation.x = -step(0.12, 0.18); });
+        // les rabats d'angle se dressent à plat (vers le haut) avant que les parois latérales ne se lèvent : en les emportant, ils restent du côté intérieur de la boîte pendant tout le mouvement
+        [b.Lf, b.Rt].forEach((S) => { S.cfT.g.rotation.x = step(0.02, 0.07); S.cfB.g.rotation.x = -step(0.02, 0.07); });
+        b.Lf.wall.g.rotation.z = -step(0.09, 0.18);
+        b.Rt.wall.g.rotation.z = step(0.09, 0.18);
         b.T.wall.g.rotation.x = step(0.2, 0.28);
         b.Bt.wall.g.rotation.x = -step(0.2, 0.28);
         [b.T, b.Bt].forEach((S) => { S.wgl.g.rotation.z = step(0.3, 0.35); S.wgr.g.rotation.z = -step(0.3, 0.35); });
