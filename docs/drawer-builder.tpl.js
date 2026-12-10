@@ -130,7 +130,7 @@
     // une fois replié à l'intérieur, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [T, Bt].forEach((S) => { hideAt(S.cfal, 0.17); hideAt(S.cfar, 0.17); hideAt(S.cfbl, 0.17); hideAt(S.cfbr, 0.17); hideAt(S.wgl, 0.27); hideAt(S.wgr, 0.27); hideAt(S.lip, 0.42); hideAt(S.lin, 0.46); hideAt(S.tab, 0.49); });
-    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.65); hideAt(S.tab, 0.65); });
+    [Lf, Rt].forEach((S) => { hideAt(S.lip, 0.58); hideAt(S.lin, 0.65); hideAt(S.tab, 0.7); });
     hideAt(ST, 0.83);
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
@@ -184,8 +184,8 @@
       Rt.lip.g.rotation.z = -(step(0.4, 0.44) - step(0.46, 0.52) - step(0.54, 0.6));
       Lf.lin.g.rotation.z = -step(0.62, 0.68);
       Rt.lin.g.rotation.z = step(0.62, 0.68);
-      Lf.tab.g.rotation.z = 0;
-      Rt.tab.g.rotation.z = 0;
+      Lf.tab.g.rotation.z = -step(0.68, 0.71); // la languette se replie sur le fond (elle ne dépasse plus sous la boîte)
+      Rt.tab.g.rotation.z = step(0.68, 0.71);
       SC.g.rotation.x = -step(0.72, 0.77);
       SA.g.rotation.x = step(0.72, 0.77);
       SD.g.rotation.x = -step(0.77, 0.81);
