@@ -469,7 +469,9 @@ function setKnob(p) {
   seg.dataset.mode = p >= 0.5 ? '2d' : '3d';
 }
 let foldId = 0;
-function animateFold(duration, fold, done) {
+// anim : animation en cours (pour que le curseur puisse la mettre en pause et la faire avancer ou reculer à la main, en synchronisme)
+let anim = null;
+function animateFold(duration, fold, done, to2d = false) {
   const myId = ++foldId;
   folding = true;
   paused = false;
@@ -480,6 +482,7 @@ function animateFold(duration, fold, done) {
   markers.setEnabled(false);
   let elapsed = 0;
   let last = null;
+  anim = { duration, fold, to2d, setT: (t) => (elapsed = t * duration) };
   requestAnimationFrame(function step(now) {
     if (myId !== foldId) return; // animation interrompue (clic sur 3D / 2D)
     if (last !== null && !paused) elapsed += now - last;
@@ -494,6 +497,7 @@ function animateFold(duration, fold, done) {
     pauseFold.textContent = '⏸ Pause';
     pauseFold.setAttribute('aria-pressed', 'false');
     folding = false;
+    anim = null;
   });
 }
 
@@ -539,7 +543,8 @@ function setView(to2d) {
       refresh({ view2d: to2d });
       stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
-    }
+    },
+    to2d
   );
 }
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => jumpView(b.dataset.view === '2d')));
@@ -548,14 +553,23 @@ const track = $('#view-slider');
 let drag = null;
 track.addEventListener('pointerdown', (ev) => {
   if (isDisplay()) return;
-  if (folding) return togglePause();
   const r = track.getBoundingClientRect();
-  drag = { x0: ev.clientX, left: r.left, w: r.width - 14, origin: state.view2d ? 1 : 0, moved: false, fly: null };
+  // pendant l'animation : un clic met en pause / reprend, un glissement la met en pause et fait avancer ou reculer le pliage en synchronisme
+  drag = { x0: ev.clientX, left: r.left, w: r.width - 14, origin: state.view2d ? 1 : 0, moved: false, fly: null, live: folding && !!anim };
   try { track.setPointerCapture(ev.pointerId); } catch { /* pointeur déjà relâché */ }
 });
 track.addEventListener('pointermove', (ev) => {
   if (!drag) return;
   if (!drag.moved && Math.abs(ev.clientX - drag.x0) < 4) return;
+  if (drag.live) {
+    drag.moved = true;
+    if (!paused) togglePause();
+    const p = Math.min(1, Math.max(0, (ev.clientX - drag.left - 7) / drag.w));
+    const t = anim.to2d ? p : 1 - p;
+    anim.setT(t);
+    anim.fold(t);
+    return;
+  }
   if (!drag.moved) {
     drag.moved = true;
     stage.controls.autoRotate = false;
@@ -573,6 +587,7 @@ track.addEventListener('pointerup', () => {
   if (!drag) return;
   const d = drag;
   drag = null;
+  if (d.live) return d.moved ? undefined : togglePause();
   if (!d.moved) return setView(!state.view2d);
   const to2d = d.p >= 0.5;
   box.setFold(to2d ? 0 : 1);
