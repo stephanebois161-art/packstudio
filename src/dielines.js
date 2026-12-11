@@ -467,15 +467,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lineCache = [];
     let fcFrame = -1;
     let fcMeshes = [];
+    let fcSig = 0;
+    let fcBoxes = [];
+    const fcHit = new THREE.Vector3();
+    let fcSame = false;
     const fcRay = new THREE.Raycaster();
     const fcP = new THREE.Vector3();
     const fcN = new THREE.Vector3();
     const fcTo = new THREE.Vector3();
-    // couche décalée : un ancêtre (charnière ou pièce) est écarté du plan du patron
-    const layered = (l) => {
-      for (let o = l.parent; o && o !== content; o = o.parent) if (Math.abs(o.position.y) > 1e-6) return true;
-      return false;
-    };
     content.traverse((l) => {
       if (!l.isLine) return;
       if (onFace) {
@@ -484,6 +483,33 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         // au tampon de profondeur : trois rayons caméra → trait, et s'ils rencontrent une autre pièce avant lui, il n'est pas dessiné.
         // Le reste (trait derrière une pièce lointaine) est masqué par le tampon de profondeur.
         if (l.parent && l.geometry.attributes.position) {
+          // sommets tous les ~1,5 mm au plus : le test de rayons coupe le trait au sommet près là où une paroi le recouvre
+          const p0 = l.geometry.attributes.position;
+          if (p0.count > 2) {
+            const pts = [];
+            const ld0 = l.geometry.attributes.lineDistance;
+            const lds = [];
+            const v0 = new THREE.Vector3();
+            const v1 = new THREE.Vector3();
+            const last = l.isLineLoop ? p0.count : p0.count - 1;
+            for (let i = 0; i < last; i++) {
+              v0.fromBufferAttribute(p0, i);
+              v1.fromBufferAttribute(p0, (i + 1) % p0.count);
+              const m = Math.max(1, Math.ceil(v0.distanceTo(v1) / 0.015));
+              for (let k = 0; k < m; k++) {
+                pts.push(v0.clone().lerp(v1, k / m));
+                if (ld0) lds.push(ld0.getX(i) + (ld0.getX((i + 1) % p0.count) - ld0.getX(i)) * (k / m));
+              }
+            }
+            if (!l.isLineLoop) {
+              pts.push(v1.clone());
+              if (ld0) lds.push(ld0.getX(p0.count - 1));
+            }
+            if (pts.length > p0.count) {
+              l.geometry.setFromPoints(pts);
+              if (ld0) l.geometry.setAttribute("lineDistance", new THREE.Float32BufferAttribute(lds, 1));
+            }
+          }
           l.onBeforeRender = (renderer, scene, camera) => {
             const attr0 = l.geometry.attributes.position;
             let show = true;
@@ -493,17 +519,30 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
               fcTo.copy(camera.position).sub(fcP);
               show = (fcN.dot(fcTo) >= 0 ? 1 : -1) === l.userData.twin;
             }
-            if (show && layered(l)) {
+            const frame = renderer.info.render.frame;
+            if (frame !== fcFrame) {
+              fcFrame = frame;
+              fcMeshes = meshes.filter((m) => m.visible);
+              // boîtes englobantes en repère monde (rejet rapide des rayons)
+              fcBoxes = fcMeshes.map((m) => {
+                if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+                return new THREE.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).expandByScalar(0.002);
+              });
+              // rien n’a bougé (caméra, pièces) depuis l’image précédente : on garde les décisions
+              let sig = 0;
+              camera.matrixWorld.elements.forEach((e, i) => (sig += e * (i + 1)));
+              fcMeshes.forEach((m, mi) => m.parent.matrixWorld.elements.forEach((e, i) => (sig += e * (i + 1) * (mi + 2))));
+              fcSame = sig === fcSig;
+              fcSig = sig;
+            }
+            if (fcSame && l.userData.fcDone) return;
+            l.userData.fcDone = true;
+            const dr = l.geometry.drawRange;
+            dr.start = 0;
+            if (show) {
               const n = attr0.count;
-              const frame = renderer.info.render.frame;
-              if (frame !== fcFrame) {
-                fcFrame = frame;
-                fcMeshes = meshes.filter((m) => m.visible);
-              }
-              let hidden = 0;
-              // petits segments (tirets, rayons) : un seul rayon, au milieu ; sinon trois (début, milieu, fin)
-              const pts = n <= 2 ? [[0, 1]] : [[0, 0], [n >> 1, n >> 1], [n - 1, n - 1]];
-              pts.forEach(([i, j]) => {
+              // rayon caméra → sommet i (ou milieu de i et j) : vrai si une autre pièce passe devant
+              const covered = (i, j = i) => {
                 fcP.fromBufferAttribute(attr0, i);
                 if (i !== j) fcP.add(fcN.fromBufferAttribute(attr0, j)).multiplyScalar(0.5);
                 fcP.applyMatrix4(l.matrixWorld);
@@ -511,11 +550,67 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
                 const dist = fcTo.length();
                 fcRay.set(camera.position, fcTo.normalize());
                 fcRay.far = dist - 0.0004;
-                if (fcRay.intersectObjects(fcMeshes, false).some((h) => h.object.parent !== l.parent && h.object.parent.parent !== l.parent)) hidden++;
-              });
-              if (hidden >= (pts.length > 1 ? 2 : 1)) show = false;
+                for (let q = 0; q < fcMeshes.length; q++) {
+                  const m = fcMeshes[q];
+                  if (m.parent === l.parent || m.parent.parent === l.parent) continue;
+                  const hit = fcRay.ray.intersectBox(fcBoxes[q], fcHit);
+                  if (!hit || hit.distanceTo(camera.position) > fcRay.far) continue;
+                  if (fcRay.intersectObject(m, false).length) return true;
+                }
+                return false;
+              };
+              if (n <= 2) {
+                // petits segments (tirets, rayons) : un seul rayon, au milieu
+                if (covered(0, 1)) show = false;
+              } else {
+                const K = Math.min(n, Math.max(14, Math.min(70, Math.ceil(n / 3))));
+                const idx = [];
+                for (let k = 0; k < K; k++) idx.push(Math.round((k * (n - 1)) / (K - 1)));
+                const cov = idx.map((i) => covered(i));
+                const hidden = cov.filter(Boolean).length;
+                if (hidden === K) show = false;
+                else if (hidden > 0) {
+                  // trait en partie recouvert : on ne garde que la plus longue portion découverte, bornes affinées par dichotomie
+                  let best = null;
+                  for (let k = 0; k < K; k++) {
+                    if (cov[k]) continue;
+                    let e = k;
+                    while (e + 1 < K && !cov[e + 1]) e++;
+                    if (!best || e - k > best[1] - best[0]) best = [k, e];
+                    k = e;
+                  }
+                  if (!best) show = false;
+                  else {
+                    let s0 = idx[best[0]];
+                    let s1 = idx[best[1]];
+                    if (best[0] > 0) {
+                      let lo = idx[best[0] - 1];
+                      let hi = s0;
+                      while (hi - lo > 1) {
+                        const m = (lo + hi) >> 1;
+                        if (covered(m)) lo = m;
+                        else hi = m;
+                      }
+                      s0 = hi;
+                    }
+                    if (best[1] < K - 1) {
+                      let lo = s1;
+                      let hi = idx[best[1] + 1];
+                      while (hi - lo > 1) {
+                        const m = (lo + hi) >> 1;
+                        if (covered(m)) hi = m;
+                        else lo = m;
+                      }
+                      s1 = lo;
+                    }
+                    dr.start = s0;
+                    dr.count = s1 - s0 + 1;
+                    return;
+                  }
+                }
+              }
             }
-            l.geometry.drawRange.count = show ? Infinity : 0;
+            dr.count = show ? Infinity : 0;
           };
         }
         return;
