@@ -8,6 +8,7 @@ const PRESETS = {
   home: new THREE.Vector3(4.3, 3.0, 5.6),
   homeRear: new THREE.Vector3(-4.3, 3.0, -5.6), // vue de l'autre côté : la paroi du dessus du patron (avant du bac) fait face à la caméra
   top: new THREE.Vector3(0, 6.6, 1.6),
+  lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };
 
@@ -84,6 +85,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // Vue de dessus : recule la caméra pour que tout le patron tienne à l'écran.
       const d = Math.max(7.6, 8 / camera.aspect);
       return new THREE.Vector3(0, d * 0.97, d * 0.24);
+    }
+    // coffret à couvercle : face avant en plein cadre, caméra fixe, comme dans la vidéo
+    if (name === 'lidfront') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.3, d * 0.4);
     }
     // coffret à bijoux : vues de face, proches de celles de la vidéo (départ : coffret monté ; fin : coffret fermé vu d'en haut)
     if (name === 'jewel2d' || name === 'jewel3d') {

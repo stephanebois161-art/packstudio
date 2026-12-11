@@ -56,7 +56,7 @@
     plate(lid, A, B, 2.4, hLid - 2.4);
 
     const yEnd = hBase + 8 * qh; // fermé : le col reste visible sur 8 mm sous le couvercle
-    const GAP = 45 * qh; // couvercle soulevé au départ (comme dans la vidéo)
+    const GAP = 60 * qh; // couvercle soulevé au départ (comme dans la vidéo)
     function fold(t) {
       const down = Math.min(1, Math.max(0, t)); // descente continue, à vitesse constante comme dans la vidéo
       lid.position.y = yEnd + GAP * (1 - down);
