@@ -6707,15 +6707,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [[G, 0.12], [B1, 0.5], [B2, 0.5], [B3, 0.5], [B4, 0.5]].forEach(([n, t]) => hideAt(n, t));
+    content.traverse((o) => o.isLine && o.userData.hideAfter === undefined && (o.userData.hideAfter = 0.97)); // plis rouges et traits de coupe disparaissent sur la boîte finie
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5a6070, transparent: true, opacity: 0.5, depthWrite: false });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7180 });
     const edges = [];
     // les poignées, épaules et pignons ont aussi leur contour (blanc sur fond blanc, ils se confondaient avec l'arrière-plan) ; tracé des deux côtés de la feuille
     polys.filter((p) => [P1, P2, P3, P4, S1, S3, H1, H3, T2, T4].includes(p.n)).forEach(({ n, pts }) => {
       [-0.0016, 0.0016].forEach((yy) => {
         const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
-        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+        const shoulderOnly = n === S1 || n === S3; // arêtes d'extrémité de l'épaule : dans le plan du pignon, elles scintillent à travers
+        const l = shoulderOnly ? new THREE.Line(new THREE.BufferGeometry().setFromPoints(q.slice(1, 3)), edgeMat) : new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
         l.visible = false;
         (panelOf.get(n) || n.g).add(l);
         edges.push(l);
