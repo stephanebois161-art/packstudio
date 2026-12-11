@@ -1,0 +1,46 @@
+{
+ "type": "boite-biscuits-fenetre",
+ "model": "带窗翻盖饼干盒",
+ "title": "Boîte à biscuits à couvercle rabattable",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 303,6 (L) × 126,1 (l) × 50,6 (H) mm · carton kraft · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   3,
+   419.5,
+   306.6,
+   419.5,
+   "303,6 mm"
+  ],
+  [
+   526.5,
+   3,
+   526.5,
+   53.6,
+   "50,6 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Plateau à parois relevées, couvercle articulé à fenêtre et languette de fermeture.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "303,6 (L) × 126,1 (l) × 50,6 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton kraft"
+  ],
+  [
+   "Surface développée",
+   "510 × 403 mm"
+  ],
+  [
+   "Référence du modèle",
+   "带窗翻盖饼干盒"
+  ]
+ ]
+}

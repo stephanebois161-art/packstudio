@@ -290,6 +290,11 @@ export const TYPES = {
     dims: { width: 180.3, depth: 100.3, height: 40.15 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-biscuits-fenetre': {
+    label: 'Boîte à biscuits à couvercle rabattable',
+    dims: { width: 303.6, depth: 126.1, height: 50.6 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },
