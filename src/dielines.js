@@ -266,6 +266,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         g.add(loop);
       });
       g.userData.part = part;
+      g.userData.isPanel = true; // contour (mm, repère local) : sert à rattacher plis et coupes à la pièce qui les porte (voir finish)
+      g.userData.outlinePts = pts;
       g.position.y = inset * 0.006; // +y local = côté intérieur du carton
       return g;
     };
@@ -296,6 +298,86 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     let pin = null;
     const g = new THREE.Group();
     g.add(content);
+
+    // Rattachement des plis et coupes à leur pièce : dans les anciens modèles ils sont posés sur le patron entier et resteraient en place pendant
+    // le pliage. À plat, on cherche la pièce qui contient chaque trait (découpé en tronçons s'il traverse plusieurs pièces) et on le lui confie.
+    (function adoptLines() {
+      fold(0, 0);
+      content.updateMatrixWorld(true);
+      const groups = [];
+      content.traverse((o) => o.userData.isPanel && groups.push(o));
+      if (!groups.length) return;
+      const invs = groups.map((p) => p.matrixWorld.clone().invert());
+      const nearPoly = (pts, x, z, tol) => {
+        let c = false;
+        let best = Infinity;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+          const [xi, zi] = pts[i];
+          const [xj, zj] = pts[j];
+          if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+          const dx = xj - xi;
+          const dz = zj - zi;
+          const u = dx || dz ? Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / (dx * dx + dz * dz))) : 0;
+          best = Math.min(best, Math.hypot(x - (xi + u * dx), z - (zi + u * dz)));
+        }
+        return c || best <= tol;
+      };
+      const ownerAt = (wp) => {
+        for (let i = 0; i < groups.length; i++) {
+          const lp = wp.clone().applyMatrix4(invs[i]);
+          if (nearPoly(groups[i].userData.outlinePts, lp.x / k, lp.z / k, 0.6)) return i;
+        }
+        return -1;
+      };
+      const cands = [];
+      content.traverse((o) => {
+        if (o.isLine && o.parent === content) cands.push(o); // seuls les traits posés sur le patron entier (ceux des pièces ou des charnières suivent déjà leur pièce)
+      });
+      cands.forEach((l) => {
+        const pos = l.geometry.attributes.position;
+        if (!pos || pos.count < 2) return;
+        const wps = [];
+        for (let i = 0; i < pos.count; i++) wps.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(l.matrixWorld));
+        const home = l.parent;
+        const homeInv = l.matrixWorld.clone().invert();
+        const make = (pts, owner, closed) => {
+          if (pts.length < 2) return;
+          const target = owner >= 0 ? groups[owner] : home;
+          const inv = owner >= 0 ? invs[owner] : homeInv;
+          const geo = new THREE.BufferGeometry().setFromPoints(pts.map((p) => p.clone().applyMatrix4(inv)));
+          const nl = new (closed ? THREE.LineLoop : THREE.Line)(geo, l.material);
+          nl.userData = { ...l.userData };
+          nl.renderOrder = l.renderOrder;
+          if (l.material.isLineDashedMaterial) nl.computeLineDistances();
+          target.add(nl);
+        };
+        // un tracé est découpé en tronçons selon la pièce qui le porte (un contour entier traverse plusieurs pièces)
+        const split = (pts, closed) => {
+          const seq = closed ? [...pts, pts[0]] : pts;
+          const runs = [];
+          let cur = null;
+          const push = (p, o) => {
+            if (!cur || cur.o !== o) {
+              if (cur) cur.pts.push(p.clone());
+              cur = { o, pts: [p.clone()] };
+              runs.push(cur);
+            } else cur.pts.push(p.clone());
+          };
+          for (let i = 0; i + 1 < seq.length; i++) {
+            const m = Math.max(1, Math.ceil(seq[i].distanceTo(seq[i + 1]) / k / 0.8));
+            for (let j = i === 0 ? 0 : 1; j <= m; j++) {
+              const p = seq[i].clone().lerp(seq[i + 1], j / m);
+              push(p, ownerAt(p));
+            }
+          }
+          if (runs.length === 1) make(closed ? pts : runs[0].pts, runs[0].o, closed);
+          else runs.forEach((r) => make(r.pts, r.o, false));
+        };
+        if (l.isLineSegments) for (let i = 0; i + 1 < wps.length; i += 2) split([wps[i], wps[i + 1]], false);
+        else split(wps, l.isLineLoop);
+        home.remove(l);
+      });
+    })();
     // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
     const q0 = opts.upright ? q1.clone() : opts.noFlip ? new THREE.Quaternion() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI); // noFlip : le patron ne se retourne pas, il se plie à l'endroit
     const box3 = new THREE.Box3();
@@ -634,7 +716,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tuckBot.rotation.x = -flaps;
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)));
   }
 
   // ---------- Boîte à couvercle arrondi (vidéo « boîte noire ») ----------
@@ -800,7 +882,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tuckTop.rotation.x = tuckF * (1 - oTongue); // la languette reste dans le plan du couvercle une fois dégagée
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, openBox ? -(H / 2 + 25) : -(H / 2 + lidL + tongue + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, openBox ? -(H / 2 + 25) : -(H / 2 + lidL + tongue + 25)));
   }
 
   // ---------- Boîte pignon (modèle 112044, PDF source) : toit à deux pans, ailette de scellage, fond à verrouillage ----------
@@ -1029,7 +1111,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
   }
 
   // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
@@ -1182,7 +1264,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
   }
 
   // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
@@ -1346,7 +1428,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lip.rotation.x = step(0.86, 1);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
   }
 
   // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
@@ -1535,7 +1617,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
   }
 
   // ---------- Boîte à couvercle articulé (modèle 106016, PDF source et vidéos) ----------
@@ -1696,7 +1778,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25)), { legacyLines: true }); // la face avant est celle du dessus du couvercle et de la languette
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25))); // la face avant est celle du dessus du couvercle et de la languette
   }
 
   // ---------- Présentoir à alvéoles (modèle 170310, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
@@ -1931,7 +2013,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
       ['B', [110 * qa, -120.5 * qb], [110 * qa, 120.5 * qb], s.depth],
-    ], { pin: true, noFlip: true, legacyLines: true });
+    ], { pin: true, noFlip: true });
   }
 
   // ---------- Sac à soufflets ----------
@@ -2009,7 +2091,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       handles.forEach((h) => (h.visible = t > 0.97));
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + band + 25)), { legacyLines: true });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + band + 25)));
   }
 
   // ---------- Coffret : fond + couvercle, deux plateaux montés ----------
@@ -2213,7 +2295,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
       ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
-    ], { legacyLines: true });
+    ]);
   }
 
   // ---------- Boîte à fenêtre latérale (modèle 100242, PDF source et vidéos) ----------
