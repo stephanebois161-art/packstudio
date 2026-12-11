@@ -7117,10 +7117,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sideLpts = dedupe(sideL);
     const sideRpts = dedupe(mir(sideLpts).reverse());
 
-    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160]], { art: has('back'), part: 'back', only3dEdges: [1, 3] }); // en 3D, seul le bord libre du dos qui longe le flanc droit (de la patte au haut) n'est pas tracé
+    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160], [5, 100]], { art: has('back'), part: 'back', only3dEdges: [1, 3, 6] }); // en 3D, le bord libre du dos n'est tracé que là où il dépasse du flanc (comme à gauche)
     add(gl, [[5, 160], [-11, 164.29], [-11, 454.71], [5, 459]], { part: 'glue', inset: 1 });
     add(band, [[5, 80], [155, 80], [155, 85], [5, 85]], { part: 'lid' });
-    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80]], { part: 'lid', lining: true, only3dEdges: [0, 1] });
+    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80], [5, 20]], { part: 'lid', lining: true, only3dEdges: [0, 1, 4] });
     add(sL, sideLpts, { art: has('sideL'), part: 'side' });
     add(sR, sideRpts, { art: has('sideR'), part: 'side' });
     add(lipA, [[255, 160], [405, 160], [405, 194], [255, 194]], { art: has('front'), part: 'front' });
