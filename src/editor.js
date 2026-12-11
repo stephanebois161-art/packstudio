@@ -44,7 +44,8 @@ const box = createPackaging();
 stage.scene.add(box.group);
 const state = box.state;
 const isDisplay = () => state.type === 'presentoir';
-const homeName = () => 'home';
+const homeName = () => (state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
+const flatName = () => (state.type === 'coffret-bijoux' ? 'jewel2d' : 'top');
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
@@ -429,7 +430,7 @@ function setType(type) {
   Object.entries(def.dims).forEach(([key, v]) => $$(`[data-dim="${key}"]`).forEach((el) => (el.value = v)));
   refresh({ type, ...def.dims, display: null });
   if (def.finish && state.finish !== def.finish) $(`[data-finish="${def.finish}"]`)?.click(); // ex. kraft pour la boîte tube
-  stage.setPreset(isFlatView() ? 'top' : homeName());
+  stage.setPreset(isFlatView() ? flatName() : homeName());
   const url = new URL(location.href);
   url.searchParams.set('type', type);
   history.replaceState(null, '', url);
@@ -494,7 +495,7 @@ function setView(to2d) {
   // visible pendant tout le pliage, on ne voit jamais le dessous), puis rejoint la vue finale une fois le plateau monté.
   const fly = state.type === 'plateau-alveoles'
     ? stage.beginPath(to2d ? [[0, 'home'], [0.12, 'front'], [0.85, 'front'], [1, 'top']] : [[0, 'top'], [0.15, 'front'], [0.88, 'front'], [1, 'home']], 0.2)
-    : stage.beginFly(to2d ? 'top' : homeName());
+    : stage.beginFly(to2d ? flatName() : homeName());
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
@@ -507,7 +508,7 @@ function setView(to2d) {
     },
     () => {
       refresh({ view2d: to2d });
-      stage.setPreset(to2d ? 'top' : homeName());
+      stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
     }
   );

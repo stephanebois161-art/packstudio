@@ -85,6 +85,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       const d = Math.max(7.6, 8 / camera.aspect);
       return new THREE.Vector3(0, d * 0.97, d * 0.24);
     }
+    // coffret à bijoux : vues de face, proches de celles de la vidéo (départ : coffret monté ; fin : coffret fermé vu d'en haut)
+    if (name === 'jewel2d' || name === 'jewel3d') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return name === 'jewel2d' ? new THREE.Vector3(0, d * 0.42, d * 0.55) : new THREE.Vector3(0, d * 0.55, d * 0.4);
+    }
     return PRESETS[name].clone();
   }
 
