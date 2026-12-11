@@ -6518,31 +6518,39 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
+    // Départ de la vidéo : le coffret est déjà monté (parois, parois d'extrémité, liserés, rabats, languettes et bords en place) et les deux ailes sont ouvertes,
+    // debout à côté du coffret ; elles s'ouvrent vers l'extérieur, puis se rabattent sur le dessus et se rejoignent au milieu.
+    const Q = Math.PI / 2;
+    Tw.g.rotation.x = Q;
+    Bw.g.rotation.x = -Q;
+    LL.side.g.rotation.z = -Q;
+    LR.side.g.rotation.z = Q;
+    [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
+      L.T.ew.g.rotation.x = Q;
+      L.B.ew.g.rotation.x = -Q;
+      L.T.lip.g.rotation.x = Q;
+      L.B.lip.g.rotation.x = -Q;
+      L.T.flap.g.rotation.x = Q;
+      L.B.flap.g.rotation.x = -Q;
+      L.T.tab.g.rotation.z = -sg * Q;
+      L.B.tab.g.rotation.z = -sg * Q;
+      L.lpm.g.rotation.z = sg * Q;
+      L.fm.g.rotation.z = sg * Q;
+      L.T.lp.g.rotation.z = sg * Q;
+      L.B.lp.g.rotation.z = sg * Q;
+      L.T.corner.g.rotation.z = sg * Q;
+      L.B.corner.g.rotation.z = sg * Q;
+    });
+    // le coffret monté n'a plus de traits de pli ni de coupe apparents (comme dans la vidéo)
+    content.traverse((o) => o.isLine && (o.userData.hideAfter = -1));
     function fold(t) {
-      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // petites parois, parois latérales ; sur chaque aile : parois d'extrémité, liserés, rabats, languettes et bords ; puis les ailes se rabattent sur le dessus
-      Tw.g.rotation.x = step(0.03, 0.1);
-      Bw.g.rotation.x = -step(0.03, 0.1);
-      LL.side.g.rotation.z = -step(0.1, 0.18);
-      LR.side.g.rotation.z = step(0.1, 0.18);
+      // vidéo : les deux ailes, d'abord debout à côté du coffret, s'ouvrent vers l'extérieur jusqu'à l'horizontale (0 à 1,5 s), puis se relèvent et se rabattent sur le dessus (1,7 à 5 s)
+      const open = phase(t, 0.02, 0.3);
+      const close = phase(t, 0.36, 0.95);
       [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
-        L.T.ew.g.rotation.x = step(0.2, 0.26);
-        L.B.ew.g.rotation.x = -step(0.2, 0.26);
-        L.T.lip.g.rotation.x = step(0.28, 0.32);
-        L.B.lip.g.rotation.x = -step(0.28, 0.32);
-        L.T.flap.g.rotation.x = step(0.32, 0.36);
-        L.B.flap.g.rotation.x = -step(0.32, 0.36);
-        L.T.tab.g.rotation.z = -sg * step(0.38, 0.42);
-        L.B.tab.g.rotation.z = -sg * step(0.38, 0.42);
-        L.lpm.g.rotation.z = sg * step(0.44, 0.48);
-        L.fm.g.rotation.z = sg * step(0.48, 0.52);
-        L.T.lp.g.rotation.z = sg * step(0.44, 0.48);
-        L.B.lp.g.rotation.z = sg * step(0.44, 0.48);
-        L.T.corner.g.rotation.z = sg * step(0.48, 0.52);
-        L.B.corner.g.rotation.z = sg * step(0.48, 0.52);
-        L.lf.g.rotation.z = sg * step(0.62, 0.82);
+        L.lf.g.rotation.z = -sg * Q * open + sg * Math.PI * close;
       });
-      edges.forEach((l) => (l.visible = t >= 0.98));
+      edges.forEach((l) => (l.visible = true));
     }
 
     // cotes : A (138,7) sous le coffret, B (105,6) à droite, H (48,9) à gauche
