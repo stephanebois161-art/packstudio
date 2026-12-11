@@ -1,0 +1,46 @@
+{
+ "type": "coffret-rigide-rabat",
+ "model": "翻盖式豪华硬盒",
+ "title": "Coffret rigide à rabat",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 254 (L) × 200 (l) × 100 (H) mm · carton rigide recouvert · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   3,
+   469,
+   257,
+   469,
+   "254 mm"
+  ],
+  [
+   261,
+   3,
+   261,
+   103,
+   "100 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Le couvercle est articulé sur le plateau ; les parois se rabattent à l’intérieur.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "254 (L) × 200 (l) × 100 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton rigide recouvert"
+  ],
+  [
+   "Surface développée",
+   "244 × 452 mm"
+  ],
+  [
+   "Référence du modèle",
+   "翻盖式豪华硬盒"
+  ]
+ ]
+}
