@@ -316,6 +316,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isMesh) meshes.push(o);
     });
 
+    // Plis et coupes intérieures vus de l'extérieur : le patron est tracé sur la face intérieure (+y) ; pendant le pliage la caméra voit l'autre face.
+    // Chaque trait a donc une copie côté extérieur (-y), visible seulement quand la caméra regarde cette face (voir le test d'occlusion).
+    const outsideCopies = [];
+    if (!opts.hardware) {
+      [...folds, ...keepCut].forEach((f) => {
+        if (!f.isLine || !f.parent) return;
+        const c = f.clone();
+        c.userData = { ...f.userData, outsideCopy: true };
+        f.parent.add(c);
+        outsideCopies.push(c);
+      });
+    }
+
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
     // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
     const lifted = opts.noFlip ? [...folds, ...keepCut, ...alwaysCut] : [];
@@ -371,7 +384,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const sy = rd.length();
         nW.copy(rd).normalize();
         rd.copy(nW);
-        const fromBack = rd.dot(camP.clone().sub(pa)) < -0.002;
+        const fromBack = (l.userData.outsideCopy ? -1 : 1) * rd.dot(camP.clone().sub(pa)) < -0.002;
         // un pli (pointillé) porté par la face tournée vers la paroi est simplement derrière le papier : jamais visible
         if (fromBack && l.material.isLineDashedMaterial) {
           dr.count = 0;
@@ -446,8 +459,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
       lifted.forEach((f) => (f.position.y = hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : 0.03)));
-      folds.forEach((f) => (f.visible = t === 0));
+      folds.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1))); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
+      outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
       only3d.forEach((f) => (f.visible = t > 0));
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
