@@ -1676,7 +1676,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const p4 = hinge(p3, -A, 0, k);
     p4.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
     const gl = hinge(content, A / 2, 0, k);
-    const gluePts = [[0, -H / 2], [glue, -H / 2 + 2.8 * fh], [glue, H / 2 - 16 * fh], [0, H / 2]];
+    // Patte de collage (PDF) : bord extérieur droit, petit biseau en haut, coin du bas arrondi (rayon 16 mm) jusqu’au pli du fond.
+    const gx = (x) => (16 - x) * qa;
+    const gz = (y) => H / 2 + (y - 344.75) * fh;
+    const gluePts = path([[0, -H / 2], [glue, -H / 2 + 2.8 * fh], [glue, gz(328.75)], [[gx(0), gz(332.993)], [gx(1.686), gz(337.063)], [gx(4.686), gz(340.064)]], [[gx(7.687), gz(343.064)], [gx(11.757), gz(344.75)], [gx(16), gz(344.75)]]]);
     gl.add(panel(gluePts, { part: 'glue', inset: 1, noContour: true }));
 
     // Petits rabats arrondis du haut (faces 1 et 3).
