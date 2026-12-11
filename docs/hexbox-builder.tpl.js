@@ -50,6 +50,7 @@
         });
         const c2 = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v), edgeMat);
         c2.userData.innerContour = true;
+        c2.userData.cutKeep = true; // le trait de coupe reste tracé pendant tout le pliage
         g.add(c2);
       }
       n.g.add(g);
@@ -107,6 +108,8 @@
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
+    // plis : ils restent tracés pendant tout le pliage (et suivent leur pièce)
+    content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
 
     // Ordre indiqué : 1-2-3 panneaux C, B, A ; 4 patte ; 5-6 panneaux E, F ; 7 les huit rabats ; 8 fond ; 9 sa languette ; 10 couvercle ; 11 sa languette.
     function fold(t) {
