@@ -6518,6 +6518,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
+    // coffret intérieur (pages « 内盒 » du PDF : 130 × 100 × 45 mm, carton gris de 2 mm) posé au centre du fond : on le voit au départ ; il disparaît sous les ailes à la fin
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
+    const slab = (w, h, d, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w * k, h * k, d * k), innerMat);
+      m.position.set(x * k, 0.0075 + (y + h / 2) * k, z * k);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      content.add(m);
+    };
+    {
+      const iw = 130 * qa;
+      const id = 100 * qb;
+      const ih = 45 * qh;
+      const th = 2;
+      slab(iw, th, id, 0, 0, 0);
+      slab(iw, ih, th, 0, 0, -(id - th) / 2);
+      slab(iw, ih, th, 0, 0, (id - th) / 2);
+      slab(th, ih, id - 2 * th, -(iw - th) / 2, 0, 0);
+      slab(th, ih, id - 2 * th, (iw - th) / 2, 0, 0);
+    }
     // Départ de la vidéo : le coffret est déjà monté (parois, parois d'extrémité, liserés, rabats, languettes et bords en place) et les deux ailes sont ouvertes,
     // debout à côté du coffret ; elles s'ouvrent vers l'extérieur, puis se rabattent sur le dessus et se rejoignent au milieu.
     const Q = Math.PI / 2;
@@ -6550,6 +6570,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         L.side.g.rotation.z = sg * Q * close;
         L.lf.g.rotation.z = sg * Q * (1 - 0.67 * open + 0.67 * close); // les ailes s'inclinent d'environ 60° vers l'extérieur (vidéo, 0 à 2 s), puis reviennent
       });
+      // les petites parois du fond (17 mm) sont cachées par le coffret intérieur au départ et par les parois d'extrémité des ailes à la fin : on ne les montre pas
+      Tw.g.visible = false;
+      Bw.g.visible = false;
       edges.forEach((l) => (l.visible = true));
     }
 
