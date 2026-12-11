@@ -7079,7 +7079,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Pièces : dos (racine), patte, haut à double pli, flancs, trois liserés, deux tablettes et leurs goussets, fond
     const bk = { g: content, hx: 80, hy: 459, sx: qx, sz: qh };
     const gl = node(bk, 5, 459, 1, qh);
-    const band = node(bk, 80, 85, qx, 1);
+    const band = node(bk, 80, 85, qx, 0.12); // double pli : le rabat se plaque contre le dos (épaisseur du carton seulement)
     const flap = node(band, 80, 80, qx, qh);
     const sL = node(bk, 155, 459, qd, qh);
     const fSL = node(sL, 155, 459, qd, qd);
