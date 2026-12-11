@@ -1,11 +1,9 @@
-// Plan de découpe (SVG) du coffret à bijoux à deux ailes 130 × 100 × 45 mm utiles, d'après le PDF source « 奢华珠宝礼盒 » (pièce du coffret à ailes).
-// Le tracé de coupe, les plis et la saignée sont ceux du PDF (docs/jewel-source-paths.json, en mm, face imprimée vers le haut).
+// Plan de découpe (SVG) du coffret à bijoux 130 × 100 × 45 mm : copie complète du PDF source « 奢华珠宝礼盒 » (les six tracés du fichier, mm).
+// Chaque pièce garde sa coupe, ses plis et sa saignée telles que dans le PDF (docs/jewel-plan-parts.json) ; rien n'est redessiné.
 import fs from 'fs';
 
-const src = JSON.parse(fs.readFileSync(new URL('./jewel-source-paths.json', import.meta.url), 'utf8'));
+const parts = JSON.parse(fs.readFileSync(new URL('./jewel-plan-parts.json', import.meta.url), 'utf8'));
 const f = (n) => (Math.round(n * 10) / 10).toString();
-const X0 = 60, Y0 = 110, S = 1.9;
-const SW = 407.1, SH = 237.6;
 const VW = 1100, VH = 860;
 const out = [];
 const add = (t) => out.push(t);
@@ -18,27 +16,26 @@ const FOLD = 'stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="non
 add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}">`);
 add('<rect width="100%" height="100%" fill="#fff"/>');
 add(`<rect x="6" y="6" width="${VW - 12}" height="${VH - 12}" fill="none" stroke="#222" stroke-width="1.2"/>`);
-text(40, 48, 'Coffret à bijoux à deux ailes — Plan de découpe (patron à plat)', { size: 22, anchor: 'start', weight: 700, fill: '#14213d' });
-text(40, 76, 'Tracé de coupe, plis et saignée repris du fichier source (PDF), face imprimée vers le haut · 130 × 100 × 45 mm utiles · unité : mm', { size: 12, anchor: 'start', fill: '#555' });
+text(40, 48, 'Coffret à bijoux — Plan de découpe (pièces du fichier source)', { size: 22, anchor: 'start', weight: 700, fill: '#14213d' });
+text(40, 76, 'Copie des tracés du PDF source (coupe, plis, saignée), face imprimée vers le haut · 130 × 100 × 45 mm utiles · unité : mm', { size: 12, anchor: 'start', fill: '#555' });
 add(`<path d="M40 90H${VW - 40}" stroke="#14213d" stroke-width="1"/>`);
 
-const tr = `translate(${X0} ${Y0}) scale(${S})`;
-add(`<rect x="${X0}" y="${Y0}" width="${f(SW * S)}" height="${f(SH * S)}" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>`);
-// trait de saignée (vert), 5 mm autour de la coupe
-src.bleed.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" stroke="#3fae4a" stroke-width="0.9" stroke-linejoin="round"/>`));
-src.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
-src.fold.forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
-
-// Cotes générales
-const bx = X0, bxe = X0 + SW * S, by = Y0 + SH * S + 22;
-add(`<g stroke="#555" stroke-width="0.8" fill="none"><path d="M${bx} ${by - 6}V${by + 6}M${bxe} ${by - 6}V${by + 6}M${bx} ${by}H${bxe}"/></g>`);
-text((bx + bxe) / 2, by + 18, 'Largeur à plat 407 mm', { size: 12, fill: '#333' });
-const vx = X0 - 22;
-add(`<g stroke="#555" stroke-width="0.8" fill="none"><path d="M${vx - 6} ${Y0}H${vx + 6}M${vx - 6} ${Y0 + SH * S}H${vx + 6}M${vx} ${Y0}V${Y0 + SH * S}"/></g>`);
-add(`<text x="${vx - 8}" y="${Y0 + SH * S / 2}" font-size="12" text-anchor="middle" fill="#333" ${FONT} transform="rotate(-90 ${vx - 8} ${Y0 + SH * S / 2})">Hauteur à plat 238 mm</text>`);
+// disposition : ligne 1 = grande feuille (pièce 1) + feuille croisée ; ligne 2 = les autres pièces
+const S = 0.9;
+const place = { 5: [50, 120], 3: [450, 120], 8: [790, 120], 4: [50, 450], 6: [330, 450], 7: [470, 450] };
+const label = { 5: 'Pièce 1 · coffret à deux ailes', 3: 'Pièce 2 · plateau à parois doublées', 8: 'Pièce 3 · croix à rabats partagés', 4: 'Pièce 4 · croix simple', 6: 'Pièce 5', 7: 'Pièce 6' };
+parts.forEach((p) => {
+  const [x0, y0] = place[p.id];
+  const tr = `translate(${f(x0)} ${f(y0)}) scale(${S})`;
+  add(`<rect x="${f(x0)}" y="${f(y0)}" width="${f(p.w * S)}" height="${f(p.h * S)}" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>`);
+  p.bleed.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" stroke="#3fae4a" stroke-width="0.9" stroke-linejoin="round"/>`));
+  p.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
+  p.fold.forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
+  text(x0, y0 + p.h * S + 16, p.w < 60 ? `${label[p.id]}` : `${label[p.id]} — ${f(p.w)} × ${f(p.h)} mm`, { size: 11, anchor: 'start', fill: '#333' });
+});
 
 // Légende
-const lx = 60, ly = 640;
+const lx = 560, ly = 560;
 add(`<rect x="${lx - 10}" y="${ly - 20}" width="510" height="34" fill="none" stroke="#bbb" stroke-width="0.8"/>`);
 text(lx, ly + 2, 'LÉGENDE', { size: 11, anchor: 'start', weight: 700, fill: '#14213d' });
 add(`<path d="M${lx + 80} ${ly}h40" ${CUT} fill="none"/>`);
@@ -47,34 +44,15 @@ add(`<path d="M${lx + 290} ${ly}h40" ${FOLD}/>`);
 text(lx + 338, ly + 4, 'Pli (rainage)', { size: 12, anchor: 'start' });
 add(`<path d="M${lx + 420} ${ly}h40" stroke="#3fae4a" stroke-width="1.2" fill="none"/>`);
 text(lx + 466, ly + 4, 'Saignée', { size: 12, anchor: 'start' });
-
-// Notes et caractéristiques
-const ny = 690;
-text(lx, ny, 'NOTES', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' });
-[
-  'Coupe, plis et saignée : repris du fichier source, sans retouche.',
-  'Fond 138,7 × 105,6 mm, deux petites parois, deux parois latérales de 49 mm.',
-  'Deux ailes de 68 mm qui se rabattent sur le dessus et se rejoignent au milieu.',
-  'Chaque aile : parois d’extrémité de 49 mm, liseré, rabat de 15 mm, languettes et bords.',
-].forEach((t, i) => text(lx, ny + 22 + i * 20, t, { size: 11.5, anchor: 'start' }));
-const oy = 690;
-text(560, oy, 'CARACTÉRISTIQUES (source PDF)', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' });
-[
-  ['Dimensions utiles', '130 × 100 × 45 mm'],
-  ['Aile', '68,2 × 105,6 mm'],
-  ['Matière · épaisseur', 'non précisées dans le fichier'],
-  ['Surface du patron', '407 × 238 mm'],
-].forEach(([k, v], i) => {
-  text(560, oy + 22 + i * 20, k, { size: 11, anchor: 'start', fill: '#555' });
-  text(750, oy + 22 + i * 20, v, { size: 11, anchor: 'start', weight: 700 });
-});
+text(lx, 620, 'NOTES', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' });
+['Coupe, plis et saignée : repris du fichier source, sans retouche.', 'Le pliage 3D du site montre la pièce 1 (coffret à deux ailes), comme dans la vidéo.', 'Matière · épaisseur : non précisées dans le fichier.'].forEach((t, i) => text(lx, 642 + i * 20, t, { size: 11.5, anchor: 'start' }));
 
 // Cartouche
 const cw = 440, cy = VH - 70, cxx = VW - 40 - cw;
 add(`<rect x="${cxx}" y="${cy}" width="${cw}" height="52" fill="#fff" stroke="#14213d" stroke-width="1.2"/>`);
 add(`<path d="M${cxx} ${cy + 26}H${cxx + cw}M${cxx + 240} ${cy}V${cy + 52}M${cxx + 330} ${cy + 26}V${cy + 52}" stroke="#14213d" stroke-width="0.8"/>`);
 text(cxx + 8, cy + 11, 'PRODUIT', { size: 7.5, anchor: 'start', fill: '#777' });
-text(cxx + 8, cy + 22, 'Coffret à bijoux à deux ailes', { size: 12, anchor: 'start', weight: 700 });
+text(cxx + 8, cy + 22, 'Coffret à bijoux', { size: 12, anchor: 'start', weight: 700 });
 text(cxx + 248, cy + 11, 'DOCUMENT', { size: 7.5, anchor: 'start', fill: '#777' });
 text(cxx + 248, cy + 22, 'Plan de découpe', { size: 12, anchor: 'start', weight: 700 });
 text(cxx + 8, cy + 37, 'MODÈLE · UNITÉ', { size: 7.5, anchor: 'start', fill: '#777' });
