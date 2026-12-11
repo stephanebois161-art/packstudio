@@ -403,6 +403,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // lineOnFace : un seul trait par pli ou coupe, posé exactement sur la face (les faces sont légèrement reculées pour que le trait passe devant, des deux côtés) :
     // pas de double trait, et le test de profondeur du GPU masque tout trait recouvert par une autre pièce
     const onFace = !opts.hardware; // tous les modèles (sauf ceux qui gèrent déjà leur profondeur) : traits sur la face, masqués par le tampon de profondeur
+    // onFace : chaque trait existe en deux exemplaires, 0,0012 de part et d'autre de la face : le tampon de profondeur ne montre que celui du côté
+    // regardé, et un trait d'une pièce recouverte par une autre (à plus de 0,004) reste caché, quel que soit l'angle
+    if (onFace) {
+      [folds, keepCut, alwaysCut].forEach((list) => {
+        list.slice().forEach((f) => {
+          if (!f.isLine || !f.parent) return;
+          const c = f.clone();
+          c.userData = { ...f.userData, twin: -1 };
+          f.userData.twin = 1;
+          f.parent.add(c);
+          list.push(c);
+        });
+      });
+    }
     const outsideCopies = [];
     const keepLines = !opts.legacyLines; // legacyLines : anciens modèles dont les traits ne suivent pas les pièces (ils restent tracés seulement à plat)
     if (!opts.hardware && !onFace && keepLines) {
@@ -426,7 +440,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lsign = opts.outsideView ? -1 : 1; // outsideView : la caméra voit la face extérieure (côté -y) : traits et plis sont soulevés de ce côté
     const lift0 = opts.upright ? 0.005 : 0.03; // patron dressé vu de biais : un trait trop soulevé paraîtrait détaché du bord (double contour)
     if (!onFace) lifted.forEach((f) => (f.position.y += lsign * lift0));
-    if (onFace) meshes.forEach((m) => [].concat(m.material).forEach((mm) => ((mm.polygonOffset = true), (mm.polygonOffsetFactor = 1), (mm.polygonOffsetUnits = 1))));
 
     // Occlusion des traits : un pli ou une coupe n'est tracé que s'il est visible depuis la caméra, c'est-à-dire non caché par une AUTRE pièce
     // (la face qui porte le trait ne compte pas : les plis se voient par transparence du patron pendant le pliage). Évite les traits qui transparaissent
@@ -547,7 +560,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       dimGroup.visible = t === 0;
       occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = onFace ? -f.userData.vy : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
+      lifted.forEach((f) => (f.position.y = onFace ? -f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
       folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
