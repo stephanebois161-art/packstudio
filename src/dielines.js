@@ -7130,8 +7130,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sR.g.rotation.z = -step(0.3, 0.38);
       band.g.rotation.x = step(0.4, 0.45);
       flap.g.rotation.x = step(0.45, 0.5);
-      [gAL, gBL].forEach((n) => (n.g.rotation.z = -step(0.52, 0.6)));
-      [gAR, gBR].forEach((n) => (n.g.rotation.z = step(0.52, 0.6)));
+      [gAL, gBL].forEach((n) => (n.g.rotation.z = step(0.52, 0.6)));
+      [gAR, gBR].forEach((n) => (n.g.rotation.z = -step(0.52, 0.6)));
       flA.g.rotation.x = -step(0.62, 0.72);
       flB.g.rotation.x = -step(0.68, 0.78);
       fSL.g.rotation.x = -step(0.8, 0.86);
