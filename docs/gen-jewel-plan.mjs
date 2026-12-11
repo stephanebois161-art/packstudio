@@ -54,7 +54,9 @@ const W = Math.max(...rows.map((r) => r.reduce((a, pg) => a + cwOf(pg) + GAP, GA
 const H = rowH.reduce((a, b) => a + b, 0) + (rows.length + 1) * GAP;
 const out = [];
 const add = (t) => out.push(t);
-add(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`);
+// taille d'affichage explicite (1 px par point PDF) : le navigateur montre le plan en grand, avec défilement, au lieu de le réduire pour tout faire tenir dans la fenêtre
+const Z = 1.0;
+add(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W * Z)}" height="${Math.round(H * Z)}" viewBox="0 0 ${W} ${H}">`);
 add('<rect width="100%" height="100%" fill="#e9ecf3"/>');
 let yy = GAP;
 rows.forEach((row, r) => {
