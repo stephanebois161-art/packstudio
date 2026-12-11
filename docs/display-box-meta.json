@@ -1,0 +1,36 @@
+{
+  "type": "boite-presentoir-etui",
+  "model": "展示盒",
+  "title": "Étui présentoir à grand rabat",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 220 × 105 × 131 mm · carton blanc · unité : mm",
+  "labels": [
+    [217.9, 313, "FACE AVANT", { "size": 11 }],
+    [55, 313, "CÔTÉ", { "size": 10 }],
+    [380, 313, "CÔTÉ", { "size": 10 }],
+    [542, 313, "FACE ARRIÈRE", { "size": 11 }],
+    [-7, 313, "PATTE", { "size": 8, "rot": -90 }],
+    [55, 120, "GRAND RABAT", { "size": 10 }],
+    [55, 160, "encoche pour le doigt", { "size": 7.5, "fill": "#555", "weight": 400 }],
+    [217.9, 265, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [487, 265, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [217.9, 405, "RABATS DE FOND", { "size": 8, "fill": "#555", "weight": 400 }],
+    [54, 435, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }]
+  ],
+  "dims": [
+    [108, 470, 327.7, 470, "220 mm"],
+    [3, 470, 108, 470, "105 mm"],
+    [662, 247.75, 662, 378.25, "131 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Quatre faces et une patte de collage forment un manchon de 220 × 105 mm.",
+    "Le très grand rabat se prolonge sur le côté et porte une encoche pour le doigt.",
+    "Fond à rabats emboîtés ; la 3D en est une approximation d’après la vidéo."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "220 (L) × 105 (l) × 131 (H) mm"],
+    ["Matière", "Carton blanc"],
+    ["Surface développée", "656 × 456 mm (avec saignée)"],
+    ["Référence du modèle", "展示盒"]
+  ]
+}
