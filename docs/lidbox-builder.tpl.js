@@ -33,11 +33,11 @@
     const plate = (parent, w, d, t, y0) => put(parent, new THREE.BoxGeometry(w, t, d), 0, y0 + t / 2, 0);
 
     // plateau de 36 mm, col de 36 mm un peu en retrait (d'après les images de la vidéo)
-    const bw = A - 8;
-    const bd = B - 8;
-    const nw = A - 10.5;
-    const nd = B - 10.5;
-    const hBase = 36 * qh;
+    const bw = A;
+    const bd = B;
+    const nw = A - 6.5;
+    const nd = B - 6.5;
+    const hBase = 38 * qh;
     const hNeck = 36 * qh;
     const base = new THREE.Group();
     model.add(base);
@@ -49,7 +49,7 @@
     base.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(seam), edgeMat));
 
     // couvercle : 184,3 × 104,3 mm, hauteur 40,3 mm (parois et dessus de 2,4 mm), posé sur le col
-    const hLid = 40.3 * qh;
+    const hLid = 38 * qh; // même hauteur et même emprise que le plateau
     const lid = new THREE.Group();
     model.add(lid);
     ring(lid, A, B, 2.4, hLid - 2.4, 0);
