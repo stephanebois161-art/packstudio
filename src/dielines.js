@@ -6585,13 +6585,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // le coffret monté n'a plus de traits de pli ni de coupe apparents (comme dans la vidéo)
     content.traverse((o) => o.isLine && (o.userData.hideAfter = -1));
     function fold(t) {
-      // départ (image 1 de la vidéo) : la paroi latérale est à plat vers l'extérieur et chaque aile, avec ses parois d'extrémité, se dresse au bout comme une boîte ouverte ;
-      // les deux ailes basculent d'abord un peu vers l'extérieur, puis se relèvent avec la paroi latérale, passent au-dessus du coffret et se rejoignent au milieu (image 2)
-      const open = phase(t, 0.02, 0.3);
-      const close = phase(t, 0.4, 0.95);
+      // vidéo : un seul mouvement continu. Chaque aile (boîte en U posée sur sa paroi latérale à plat) bascule vers l'intérieur de 90° autour de l'arête du fond :
+      // la paroi latérale se dresse, l'aile passe à l'horizontale au-dessus du coffret et les deux ailes se rejoignent au milieu.
+      const close = phase(t, 0, 0.96);
       [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
         L.side.g.rotation.z = sg * Q * close;
-        L.lf.g.rotation.z = sg * Q * (1 - 0.67 * open + 0.67 * close); // les ailes s'inclinent d'environ 60° vers l'extérieur (vidéo, 0 à 2 s), puis reviennent
+        L.lf.g.rotation.z = sg * Q;
       });
       // les petites parois du fond (17 mm) sont cachées par le coffret intérieur au départ et par les parois d'extrémité des ailes à la fin : on ne les montre pas
       Tw.g.visible = false;
