@@ -1,0 +1,46 @@
+{
+ "type": "boite-insertion-etroite",
+ "model": "112401",
+ "title": "Étui à insertion étroit",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 56,6 (L) × 22,6 (l) × 86,6 (H) mm · carton blanc · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   3,
+   264.14,
+   59.6,
+   264.14,
+   "56,6 mm"
+  ],
+  [
+   223.4,
+   5.2,
+   223.4,
+   91.8,
+   "86,6 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Quatre faces collées par une patte ; rabats de bout et languette d’insertion.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "56,6 (L) × 22,6 (l) × 86,6 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton blanc"
+  ],
+  [
+   "Surface développée",
+   "206 × 245 mm"
+  ],
+  [
+   "Référence du modèle",
+   "112401"
+  ]
+ ]
+}
