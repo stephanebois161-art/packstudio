@@ -250,6 +250,11 @@ export const TYPES = {
     dims: { width: 215, depth: 217, height: 47 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-presentoir-emballage': {
+    label: 'Présentoir d’emballage',
+    dims: { width: 300, depth: 200, height: 300 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },

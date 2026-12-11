@@ -1,0 +1,46 @@
+{
+ "type": "boite-presentoir-emballage",
+ "model": "展示盒包装",
+ "title": "Présentoir d’emballage",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 300 (L) × 200 (l) × 300 (H) mm · carton ondulé · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   5,
+   726.5,
+   305,
+   726.5,
+   "300 mm"
+  ],
+  [
+   1019,
+   5,
+   1019,
+   305,
+   "300 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Le patron se plie en dos haut, flancs et plateau.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "300 (L) × 200 (l) × 300 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton ondulé"
+  ],
+  [
+   "Surface développée",
+   "1000 × 708 mm"
+  ],
+  [
+   "Référence du modèle",
+   "展示盒包装"
+  ]
+ ]
+}
