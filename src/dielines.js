@@ -412,10 +412,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
       // la pièce de base glisse vers le centre pendant le premier tiers du pliage, puis tout se plie autour d'elle
       if (pin && t > 0) {
-        const w = 1 - ease(Math.min(1, t / 0.33));
+        const w = opts.still ? 1 : 1 - ease(Math.min(1, t / 0.33));
         content.position.set(pin[0] * w, -box3.min.y + 0.002, pin[1] * w);
       }
-      else content.position.set(-cx, -box3.min.y + 0.002, -cz + 0.18 * (1 - ease(t)));
+      else content.position.set(-cx, -box3.min.y + 0.002, -cz + (opts.still ? 0 : 0.18) * (1 - ease(t)));
       content.updateMatrixWorld(true);
       return box3.max.y - box3.min.y;
     }
@@ -423,7 +423,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Échelle à plat : le patron entier tient dans la même zone que le présentoir déplié.
     place(0, 0, 1);
     box3.getSize(size); // place() vient de calculer la boîte englobante
-    const flatScale = 3.1 / Math.max(size.x, size.z);
+    const flatScale = opts.still ? 1 : 3.1 / Math.max(size.x, size.z); // still : la maquette ne change ni de taille ni de place
     // Format à plat du patron (mm), largeur × hauteur telles qu'affichées en 2D.
     const flatSize = { w: Math.round(size.x / k), l: Math.round(size.z / k) };
     place(0, 0, flatScale);
@@ -7005,7 +7005,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, still: true });
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
