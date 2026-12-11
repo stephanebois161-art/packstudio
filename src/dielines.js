@@ -1615,21 +1615,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const oLip = phase(o, 0, 0.3);
       const oLid = phase(o, 0.3, 0.65);
       const oSmall = phase(o, 0.65, 1); // les deux petits rabats se relèvent en dernier
-      const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      p2.rotation.z = -body;
-      p3.rotation.z = -body;
-      p4.rotation.z = -body;
-      gl.rotation.z = body;
-      b1.rotation.x = -step(0.3, 0.4);
-      b3.rotation.x = -step(0.3, 0.4);
-      b2.rotation.x = -step(0.4, 0.52);
-      b4.rotation.x = -step(0.4, 0.52);
-      topS1.rotation.x = step(0.72, 0.8) - Math.PI * oSmall; // ouvert : à plat vers l'extérieur, parallèle au sol
-      topS3.rotation.x = step(0.72, 0.8) - Math.PI * oSmall;
-      topP2.rotation.x = Math.PI * phase(t, 0.52, 0.64); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
-      topP2.position.y = 0.012 * phase(t, 0.52, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
+      // Ordre indiqué : 1 patte ; 2, 3, 4 les faces ; 5 fond de la face 1 ; 6 grands rabats arrondis (faces 2 et 4) ; 7 fond de la face 3 ;
+      // 8 et 9 rabat à trou rond (deux plis) ; 10 les deux petits rabats du haut ; 11 couvercle ; 12 languette.
+      gl.rotation.z = step(0, 0.05);
+      p2.rotation.z = -step(0.05, 0.12);
+      p3.rotation.z = -step(0.12, 0.19);
+      p4.rotation.z = -step(0.19, 0.26);
+      b1.rotation.x = -step(0.28, 0.35);
+      b2.rotation.x = -step(0.36, 0.45);
+      b4.rotation.x = -step(0.36, 0.45);
+      b3.rotation.x = -step(0.46, 0.53);
+      topP2.rotation.x = Math.PI * phase(t, 0.56, 0.64); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
+      topP2.position.y = 0.012 * phase(t, 0.56, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
       hz.rotation.x = -(Math.PI / 2) * phase(t, 0.64, 0.72); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
+      topS1.rotation.x = step(0.74, 0.82) - Math.PI * oSmall; // ouvert : à plat vers l'extérieur, parallèle au sol
+      topS3.rotation.x = step(0.74, 0.82) - Math.PI * oSmall;
       topP4.rotation.x = step(0.84, 0.92) - (Math.PI / 2 + 0.45) * oLid;
       topP4.scale.z = 1 - 0.03 * phase(t, 0.84, 0.92) * (1 - oLip); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
       lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
