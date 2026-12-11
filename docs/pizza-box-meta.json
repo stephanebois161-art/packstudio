@@ -1,0 +1,46 @@
+{
+ "type": "boite-pizza",
+ "model": "披萨盒",
+ "title": "Boîte à pizza",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 215 (L) × 217 (l) × 47 (H) mm · carton kraft · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   5,
+   636,
+   220,
+   636,
+   "215 mm"
+  ],
+  [
+   327,
+   5,
+   327,
+   52,
+   "47 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Le couvercle et le plateau sont reliés par une charnière ; les parois se replient avec leurs pattes d’angle.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "215 (L) × 217 (l) × 47 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton kraft"
+  ],
+  [
+   "Surface développée",
+   "308 × 617 mm"
+  ],
+  [
+   "Référence du modèle",
+   "披萨盒"
+  ]
+ ]
+}

@@ -245,6 +245,11 @@ export const TYPES = {
     dims: { width: 304, depth: 211, height: 805 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-pizza': {
+    label: 'Boîte à pizza',
+    dims: { width: 215, depth: 217, height: 47 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },
