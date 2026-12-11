@@ -1,0 +1,46 @@
+{
+ "type": "coffret-livre",
+ "model": "360101",
+ "title": "Coffret livre rigide",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 180,3 (L) × 100,3 (l) × 40,15 (H) mm · carton gris recouvert de papier · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   3,
+   338.75,
+   183.3,
+   338.75,
+   "180,3 mm"
+  ],
+  [
+   258.3,
+   3,
+   258.3,
+   43.15,
+   "40,15 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Papier de recouvrement : fond, couvercle et dos se replient autour des cartons.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "180,3 (L) × 100,3 (l) × 40,15 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton gris recouvert de papier"
+  ],
+  [
+   "Surface développée",
+   "241 × 322 mm"
+  ],
+  [
+   "Référence du modèle",
+   "360101"
+  ]
+ ]
+}
