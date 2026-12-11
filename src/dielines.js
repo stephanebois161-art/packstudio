@@ -6694,6 +6694,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(B2, b2, { part: 'lid', inset: 1, lining: true });
     add(B3, b3, { part: 'lid', inset: 1, lining: true });
     add(B4, b4, { part: 'lid', inset: 1, lining: true });
+    Object.entries({ P1, P2, P3, P4, G, S1, S3, H1, H3, T2, T4, B1, B2, B3, B4 }).forEach(([nm, n]) => (n.g.name = 'gw.' + nm));
     [G, B1, B2, B3, B4, S1, S3, H1, H3, T2, T4].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -6723,6 +6724,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // épaules inclinées de 30° au-dessus de l'horizontale (la longueur de l'épaule, 86,6 mm, donne cos α = 75 / 86,6), poignées verticales
     const sh = Math.PI / 3;
+    // pignons : inclinés vers l'intérieur de l'angle pour lequel le bord oblique de l'épaule se pose à plat dans leur plan (le bord de l'épaule rentre de 24,6 mm sur 43,3 mm de hauteur)
+    const gab = Math.atan((24.57 * qa) / (43.3 * qb));
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre du schéma : 1 patte de collage, 2 faces (l'étui se forme et se dresse), 5 rabat du fond de la première grande face, 6 rabats des petites faces, 7 rabat de la face à fenêtre, 8 épaules et poignées, 9 pignons
@@ -6736,7 +6739,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       B3.g.rotation.x = -step(0.58, 0.64);
       S1.g.rotation.x = S3.g.rotation.x = step(0.68, 0.78, sh);
       H1.g.rotation.x = H3.g.rotation.x = -step(0.78, 0.86, sh);
-      T2.g.rotation.x = T4.g.rotation.x = step(0.88, 0.96, sh);
+      T2.g.rotation.x = T4.g.rotation.x = step(0.88, 0.96, gab);
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
