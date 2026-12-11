@@ -1,0 +1,33 @@
+{
+  "type": "boite-gateau-fenetre",
+  "model": "窗口蛋糕盒",
+  "title": "Boîte à gâteau à fenêtre",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 200,6 × 200,6 × 150,3 mm · carton blanc · unité : mm",
+  "labels": [
+    [253.6, 253.6, "FOND", { "size": 12 }],
+    [253.6, 78, "PAROI", { "size": 10 }],
+    [253.6, 429, "PAROI", { "size": 10 }],
+    [68, 253.6, "PAROI", { "size": 10 }],
+    [439, 253.6, "PAROI", { "size": 10 }],
+    [657.25, 253.6, "COUVERCLE", { "size": 11 }],
+    [657.25, 275, "fenêtre", { "size": 8, "fill": "#555", "weight": 400 }],
+    [657.25, 139, "JUPE", { "size": 8, "fill": "#555", "weight": 400 }],
+    [657.25, 369, "JUPE", { "size": 8, "fill": "#555", "weight": 400 }]
+  ],
+  "dims": [
+    [153.3, 515, 353.9, 515, "200,6 mm"],
+    [500, 3, 500, 153.3, "150,3 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Pièce de gauche : fond carré et quatre parois de 150,3 mm, avec pattes d’angle.",
+    "Pièce de droite : couvercle à fenêtre découpée, jupes et rabats latéraux.",
+    "Le couvercle se retourne et coiffe le plateau ; la 3D en est une approximation."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "200,6 × 200,6 × 150,3 mm"],
+    ["Matière", "Carton blanc"],
+    ["Surface développée", "507 × 507 mm (avec saignée)"],
+    ["Référence du modèle", "窗口蛋糕盒"]
+  ]
+}

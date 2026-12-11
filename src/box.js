@@ -235,6 +235,11 @@ export const TYPES = {
     dims: { width: 220, depth: 105, height: 131 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-gateau-fenetre': {
+    label: 'Boîte à gâteau à fenêtre',
+    dims: { width: 200.6, depth: 200.6, height: 150.3 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },

@@ -44,7 +44,7 @@
       const extra = t.parent < 0 && t.at;
       const [hx, hy] = extra ? t.at : t.parent < 0 ? [cfg.root[0], cfg.root[1]] : t.hinge[0];
       const g = par ? hinge(par.g, (hx - par.hx) * q, (hy - par.hy) * q, k) : extra ? hinge(content, (hx - cfg.root[0]) * q, (hy - cfg.root[1]) * q, k) : content;
-      const n = { g, hx, hy, axis: par ? axisOf(par, t.hinge, pts) : null };
+      const n = { g, hx, hy, axis: par ? axisOf(par, t.hinge, pts) : extra ? new THREE.Vector3(1, 0, 0) : null };
       if (extra) n.p0 = g.position.clone();
       nodes[t.f] = n;
       polys.push({ n, pts, t });
