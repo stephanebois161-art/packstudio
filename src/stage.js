@@ -10,6 +10,8 @@ const PRESETS = {
   top: new THREE.Vector3(0, 6.6, 1.6),
   tiersfront: new THREE.Vector3(0, 2.4, 7),
   tiersflat: new THREE.Vector3(0, 2.4, 7),
+  hexflat: new THREE.Vector3(0, 1, 4.5),
+  hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };
@@ -87,6 +89,15 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // Vue de dessus : recule la caméra pour que tout le patron tienne à l'écran.
       const d = Math.max(7.6, 8 / camera.aspect);
       return new THREE.Vector3(0, d * 0.97, d * 0.24);
+    }
+    // boîte hexagonale : patron dressé face à la caméra, puis vue de trois quarts sur la boîte fermée
+    if (name === 'hexflat') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.1, d * 0.62);
+    }
+    if (name === 'hex3d') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.06, d * 0.1, d * 0.2);
     }
     // présentoir à trois étages : patron dressé face à la caméra, vue de face (la caméra ne bouge pas)
     if (name === 'tiersfront') {
