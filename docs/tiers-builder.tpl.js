@@ -160,6 +160,7 @@
       fF.g.rotation.x = -step(0.86, 0.93);
       tuck.g.rotation.x = -step(0.93, 0.98);
       edgeLoops.forEach((l) => (l.visible = t >= 0.995));
+      cornerLines.forEach((l) => (l.visible = t >= 0.38)); // prolongement de l'arête du flanc : seulement une fois le flanc replié
     }
 
     const yDim = -(454 * qh + 30);
