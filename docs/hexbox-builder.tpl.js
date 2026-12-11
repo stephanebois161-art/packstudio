@@ -108,21 +108,21 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
 
-    // Ordre de la vidéo : côté droit (E, F), côté gauche (C, B, A), patte ; rabats du haut ; rabats du bas ; fond ; couvercle.
+    // Ordre indiqué : 1-2-3 panneaux C, B, A ; 4 patte ; 5-6 panneaux E, F ; 7 les huit rabats ; 8 fond ; 9 sa languette ; 10 couvercle ; 11 sa languette.
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      E.g.rotation.z = step(0.03, 0.12, A1);
-      F.g.rotation.z = step(0.09, 0.18, A2);
-      C.g.rotation.z = -step(0.16, 0.24, A1);
-      B.g.rotation.z = -step(0.22, 0.3, A2);
-      A.g.rotation.z = -step(0.28, 0.36, A1);
-      G.g.rotation.z = -step(0.34, 0.4);
-      [fTB, fTC, fTE, fTF].forEach((n) => (n.g.rotation.x = step(0.42, 0.52)));
-      [fBB, fBC, fBE, fBF].forEach((n) => (n.g.rotation.x = -step(0.52, 0.62)));
-      lidB.g.rotation.x = -step(0.64, 0.74);
-      tabB.g.rotation.x = -step(0.74, 0.8);
-      lidT.g.rotation.x = step(0.86, 0.95);
-      tabT.g.rotation.x = step(0.95, 1);
+      C.g.rotation.z = -step(0.02, 0.1, A1);
+      B.g.rotation.z = -step(0.08, 0.16, A2);
+      A.g.rotation.z = -step(0.14, 0.22, A1);
+      G.g.rotation.z = -step(0.2, 0.26);
+      E.g.rotation.z = step(0.28, 0.36, A1);
+      F.g.rotation.z = step(0.34, 0.42, A2);
+      [fTB, fTC, fTE, fTF].forEach((n) => (n.g.rotation.x = step(0.46, 0.58)));
+      [fBB, fBC, fBE, fBF].forEach((n) => (n.g.rotation.x = -step(0.46, 0.58)));
+      lidB.g.rotation.x = -step(0.62, 0.72);
+      tabB.g.rotation.x = -step(0.72, 0.78);
+      lidT.g.rotation.x = step(0.84, 0.94);
+      tabT.g.rotation.x = step(0.94, 1);
     }
 
     const yDim = -((Y0 - 3) * qd + 25);
