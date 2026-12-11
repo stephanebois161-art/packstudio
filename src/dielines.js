@@ -6454,14 +6454,34 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(Tw, [[134.2, 66], [272.9, 66], [272.9, 48.9], [134.2, 48.9]], { art: has('front'), part: 'front' });
     add(Bw, myy([[134.2, 66], [272.9, 66], [272.9, 48.9], [134.2, 48.9]]), { art: has('back'), part: 'back' });
 
+    // épaisseur du carton (2 mm) : une dalle sous chaque grande face (aile, paroi latérale, parois d'extrémité), du côté extérieur de la face, avec ses arêtes
+    const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
+    const slabEdge = new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 });
+    const thick = (n, x0, y0, x1, y1, right, bottom) => {
+      const xa = right ? 407.1 - x1 : x0;
+      const xb = right ? 407.1 - x0 : x1;
+      const ya = bottom ? 237.6 - y1 : y0;
+      const yb = bottom ? 237.6 - y0 : y1;
+      const w = (xb - xa) * n.sx * k;
+      const d = (yb - ya) * n.sz * k;
+      const th = 2 * k;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), slabMat);
+      m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k, -th / 2 - 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), slabEdge));
+      n.g.add(m);
+    };
     const leaf = (right) => {
       const X = right ? (x) => 407.1 - x : (x) => x;
       const R = (pts) => (right ? mxx(pts) : pts);
       const Rb = (pts) => (right ? mxx(myy(pts)) : myy(pts));
       const side = node(FL, X(134.2), 118.8, qh, qb);
       add(side, R([[134.2, 66], [134.2, 171.6], [85.3, 171.6], [85.3, 66]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
+      thick(side, 85.3, 66, 134.2, 171.6, right, false);
       const lf = node(side, X(85.3), 118.8, qa, qb);
       add(lf, R([[85.3, 66], [85.3, 171.6], [17.1, 171.6], [17.1, 66]]), { part: 'lid', inset: 1, lining: true });
+      thick(lf, 17.1, 66, 85.3, 171.6, right, false);
       // bords gauche (droite) de l'aile : liseré et rabat du milieu
       const lpm = node(lf, X(17.1), 118.8, qa, qb);
       add(lpm, R([[17.1, 66], [17.1, 171.6], [15, 170.28], [15, 67.32]]), { part: 'lid', inset: 1, lining: true });
@@ -6478,6 +6498,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const lp = node(ew, X(17.1), Y(41.5), qa, qh);
         const corner = node(lp, X(15), Y(41), qa, qh);
         add(ew, RR([[85.3, 66], [17.1, 66], [17.1, 17.1], [85.3, 17.1]]), { part: 'lid', inset: 1, lining: true });
+        thick(ew, 17.1, 17.1, 85.3, 66, right, bottom);
         add(lip, RR([[17.1, 17.1], [85.3, 17.1], [84.3, 15.15], [17.1, 15.15]]), { part: 'lid', inset: 1, lining: true });
         add(flap, RR([[17.1, 15.15], [84.61, 15.15], [84.3, 14.5], [84.3, 0], [28.59, 0], [17.1, 11.49]]), { part: 'lid', inset: 1, lining: true });
         add(tab, RR([[85.3, 17.1], [100.3, 21.12], [100.3, 61.35], [86.54, 65.03], [85.3, 66]]), { part: 'lid', inset: 1, lining: true });
