@@ -1640,7 +1640,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const outer = new THREE.Group();
     outer.add(content);
     content.scale.x = -1;
-    return finish(outer, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)), { root: content });
+    // les cotes sont données dans le repère du patron non retourné : elles passent dans le repère miroir
+    const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
+    dimsM[2][1][0] = dimsM[2][2][0] = -(A / 2 + glue + 25); // hauteur : juste à gauche de la patte
+    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noFlip: true });
   }
 
   // ---------- Boîte à couvercle articulé (modèle 106016, PDF source et vidéos) ----------
