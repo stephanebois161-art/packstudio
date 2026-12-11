@@ -6722,18 +6722,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sh = Math.PI / 3;
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // l'étui se forme (patte de collage, faces), se dresse ; fond : petits rabats, rabat arrière, rabat avant ; dessus : pignons, épaules, poignées
+      // ordre du schéma : 1 patte de collage, 2 faces (l'étui se forme et se dresse), 5 rabat du fond de la première grande face, 6 rabats des petites faces, 7 rabat de la face à fenêtre, 8 épaules et poignées, 9 pignons
       G.g.rotation.z = -step(0.02, 0.08);
       P2.g.rotation.z = step(0.1, 0.16);
       P3.g.rotation.z = step(0.16, 0.22);
       P4.g.rotation.z = step(0.22, 0.28);
       stage.rotation.x = step(0.3, 0.42);
-      B2.g.rotation.x = B4.g.rotation.x = -step(0.46, 0.52);
-      B1.g.rotation.x = -step(0.52, 0.58);
+      B1.g.rotation.x = -step(0.46, 0.52);
+      B2.g.rotation.x = B4.g.rotation.x = -step(0.52, 0.58);
       B3.g.rotation.x = -step(0.58, 0.64);
-      T2.g.rotation.x = T4.g.rotation.x = step(0.68, 0.76, sh);
-      S1.g.rotation.x = S3.g.rotation.x = step(0.76, 0.88, sh);
-      H1.g.rotation.x = H3.g.rotation.x = -step(0.88, 0.96, sh);
+      S1.g.rotation.x = S3.g.rotation.x = step(0.68, 0.78, sh);
+      H1.g.rotation.x = H3.g.rotation.x = -step(0.78, 0.86, sh);
+      T2.g.rotation.x = T4.g.rotation.x = step(0.88, 0.96, sh);
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
