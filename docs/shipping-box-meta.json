@@ -1,0 +1,46 @@
+{
+ "type": "caisse-transport",
+ "model": "折叠运输箱",
+ "title": "Caisse de transport pliante",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 354 (L) × 354 (l) × 208 (H) mm · carton ondulé · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   5,
+   788.5,
+   359,
+   788.5,
+   "354 mm"
+  ],
+  [
+   1479,
+   5,
+   1479,
+   213,
+   "208 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Quatre faces collées, rabats rabattus en croix en haut et en bas.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "354 (L) × 354 (l) × 208 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton ondulé"
+  ],
+  [
+   "Surface développée",
+   "1460 × 770 mm"
+  ],
+  [
+   "Référence du modèle",
+   "折叠运输箱"
+  ]
+ ]
+}
