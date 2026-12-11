@@ -144,6 +144,6 @@
       ['A', [-L, yDim], [L, yDim], W],
       ['B', [-(L + 25), -(Y0 - 17.25) * qd], [-(L + 25), 0], Dd],
       ['H', [xL, 0], [xL, (Y1 - Y0) * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, upright: true, noZoom: true });
+    ], { pin: true, noFlip: true, lowLift: true, lift: 0.0045, upright: true, noZoom: true, lineOnFace: true });
   }
 

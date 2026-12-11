@@ -169,7 +169,7 @@
       ['A', [xBk[0], yDim], [xBk[1], yDim], W],
       ['B', [xBk[1], yDim], [xBk[1] - 100 * qd, yDim], D],
       ['H', [xL, -299 * qh], [xL, 1 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, upright: true, noZoom: true });
+    ], { pin: true, noFlip: true, lowLift: true, lift: 0.0045, upright: true, noZoom: true, lineOnFace: true });
     cornerLines.forEach((l) => (l.onBeforeRender = () => {}));
     return result;
   }
