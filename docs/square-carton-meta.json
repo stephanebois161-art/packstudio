@@ -1,0 +1,46 @@
+{
+ "type": "caisse-carton-carree",
+ "model": "方形纸板箱",
+ "title": "Caisse carton à fond automatique",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 252 (L) × 155 (l) × 258 (H) mm · carton ondulé · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   5,
+   511,
+   257,
+   511,
+   "252 mm"
+  ],
+  [
+   877,
+   5,
+   877,
+   263,
+   "258 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Quatre faces collées par une patte ; les rabats se rabattent en haut et en bas.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "252 (L) × 155 (l) × 258 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton ondulé"
+  ],
+  [
+   "Surface développée",
+   "858 × 492 mm"
+  ],
+  [
+   "Référence du modèle",
+   "方形纸板箱"
+  ]
+ ]
+}

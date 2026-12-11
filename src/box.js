@@ -265,6 +265,11 @@ export const TYPES = {
     dims: { width: 354, depth: 354, height: 208 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'caisse-carton-carree': {
+    label: 'Caisse carton à fond automatique',
+    dims: { width: 252, depth: 155, height: 258 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },
