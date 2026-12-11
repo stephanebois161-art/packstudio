@@ -1,0 +1,34 @@
+{
+  "type": "boite-double-couche",
+  "model": "双层套",
+  "title": "Manchon à double paroi",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 200 × 101 × 51 mm · carton kraft · unité : mm",
+  "labels": [
+    [204, 30, "RABAT ARRIÈRE"],
+    [204, 105, "FOND"],
+    [204, 181, "PAROI AVANT"],
+    [204, 257, "DESSUS"],
+    [204, 316, "LANGUETTE", { "size": 8 }],
+    [55, 105, "AILE", { "size": 9 }],
+    [353, 105, "AILE", { "size": 9 }],
+    [55, 257, "AILE", { "size": 9 }],
+    [353, 257, "AILE", { "size": 9 }]
+  ],
+  "dims": [
+    [104, 336, 304, 336, "200 mm"],
+    [416, 55, 416, 156, "101 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Quatre faces (fond, paroi avant, dessus, rabat arrière) en une bande de 200 mm.",
+    "Chaque face est doublée par deux ailes qui se rabattent à plat sur elle.",
+    "Le dessus se rabat sur la paroi avant ; la languette se glisse derrière."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "200 (L) × 101 (l) × 51 (H) mm"],
+    ["Matière", "Carton kraft"],
+    ["Surface développée", "398 × 319 mm"],
+    ["Avec saignée", "408 × 329 mm"],
+    ["Référence du modèle", "双层套"]
+  ]
+}

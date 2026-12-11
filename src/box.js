@@ -210,6 +210,11 @@ export const TYPES = {
     dims: { width: 241.2, depth: 208.9, height: 160.6 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-double-couche': {
+    label: 'Manchon à double paroi',
+    dims: { width: 200, depth: 101, height: 51 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },

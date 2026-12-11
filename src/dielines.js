@@ -7648,7 +7648,107 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return result;
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Constructeur générique « patron PDF → pliage » ----------
+  // cfg.faces : polygones (mm, repère du PDF) ; cfg.tree : { f, parent, hinge: [[x0, y0], [x1, y1]], inset } (parent -1 = pièce de base) ;
+  // cfg.steps : { f, ang, a, b } (ang en degrés, positif = la pièce se relève vers la caméra, entre les instants a et b) ; cfg.folds : plis (mm) ;
+  // cfg.dims : cotes [lettre, [x, y], [x, y], valeur] en mm du PDF ; cfg.ref : dimension de référence (largeur A) ; cfg.size : [largeur, hauteur] du patron.
+  // Le patron 2D reprend exactement les tracés du PDF ; la 3D en est une approximation d'après la vidéo.
+  function buildSheet(s, art, cfg) {
+    const q = s.width / cfg.ref;
+    const k = SCENE_SIZE / (Math.max(cfg.size[0], cfg.size[1]) * q);
+    const panel = makePanelFactory(s, k);
+    const content = new THREE.Group();
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x8c95a8 });
+    const nodes = [];
+    const polys = [];
+    const P = (n, pts) => pts.map(([X, Y]) => [(X - n.hx) * q, (Y - n.hy) * q]);
+    const near = (p, x0, y0, x1, y1) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const u = Math.max(0, Math.min(1, ((p[0] - x0) * dx + (p[1] - y0) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(p[0] - (x0 + u * dx), p[1] - (y0 + u * dy)) <= 1.6;
+    };
+    const skipOf = (pts) => pts.map((_, i) => i).filter((i) => cfg.folds.some(([x0, y0, x1, y1]) => near(pts[i], x0, y0, x1, y1) && near(pts[(i + 1) % pts.length], x0, y0, x1, y1)));
+    // axe de rotation (repère de la pièce parente) orienté pour que l'angle positif relève la pièce
+    const axisOf = (n, hinge, pts) => {
+      const [[x0, y0], [x1, y1]] = hinge;
+      let ax = x1 - x0;
+      let az = y1 - y0;
+      const len = Math.hypot(ax, az) || 1;
+      ax /= len;
+      az /= len;
+      const cx = pts.reduce((t, p) => t + p[0], 0) / pts.length - x0;
+      const cz = pts.reduce((t, p) => t + p[1], 0) / pts.length - y0;
+      const d = cx * ax + cz * az;
+      const nx = cx - d * ax;
+      const nz = cz - d * az;
+      if (az * nx - ax * nz < 0) {
+        ax = -ax;
+        az = -az;
+      }
+      return new THREE.Vector3(ax, 0, az);
+    };
+    cfg.tree.forEach((t) => {
+      const pts = cfg.faces[t.f];
+      const par = t.parent < 0 ? null : nodes[t.parent];
+      const [hx, hy] = t.parent < 0 ? [cfg.root[0], cfg.root[1]] : t.hinge[0];
+      const g = par ? hinge(par.g, (hx - par.hx) * q, (hy - par.hy) * q, k) : content;
+      const n = { g, hx, hy, axis: par ? axisOf(par, t.hinge, pts) : null };
+      nodes[t.f] = n;
+      polys.push({ n, pts, t });
+    });
+    polys.forEach(({ n, pts, t }) => {
+      const skip = skipOf(pts);
+      const g = panel(P(n, pts), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art) });
+      const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
+      if (c) {
+        c.material = edgeMat;
+        // à plat, le trait de coupe passe au-dessus de la face : tracé visible en 2D seulement
+        const pp = P(n, pts);
+        const v = [];
+        pts.forEach((_, i) => {
+          if (skip.includes(i)) return;
+          const p0 = pp[i];
+          const p1 = pp[(i + 1) % pts.length];
+          v.push(new THREE.Vector3(p0[0] * k, -0.0015, p0[1] * k), new THREE.Vector3(p1[0] * k, -0.0015, p1[1] * k));
+        });
+        const c2 = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v), edgeMat);
+        c2.userData.innerContour = true;
+        c2.userData.cutKeep = true; // le trait de coupe reste tracé pendant tout le pliage
+        g.add(c2);
+      }
+      n.g.add(g);
+    });
+    // Patron 2D : plis du PDF, chacun suivant la pièce qui le porte.
+    const ownerOf = makeOwner(polys.map(({ n, pts }) => ({ n, pts })));
+    cfg.folds.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
+
+    function fold(t) {
+      cfg.tree.forEach((tt) => {
+        if (tt.parent >= 0) nodes[tt.f].g.quaternion.identity();
+      });
+      cfg.steps.forEach(({ f, ang, a, b }) => {
+        const n = nodes[f];
+        const dq = new THREE.Quaternion().setFromAxisAngle(n.axis, ((ang * Math.PI) / 180) * phase(t, a, b));
+        n.g.quaternion.premultiply(dq);
+      });
+    }
+
+    const dims = cfg.dims.map(([l, a, b, v]) => [l, [(a[0] - cfg.root[0]) * q, (a[1] - cfg.root[1]) * q], [(b[0] - cfg.root[0]) * q, (b[1] - cfg.root[1]) * q], v]);
+    return finish(content, k, fold, new THREE.Quaternion(), dims, { pin: true, noFlip: true, lowLift: true, lift: 0.0045, lineOnFace: true });
+  }
+
+  // ---------- Modèle double-sleeve (patron PDF) ----------
+  const CFG_buildDoubleSleeve = {"faces":[[[304,5],[308.24,22],[403,22],[403,53.5],[307,53.5],[304.77,54.03],[304.56,54.1],[304.37,54.22],[304.22,54.38],[304.1,54.57],[304.03,54.78]],[[103.97,55.22],[104,55],[103.97,54.78],[103.9,54.57],[103.78,54.38],[103.63,54.22],[103.44,54.1],[103.23,54.03],[101,53.5],[5,53.5],[5,22],[99.76,22],[104,5]],[[103.97,55.22],[104,5],[304,5],[304.03,54.78]],[[304.03,54.78],[304,55],[304.03,55.22],[304.1,55.43],[304.22,55.62],[304.37,55.78],[304.56,55.9],[304.77,55.98],[307,56.5],[403,56.5],[403,154.5],[307,154.5],[304.77,155.03],[304.56,155.1],[304.37,155.22],[304.22,155.38],[304.1,155.57],[304.03,155.78]],[[103.97,156.22],[104,156],[103.97,155.78],[103.9,155.57],[103.78,155.38],[103.63,155.22],[103.44,155.1],[103.23,155.03],[101,154.5],[5,154.5],[5,56.5],[101,56.5],[103.23,55.98],[103.44,55.9],[103.63,55.78],[103.78,55.62],[103.9,55.43],[103.97,55.22]],[[103.97,156.22],[103.97,55.22],[304.03,54.78],[304.03,155.78]],[[304.03,155.78],[304,156],[304.03,156.22],[304.1,156.43],[304.22,156.62],[304.37,156.78],[304.56,156.9],[304.77,156.98],[307,157.5],[403,157.5],[403,205.5],[307,205.5],[304.77,206.03],[304.56,206.11],[304.37,206.23],[304.22,206.38],[304.1,206.57],[304.03,206.78]],[[103.97,207.23],[104,207],[103.97,206.78],[103.9,206.57],[103.78,206.38],[103.63,206.23],[103.44,206.11],[103.23,206.03],[101,205.5],[5,205.5],[5,157.5],[101,157.5],[103.23,156.98],[103.44,156.9],[103.63,156.78],[103.78,156.62],[103.9,156.43],[103.97,156.22]],[[103.97,207.23],[103.97,156.22],[304.03,155.78],[304.03,206.78]],[[304.03,206.78],[304,207],[304.03,207.23],[304.1,207.44],[304.22,207.62],[304.37,207.78],[304.56,207.9],[304.77,207.97],[307,208.5],[403,208.5],[403,306.5],[307,306.5],[304,306.99]],[[303.03,307.76],[303,308],[298.71,324],[109.29,324],[105,308]],[[104.16,307.02],[104,306.99],[101,306.5],[5,306.5],[5,208.5],[101,208.5],[103.23,207.97],[103.44,207.9],[103.63,207.78],[103.78,207.62],[103.9,207.44],[103.97,207.23]],[[103.97,207.23],[304.03,206.78],[304,306.99],[303.84,307.02],[303.61,307.08],[303.41,307.2],[303.24,307.35],[303.11,307.54],[303.03,307.76],[105,308],[104.97,307.76],[104.89,307.54],[104.76,307.35],[104.59,307.2],[104.39,307.08],[104.16,307.02]]],"tree":[{"f":5,"parent":-1,"hinge":null,"inset":0},{"f":3,"parent":5,"hinge":[[304,55],[304,156]],"inset":-1},{"f":4,"parent":5,"hinge":[[104,156],[104,55]],"inset":-1},{"f":2,"parent":5,"hinge":[[104,55],[304,55]],"inset":0},{"f":0,"parent":2,"hinge":[[304,5],[304,55]],"inset":-1},{"f":1,"parent":2,"hinge":[[104,55],[104,5]],"inset":-1},{"f":8,"parent":5,"hinge":[[104,156],[304,156]],"inset":0},{"f":6,"parent":8,"hinge":[[304,156],[304,207]],"inset":-1},{"f":7,"parent":8,"hinge":[[104,207],[104,156]],"inset":-1},{"f":12,"parent":8,"hinge":[[104,207],[304,207]],"inset":0},{"f":9,"parent":12,"hinge":[[304,207],[304,306.99]],"inset":-1},{"f":11,"parent":12,"hinge":[[104,306.99],[104,207]],"inset":-1},{"f":10,"parent":12,"hinge":[[303,308],[105,308]],"inset":1}],"steps":[{"f":3,"ang":180,"a":0.04,"b":0.2},{"f":4,"ang":180,"a":0.04,"b":0.2},{"f":0,"ang":180,"a":0.08,"b":0.22},{"f":1,"ang":180,"a":0.08,"b":0.22},{"f":6,"ang":180,"a":0.12,"b":0.26},{"f":7,"ang":180,"a":0.12,"b":0.26},{"f":9,"ang":180,"a":0.16,"b":0.3},{"f":11,"ang":180,"a":0.16,"b":0.3},{"f":2,"ang":90,"a":0.4,"b":0.5},{"f":8,"ang":90,"a":0.52,"b":0.64},{"f":12,"ang":90,"a":0.66,"b":0.8},{"f":10,"ang":90,"a":0.82,"b":0.92}],"folds":[[304,5,304,55],[104,55,104,5],[104,55,304,55],[304,55,304,156],[104,156,104,55],[104,156,304,156],[304,156,304,207],[104,207,104,156],[104,207,304,207],[304,207,304,306.99],[303,308,105,308],[104,306.99,104,207]],"dims":[["A",[104,335],[304,335],200],["B",[92,55],[92,156],101],["H",[412,156],[412,207],51]],"ref":200,"size":[408,329],"root":[204,105.5]};
+  function buildDoubleSleeve(s, art) {
+    return buildSheet(s, art, CFG_buildDoubleSleeve);
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -7689,6 +7789,7 @@ export const DIELINE_ART = {
   'coffret-couvercle': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-etages': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-hexagonale': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'boite-double-couche': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-echancre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-ouvert': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'porte-gobelets': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
