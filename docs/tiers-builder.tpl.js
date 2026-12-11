@@ -109,23 +109,23 @@
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
 
-    // Ordre de la vidéo : flanc côté dos, façade, second flanc et patte ; double pli du haut ; tablettes ; goussets ; fond.
+    // Ordre indiqué : 1 patte, 2 flanc côté dos, 3 façade et second flanc, 4 double pli du haut, 5 goussets, 6 tablettes, 7 rabats des flancs, 8 grand rabat, 9 languette.
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      sL.g.rotation.z = -step(0, 0.12);
-      [lipA, lipB, lipC].forEach((n) => (n.g.rotation.z = -step(0.12, 0.24)));
-      sR.g.rotation.z = -step(0.24, 0.32);
-      gl.g.rotation.z = step(0.24, 0.32);
-      band.g.rotation.x = step(0.34, 0.4);
-      flap.g.rotation.x = step(0.4, 0.46);
-      flA.g.rotation.x = -step(0.5, 0.6);
-      flB.g.rotation.x = -step(0.56, 0.66);
-      [gAL, gBL].forEach((n) => (n.g.rotation.z = -step(0.64, 0.74)));
-      [gAR, gBR].forEach((n) => (n.g.rotation.z = step(0.64, 0.74)));
-      fSL.g.rotation.x = -step(0.76, 0.82);
-      fSR.g.rotation.x = -step(0.76, 0.82);
-      fF.g.rotation.x = -step(0.82, 0.9);
-      tuck.g.rotation.x = -step(0.9, 0.96);
+      gl.g.rotation.z = step(0, 0.08);
+      sL.g.rotation.z = -step(0.08, 0.2);
+      [lipA, lipB, lipC].forEach((n) => (n.g.rotation.z = -step(0.2, 0.3)));
+      sR.g.rotation.z = -step(0.3, 0.38);
+      band.g.rotation.x = step(0.4, 0.45);
+      flap.g.rotation.x = step(0.45, 0.5);
+      [gAL, gBL].forEach((n) => (n.g.rotation.z = -step(0.52, 0.6)));
+      [gAR, gBR].forEach((n) => (n.g.rotation.z = step(0.52, 0.6)));
+      flA.g.rotation.x = -step(0.62, 0.72);
+      flB.g.rotation.x = -step(0.68, 0.78);
+      fSL.g.rotation.x = -step(0.8, 0.86);
+      fSR.g.rotation.x = -step(0.8, 0.86);
+      fF.g.rotation.x = -step(0.86, 0.93);
+      tuck.g.rotation.x = -step(0.93, 0.98);
     }
 
     const yDim = -(454 * qh + 30);
