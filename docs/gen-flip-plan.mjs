@@ -27,6 +27,8 @@ add(`<rect x="${X0}" y="${Y0}" width="${f(SW * S)}" height="${f(SH * S)}" fill="
 // trait de saignée (vert), 5 mm autour de la coupe
 src.bleed.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" stroke="#3fae4a" stroke-width="0.9" stroke-linejoin="round"/>`));
 src.cut.forEach((d) => add(`<path d="${d}" transform="${tr}" fill="none" ${CUT}/>`));
+// fentes du double verrou (rectangles du PDF) : 40 × 5 mm
+[[252, 128.5], [332, 128.5], [252, 429.5], [332, 429.5]].forEach(([x, y]) => add(`<rect x="${x}" y="${y}" width="40" height="5" transform="${tr}" fill="none" ${CUT}/>`));
 src.fold.forEach((d) => add(`<path d="${d}" transform="${tr}" ${FOLD}/>`));
 
 // Cotes générales
