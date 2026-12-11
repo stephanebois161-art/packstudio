@@ -128,14 +128,10 @@
 
     // Coin droit du dos : la partie du bord qui dépasse du flanc (même longueur et même trait que celle du coin gauche).
     // Elle longe l'arête du flanc : le test d'occlusion la masquerait, on la dessine donc sans ce test.
-    const cornerMat = new THREE.LineBasicMaterial({ color: 0x5c6680 }); // sur fond clair le trait paraît plus pâle qu'à gauche (contre le flanc gris) : un peu plus foncé pour l'égaler
-    // trait posé sur les deux faces du dos, dans le prolongement exact de l'arête du flanc, du haut du dos jusqu'au haut du flanc
-    const cornerLines = [-0.0015, 0.002].map((dy) => {
-      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(bk, [[5, 100], [5, 85]]).map(([x, z]) => new THREE.Vector3(x * k + 0.0036, dy, z * k))), cornerMat);
-      l.userData.only3d = true;
-      bk.g.add(l);
-      return l;
-    });
+    // coin droit du dos : le bord du dos qui dépasse du flanc est le prolongement exact de l'arête du flanc (même repère, même trait que le contour du flanc)
+    const cornerLines = [new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(sR, [[504, 100], [504, 85]]).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), edgeMat)];
+    cornerLines[0].userData.only3d = true;
+    sR.g.add(cornerLines[0]);
 
     // Patron 2D : plis du PDF, chacun suivant la pièce qui le porte.
     const ownerOf = makeOwner(polys); // attribution géométrique : voir makeOwner
