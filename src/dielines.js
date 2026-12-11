@@ -333,14 +333,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       };
       const cands = [];
       content.traverse((o) => {
-          if (o.isLine && o.parent === content) cands.push(o); // les traits posés sur le patron entier ne suivent aucune pièce
+          if (o.isLine && (o.parent === content || o.parent === opts.root)) cands.push(o); // les traits posés sur le patron entier ne suivent aucune pièce
           // traits posés sur une charnière à côté d'une couche décalée (inset) : ils doivent suivre le décalage de cette couche (sinon ils affleurent la paroi voisine)
-          else if (o.isLine && o.parent && !o.userData.isPanel && !o.parent.userData.isPanel && o.parent !== content && groups.some((gg) => gg.parent === o.parent && Math.abs(gg.position.y) > 1e-6)) cands.push(o);
+          else if (o.isLine && o.parent && !o.userData.isPanel && !o.parent.userData.isPanel && o.parent !== content && o.parent !== opts.root && groups.some((gg) => gg.parent === o.parent && Math.abs(gg.position.y) > 1e-6)) cands.push(o);
       });
       cands.forEach((l) => {
         const pos = l.geometry.attributes.position;
         if (!pos || pos.count < 2) return;
-        allowed = l.parent === content ? null : groups.map((gg, i) => (gg.parent === l.parent && Math.abs(gg.position.y) > 1e-6 ? i : -1)).filter((i) => i >= 0);
+        allowed = l.parent === content || l.parent === opts.root ? null : groups.map((gg, i) => (gg.parent === l.parent && Math.abs(gg.position.y) > 1e-6 ? i : -1)).filter((i) => i >= 0);
         const wps = [];
         for (let i = 0; i < pos.count; i++) wps.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(l.matrixWorld));
         const home = l.parent;
@@ -1636,7 +1636,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
+    // vu de l'intérieur (face non imprimée vers la caméra) : les faces se replient vers la caméra ; le miroir garde le patron dans le même sens qu'avant
+    const outer = new THREE.Group();
+    outer.add(content);
+    content.scale.x = -1;
+    return finish(outer, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)), { root: content });
   }
 
   // ---------- Boîte à couvercle articulé (modèle 106016, PDF source et vidéos) ----------
