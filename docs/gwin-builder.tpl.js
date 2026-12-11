@@ -99,7 +99,7 @@
     [[G, 0.12], [B1, 0.5], [B2, 0.5], [B3, 0.5], [B4, 0.5]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5b6384, transparent: true, opacity: 0.8 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x9aa3b8, transparent: true, opacity: 0.65 });
     const edges = [];
     // les poignées, épaules et pignons ont aussi leur contour (blanc sur fond blanc, ils se confondaient avec l'arrière-plan) ; tracé des deux côtés de la feuille
     polys.filter((p) => [P1, P2, P3, P4, S1, S3, H1, H3, T2, T4].includes(p.n)).forEach(({ n, pts }) => {
