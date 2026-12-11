@@ -195,6 +195,11 @@ export const TYPES = {
     dims: { width: 300, depth: 150, height: 180 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-evasee': {
+    label: 'Boîte évasée à bord festonné',
+    dims: { width: 80.6, depth: 68.6, height: 121.1 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
