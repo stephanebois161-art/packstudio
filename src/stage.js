@@ -74,7 +74,52 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   new ResizeObserver(resize).observe(container);
   resize();
 
+  // Cadrage automatique : la caméra recule ou avance pour que l'emballage tienne toujours en entier (patron à plat, pliage, boîte montée),
+  // avec une taille moyenne ; la direction de vue et le zoom choisi à la souris sont conservés.
+  let fitObj = null;
+  let zoomFactor = 1;
+  let fitR = 0;
+  let fitFirst = true;
+  const fitBox = new THREE.Box3();
+  const tmpBox = new THREE.Box3();
+  const fitC = new THREE.Vector3();
+  const tmpV = new THREE.Vector3();
+  const fitDistance = (r) => {
+    const v = (camera.fov * Math.PI) / 360;
+    const h = Math.atan(Math.tan(v) * camera.aspect);
+    return (r / Math.sin(Math.min(v, h))) * 1.3;
+  };
+  function applyFit() {
+    fitBox.makeEmpty();
+    fitObj.updateMatrixWorld(true);
+    fitObj.traverseVisible((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      fitBox.union(tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+    });
+    if (fitBox.isEmpty()) return;
+    fitBox.getCenter(fitC);
+    fitR = tmpV.copy(fitBox.max).sub(fitBox.min).length() / 2;
+    const want = fitDistance(fitR) * zoomFactor;
+    const dir = camera.position.clone().sub(controls.target);
+    const cur = dir.length() || want;
+    dir.normalize();
+    const dist = fitFirst ? want : cur + (want - cur) * 0.35;
+    fitFirst = false;
+    controls.target.copy(fitC);
+    camera.position.copy(fitC).addScaledVector(dir, dist);
+  }
+  controls.addEventListener('end', () => {
+    if (!fitObj || !fitR) return;
+    zoomFactor = Math.min(3, Math.max(0.4, camera.position.distanceTo(controls.target) / fitDistance(fitR)));
+  });
+  function setFitTarget(obj) {
+    fitObj = obj;
+    controls.minDistance = 0.8;
+  }
+
   renderer.setAnimationLoop(() => {
+    if (fitObj) applyFit();
     controls.update();
     renderer.render(scene, camera);
   });
@@ -130,6 +175,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   }
 
   function resetView() {
+    zoomFactor = 1;
     stopInertia();
     camera.position.copy(presetPosition(preset));
     controls.update();
@@ -223,5 +269,5 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     return out.toDataURL('image/png');
   }
 
-  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot };
+  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
