@@ -465,37 +465,55 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return true;
     };
     const lineCache = [];
+    let fcFrame = -1;
+    let fcMeshes = [];
+    const fcRay = new THREE.Raycaster();
+    const fcP = new THREE.Vector3();
+    const fcN = new THREE.Vector3();
+    const fcTo = new THREE.Vector3();
+    // couche décalée : un ancêtre (charnière ou pièce) est écarté du plan du patron
+    const layered = (l) => {
+      for (let o = l.parent; o && o !== content; o = o.parent) if (Math.abs(o.position.y) > 1e-6) return true;
+      return false;
+    };
     content.traverse((l) => {
       if (!l.isLine) return;
       if (onFace) {
-        // un trait n'est dessiné que du côté de sa pièce que la caméra regarde : l'exemplaire situé derrière la face (à quelques millièmes) n'existe plus,
-        // même sur une carte graphique à tampon de profondeur réduit ; le reste (trait derrière une autre pièce) est masqué par le tampon de profondeur
-        if (l.userData.twin !== undefined && l.parent) {
-          const fcRay = new THREE.Raycaster();
-          const p0 = new THREE.Vector3();
-          const nrm = new THREE.Vector3();
-          const to = new THREE.Vector3();
+        // Tous les traits : (1) un trait en double exemplaire n'est dessiné que du côté de sa pièce que la caméra regarde ;
+        // (2) un trait d'une couche décalée (rabat replié contre une paroi, patte) est à quelques millièmes de la paroi qui le recouvre, trop près pour s'en remettre
+        // au tampon de profondeur : trois rayons caméra → trait, et s'ils rencontrent une autre pièce avant lui, il n'est pas dessiné.
+        // Le reste (trait derrière une pièce lointaine) est masqué par le tampon de profondeur.
+        if (l.parent && l.geometry.attributes.position) {
           l.onBeforeRender = (renderer, scene, camera) => {
             const attr0 = l.geometry.attributes.position;
-            p0.fromBufferAttribute(attr0, 0).applyMatrix4(l.matrixWorld);
-            nrm.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
-            to.copy(camera.position).sub(p0);
-            let show = (nrm.dot(to) >= 0 ? 1 : -1) === l.userData.twin;
-            // couches décalées (rabats repliés contre une paroi, patte) : elles sont à quelques millièmes de la paroi qui les recouvre, trop près pour s'en remettre
-            // au tampon de profondeur ; on lance donc trois rayons de la caméra vers le trait, et s'ils rencontrent une autre pièce avant lui, il est caché
-            if (show && Math.abs(l.parent.position.y) > 1e-6) {
+            let show = true;
+            if (l.userData.twin !== undefined) {
+              fcP.fromBufferAttribute(attr0, 0).applyMatrix4(l.matrixWorld);
+              fcN.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
+              fcTo.copy(camera.position).sub(fcP);
+              show = (fcN.dot(fcTo) >= 0 ? 1 : -1) === l.userData.twin;
+            }
+            if (show && layered(l)) {
               const n = attr0.count;
-              const occ = meshes.filter((m) => m.visible && m.parent !== l.parent && m.parent.parent !== l.parent);
+              const frame = renderer.info.render.frame;
+              if (frame !== fcFrame) {
+                fcFrame = frame;
+                fcMeshes = meshes.filter((m) => m.visible);
+              }
               let hidden = 0;
-              [0, n >> 1, n - 1].forEach((i) => {
-                p0.fromBufferAttribute(attr0, i).applyMatrix4(l.matrixWorld);
-                to.copy(p0).sub(camera.position);
-                const dist = to.length();
-                fcRay.set(camera.position, to.normalize());
+              // petits segments (tirets, rayons) : un seul rayon, au milieu ; sinon trois (début, milieu, fin)
+              const pts = n <= 2 ? [[0, 1]] : [[0, 0], [n >> 1, n >> 1], [n - 1, n - 1]];
+              pts.forEach(([i, j]) => {
+                fcP.fromBufferAttribute(attr0, i);
+                if (i !== j) fcP.add(fcN.fromBufferAttribute(attr0, j)).multiplyScalar(0.5);
+                fcP.applyMatrix4(l.matrixWorld);
+                fcTo.copy(fcP).sub(camera.position);
+                const dist = fcTo.length();
+                fcRay.set(camera.position, fcTo.normalize());
                 fcRay.far = dist - 0.0004;
-                if (fcRay.intersectObjects(occ, false).length) hidden++;
+                if (fcRay.intersectObjects(fcMeshes, false).some((h) => h.object.parent !== l.parent && h.object.parent.parent !== l.parent)) hidden++;
               });
-              if (hidden >= 2) show = false;
+              if (hidden >= (pts.length > 1 ? 2 : 1)) show = false;
             }
             l.geometry.drawRange.count = show ? Infinity : 0;
           };
