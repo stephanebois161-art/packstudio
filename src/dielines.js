@@ -460,6 +460,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const nW = new THREE.Vector3();
     let seenFrame = -1;
     let occluders = [];
+    let occBoxArr = [];
+    let folded = false;
     const shown = (o) => {
       for (; o; o = o.parent) if (!o.visible) return false;
       return true;
@@ -475,6 +477,87 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const fcP = new THREE.Vector3();
     const fcN = new THREE.Vector3();
     const fcTo = new THREE.Vector3();
+    // Le papier d'une autre pièce passe-t-il devant le point pt du trait l ? On compare, sur le rayon caméra → pt, la surface de la pièce qui porte le trait
+    // (dOwn) à celle de la première autre pièce (dOther) : si l'autre est devant, le trait est derrière du papier. Les pièces plaquées à quelques dixièmes de mm
+    // s'ordonnent ainsi sans dépendre de la précision du tampon de profondeur ; si la pièce du trait n'est pas touchée, une autre pièce devant ou à moins de 2 mm derrière le recouvre.
+    const hitCover = (l, pt, camPos, ms, boxes) => {
+      fcTo.copy(pt).sub(camPos);
+      const dist = fcTo.length();
+      fcRay.set(camPos, fcTo.normalize());
+      fcRay.near = 0;
+      // 1. autres pièces : rien à moins de 2 mm derrière le trait → découvert ; une pièce nettement devant (plus de 1,5 mm) → recouvert sans autre calcul
+      fcRay.far = dist + 0.002;
+      let dOther = Infinity;
+      for (let q = 0; q < ms.length; q++) {
+        const m = ms[q];
+        if (m.parent === l.parent || m.parent.parent === l.parent) continue;
+        const hit = fcRay.ray.intersectBox(boxes[q], fcHit);
+        if (!hit || hit.distanceTo(camPos) > fcRay.far) continue;
+        const h = fcRay.intersectObject(m, false);
+        if (!h.length) continue;
+        if (h[0].distance < dist - 0.0015) return true;
+        dOther = Math.min(dOther, h[0].distance);
+      }
+      if (dOther === Infinity) return false;
+      // 2. pièce quasi plaquée au trait : on la compare à la surface de la pièce qui porte le trait
+      fcRay.far = dist + 0.01;
+      let dOwn = Infinity;
+      for (let q = 0; q < ms.length; q++) {
+        const m = ms[q];
+        if (m.parent !== l.parent && m.parent.parent !== l.parent) continue;
+        const hit = fcRay.ray.intersectBox(boxes[q], fcHit);
+        if (!hit || hit.distanceTo(camPos) > fcRay.far) continue;
+        const h = fcRay.intersectObject(m, false);
+        if (h.length) dOwn = Math.min(dOwn, h[0].distance);
+      }
+      return dOwn === Infinity || dOther < dOwn - 0.0002;
+    };
+    // Trait en partie recouvert par une autre pièce : on ne garde que la plus longue portion découverte (bornes affinées par dichotomie).
+    // covered(i) : vrai si le sommet i est caché. Renvoie faux si tout le trait est caché ; sinon règle drawRange.
+    const cutRuns = (dr, n, covered) => {
+      const K = Math.min(n, Math.max(14, Math.min(70, Math.ceil(n / 3))));
+      const idx = [];
+      for (let k = 0; k < K; k++) idx.push(Math.round((k * (n - 1)) / (K - 1)));
+      const cov = idx.map((i) => covered(i));
+      const hidden = cov.filter(Boolean).length;
+      dr.start = 0;
+      dr.count = Infinity;
+      if (hidden === 0) return true;
+      if (hidden === K) return false;
+      let best = null;
+      for (let k = 0; k < K; k++) {
+        if (cov[k]) continue;
+        let e = k;
+        while (e + 1 < K && !cov[e + 1]) e++;
+        if (!best || e - k > best[1] - best[0]) best = [k, e];
+        k = e;
+      }
+      let s0 = idx[best[0]];
+      let s1 = idx[best[1]];
+      if (best[0] > 0) {
+        let lo = idx[best[0] - 1];
+        let hi = s0;
+        while (hi - lo > 1) {
+          const m = (lo + hi) >> 1;
+          if (covered(m)) lo = m;
+          else hi = m;
+        }
+        s0 = hi;
+      }
+      if (best[1] < K - 1) {
+        let lo = s1;
+        let hi = idx[best[1] + 1];
+        while (hi - lo > 1) {
+          const m = (lo + hi) >> 1;
+          if (covered(m)) hi = m;
+          else lo = m;
+        }
+        s1 = lo;
+      }
+      dr.start = s0;
+      dr.count = s1 - s0 + 1;
+      return true;
+    };
     content.traverse((l) => {
       if (!l.isLine) return;
       if (onFace) {
@@ -491,6 +574,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
               fcN.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
               fcTo.copy(camera.position).sub(fcP);
               show = (fcN.dot(fcTo) >= 0 ? 1 : -1) === l.userData.twin;
+            }
+            if (!folded) {
+              // patron à plat : pas de pièce devant une autre
+              l.geometry.drawRange.start = 0;
+              l.geometry.drawRange.count = show ? Infinity : 0;
+              l.userData.fcDone = false;
+              return;
             }
             const frame = renderer.info.render.frame;
             if (frame !== fcFrame) {
@@ -519,70 +609,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
                 fcP.fromBufferAttribute(attr0, i);
                 if (i !== j) fcP.add(fcN.fromBufferAttribute(attr0, j)).multiplyScalar(0.5);
                 fcP.applyMatrix4(l.matrixWorld);
-                fcTo.copy(fcP).sub(camera.position);
-                const dist = fcTo.length();
-                fcRay.set(camera.position, fcTo.normalize());
-                // trait d’une couche décalée (rabat, patte) : il peut dépasser de quelques dixièmes de mm devant la paroi qui le recouvre
-                fcRay.far = dist - 0.0004 + (Math.abs(l.userData.vy || 0) >= 0.0014 ? 0.002 : 0);
-                for (let q = 0; q < fcMeshes.length; q++) {
-                  const m = fcMeshes[q];
-                  if (m.parent === l.parent || m.parent.parent === l.parent) continue;
-                  const hit = fcRay.ray.intersectBox(fcBoxes[q], fcHit);
-                  if (!hit || hit.distanceTo(camera.position) > fcRay.far) continue;
-                  if (fcRay.intersectObject(m, false).length) return true;
-                }
-                return false;
+                return hitCover(l, fcP, camera.position, fcMeshes, fcBoxes);
               };
               if (n <= 2) {
                 // petits segments (tirets, rayons) : un seul rayon, au milieu
                 if (covered(0, 1)) show = false;
-              } else {
-                const K = Math.min(n, Math.max(14, Math.min(70, Math.ceil(n / 3))));
-                const idx = [];
-                for (let k = 0; k < K; k++) idx.push(Math.round((k * (n - 1)) / (K - 1)));
-                const cov = idx.map((i) => covered(i));
-                const hidden = cov.filter(Boolean).length;
-                if (hidden === K) show = false;
-                else if (hidden > 0) {
-                  // trait en partie recouvert : on ne garde que la plus longue portion découverte, bornes affinées par dichotomie
-                  let best = null;
-                  for (let k = 0; k < K; k++) {
-                    if (cov[k]) continue;
-                    let e = k;
-                    while (e + 1 < K && !cov[e + 1]) e++;
-                    if (!best || e - k > best[1] - best[0]) best = [k, e];
-                    k = e;
-                  }
-                  if (!best) show = false;
-                  else {
-                    let s0 = idx[best[0]];
-                    let s1 = idx[best[1]];
-                    if (best[0] > 0) {
-                      let lo = idx[best[0] - 1];
-                      let hi = s0;
-                      while (hi - lo > 1) {
-                        const m = (lo + hi) >> 1;
-                        if (covered(m)) lo = m;
-                        else hi = m;
-                      }
-                      s0 = hi;
-                    }
-                    if (best[1] < K - 1) {
-                      let lo = s1;
-                      let hi = idx[best[1] + 1];
-                      while (hi - lo > 1) {
-                        const m = (lo + hi) >> 1;
-                        if (covered(m)) hi = m;
-                        else lo = m;
-                      }
-                      s1 = lo;
-                    }
-                    dr.start = s0;
-                    dr.count = s1 - s0 + 1;
-                    return;
-                  }
-                }
-              }
+              } else if (!cutRuns(dr, n, covered)) show = false;
+              else if (dr.count !== Infinity) return;
             }
             dr.count = show ? Infinity : 0;
           };
@@ -592,7 +625,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const attr = l.geometry.attributes.position;
       l.onBeforeRender = (renderer, scene, camera) => {
         const dr = l.geometry.drawRange;
-        if (!occlude || !attr || attr.count < 2) {
+        if (!folded || !attr || attr.count < 2) {
+          dr.start = 0;
           dr.count = Infinity;
           return;
         }
@@ -600,9 +634,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         if (frame !== seenFrame) {
           seenFrame = frame;
           occluders = meshes.filter(shown);
+          occBoxArr = occluders.map((m) => {
+            if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+            return new THREE.Box3().copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).expandByScalar(0.002);
+          });
         }
         camera.getWorldPosition(camP);
         const n = attr.count;
+        // même découpe point par point que pour les autres traits : la partie cachée derrière une pièce n'est pas affichée
+        const cutL = () => {
+          if (n <= 2) return;
+          const coveredL = (i) => {
+            pa.fromBufferAttribute(attr, i);
+            l.localToWorld(pa);
+            return hitCover(l, pa, camP, occluders, occBoxArr);
+          };
+          if (!cutRuns(dr, n, coveredL)) dr.count = 0;
+        };
+        if (!occlude) {
+          dr.start = 0;
+          dr.count = Infinity;
+          cutL();
+          return;
+        }
         pa.fromBufferAttribute(attr, 0);
         pb.fromBufferAttribute(attr, n - 1);
         pc.copy(pa).add(pb).multiplyScalar(0.5);
@@ -636,7 +690,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
             break;
           }
         }
+        dr.start = 0;
         dr.count = visible ? Infinity : 0;
+        if (visible) cutL();
       };
       lineCache.push(l);
     });
@@ -686,6 +742,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const scale = flatScale + (1 - flatScale) * ease(t);
       dimGroup.visible = t === 0;
       occlude = t > 0 && !hw;
+      folded = t > 0;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
       lifted.forEach((f) => (f.position.y = onFace ? f.userData.y0 - f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
       folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
