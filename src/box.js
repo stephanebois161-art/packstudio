@@ -240,6 +240,11 @@ export const TYPES = {
     dims: { width: 200.6, depth: 200.6, height: 150.3 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'presentoir-efco': {
+    label: 'Présentoir carton EFCO 0840',
+    dims: { width: 304, depth: 211, height: 805 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-couvercle': {
     label: 'Coffret rigide à couvercle',
     dims: { width: 184, depth: 104, height: 84 },

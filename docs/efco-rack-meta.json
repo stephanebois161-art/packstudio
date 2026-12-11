@@ -1,0 +1,46 @@
+{
+ "type": "presentoir-efco",
+ "model": "EFCO 0840",
+ "title": "Présentoir carton EFCO 0840",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 304 (L) × 211 (l) × 805 (H) mm · carton ondulé · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   5,
+   1429,
+   309,
+   1429,
+   "304 mm"
+  ],
+  [
+   1459,
+   -29,
+   1459,
+   776,
+   "805 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Cinq pièces : grand panneau central, deux flancs à étagères, façade et traverses.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "304 (L) × 211 (l) × 805 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton ondulé"
+  ],
+  [
+   "Surface développée",
+   "1440 × 1444 mm"
+  ],
+  [
+   "Référence du modèle",
+   "EFCO 0840"
+  ]
+ ]
+}
