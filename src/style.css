@@ -253,8 +253,9 @@ body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-directio
 .vp-seg button[data-view][aria-pressed='true'] { color: var(--ink); }
 .vp-track { position: relative; width: 64px; height: 20px; border: 0; background: none; cursor: pointer; padding: 0; }
 .vp-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--ink); }
-.vp-track i { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; transition: left .25s ease; }
-.vp-seg[data-mode='2d'] .vp-track i { left: calc(100% - 14px); }
+.vp-track i { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+.vp-seg .vp-track i { left: calc((100% - 14px) * var(--p, 0)); }
+.vp-track { touch-action: none; }
 .vp-seg #pause-fold { width: auto; height: 32px; border: 0; border-radius: 999px; background: var(--bg-soft); font-weight: 700; font-size: 13px; color: var(--ink-mute); cursor: pointer; padding: 0 14px; margin-left: 4px; white-space: nowrap; }
 .vp-seg #pause-fold:disabled { opacity: .4; cursor: default; }
 .vp-open { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); }

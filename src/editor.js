@@ -104,7 +104,7 @@ function refresh(patch) {
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
-  $('.vp-seg').dataset.mode = state.view2d ? '2d' : '3d';
+  setKnob(state.view2d ? 1 : 0);
   const flat = box.flatSize();
   let dims = `A ${state.width} × B ${state.depth} × H ${state.height} mm`;
   if (display && state.flat) {
@@ -461,6 +461,12 @@ document.addEventListener('keydown', (ev) => {
   ev.preventDefault();
   togglePause();
 });
+// Curseur 3D ↔ 2D : p = 0 (boîte montée) … 1 (patron à plat) ; il suit le pliage en direct
+const seg = $('.vp-seg');
+function setKnob(p) {
+  seg.style.setProperty('--p', String(p));
+  seg.dataset.mode = p >= 0.5 ? '2d' : '3d';
+}
 let foldId = 0;
 function animateFold(duration, fold, done) {
   const myId = ++foldId;
@@ -524,6 +530,7 @@ function setView(to2d) {
     duration,
     (t) => {
       box.setFold(to2d ? 1 - t : t);
+      setKnob(to2d ? t : 1 - t);
       stage.focus(box.sceneHeight());
       fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
@@ -535,7 +542,43 @@ function setView(to2d) {
   );
 }
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => jumpView(b.dataset.view === '2d')));
-$('#view-slider').addEventListener('click', () => setView(!state.view2d));
+// Curseur : un clic lance l'animation (ou la met en pause / la reprend en cours de route) ; on peut aussi le faire glisser à la main
+const track = $('#view-slider');
+let drag = null;
+track.addEventListener('pointerdown', (ev) => {
+  if (isDisplay()) return;
+  if (folding) return togglePause();
+  const r = track.getBoundingClientRect();
+  drag = { x0: ev.clientX, left: r.left, w: r.width - 14, origin: state.view2d ? 1 : 0, moved: false, fly: null };
+  try { track.setPointerCapture(ev.pointerId); } catch { /* pointeur déjà relâché */ }
+});
+track.addEventListener('pointermove', (ev) => {
+  if (!drag) return;
+  if (!drag.moved && Math.abs(ev.clientX - drag.x0) < 4) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    stage.controls.autoRotate = false;
+    drag.fly = stage.beginFly(drag.origin ? homeName() : flatName());
+  }
+  const p = Math.min(1, Math.max(0, (ev.clientX - drag.left - 7) / drag.w));
+  drag.p = p;
+  const s = Math.abs(p - drag.origin);
+  box.setFold(1 - p);
+  setKnob(p);
+  stage.focus(box.sceneHeight());
+  drag.fly(ease(s));
+});
+track.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  if (!d.moved) return setView(!state.view2d);
+  const to2d = d.p >= 0.5;
+  box.setFold(to2d ? 0 : 1);
+  refresh({ view2d: to2d });
+  stage.setPreset(to2d ? flatName() : homeName());
+});
+
 function zoomBy(f) {
   const c = stage.controls;
   const d = stage.camera.position.clone().sub(c.target);
