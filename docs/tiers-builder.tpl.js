@@ -129,11 +129,11 @@
     // Coin droit du dos : la partie du bord qui dépasse du flanc (même longueur et même trait que celle du coin gauche).
     // Elle longe l'arête du flanc : le test d'occlusion la masquerait, on la dessine donc sans ce test.
     const cornerMat = new THREE.LineBasicMaterial({ color: 0x5c6680 }); // sur fond clair le trait paraît plus pâle qu'à gauche (contre le flanc gris) : un peu plus foncé pour l'égaler
-    const cornerLines = [bk, flap].map((n, i) => {
-      const seg = i ? [[5, 20], [5, 5]] : [[5, 100], [5, 85]];
-      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(n, seg).map(([x, z]) => new THREE.Vector3(x * k + 0.0036, -0.0015, z * k))), cornerMat); // +0,0036 : dans le prolongement exact de l'arête du flanc
+    // trait posé sur les deux faces du dos, dans le prolongement exact de l'arête du flanc, du haut du dos jusqu'au haut du flanc
+    const cornerLines = [-0.0015, 0.002].map((dy) => {
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(bk, [[5, 100], [5, 85]]).map(([x, z]) => new THREE.Vector3(x * k + 0.0036, dy, z * k))), cornerMat);
       l.userData.only3d = true;
-      n.g.add(l);
+      bk.g.add(l);
       return l;
     });
 
