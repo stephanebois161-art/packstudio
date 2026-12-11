@@ -185,6 +185,11 @@ export const TYPES = {
     dims: { width: 201, depth: 306, height: 61 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-bijoux': {
+    label: 'Coffret à bijoux',
+    dims: { width: 138.7, depth: 105.6, height: 48.9 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },

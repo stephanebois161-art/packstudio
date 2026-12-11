@@ -6407,7 +6407,155 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Coffret à bijoux à deux ailes (130 × 100 × 45 mm utiles), contours repris du fichier source ----------
+  // Une feuille : fond 138,7 × 105,6 mm, deux petites parois (devant et derrière), deux parois latérales de 49 mm ; à l'extrémité de chaque paroi latérale, une aile de 68 mm qui se rabat sur le dessus
+  // (les deux ailes se rejoignent au milieu) ; chaque aile a deux parois d'extrémité de 49 mm avec liseré, rabat et languette, et des rabats de bord à gauche (droite). Le patron 2D reprend les tracés du PDF.
+  function buildJewel(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qa = A / 138.7;
+    const qb = B / 105.6;
+    const qh = H / 48.9;
+    const k = SCENE_SIZE / (407.1 * Math.max(qa, qb, qh) + 40);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const M = 1; // le patron garde son orientation et se plie sur place (voir finish, noFlip)
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const polys = [];
+    const FOLDS = [[134.2,66,272.9,66],[272.9,66,272.9,171.6],[272.9,171.6,134.2,171.6],[134.2,171.6,134.2,66],[134.2,63.9,272.9,63.9],[272.9,173.7,134.2,173.7],[321.8,66,321.8,171.6],[321.8,66,390,66],[390,66,390,171.6],[390,171.6,321.8,171.6],[321.8,17.1,390,17.1],[390,17.1,390,66],[321.8,66,321.8,17.1],[322.49,15.15,390,15.15],[321.8,220.5,321.8,171.6],[390,171.6,390,220.5],[390,220.5,321.8,220.5],[390,222.45,322.49,222.45],[85.3,171.6,85.3,66],[85.3,171.6,17.1,171.6],[17.1,171.6,17.1,66],[17.1,66,85.3,66],[85.3,17.1,85.3,66],[17.1,66,17.1,17.1],[17.1,17.1,85.3,17.1],[17.1,15.15,84.61,15.15],[85.3,220.5,17.1,220.5],[17.1,220.5,17.1,171.6],[85.3,171.6,85.3,220.5],[84.61,222.45,17.1,222.45],[15,170.28,15,67.32],[15,64.67,15,17.1],[15,220.5,15,172.92],[392.1,67.32,392.1,170.28],[392.1,17.1,392.1,64.67],[392.1,172.92,392.1,220.5],[137.6,66,137.6,171.6],[269.5,66,269.5,171.6]];
+    const SKIP = FOLDS;
+    const onSeg = ([x, y], [x0, y0, x1, y1]) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const l2 = dx * dx + dy * dy;
+      const t = l2 ? ((x - x0) * dx + (y - y0) * dy) / l2 : 0;
+      if (t < -0.001 || t > 1.001) return false;
+      return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
+    };
+    const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
+    const panelOf = new Map();
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      n.g.add(pg);
+      if (!panelOf.has(n)) panelOf.set(n, pg);
+    };
+    const mxx = (pts) => pts.map(([x, y]) => [407.1 - x, y]).reverse(); // symétrie droite / gauche (x = 203,55)
+    const myy = (pts) => pts.map(([x, y]) => [x, 237.6 - y]).reverse(); // symétrie haut / bas (y = 118,8)
+
+    // fond (FL), petites parois (Tw, Bw), parois latérales (SL, SR), ailes (LL, LR) et, sur chaque aile, parois d'extrémité (EWT, EWB), liserés, rabats, languettes, bords
+    const FL = { g: content, hx: 203.55, hy: 118.8, sx: qa, sz: qb };
+    const Tw = node(FL, 203.55, 66, qa, qh);
+    const Bw = node(FL, 203.55, 171.6, qa, qh);
+    add(FL, [[134.2, 66], [272.9, 66], [272.9, 171.6], [134.2, 171.6]], { part: 'lid' });
+    add(Tw, [[134.2, 66], [272.9, 66], [272.9, 48.9], [134.2, 48.9]], { art: has('front'), part: 'front' });
+    add(Bw, myy([[134.2, 66], [272.9, 66], [272.9, 48.9], [134.2, 48.9]]), { art: has('back'), part: 'back' });
+
+    const leaf = (right) => {
+      const X = right ? (x) => 407.1 - x : (x) => x;
+      const R = (pts) => (right ? mxx(pts) : pts);
+      const Rb = (pts) => (right ? mxx(myy(pts)) : myy(pts));
+      const side = node(FL, X(134.2), 118.8, qh, qb);
+      add(side, R([[134.2, 66], [134.2, 171.6], [85.3, 171.6], [85.3, 66]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
+      const lf = node(side, X(85.3), 118.8, qa, qb);
+      add(lf, R([[85.3, 66], [85.3, 171.6], [17.1, 171.6], [17.1, 66]]), { part: 'lid', inset: 1, lining: true });
+      // bords gauche (droite) de l'aile : liseré et rabat du milieu
+      const lpm = node(lf, X(17.1), 118.8, qa, qb);
+      add(lpm, R([[17.1, 66], [17.1, 171.6], [15, 170.28], [15, 67.32]]), { part: 'lid', inset: 1, lining: true });
+      const fm = node(lpm, X(15), 118.8, qa, qb);
+      add(fm, R([[15, 67.32], [14.1, 68], [0, 68], [0, 169.6], [14.1, 169.6], [15, 170.28]]), { part: 'lid', inset: 1, lining: true });
+      // parois d'extrémité haute et basse de l'aile
+      const set = (bottom) => {
+        const Y = bottom ? (y) => 237.6 - y : (y) => y;
+        const RR = bottom ? Rb : R;
+        const ew = node(lf, X(51.2), Y(66), qa, qh);
+        const lip = node(ew, X(51.2), Y(17.1), qa, qh);
+        const flap = node(lip, X(51.2), Y(15.15), qa, qh);
+        const tab = node(ew, X(85.3), Y(41.5), qh, qh);
+        const lp = node(ew, X(17.1), Y(41.5), qa, qh);
+        const corner = node(lp, X(15), Y(41), qa, qh);
+        add(ew, RR([[85.3, 66], [17.1, 66], [17.1, 17.1], [85.3, 17.1]]), { part: 'lid', inset: 1, lining: true });
+        add(lip, RR([[17.1, 17.1], [85.3, 17.1], [84.3, 15.15], [17.1, 15.15]]), { part: 'lid', inset: 1, lining: true });
+        add(flap, RR([[17.1, 15.15], [84.61, 15.15], [84.3, 14.5], [84.3, 0], [28.59, 0], [17.1, 11.49]]), { part: 'lid', inset: 1, lining: true });
+        add(tab, RR([[85.3, 17.1], [100.3, 21.12], [100.3, 61.35], [86.54, 65.03], [85.3, 66]]), { part: 'lid', inset: 1, lining: true });
+        add(lp, RR([[17.1, 17.1], [17.1, 66], [15, 64.67], [15, 17.1]]), { part: 'lid', inset: 1, lining: true });
+        add(corner, RR([[15, 17.1], [15, 64.67], [14.1, 64], [0, 64], [0, 28.59], [11.49, 17.1]]), { part: 'lid', inset: 1, lining: true });
+        return { ew, lip, flap, tab, lp, corner };
+      };
+      return { side, lf, lpm, fm, T: set(false), B: set(true) };
+    };
+    const LL = leaf(false);
+    const LR = leaf(true);
+
+    // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
+    const ownerOf = makeOwner(polys);
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(panelOf.get(n) || n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    // plis et traits de coupe sont tracés au-dessus des faces pendant le pliage
+    content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
+    const small = [];
+    [LL, LR].forEach((L) => {
+      small.push(L.lpm, L.fm);
+      [L.T, L.B].forEach((S) => small.push(S.lip, S.flap, S.tab, S.lp, S.corner));
+    });
+    small.forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
+    const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
+    small.forEach((n) => hideAt(n, 0.58));
+
+    // coffret fermé : fines arêtes claires sur les faces visibles
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edges = [];
+    polys.filter((p) => [Tw, Bw, LL.side, LR.side, LL.lf, LR.lf].includes(p.n)).forEach(({ n, pts }) => {
+      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
+      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+      l.visible = false;
+      (panelOf.get(n) || n.g).add(l);
+      edges.push(l);
+    });
+
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // petites parois, parois latérales ; sur chaque aile : parois d'extrémité, liserés, rabats, languettes et bords ; puis les ailes se rabattent sur le dessus
+      Tw.g.rotation.x = step(0.03, 0.1);
+      Bw.g.rotation.x = -step(0.03, 0.1);
+      LL.side.g.rotation.z = -step(0.1, 0.18);
+      LR.side.g.rotation.z = step(0.1, 0.18);
+      [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
+        L.T.ew.g.rotation.x = step(0.2, 0.26);
+        L.B.ew.g.rotation.x = -step(0.2, 0.26);
+        L.T.lip.g.rotation.x = step(0.28, 0.32);
+        L.B.lip.g.rotation.x = -step(0.28, 0.32);
+        L.T.flap.g.rotation.x = step(0.32, 0.36);
+        L.B.flap.g.rotation.x = -step(0.32, 0.36);
+        L.T.tab.g.rotation.z = -sg * step(0.38, 0.42);
+        L.B.tab.g.rotation.z = -sg * step(0.38, 0.42);
+        L.lpm.g.rotation.z = sg * step(0.44, 0.48);
+        L.fm.g.rotation.z = sg * step(0.48, 0.52);
+        L.T.lp.g.rotation.z = sg * step(0.44, 0.48);
+        L.B.lp.g.rotation.z = sg * step(0.44, 0.48);
+        L.T.corner.g.rotation.z = sg * step(0.48, 0.52);
+        L.B.corner.g.rotation.z = sg * step(0.48, 0.52);
+        L.lf.g.rotation.z = sg * step(0.62, 0.82);
+      });
+      edges.forEach((l) => (l.visible = t >= 0.98));
+    }
+
+    // cotes : A (138,7) sous le coffret, B (105,6) à droite, H (48,9) à gauche
+    const zBot = 120 * Math.max(qb, qh) + 24;
+    const xR = 205 * Math.max(qa, qh) + 24;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [xR, -B / 2], [xR, B / 2], B],
+      ['H', [-xR, -H / 2], [-xR, H / 2], H],
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -6442,6 +6590,7 @@ export const DIELINE_ART = {
   'boite-jeu': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'plateau-repas': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-rabats': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'coffret-bijoux': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-echancre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-ouvert': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'porte-gobelets': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
