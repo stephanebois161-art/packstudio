@@ -90,7 +90,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     // présentoir à trois étages : patron dressé face à la caméra, vue de face (la caméra ne bouge pas)
     if (name === 'tiersfront') {
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(0, d * 0.22, d * 0.5);
+      return new THREE.Vector3(0, d * 0.24, d * 0.36);
     }
     // coffret à couvercle : face avant en plein cadre, caméra fixe, comme dans la vidéo
     if (name === 'lidfront') {

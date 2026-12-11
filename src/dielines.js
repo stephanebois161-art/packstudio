@@ -7044,6 +7044,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     // bords qui sont des plis du PDF : pas de trait de coupe
     const skipOf = (pts) => pts.map((_, i) => i).filter((i) => FOLDS.some(([x0, y0, x1, y1]) => near(pts[i], x0, y0, x1, y1) && near(pts[(i + 1) % pts.length], x0, y0, x1, y1)));
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x8c95a8 });
     const polys = [];
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
@@ -7051,10 +7052,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // à plat, le trait de coupe doit passer au-dessus de la face (comme les plis) : copie visible en 2D seulement
       const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
       if (c) {
+        c.material = edgeMat; // bords nets : le carton blanc se confond sinon avec le fond
         const c2 = c.clone();
         c2.userData = { ...c.userData, innerContour: true };
         c2.visible = true;
         g.add(c2);
+      }
+      // bord net sur les deux faces (le carton blanc de face se fond sinon dans le décor)
+      if (o.part === 'front') {
+        [-0.002, 0.002].forEach((dy) => {
+          const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, dy, z * k))), edgeMat);
+          loop.userData.only3d = true;
+          g.add(loop);
+        });
       }
       n.g.add(g);
     };
