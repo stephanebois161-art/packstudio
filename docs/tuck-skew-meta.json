@@ -1,0 +1,37 @@
+{
+  "type": "boite-biais",
+  "model": "110500",
+  "title": "Boîte à insertion oblique",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF, modèle 110500) · 120,6 × 100,6 × 121,1 mm · carton kraft · unité : mm",
+  "labels": [
+    [354, 180, "FACE 1", { "size": 10 }],
+    [464.6, 180, "FACE 2", { "size": 10 }],
+    [575, 180, "FACE 3", { "size": 10 }],
+    [685.6, 180, "FACE 4", { "size": 10 }],
+    [243.6, 180, "FACE 5", { "size": 10 }],
+    [354, 70, "LANGUETTE D’INSERTION", { "size": 8, "fill": "#555", "weight": 400 }],
+    [575, 350, "LANGUETTE", { "size": 8, "fill": "#555", "weight": 400 }],
+    [464.6, 40, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [464.6, 290, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [700, 40, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [700, 290, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [98, 143, "PATTE OBLIQUE", { "size": 8 }]
+  ],
+  "dims": [
+    [293.7, 380, 414.3, 380, "120,6 mm"],
+    [414.3, 380, 514.9, 380, "100,6 mm"],
+    [748, 118.35, 748, 238.95, "121,1 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Quatre faces forment le manchon ; la cinquième se colle sous la quatrième.",
+    "La patte oblique à trou rond se replie en biais pour verrouiller la boîte.",
+    "Chaque bout se ferme par deux petits rabats puis une languette d’insertion."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "120,6 (L) × 100,6 (l) × 121,1 (H) mm"],
+    ["Matière", "Carton kraft"],
+    ["Surface développée", "739 × 357 mm (avec saignée)"],
+    ["Référence du modèle", "110500"]
+  ]
+}

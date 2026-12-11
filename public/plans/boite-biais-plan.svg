@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 847">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="6" y="6" width="1088" height="835" fill="none" stroke="#222" stroke-width="1.2"/>
+<text x="40" y="48" font-size="22" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Boîte à insertion oblique — Plan de découpe (patron à plat)</text>
+<text x="40" y="76" font-size="12" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Tracé de coupe, plis et saignée repris du fichier source (PDF, modèle 110500) · 120,6 × 100,6 × 121,1 mm · carton kraft · unité : mm</text>
+<path d="M40 90H1060" stroke="#14213d" stroke-width="1"/>
+<rect x="120" y="110" width="860" height="427" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>
+<path d="M72.37 241.95L411.6 241.95L411.6 246.19L414.87 249.46L423.49 286.78C424.38 290.63 426.37 293.79 429.47 296.26C432.57 298.72 436.09 299.95 440.05 299.95L511.9 299.95L511.9 343.05L512.4 343.05L512.4 346.3C512.4 349.34 513.48 351.93 515.62 354.08C517.77 356.23 520.36 357.3 523.4 357.3L627 357.3C630.04 357.3 632.63 356.23 634.78 354.08C636.93 351.93 638 349.34 638 346.3L638 343.05L638.5 343.05L638.5 299.95L710.16 299.95C714.11 299.95 717.64 298.72 720.74 296.26C723.83 293.79 725.83 290.63 726.72 286.78L735.33 249.46L738.6 246.19L738.6 117.11L735.08 113.58L734.05 57.35L661.25 57.35C657.3 57.35 653.77 58.58 650.67 61.05C647.57 63.51 645.58 66.67 644.69 70.53L636.07 107.84L632.8 111.11L632.8 115.35L517.6 115.35L517.6 111.11L514.33 107.84L505.72 70.53C504.83 66.67 502.84 63.51 499.74 61.05C496.64 58.58 493.11 57.35 489.15 57.35L417.3 57.35L417.3 14.25L416.8 14.25L416.8 11C416.8 7.96 415.73 5.37 413.58 3.22C411.43 1.08 408.84 0 405.8 0L302.2 0C299.17 0 296.57 1.08 294.42 3.22C292.28 5.37 291.2 7.96 291.2 11L291.2 14.25L290.7 14.25L290.7 115.35L194.84 115.35L124.24 45.1L0 45.1L0 169.95L72.37 241.95Z" transform="translate(150 130) scale(1.1)" fill="none" stroke="#3fae4a" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M193.6 118.35L293.7 118.35L293.7 117.85L293.7 17.25L294.2 17.25L294.2 11C294.2 6.58 297.78 3 302.2 3L405.8 3C410.22 3 413.8 6.58 413.8 11L413.8 17.25L414.3 17.25L414.3 117.85C414.3 118.1 414.45 118.33 414.68 118.44C414.91 118.55 415.17 118.51 415.37 118.35C415.41 118.31 415.46 118.27 415.49 118.22L417.8 114.85L418.8 60.35L489.15 60.35C495.67 60.35 501.33 64.85 502.8 71.2L511.6 109.35L514.6 112.35L514.6 118.35L514.9 118.35L635.5 118.35L635.8 118.35L635.8 112.35L638.8 109.35L647.61 71.2C649.08 64.85 654.73 60.35 661.25 60.35L731.1 60.35L732.1 114.85L735.6 118.35L735.6 238.95L735.6 244.95L732.6 247.95L723.79 286.1C722.33 292.45 716.67 296.95 710.16 296.95L640 296.95L639 242.45L636.69 239.08C636.65 239.04 636.62 238.99 636.57 238.95C636.38 238.79 636.1 238.76 635.88 238.86C635.65 238.97 635.5 239.2 635.5 239.45L635.5 340.05L635 340.05L635 346.3C635 350.72 631.42 354.3 627 354.3L523.4 354.3C518.99 354.3 515.4 350.72 515.4 346.3L515.4 340.05L514.9 340.05L514.9 239.45C514.9 239.2 514.76 238.97 514.53 238.86C514.3 238.76 514.03 238.79 513.84 238.95C513.79 238.99 513.75 239.04 513.72 239.08L511.4 242.45L510.4 296.95L440.05 296.95C433.53 296.95 427.88 292.45 426.41 286.1L417.6 247.95L414.6 244.95L414.6 238.95L414.3 238.95L293.7 238.95L193.6 238.95L73.6 238.95L3 168.7L3 48.1L123 48.1L193.6 118.35ZM294.2 17.25L301.2 17.25C301.48 17.25 301.7 17.47 301.7 17.75L301.7 18.5M413.8 17.25L406.8 17.25C406.53 17.25 406.3 17.47 406.3 17.75L406.3 18.5M515.4 340.05L522.4 340.05C522.68 340.05 522.9 339.83 522.9 339.55L522.9 338.8M635 340.05L628 340.05C627.73 340.05 627.5 339.83 627.5 339.55L627.5 338.8M48.5 143.52C48.5 116.02 70.8 93.73 98.3 93.73C125.8 93.73 148.1 116.02 148.1 143.52C148.1 171.03 125.8 193.33 98.3 193.33C70.8 193.33 48.5 171.03 48.5 143.52" transform="translate(150 130) scale(1.1)" fill="none" stroke="#d31f1f" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M293.7 117.85L414.3 117.85" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M414.3 117.85L414.3 238.95" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M293.7 238.95L293.7 118.35" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M415.37 118.35L514.6 118.35" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M514.9 118.35L514.9 239.45" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M513.84 238.95L414.6 238.95" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M635.5 118.35L635.5 239.45" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M635.5 239.45L514.9 239.45" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M635.8 118.35L735.6 118.35" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M735.6 238.95L636.57 238.95" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M301.7 18L406.3 18" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M627.5 339.3L522.9 339.3" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M193.6 238.95L193.6 118.35" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M73.6 238.95L193.6 118.35" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<path d="M3 168.7L123 48.1" transform="translate(150 130) scale(1.1)" fill="none" stroke="#2b5cff" stroke-width="0.9" stroke-dasharray="6.5 3.7"/>
+<text x="533.4" y="325" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">FACE 1</text>
+<text x="653.2" y="325" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">FACE 2</text>
+<text x="772.8" y="325" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">FACE 3</text>
+<text x="892.6" y="325" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">FACE 4</text>
+<text x="413.9" y="325" font-size="10" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">FACE 5</text>
+<text x="533.4" y="205.8" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">LANGUETTE D’INSERTION</text>
+<text x="772.8" y="509.1" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">LANGUETTE</text>
+<text x="653.2" y="173.3" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">RABAT</text>
+<text x="653.2" y="444.1" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">RABAT</text>
+<text x="908.2" y="173.3" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">RABAT</text>
+<text x="908.2" y="444.1" font-size="8" text-anchor="middle" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">RABAT</text>
+<text x="256.1" y="284.9" font-size="8" text-anchor="middle" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">PATTE OBLIQUE</text>
+<g stroke="#555" stroke-width="0.8" fill="none"><path d="M468.1 541.6L598.7 541.6M468.1 535.6V547.6M598.7 535.6V547.6"/></g>
+<text x="533.4" y="532.6" font-size="12" text-anchor="middle" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">120,6 mm</text>
+<g stroke="#555" stroke-width="0.8" fill="none"><path d="M598.7 541.6L707.7 541.6M598.7 535.6V547.6M707.7 535.6V547.6"/></g>
+<text x="653.2" y="532.6" font-size="12" text-anchor="middle" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">100,6 mm</text>
+<g stroke="#555" stroke-width="0.8" fill="none"><path d="M960.2 258.2L960.2 388.8M954.2 258.2H966.2M954.2 388.8H966.2"/></g>
+<text x="976.2" y="323.5" font-size="12" text-anchor="middle" fill="#333" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif" transform="rotate(90 976.2 323.5)">121,1 mm</text>
+<rect x="50" y="567.0024370430544" width="510" height="34" fill="none" stroke="#bbb" stroke-width="0.8"/>
+<text x="60" y="589" font-size="11" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">LÉGENDE</text>
+<path d="M140 587.0024370430544h40" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="186" y="591" font-size="12" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Trait de coupe</text>
+<path d="M310 587.0024370430544h40" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4" fill="none"/>
+<text x="358" y="591" font-size="12" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Pli (rainage)</text>
+<path d="M460 587.0024370430544h40" stroke="#3fae4a" stroke-width="1.2" fill="none"/>
+<text x="506" y="591" font-size="12" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Saignée</text>
+<text x="60" y="633" font-size="12" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">NOTES</text>
+<text x="60" y="655" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.</text>
+<text x="60" y="674" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Quatre faces forment le manchon ; la cinquième se colle sous la quatrième.</text>
+<text x="60" y="693" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">La patte oblique à trou rond se replie en biais pour verrouiller la boîte.</text>
+<text x="60" y="712" font-size="11.5" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Chaque bout se ferme par deux petits rabats puis une languette d’insertion.</text>
+<text x="640" y="633" font-size="12" text-anchor="start" fill="#14213d" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">CARACTÉRISTIQUES (source PDF)</text>
+<text x="640" y="655" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Dimensions de fabrication</text>
+<text x="815" y="655" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">120,6 (L) × 100,6 (l) × 121,1 (H) mm</text>
+<text x="640" y="673" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Matière</text>
+<text x="815" y="673" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Carton kraft</text>
+<text x="640" y="691" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Surface développée</text>
+<text x="815" y="691" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">739 × 357 mm (avec saignée)</text>
+<text x="640" y="709" font-size="11" text-anchor="start" fill="#555" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Référence du modèle</text>
+<text x="815" y="709" font-size="11" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">110500</text>
+<rect x="620" y="777" width="440" height="52" fill="#fff" stroke="#14213d" stroke-width="1.2"/>
+<path d="M620 803H1060M860 777V829M950 803V829" stroke="#14213d" stroke-width="0.8"/>
+<text x="628" y="788" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">PRODUIT</text>
+<text x="628" y="799" font-size="12" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Boîte à insertion oblique</text>
+<text x="868" y="788" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">DOCUMENT</text>
+<text x="868" y="799" font-size="12" text-anchor="start" fill="#222" font-weight="700" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">Plan de découpe</text>
+<text x="628" y="814" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">MODÈLE · UNITÉ</text>
+<text x="628" y="825" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">110500 · mm</text>
+<text x="868" y="814" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">INDICE</text>
+<text x="868" y="825" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">A</text>
+<text x="958" y="814" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">ÉTABLI PAR</text>
+<text x="958" y="825" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">PackStudio</text>
+</svg>
