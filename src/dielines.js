@@ -415,6 +415,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         list.slice().forEach((f) => {
           if (!f.isLine || !f.parent) return;
           const c = f.clone();
+          c.geometry = f.geometry.clone(); // géométrie propre : la plage de dessin dépend du côté regardé
           c.userData = { ...f.userData, twin: -1 };
           f.userData.twin = 1;
           f.parent.add(c);
@@ -466,7 +467,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lineCache = [];
     content.traverse((l) => {
       if (!l.isLine) return;
-      if (onFace) return; // profondeur GPU : aucun test de visibilité à part
+      if (onFace) {
+        // un trait n'est dessiné que du côté de sa pièce que la caméra regarde : l'exemplaire situé derrière la face (à quelques millièmes) n'existe plus,
+        // même sur une carte graphique à tampon de profondeur réduit ; le reste (trait derrière une autre pièce) est masqué par le tampon de profondeur
+        if (l.userData.twin !== undefined && l.parent) {
+          const p0 = new THREE.Vector3();
+          const nrm = new THREE.Vector3();
+          const to = new THREE.Vector3();
+          l.onBeforeRender = (renderer, scene, camera) => {
+            const attr0 = l.geometry.attributes.position;
+            p0.fromBufferAttribute(attr0, 0).applyMatrix4(l.matrixWorld);
+            nrm.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
+            to.copy(camera.position).sub(p0);
+            l.geometry.drawRange.count = (nrm.dot(to) >= 0 ? 1 : -1) === l.userData.twin ? Infinity : 0;
+          };
+        }
+        return;
+      }
       const attr = l.geometry.attributes.position;
       l.onBeforeRender = (renderer, scene, camera) => {
         const dr = l.geometry.drawRange;
