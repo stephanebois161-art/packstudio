@@ -338,7 +338,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     lifted.forEach((f) => (f.userData.y0 = f.position.y));
     lifted.forEach((f) => (f.userData.vy = f.geometry.attributes.position.getY(0)));
     const lsign = opts.outsideView ? -1 : 1; // outsideView : la caméra voit la face extérieure (côté -y) : traits et plis sont soulevés de ce côté
-    lifted.forEach((f) => (f.position.y += lsign * 0.03));
+    const lift0 = opts.upright ? 0.005 : 0.03; // patron dressé vu de biais : un trait trop soulevé paraîtrait détaché du bord (double contour)
+    lifted.forEach((f) => (f.position.y += lsign * lift0));
 
     // Occlusion des traits : un pli ou une coupe n'est tracé que s'il est visible depuis la caméra, c'est-à-dire non caché par une AUTRE pièce
     // (la face qui porte le trait ne compte pas : les plis se voient par transparence du patron pendant le pliage). Évite les traits qui transparaissent
@@ -458,7 +459,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       dimGroup.visible = t === 0;
       occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : 0.03)));
+      lifted.forEach((f) => (f.position.y = hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
       folds.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1))); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
