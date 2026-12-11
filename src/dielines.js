@@ -471,6 +471,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         // un trait n'est dessiné que du côté de sa pièce que la caméra regarde : l'exemplaire situé derrière la face (à quelques millièmes) n'existe plus,
         // même sur une carte graphique à tampon de profondeur réduit ; le reste (trait derrière une autre pièce) est masqué par le tampon de profondeur
         if (l.userData.twin !== undefined && l.parent) {
+          const fcRay = new THREE.Raycaster();
           const p0 = new THREE.Vector3();
           const nrm = new THREE.Vector3();
           const to = new THREE.Vector3();
@@ -479,7 +480,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
             p0.fromBufferAttribute(attr0, 0).applyMatrix4(l.matrixWorld);
             nrm.setFromMatrixColumn(l.parent.matrixWorld, 1).normalize();
             to.copy(camera.position).sub(p0);
-            l.geometry.drawRange.count = (nrm.dot(to) >= 0 ? 1 : -1) === l.userData.twin ? Infinity : 0;
+            let show = (nrm.dot(to) >= 0 ? 1 : -1) === l.userData.twin;
+            // couches décalées (rabats repliés contre une paroi, patte) : elles sont à quelques millièmes de la paroi qui les recouvre, trop près pour s'en remettre
+            // au tampon de profondeur ; on lance donc trois rayons de la caméra vers le trait, et s'ils rencontrent une autre pièce avant lui, il est caché
+            if (show && Math.abs(l.parent.position.y) > 1e-6) {
+              const n = attr0.count;
+              const occ = meshes.filter((m) => m.visible && m.parent !== l.parent && m.parent.parent !== l.parent);
+              let hidden = 0;
+              [0, n >> 1, n - 1].forEach((i) => {
+                p0.fromBufferAttribute(attr0, i).applyMatrix4(l.matrixWorld);
+                to.copy(p0).sub(camera.position);
+                const dist = to.length();
+                fcRay.set(camera.position, to.normalize());
+                fcRay.far = dist - 0.0004;
+                if (fcRay.intersectObjects(occ, false).length) hidden++;
+              });
+              if (hidden >= 2) show = false;
+            }
+            l.geometry.drawRange.count = show ? Infinity : 0;
           };
         }
         return;
