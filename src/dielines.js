@@ -7048,14 +7048,25 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const polys = [];
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
-      const g = panel(P(n, pts), { skipEdges: skipOf(pts), ...o });
-      // à plat, le trait de coupe doit passer au-dessus de la face (comme les plis) : copie visible en 2D seulement
+      const skip2d = skipOf(pts);
+      // en 3D, le bord libre du flanc (joint collé avec la patte) n'est pas tracé : la pièce est collée, il n'y a plus de coupe visible
+      const skip3d = [...skip2d, ...pts.map((_, i) => i).filter((i) => pts[i][0] >= 503.5 && pts[(i + 1) % pts.length][0] >= 503.5)];
+      const g = panel(P(n, pts), { skipEdges: skip3d, ...o });
       const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
       if (c) {
         c.material = edgeMat; // bords nets : le carton blanc se confond sinon avec le fond
-        const c2 = c.clone();
-        c2.userData = { ...c.userData, innerContour: true };
-        c2.visible = true;
+        if (o.part === 'glue') c.visible = false; // la patte est cachée derrière le flanc
+        // à plat, le trait de coupe doit passer au-dessus de la face (comme les plis) : tracé complet visible en 2D seulement
+        const pp = P(n, pts);
+        const v = [];
+        pts.forEach((_, i) => {
+          if (skip2d.includes(i)) return;
+          const p0 = pp[i];
+          const p1 = pp[(i + 1) % pts.length];
+          v.push(new THREE.Vector3(p0[0] * k, -0.0015, p0[1] * k), new THREE.Vector3(p1[0] * k, -0.0015, p1[1] * k));
+        });
+        const c2 = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v), edgeMat);
+        c2.userData.innerContour = true;
         g.add(c2);
       }
       // bord net sur les deux faces (le carton blanc de face se fond sinon dans le décor)
