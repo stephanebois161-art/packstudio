@@ -190,6 +190,11 @@ export const TYPES = {
     dims: { width: 138.7, depth: 105.6, height: 48.9 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-pignon-fenetre': {
+    label: 'Boîte pignon à fenêtre',
+    dims: { width: 300, depth: 150, height: 180 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
