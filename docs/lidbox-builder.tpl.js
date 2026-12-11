@@ -32,17 +32,20 @@
     };
     const plate = (parent, w, d, t, y0) => put(parent, new THREE.BoxGeometry(w, t, d), 0, y0 + t / 2, 0);
 
-    // plateau + col : 179,5 × 99,5 mm, hauteur 80 mm (plateau de 44 mm, col de 36 mm)
-    const bw = A - 4.8;
-    const bd = B - 4.8;
-    const hBase = 44 * qh;
+    // plateau de 36 mm, col de 36 mm un peu en retrait (d'après les images de la vidéo)
+    const bw = A - 8;
+    const bd = B - 8;
+    const nw = A - 10.5;
+    const nd = B - 10.5;
+    const hBase = 36 * qh;
     const hNeck = 36 * qh;
     const base = new THREE.Group();
     model.add(base);
     plate(base, bw, bd, 2, 0);
-    ring(base, bw, bd, 2, hBase + hNeck, 0);
+    ring(base, bw, bd, 2, hBase, 0);
+    ring(base, nw, nd, 2, hNeck, hBase);
     // trait de jonction plateau / col
-    const seam = [[-bw / 2, -bd / 2], [bw / 2, -bd / 2], [bw / 2, bd / 2], [-bw / 2, bd / 2]].map(([x, z]) => new THREE.Vector3(x * 1.0005, hBase, z * 1.0005));
+    const seam = [[-nw / 2, -nd / 2], [nw / 2, -nd / 2], [nw / 2, nd / 2], [-nw / 2, nd / 2]].map(([x, z]) => new THREE.Vector3(x, hBase, z));
     base.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(seam), edgeMat));
 
     // couvercle : 184,3 × 104,3 mm, hauteur 40,3 mm (parois et dessus de 2,4 mm), posé sur le col
@@ -52,10 +55,11 @@
     ring(lid, A, B, 2.4, hLid - 2.4, 0);
     plate(lid, A, B, 2.4, hLid - 2.4);
 
-    const GAP = 16 * qh; // couvercle soulevé au départ (comme dans la vidéo)
+    const yEnd = hBase + 8 * qh; // fermé : le col reste visible sur 8 mm sous le couvercle
+    const GAP = 62 * qh; // couvercle soulevé au départ (comme dans la vidéo)
     function fold(t) {
       const down = phase(t, 0, 0.96);
-      lid.position.y = hBase + GAP * (1 - down);
+      lid.position.y = yEnd + GAP * (1 - down);
     }
 
     // cotes : A (184) sous le coffret, B (104) à droite, H (84) à gauche
