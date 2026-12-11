@@ -522,7 +522,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
                 fcTo.copy(fcP).sub(camera.position);
                 const dist = fcTo.length();
                 fcRay.set(camera.position, fcTo.normalize());
-                fcRay.far = dist - 0.0004;
+                // trait d’une couche décalée (rabat, patte) : il peut dépasser de quelques dixièmes de mm devant la paroi qui le recouvre
+                fcRay.far = dist - 0.0004 + (Math.abs(l.userData.vy || 0) >= 0.0014 ? 0.002 : 0);
                 for (let q = 0; q < fcMeshes.length; q++) {
                   const m = fcMeshes[q];
                   if (m.parent === l.parent || m.parent.parent === l.parent) continue;
