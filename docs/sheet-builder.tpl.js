@@ -41,9 +41,11 @@
     cfg.tree.forEach((t) => {
       const pts = cfg.faces[t.f];
       const par = t.parent < 0 ? null : nodes[t.parent];
-      const [hx, hy] = t.parent < 0 ? [cfg.root[0], cfg.root[1]] : t.hinge[0];
-      const g = par ? hinge(par.g, (hx - par.hx) * q, (hy - par.hy) * q, k) : content;
+      const extra = t.parent < 0 && t.at;
+      const [hx, hy] = extra ? t.at : t.parent < 0 ? [cfg.root[0], cfg.root[1]] : t.hinge[0];
+      const g = par ? hinge(par.g, (hx - par.hx) * q, (hy - par.hy) * q, k) : extra ? hinge(content, (hx - cfg.root[0]) * q, (hy - cfg.root[1]) * q, k) : content;
       const n = { g, hx, hy, axis: par ? axisOf(par, t.hinge, pts) : null };
+      if (extra) n.p0 = g.position.clone();
       nodes[t.f] = n;
       polys.push({ n, pts, t });
     });
@@ -88,10 +90,17 @@
 
     function fold(t) {
       cfg.tree.forEach((tt) => {
-        if (tt.parent >= 0) nodes[tt.f].g.quaternion.identity();
+        if (tt.parent >= 0 || tt.at) nodes[tt.f].g.quaternion.identity();
+        if (nodes[tt.f].p0) nodes[tt.f].g.position.copy(nodes[tt.f].p0);
       });
-      cfg.steps.forEach(({ f, ang, a, b }) => {
+      cfg.steps.forEach(({ f, ang, a, b, move }) => {
         const n = nodes[f];
+        if (move) {
+          if (!n.p0) n.p0 = n.g.position.clone();
+          const u = phase(t, a, b);
+          n.g.position.set(n.p0.x + move[0] * q * k * u, n.p0.y + move[2] * q * k * u, n.p0.z + move[1] * q * k * u);
+          return;
+        }
         const dq = new THREE.Quaternion().setFromAxisAngle(n.axis, ((ang * Math.PI) / 180) * phase(t, a, b));
         n.g.quaternion.premultiply(dq);
       });

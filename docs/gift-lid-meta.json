@@ -1,0 +1,42 @@
+{
+  "type": "boite-cadeau-couvercle",
+  "model": "带盖礼盒",
+  "title": "Boîte cadeau à couvercle manchon",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 100,6 × 100,6 × 100,6 mm · carton kraft · unité : mm",
+  "labels": [
+    [155.9, 354, "FOND", { "size": 11 }],
+    [155.9, 258, "PAROI", { "size": 10 }],
+    [155.9, 455, "PAROI", { "size": 10 }],
+    [55, 354, "PAROI", { "size": 10 }],
+    [256, 354, "PAROI", { "size": 10 }],
+    [155.9, 120, "COUVERCLE", { "size": 10 }],
+    [155.9, 186, "CHARNIÈRE", { "size": 7.5, "fill": "#555", "weight": 400 }],
+    [261, 120, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [50, 120, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [155.9, 20, "LANGUETTE", { "size": 8, "fill": "#555", "weight": 400 }],
+    [395.6, 354, "FACE 1", { "size": 10 }],
+    [501, 354, "FACE 2", { "size": 10 }],
+    [606, 354, "FACE 3", { "size": 10 }],
+    [712, 354, "FACE 4", { "size": 10 }],
+    [330, 354, "PATTE", { "size": 8, "rot": -90 }],
+    [550, 405, "RABATS DE FOND", { "size": 8, "fill": "#555", "weight": 400 }],
+    [395, 250, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }],
+    [606, 220, "RABAT", { "size": 8, "fill": "#555", "weight": 400 }]
+  ],
+  "dims": [
+    [105.6, 520, 206.2, 520, "100,6 mm"],
+    [775, 309.8, 775, 399.4, "89,6 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Pièce de gauche : plateau carré à quatre parois, coins en triangles rabattus, rabat articulé en couvercle.",
+    "Pièce de droite : manchon à quatre faces et patte de collage, rabats de dessus et de fond.",
+    "Le manchon coiffe le plateau fermé ; la 3D en est une approximation d’après la vidéo."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "100,6 × 100,6 × 100,6 mm"],
+    ["Matière", "Carton kraft"],
+    ["Surface développée", "770 × 510 mm (avec saignée)"],
+    ["Référence du modèle", "带盖礼盒"]
+  ]
+}
