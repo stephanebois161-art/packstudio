@@ -39,8 +39,10 @@
       <div class="vp-legend" id="vp-legend" hidden><span><i class="lg-cut"></i>Trait de coupe</span><span><i class="lg-fold"></i>Pli</span><a href="plans/presentoir-12-trous-plan.svg" target="_blank" rel="noopener">Plan technique ↗</a></div>
       <div class="pick" id="pick" role="dialog" aria-label="Préciser une dimension" hidden></div>
       <div class="vp-bar" id="vp-bar">
-        <div class="vp-seg" role="group" aria-label="Vue">
+        <div class="vp-zoom" role="group" aria-label="Zoom"><button id="zoom-in" title="Agrandir" aria-label="Agrandir">+</button><button id="zoom-out" title="Réduire" aria-label="Réduire">−</button></div>
+        <div class="vp-seg" role="group" aria-label="Vue" data-mode="3d">
           <button data-view="3d" aria-pressed="true">3D</button>
+          <button class="vp-track" id="view-slider" aria-label="Basculer entre 3D et 2D"><i></i></button>
           <button data-view="2d" aria-pressed="false">2D</button>
           <button id="pause-fold" disabled aria-pressed="false" title="Pause / reprise du pliage (barre d’espace)">⏸ Pause</button>
         </div>

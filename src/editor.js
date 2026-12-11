@@ -104,6 +104,7 @@ function refresh(patch) {
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
+  $('.vp-seg').dataset.mode = state.view2d ? '2d' : '3d';
   const flat = box.flatSize();
   let dims = `A ${state.width} × B ${state.depth} × H ${state.height} mm`;
   if (display && state.flat) {
@@ -514,6 +515,16 @@ function setView(to2d) {
   );
 }
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view === '2d')));
+$('#view-slider').addEventListener('click', () => setView(!state.view2d));
+function zoomBy(f) {
+  const c = stage.controls;
+  const d = stage.camera.position.clone().sub(c.target);
+  const len = Math.min(c.maxDistance, Math.max(c.minDistance, d.length() * f));
+  stage.camera.position.copy(c.target).add(d.setLength(len));
+  c.update();
+}
+$('#zoom-in').addEventListener('click', () => zoomBy(0.8));
+$('#zoom-out').addEventListener('click', () => zoomBy(1.25));
 
 $$('[data-flat]').forEach((b) => b.addEventListener('click', () => applyFlat(b.dataset.flat === 'yes')));
 

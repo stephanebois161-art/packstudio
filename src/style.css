@@ -245,13 +245,17 @@ body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-directio
   background: rgba(255, 255, 255, .95); border: 1px solid var(--line); border-radius: 999px;
   padding: 6px 16px 6px 6px; box-shadow: var(--shadow);
 }
-.vp-seg { display: flex; background: var(--bg-soft); border-radius: 999px; padding: 3px; }
-.vp-seg button {
-  border: 0; background: none; border-radius: 999px; width: 44px; height: 32px; font-weight: 700; font-size: 13px;
-  color: var(--ink-mute); cursor: pointer;
-}
-.vp-seg button[aria-pressed='true'] { background: #fff; color: var(--accent); box-shadow: 0 2px 6px rgba(20, 35, 90, .15); }
-.vp-seg #pause-fold { width: auto; padding: 0 14px; margin-left: 4px; white-space: nowrap; }
+.vp-zoom { display: flex; gap: 2px; padding: 0 12px 0 10px; border-right: 1px solid var(--line); }
+.vp-zoom button { width: 32px; height: 32px; border: 0; background: none; border-radius: 50%; font-size: 20px; font-weight: 700; color: var(--ink); cursor: pointer; line-height: 1; }
+.vp-zoom button:hover { background: var(--bg-soft); color: var(--accent); }
+.vp-seg { display: flex; align-items: center; gap: 8px; }
+.vp-seg button[data-view] { border: 0; background: none; padding: 4px 2px; font-weight: 800; font-size: 16px; color: var(--ink-mute); cursor: pointer; }
+.vp-seg button[data-view][aria-pressed='true'] { color: var(--ink); }
+.vp-track { position: relative; width: 64px; height: 20px; border: 0; background: none; cursor: pointer; padding: 0; }
+.vp-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--ink); }
+.vp-track i { position: absolute; top: 50%; left: 0; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; transition: left .25s ease; }
+.vp-seg[data-mode='2d'] .vp-track i { left: calc(100% - 14px); }
+.vp-seg #pause-fold { width: auto; height: 32px; border: 0; border-radius: 999px; background: var(--bg-soft); font-weight: 700; font-size: 13px; color: var(--ink-mute); cursor: pointer; padding: 0 14px; margin-left: 4px; white-space: nowrap; }
 .vp-seg #pause-fold:disabled { opacity: .4; cursor: default; }
 .vp-open { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); }
 .vp-open input { width: 130px; accent-color: var(--accent); }
