@@ -105,7 +105,7 @@
     [tabLT, tabLB, tabRT, tabRB].forEach((n) => hideAt(n, 0.78));
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => [Tw, Bw, Lw, Rw, WL, WR, flapT, flapB].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));

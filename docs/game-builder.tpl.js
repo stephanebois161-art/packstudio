@@ -129,7 +129,7 @@
     });
 
     // boîte fermée : fines arêtes sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outerPieces = [bodyL.T.wall, bodyL.Bt.wall, bodyL.Lf.wall, bodyL.Rt.wall]; // seul le couvercle (le fond est dessous) : arêtes peu nombreuses et claires
     polys.filter((p) => outerPieces.includes(p.n)).forEach(({ n, pts }) => {

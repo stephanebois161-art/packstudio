@@ -100,7 +100,7 @@
     content.traverse((o) => o.isLine && o.userData.hideAfter === undefined && (o.userData.hideAfter = 0.97)); // plis rouges et traits de coupe disparaissent sur la boîte finie
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7180 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     // les poignées, épaules et pignons ont aussi leur contour (blanc sur fond blanc, ils se confondaient avec l'arrière-plan) ; tracé des deux côtés de la feuille
     polys.filter((p) => [P1, P2, P3, P4, S1, S3, H1, H3, T2, T4].includes(p.n)).forEach(({ n, pts }) => {

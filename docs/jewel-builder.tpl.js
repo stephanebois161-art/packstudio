@@ -47,7 +47,7 @@
 
     // épaisseur du carton (2 mm) : une dalle sous chaque grande face (aile, paroi latérale, parois d'extrémité), du côté extérieur de la face, avec ses arêtes
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
-    const slabEdge = new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 });
+    const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const thick = (n, x0, y0, x1, y1, right, bottom) => {
       const xa = right ? 407.1 - x1 : x0;
       const xb = right ? 407.1 - x0 : x1;
@@ -120,7 +120,7 @@
     small.forEach((n) => hideAt(n, 0.58));
 
     // coffret fermé : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => [Tw, Bw, LL.side, LR.side, LL.lf, LR.lf, LL.T.ew, LL.B.ew, LR.T.ew, LR.B.ew].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
@@ -138,7 +138,7 @@
       m.castShadow = true;
       m.receiveShadow = true;
       content.add(m);
-      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 }));
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xaab0bd }));
       m.add(e); // arêtes du coffret intérieur : le contour des parois reste net
     };
     {

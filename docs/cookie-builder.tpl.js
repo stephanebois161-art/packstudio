@@ -101,7 +101,7 @@
     [[G, 0.26], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [P1, P2, P3, P4, L];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {

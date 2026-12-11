@@ -117,7 +117,7 @@
     [[BWL, 0.07], [BWR, 0.07], [FWL, 0.07], [FWR, 0.07], [WL2, 0.36], [WR2, 0.36], [LNL, 0.46], [LNR, 0.46], [LNT, 0.46], [FL, 0.6], [LN, 0.6], [L2, 0.72]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [WL1, WR1, BW, L1, FW];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {

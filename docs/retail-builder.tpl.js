@@ -137,7 +137,7 @@
     panelOf.get(FL).traverse((o) => o.isLine && o.userData.innerContour && (o.userData.hideAfter = 0.6)); // fentes du fond, recouvertes par la paroi avant
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [FW, SR, SL, BW, P2, P1, F0, RR, RL, FW2];
     polys.filter((p) => outer.includes(p.n) && !p.only2d).forEach(({ n, pts }) => {

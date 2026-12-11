@@ -137,7 +137,7 @@
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x2f3754 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA]; // arêtes aussi à l’intérieur du tiroir (doublures, fond) pour lire sa profondeur
     // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;

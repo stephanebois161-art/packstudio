@@ -4459,7 +4459,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     trays.forEach((T) => T.B.g.traverse((o) => o.isLine && !o.userData.fold && (o.userData.hideAfter = Math.min(o.userData.hideAfter ?? 1, 0.6))));
 
     // boîte fermée : fines arêtes grises sur les bords extérieurs du fond et du couvercle (sinon le tout se lit comme un bloc blanc sans repère : on ne voit ni la jonction ni les arêtes)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const edge = (n, pts) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
@@ -4610,7 +4610,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
 
     // étui fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [FR, S1, BK, S2, FHl, FHu, KHl, KHu, TS1, TS2];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -4789,7 +4789,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     panelOf.get(FL).traverse((o) => o.isLine && o.userData.innerContour && (o.userData.hideAfter = 0.6)); // fentes du fond, recouvertes par la paroi avant
 
     // présentoir fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [FW, SR, SL, BW, P2, P1, F0, RR, RL, FW2];
     polys.filter((p) => outer.includes(p.n) && !p.only2d).forEach(({ n, pts }) => {
@@ -4932,7 +4932,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[G, 0.1], [T2, 0.68], [T4, 0.68], [B1, 0.53], [B2, 0.46], [B3, 0.6], [B4, 0.46], [TT, 0.9]].forEach(([n, t]) => hideAt(n, t));
 
     // caisse fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [P1, P2, P3, P4, T1];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -5072,7 +5072,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[G, 0.1], [T2, 0.68], [T4, 0.68], [B1, 0.53], [B2, 0.46], [B3, 0.6], [B4, 0.46], [TT, 0.9]].forEach(([n, t]) => hideAt(n, t));
 
     // caisse fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [P1, P2, P3, P4, T1];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -5230,7 +5230,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[BWL, 0.07], [BWR, 0.07], [FWL, 0.07], [FWR, 0.07], [WL2, 0.36], [WR2, 0.36], [LNL, 0.46], [LNR, 0.46], [LNT, 0.46], [FL, 0.6], [LN, 0.6], [L2, 0.72]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [WL1, WR1, BW, L1, FW];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -5435,7 +5435,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -5608,7 +5608,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[G, 0.26], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [P1, P2, P3, P4, L];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -5786,7 +5786,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x2f3754 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA]; // arêtes aussi à l’intérieur du tiroir (doublures, fond) pour lire sa profondeur
     // chaque arête est tracée des deux côtés de la face (au-dessus et en dessous) : aucune arête de coin ne reste cachée derrière sa propre face ;
@@ -6052,7 +6052,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     // boîte fermée : fines arêtes sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outerPieces = [bodyL.T.wall, bodyL.Bt.wall, bodyL.Lf.wall, bodyL.Rt.wall]; // seul le couvercle (le fond est dessous) : arêtes peu nombreuses et claires
     polys.filter((p) => outerPieces.includes(p.n)).forEach(({ n, pts }) => {
@@ -6210,7 +6210,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [earTL, earTR, earBL, earBR].forEach((n) => hideAt(n, 0.66));
 
     // plateau fini : fines arêtes claires sur les parois
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => [Tw, Bw, Lw, Rw].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
@@ -6364,7 +6364,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [tabLT, tabLB, tabRT, tabRB].forEach((n) => hideAt(n, 0.78));
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => [Tw, Bw, Lw, Rw, WL, WR, flapT, flapB].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
@@ -6456,7 +6456,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // épaisseur du carton (2 mm) : une dalle sous chaque grande face (aile, paroi latérale, parois d'extrémité), du côté extérieur de la face, avec ses arêtes
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
-    const slabEdge = new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 });
+    const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const thick = (n, x0, y0, x1, y1, right, bottom) => {
       const xa = right ? 407.1 - x1 : x0;
       const xb = right ? 407.1 - x0 : x1;
@@ -6529,7 +6529,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     small.forEach((n) => hideAt(n, 0.58));
 
     // coffret fermé : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => [Tw, Bw, LL.side, LR.side, LL.lf, LR.lf, LL.T.ew, LL.B.ew, LR.T.ew, LR.B.ew].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
@@ -6547,7 +6547,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       m.castShadow = true;
       m.receiveShadow = true;
       content.add(m);
-      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 }));
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xaab0bd }));
       m.add(e); // arêtes du coffret intérieur : le contour des parois reste net
     };
     {
@@ -6710,7 +6710,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && o.userData.hideAfter === undefined && (o.userData.hideAfter = 0.97)); // plis rouges et traits de coupe disparaissent sur la boîte finie
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7180 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     // les poignées, épaules et pignons ont aussi leur contour (blanc sur fond blanc, ils se confondaient avec l'arrière-plan) ; tracé des deux côtés de la feuille
     polys.filter((p) => [P1, P2, P3, P4, S1, S3, H1, H3, T2, T4].includes(p.n)).forEach(({ n, pts }) => {

@@ -87,7 +87,7 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
 
     // étui fermé : fines arêtes grises sur les faces visibles (sinon le tout se lit comme un bloc blanc sans repère)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const outer = [FR, S1, BK, S2, FHl, FHu, KHl, KHu, TS1, TS2];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {

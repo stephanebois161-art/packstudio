@@ -171,7 +171,7 @@
     trays.forEach((T) => T.B.g.traverse((o) => o.isLine && !o.userData.fold && (o.userData.hideAfter = Math.min(o.userData.hideAfter ?? 1, 0.6))));
 
     // boîte fermée : fines arêtes grises sur les bords extérieurs du fond et du couvercle (sinon le tout se lit comme un bloc blanc sans repère : on ne voit ni la jonction ni les arêtes)
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5d6680, transparent: true, opacity: 0.55 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     const edge = (n, pts) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.002, z * k));
