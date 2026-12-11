@@ -75,6 +75,15 @@
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
+    // coupes intérieures ouvertes (fentes, découpes) : tracées sur la pièce qui les porte
+    (cfg.slits || []).forEach((pts) => {
+      const mid = pts[pts.length >> 1];
+      const n = ownerOf(mid[0], mid[1]);
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      l.userData.cutKeep = true;
+      n.g.add(l);
+    });
     content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
 
     function fold(t) {
@@ -89,6 +98,13 @@
     }
 
     const dims = cfg.dims.map(([l, a, b, v]) => [l, [(a[0] - cfg.root[0]) * q, (a[1] - cfg.root[1]) * q], [(b[0] - cfg.root[0]) * q, (b[1] - cfg.root[1]) * q], v]);
+    if (cfg.down) {
+      // face imprimée vers la caméra : les pièces se replient vers le bas (côté intérieur = dessous)
+      const outer = new THREE.Group();
+      outer.add(content);
+      content.scale.y = -1;
+      return finish(outer, k, fold, new THREE.Quaternion(), dims, { root: content, pin: true, noFlip: true, lowLift: true, lift: 0.0045, lineOnFace: true });
+    }
     return finish(content, k, fold, new THREE.Quaternion(), dims, { pin: true, noFlip: true, lowLift: true, lift: 0.0045, lineOnFace: true });
   }
 

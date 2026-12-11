@@ -1,0 +1,37 @@
+{
+  "type": "boite-tissu",
+  "model": "108011",
+  "title": "Boîte à mouchoirs à fenêtre ovale",
+  "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF, modèle 108011) · 120,6 × 50,6 × 201,6 mm · carton blanc · unité : mm",
+  "labels": [
+    [234.5, 215, "DESSUS", { "size": 11 }],
+    [234.5, 232, "ouverture ovale", { "size": 8, "fill": "#555", "weight": 400 }],
+    [63.3, 225, "FOND", { "size": 11 }],
+    [149, 170, "PAROI", { "size": 10 }],
+    [320, 170, "PAROI", { "size": 10 }],
+    [234.5, 30, "LANGUETTE D’INSERTION", { "size": 8, "fill": "#555", "weight": 400 }],
+    [234.5, 338, "LANGUETTE D’INSERTION", { "size": 8, "fill": "#555", "weight": 400 }],
+    [-5, 170, "PATTE", { "size": 8, "rot": -90 }],
+    [149, 295, "RABAT", { "size": 7.5, "fill": "#555", "weight": 400 }],
+    [149, 45, "RABAT", { "size": 7.5, "fill": "#555", "weight": 400 }],
+    [320, 295, "RABAT", { "size": 7.5, "fill": "#555", "weight": 400 }],
+    [320, 45, "RABAT", { "size": 7.5, "fill": "#555", "weight": 400 }]
+  ],
+  "dims": [
+    [174.2, 3, 294.8, 3, "120,6 mm"],
+    [340, 67.85, 340, 268.45, "201,6 mm"]
+  ],
+  "notes": [
+    "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+    "Quatre faces et une patte de collage forment un manchon de 120,6 × 50,6 mm.",
+    "Le dessus porte une ouverture ovale pour les mouchoirs.",
+    "Chaque bout se ferme par deux petits rabats puis une grande languette insérée ;",
+    "deux ergots de verrouillage sur le fond maintiennent le tout."
+  ],
+  "chars": [
+    ["Dimensions de fabrication", "120,6 (L) × 50,6 (l) × 201,6 (H) mm"],
+    ["Matière", "Carton blanc"],
+    ["Surface développée", "348 × 336 mm"],
+    ["Référence du modèle", "108011"]
+  ]
+}
