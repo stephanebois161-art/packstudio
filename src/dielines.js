@@ -6934,7 +6934,77 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ], { pin: true, noFlip: true, lowLift: true, hardware: true });
   }
 
-  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  // ---------- Coffret rigide à couvercle (184 × 104 × 84 mm), d'après le fichier source et la vidéo ----------
+  // Coffret en carton gris de 2 mm recouvert de papier : un fond (plateau de 44 mm) prolongé par un col de 36 mm, et un couvercle de 40 mm qui coiffe le col.
+  // Dans la vidéo le coffret est déjà monté : le couvercle, d'abord soulevé au-dessus du col, descend et ferme le coffret. Les pièces à plat (plateau, couvercle, col, papiers de recouvrement) sont dans le plan technique.
+  function buildRigid(s, art) {
+    const A = s.width;
+    const B = s.depth;
+    const H = s.height;
+    const qh = H / 84.3;
+    const k = SCENE_SIZE / (Math.max(A, B) * 1.45 + 40);
+    const content = new THREE.Group();
+    const model = new THREE.Group();
+    model.scale.setScalar(k);
+    content.add(model);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
+    const put = (parent, geo, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), edgeMat));
+      parent.add(m);
+      return m;
+    };
+    // anneau de parois : rectangle w × d, épaisseur t, hauteur h, posé en y0
+    const ring = (parent, w, d, t, h, y0) => {
+      const sh = new THREE.Shape([new THREE.Vector2(-w / 2, -d / 2), new THREE.Vector2(w / 2, -d / 2), new THREE.Vector2(w / 2, d / 2), new THREE.Vector2(-w / 2, d / 2)]);
+      sh.holes.push(new THREE.Path([new THREE.Vector2(-w / 2 + t, -d / 2 + t), new THREE.Vector2(-w / 2 + t, d / 2 - t), new THREE.Vector2(w / 2 - t, d / 2 - t), new THREE.Vector2(w / 2 - t, -d / 2 + t)]));
+      const g = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
+      g.rotateX(-Math.PI / 2);
+      return put(parent, g, 0, y0, 0);
+    };
+    const plate = (parent, w, d, t, y0) => put(parent, new THREE.BoxGeometry(w, t, d), 0, y0 + t / 2, 0);
+
+    // plateau + col : 179,5 × 99,5 mm, hauteur 80 mm (plateau de 44 mm, col de 36 mm)
+    const bw = A - 4.8;
+    const bd = B - 4.8;
+    const hBase = 44 * qh;
+    const hNeck = 36 * qh;
+    const base = new THREE.Group();
+    model.add(base);
+    plate(base, bw, bd, 2, 0);
+    ring(base, bw, bd, 2, hBase + hNeck, 0);
+    // trait de jonction plateau / col
+    const seam = [[-bw / 2, -bd / 2], [bw / 2, -bd / 2], [bw / 2, bd / 2], [-bw / 2, bd / 2]].map(([x, z]) => new THREE.Vector3(x * 1.0005, hBase, z * 1.0005));
+    base.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(seam), edgeMat));
+
+    // couvercle : 184,3 × 104,3 mm, hauteur 40,3 mm (parois et dessus de 2,4 mm), posé sur le col
+    const hLid = 40.3 * qh;
+    const lid = new THREE.Group();
+    model.add(lid);
+    ring(lid, A, B, 2.4, hLid - 2.4, 0);
+    plate(lid, A, B, 2.4, hLid - 2.4);
+
+    const GAP = 16 * qh; // couvercle soulevé au départ (comme dans la vidéo)
+    function fold(t) {
+      const down = phase(t, 0, 0.96);
+      lid.position.y = hBase + GAP * (1 - down);
+    }
+
+    // cotes : A (184) sous le coffret, B (104) à droite, H (84) à gauche
+    const zBot = B / 2 + 24;
+    const xR = A / 2 + 24;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [xR, -B / 2], [xR, B / 2], B],
+      ['H', [-xR, -H / 2], [-xR, H / 2], H],
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+  }
+
+  return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -6972,6 +7042,7 @@ export const DIELINE_ART = {
   'coffret-bijoux': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-pignon-fenetre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-evasee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'coffret-couvercle': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-echancre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-ouvert': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'porte-gobelets': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },

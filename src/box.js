@@ -200,6 +200,11 @@ export const TYPES = {
     dims: { width: 80.6, depth: 68.6, height: 121.1 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-couvercle': {
+    label: 'Coffret rigide à couvercle',
+    dims: { width: 184, depth: 104, height: 84 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'plateau-alveoles': {
     label: 'Présentoir à alvéoles',
     dims: { width: 200, depth: 240, height: 130 },
