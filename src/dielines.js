@@ -7294,6 +7294,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
+    // arêtes de la boîte montée (plis verticaux et charnières du couvercle et du fond) : tracées en 3D pour que la forme se lise
+    [[139.6, Y0, 139.6, Y1], [259.7, Y0, 259.7, Y1], [379.8, Y0, 379.8, Y1], [500.4, Y0, 500.4, Y1], [620.5, Y0, 620.5, Y1], [379.8, Y0, 500.4, Y0], [379.8, Y1, 500.4, Y1]].forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, [[x0, y0], [x1, y1]]).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), edgeMat);
+      l.userData.only3d = true;
+      n.g.add(l);
+    });
     // plis : ils restent tracés pendant tout le pliage (et suivent leur pièce)
     content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
 
