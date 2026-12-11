@@ -45,7 +45,7 @@ stage.scene.add(box.group);
 const state = box.state;
 const isDisplay = () => state.type === 'presentoir';
 const homeName = () => (state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
-const flatName = () => (state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
+const flatName = () => (state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
