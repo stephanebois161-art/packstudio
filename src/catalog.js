@@ -88,6 +88,7 @@ export const CATEGORIES = [
       { type: 'presentoir-dossier', title: 'Présentoir tube à dossier haut', text: 'Présentoir tube en carton ondulé : dos haut, flancs inclinés, fond à rabats et deux ailes repliées à l’intérieur (modèle 170180).', icon: ICONS.presentoir },
       { type: 'bac-dossier', title: 'Bac à dossier haut', text: 'Bac de comptoir en carton ondulé : paroi avant échancrée, dossier haut à double pli, flancs à double épaisseur et pattes d’angle (modèle 170311).', icon: ICONS.presentoir },
       { type: 'bac-pente', title: 'Bac ouvert à flancs inclinés', text: 'Bac de comptoir en carton ondulé : flancs inclinés, parois d’extrémité à double épaisseur et pattes d’angle (modèle 171002).', icon: ICONS.presentoir },
+      { type: 'presentoir-etages', title: 'Présentoir à trois étages', text: 'Présentoir de comptoir en carton ondulé : manchon à dos haut à double pli, trois liserés avant, deux tablettes soutenues par des goussets et fond à rabats (150 × 100 × 300 mm, modèle 175010).', icon: ICONS.presentoir },
     ],
   },
 ];

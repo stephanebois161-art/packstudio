@@ -8,6 +8,7 @@ const PRESETS = {
   home: new THREE.Vector3(4.3, 3.0, 5.6),
   homeRear: new THREE.Vector3(-4.3, 3.0, -5.6), // vue de l'autre côté : la paroi du dessus du patron (avant du bac) fait face à la caméra
   top: new THREE.Vector3(0, 6.6, 1.6),
+  tiersfront: new THREE.Vector3(0, 2.4, 7),
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };
@@ -85,6 +86,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // Vue de dessus : recule la caméra pour que tout le patron tienne à l'écran.
       const d = Math.max(7.6, 8 / camera.aspect);
       return new THREE.Vector3(0, d * 0.97, d * 0.24);
+    }
+    // présentoir à trois étages : patron dressé face à la caméra, vue de face (la caméra ne bouge pas)
+    if (name === 'tiersfront') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.22, d * 0.5);
     }
     // coffret à couvercle : face avant en plein cadre, caméra fixe, comme dans la vidéo
     if (name === 'lidfront') {
