@@ -7143,7 +7143,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const cornerMat = new THREE.LineBasicMaterial({ color: 0x5c6680 }); // sur fond clair le trait paraît plus pâle qu'à gauche (contre le flanc gris) : un peu plus foncé pour l'égaler
     const cornerLines = [bk, flap].map((n, i) => {
       const seg = i ? [[5, 20], [5, 5]] : [[5, 100], [5, 85]];
-      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(n, seg).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cornerMat);
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(n, seg).map(([x, z]) => new THREE.Vector3(x * k + 0.0036, -0.0015, z * k))), cornerMat); // +0,0036 : dans le prolongement exact de l'arête du flanc
       l.userData.only3d = true;
       n.g.add(l);
       return l;
