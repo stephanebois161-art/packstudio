@@ -7062,6 +7062,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const skipOf = (pts) => pts.map((_, i) => i).filter((i) => FOLDS.some(([x0, y0, x1, y1]) => near(pts[i], x0, y0, x1, y1) && near(pts[(i + 1) % pts.length], x0, y0, x1, y1)));
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x8c95a8 });
     const polys = [];
+    const edgeLoops = []; // bords nets de la boîte montée : tracés seulement une fois montée (pendant le pliage, ce sont les plis qui marquent ces bords)
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const skip2d = skipOf(pts);
@@ -7093,6 +7094,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         [-0.002, 0.002].forEach((dy) => {
           const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, dy, z * k))), edgeMat);
           loop.userData.only3d = true;
+          edgeLoops.push(loop);
           g.add(loop);
         });
       }
@@ -7185,6 +7187,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       fSR.g.rotation.x = -step(0.8, 0.86);
       fF.g.rotation.x = -step(0.86, 0.93);
       tuck.g.rotation.x = -step(0.93, 0.98);
+      edgeLoops.forEach((l) => (l.visible = t >= 0.995));
     }
 
     const yDim = -(454 * qh + 30);
@@ -7309,11 +7312,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
-    // arêtes de la boîte montée (plis verticaux et charnières du couvercle et du fond) : tracées en 3D pour que la forme se lise
+    // arêtes de la boîte montée (plis verticaux et charnières du couvercle et du fond) : tracées une fois la boîte montée pour que la forme se lise (pendant le pliage, ce sont les plis qui marquent ces bords)
+    const edgeLines = [];
     [[139.6, Y0, 139.6, Y1], [259.7, Y0, 259.7, Y1], [379.8, Y0, 379.8, Y1], [500.4, Y0, 500.4, Y1], [620.5, Y0, 620.5, Y1], [379.8, Y0, 500.4, Y0], [379.8, Y1, 500.4, Y1]].forEach(([x0, y0, x1, y1]) => {
       const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
       const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(n, [[x0, y0], [x1, y1]]).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), edgeMat);
       l.userData.only3d = true;
+      edgeLines.push(l);
       n.g.add(l);
     });
     // plis : ils restent tracés pendant tout le pliage (et suivent leur pièce)
@@ -7334,6 +7339,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tabB.g.rotation.x = -step(0.72, 0.78);
       lidT.g.rotation.x = step(0.84, 0.94);
       tabT.g.rotation.x = step(0.94, 1);
+      edgeLines.forEach((l) => (l.visible = t >= 0.995));
     }
 
     const yDim = -((Y0 - 3) * qd + 25);

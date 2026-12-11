@@ -34,6 +34,7 @@
     const skipOf = (pts) => pts.map((_, i) => i).filter((i) => FOLDS.some(([x0, y0, x1, y1]) => near(pts[i], x0, y0, x1, y1) && near(pts[(i + 1) % pts.length], x0, y0, x1, y1)));
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x8c95a8 });
     const polys = [];
+    const edgeLoops = []; // bords nets de la boîte montée : tracés seulement une fois montée (pendant le pliage, ce sont les plis qui marquent ces bords)
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const skip2d = skipOf(pts);
@@ -65,6 +66,7 @@
         [-0.002, 0.002].forEach((dy) => {
           const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, dy, z * k))), edgeMat);
           loop.userData.only3d = true;
+          edgeLoops.push(loop);
           g.add(loop);
         });
       }
@@ -157,6 +159,7 @@
       fSR.g.rotation.x = -step(0.8, 0.86);
       fF.g.rotation.x = -step(0.86, 0.93);
       tuck.g.rotation.x = -step(0.93, 0.98);
+      edgeLoops.forEach((l) => (l.visible = t >= 0.995));
     }
 
     const yDim = -(454 * qh + 30);
