@@ -19,7 +19,7 @@
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
-    const M = 1;
+    const M = -1; // à plat, vu de l'intérieur (face non imprimée vers la caméra) : le patron apparaît inversé gauche-droite par rapport au PDF ; les panneaux se replient vers la caméra
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const FOLDS = [[19, 227.13, 19, 386.73], [139.6, 226.64, 139.6, 387.23], [259.7, 226.89, 259.7, 386.98], [379.8, 226.64, 379.8, 387.23], [500.4, 387.23, 500.4, 226.64], [620.5, 386.98, 620.5, 226.89], [259.45, 226.64, 140.1, 226.64], [379.3, 226.64, 259.95, 226.64], [620.25, 226.64, 500.9, 226.64], [740.6, 226.64, 620.75, 226.64], [140.1, 387.23, 259.45, 387.23], [259.95, 387.23, 379.3, 387.23], [500.9, 387.23, 620.25, 387.23], [620.75, 387.23, 740.6, 387.23], [500.4, 226.64, 379.8, 226.64], [492.4, 18, 387.8, 18], [379.8, 387.23, 500.4, 387.23], [387.8, 595.87, 492.4, 595.87]];
@@ -111,12 +111,12 @@
     // Ordre indiqué : 1-2-3 panneaux C, B, A ; 4 patte ; 5-6 panneaux E, F ; 7 les huit rabats ; 8 fond ; 9 sa languette ; 10 couvercle ; 11 sa languette.
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      C.g.rotation.z = -step(0.02, 0.1, A1);
-      B.g.rotation.z = -step(0.08, 0.16, A2);
-      A.g.rotation.z = -step(0.14, 0.22, A1);
-      G.g.rotation.z = -step(0.2, 0.26);
-      E.g.rotation.z = step(0.28, 0.36, A1);
-      F.g.rotation.z = step(0.34, 0.42, A2);
+      C.g.rotation.z = step(0.02, 0.1, A1);
+      B.g.rotation.z = step(0.08, 0.16, A2);
+      A.g.rotation.z = step(0.14, 0.22, A1);
+      G.g.rotation.z = step(0.2, 0.26);
+      E.g.rotation.z = -step(0.28, 0.36, A1);
+      F.g.rotation.z = -step(0.34, 0.42, A2);
       [fTB, fTC, fTE, fTF].forEach((n) => (n.g.rotation.x = step(0.46, 0.58)));
       [fBB, fBC, fBE, fBF].forEach((n) => (n.g.rotation.x = -step(0.46, 0.58)));
       lidB.g.rotation.x = -step(0.62, 0.72);
@@ -126,11 +126,11 @@
     }
 
     const yDim = -((Y0 - 3) * qd + 25);
-    const xL = -(L / 2 + 2 * ws + L + 25);
-    return finish(content, k, fold, Q_STANDING, [
+    const xL = L / 2 + 2 * ws + L + 25;
+    return finish(content, k, fold, Q_GABLE, [
       ['A', [-L, yDim], [L, yDim], W],
-      ['B', [L + 25, -(Y0 - 17.25) * qd], [L + 25, 0], Dd],
+      ['B', [-(L + 25), -(Y0 - 17.25) * qd], [-(L + 25), 0], Dd],
       ['H', [xL, 0], [xL, (Y1 - Y0) * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, upright: true, noZoom: true, outsideView: true });
+    ], { pin: true, noFlip: true, lowLift: true, upright: true, noZoom: true });
   }
 
