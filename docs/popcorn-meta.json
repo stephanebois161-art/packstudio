@@ -1,0 +1,46 @@
+{
+ "type": "boite-popcorn",
+ "model": "爆米花盒",
+ "title": "Boîte à pop-corn",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 64 (L) × 106 (H) mm · carton kraft · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   -9.33,
+   187.62,
+   54.67,
+   187.62,
+   "64 mm"
+  ],
+  [
+   321.37,
+   3,
+   321.37,
+   109,
+   "106 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Quatre faces trapézoïdales collées par une patte, fond à rabats.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "64 (L) × 106 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton kraft"
+  ],
+  [
+   "Surface développée",
+   "317 × 171 mm"
+  ],
+  [
+   "Référence du modèle",
+   "爆米花盒"
+  ]
+ ]
+}
