@@ -98,14 +98,17 @@
     [[G, 0.12], [B1, 0.5], [B2, 0.5], [B3, 0.5], [B4, 0.5]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes claires sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5b6384, transparent: true, opacity: 0.8 });
     const edges = [];
-    polys.filter((p) => [P1, P2, P3, P4].includes(p.n)).forEach(({ n, pts }) => {
-      const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
-      const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
-      l.visible = false;
-      (panelOf.get(n) || n.g).add(l);
-      edges.push(l);
+    // les poignées, épaules et pignons ont aussi leur contour (blanc sur fond blanc, ils se confondaient avec l'arrière-plan) ; tracé des deux côtés de la feuille
+    polys.filter((p) => [P1, P2, P3, P4, S1, S3, H1, H3, T2, T4].includes(p.n)).forEach(({ n, pts }) => {
+      [-0.003, 0.003].forEach((yy) => {
+        const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, yy, z * k));
+        const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
+        l.visible = false;
+        (panelOf.get(n) || n.g).add(l);
+        edges.push(l);
+      });
     });
 
     // épaules inclinées de 30° au-dessus de l'horizontale (la longueur de l'épaule, 86,6 mm, donne cos α = 75 / 86,6), poignées verticales
