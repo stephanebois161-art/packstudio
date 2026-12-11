@@ -7117,10 +7117,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const sideLpts = dedupe(sideL);
     const sideRpts = dedupe(mir(sideLpts).reverse());
 
-    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160], [5, 100]], { art: has('back'), part: 'back', only3dEdges: [1, 3, 6] }); // en 3D, le bord libre du dos n'est tracé que là où il dépasse du flanc (comme à gauche)
+    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160], [5, 100]], { art: has('back'), part: 'back', only3dEdges: [1, 3] }); // en 3D, le bord libre du dos n'est tracé que là où il dépasse du flanc (comme à gauche)
     add(gl, [[5, 160], [-11, 164.29], [-11, 454.71], [5, 459]], { part: 'glue', inset: 1 });
     add(band, [[5, 80], [155, 80], [155, 85], [5, 85]], { part: 'lid' });
-    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80], [5, 20]], { part: 'lid', lining: true, only3dEdges: [0, 1, 4] });
+    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80], [5, 20]], { part: 'lid', lining: true, only3dEdges: [0, 1] });
     add(sL, sideLpts, { art: has('sideL'), part: 'side' });
     add(sR, sideRpts, { art: has('sideR'), part: 'side' });
     add(lipA, [[255, 160], [405, 160], [405, 194], [255, 194]], { art: has('front'), part: 'front' });
@@ -7137,6 +7137,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(fSR, [[406, 459], [504, 459], [504, 468], [494.91, 507.38], ...bz([494.91, 507.38], [493.34, 514.18], [487.28, 519], [480.3, 519]), [408, 519], [408, 462]], { part: 'lid', inset: 1 });
     add(fF, [[255, 460], [405, 460], [405, 559], [255, 559]], { part: 'lid', inset: 2 });
     add(tuck, [[256.5, 559], [403.5, 559], [403.5, 569], ...bz([403.5, 569], [403.5, 574.52], [399.02, 579], [393.5, 579]), [266.5, 579], ...bz([266.5, 579], [260.98, 579], [256.5, 574.52], [256.5, 569])], { part: 'lid', inset: 3 });
+
+    // Coin droit du dos : la partie du bord qui dépasse du flanc (même longueur et même trait que celle du coin gauche).
+    // Elle longe l'arête du flanc : le test d'occlusion la masquerait, on la dessine donc sans ce test.
+    const cornerMat = new THREE.LineBasicMaterial({ color: 0x5c6680 }); // sur fond clair le trait paraît plus pâle qu'à gauche (contre le flanc gris) : un peu plus foncé pour l'égaler
+    const cornerLines = [bk, flap].map((n, i) => {
+      const seg = i ? [[5, 20], [5, 5]] : [[5, 100], [5, 85]];
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(P(n, seg).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cornerMat);
+      l.userData.only3d = true;
+      n.g.add(l);
+      return l;
+    });
 
     // Patron 2D : plis du PDF, chacun suivant la pièce qui le porte.
     const ownerOf = makeOwner(polys); // attribution géométrique : voir makeOwner
@@ -7167,11 +7178,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const yDim = -(454 * qh + 30);
     const xBk = [75 * qx, -75 * qx];
     const xL = -(75 * qx + 100 * qd + 150 * qx + 99 * qd + 25);
-    return finish(content, k, fold, Q_GABLE, [
+    const result = finish(content, k, fold, Q_GABLE, [
       ['A', [xBk[0], yDim], [xBk[1], yDim], W],
       ['B', [xBk[1], yDim], [xBk[1] - 100 * qd, yDim], D],
       ['H', [xL, -299 * qh], [xL, 1 * qh], H],
     ], { pin: true, noFlip: true, lowLift: true, upright: true, noZoom: true });
+    cornerLines.forEach((l) => (l.onBeforeRender = () => {}));
+    return result;
   }
 
   return { 'boite-pliante': buildBox, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
