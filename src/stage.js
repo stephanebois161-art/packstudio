@@ -17,7 +17,7 @@ const PRESETS = {
 };
 
 export function createStage(canvas, { autoRotate = false, interactive = true } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, logarithmicDepthBuffer: true }) // profondeur précise même sur les cartes graphiques à tampon de profondeur réduit : un trait situé derrière une paroi à quelques millièmes ne transparaît plus;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -29,7 +29,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.75;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.3, 40);
   let preset = 'home';
   camera.position.copy(PRESETS.home);
 
