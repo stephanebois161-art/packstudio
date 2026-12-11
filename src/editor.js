@@ -461,7 +461,9 @@ document.addEventListener('keydown', (ev) => {
   ev.preventDefault();
   togglePause();
 });
+let foldId = 0;
 function animateFold(duration, fold, done) {
+  const myId = ++foldId;
   folding = true;
   paused = false;
   pauseFold.textContent = '⏸ Pause';
@@ -472,6 +474,7 @@ function animateFold(duration, fold, done) {
   let elapsed = 0;
   let last = null;
   requestAnimationFrame(function step(now) {
+    if (myId !== foldId) return; // animation interrompue (clic sur 3D / 2D)
     if (last !== null && !paused) elapsed += now - last;
     last = now;
     const t = Math.min(1, elapsed / duration);
@@ -487,6 +490,23 @@ function animateFold(duration, fold, done) {
   });
 }
 
+// Clic sur « 3D » / « 2D » : affiche tout de suite la vue finale (boîte montée) ou la vue de départ (patron à plat), sans animation
+function jumpView(to2d) {
+  if (isDisplay()) return;
+  foldId++;
+  folding = false;
+  paused = false;
+  pauseFold.disabled = true;
+  pauseFold.textContent = '⏸ Pause';
+  pauseFold.setAttribute('aria-pressed', 'false');
+  markers.setVisible(true);
+  markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
+  box.setFold(to2d ? 0 : 1);
+  refresh({ view2d: to2d });
+  stage.focus(box.sceneHeight());
+  stage.setPreset(to2d ? flatName() : homeName());
+  stage.controls.autoRotate = false;
+}
 function setView(to2d) {
   if (folding || isDisplay() || !!state.view2d === to2d) return;
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 4500, 'boite-tube': 4500, 'boite-cintree': 4500, 'boite-pignon': 8100, 'boite-poignee': 6500, 'boite-suspendue': 6500, 'boite-haute': 7000, 'boite-articulee': 7000, 'boite-fenetre': 7000, 'panier-cloisons': 8000, 'porte-gobelets': 8000, 'presentoir-ouvert': 8000, 'bac-echancre': 8000, 'boite-pignon-fenetre': 12000, 'coffret-bijoux': 12000, 'boite-rabats': 12000, 'plateau-repas': 10000, 'boite-jeu': 14000, 'boite-tiroir': 8000, 'boite-biscuits': 8000, 'tiroir-fourreau': 12000, 'boite-patisserie': 8000, 'boite-cadeau': 8000, 'caisse-carree': 8000, 'presentoir-retail': 8000, 'boite-poignee-carree': 8000, 'boite-gateau': 8000, 'boite-carree': 8000, 'boite-burger': 8000, 'boite-essence': 8000, 'boite-rabat': 8000, 'boite-chaussures': 8000, 'boite-postale': 8000, 'porte-bouteilles': 8000, 'presentoir-cloison': 8000, 'presentoir-dossier': 8000, 'bac-dossier': 8000, 'bac-pente': 8000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
@@ -514,7 +534,7 @@ function setView(to2d) {
     }
   );
 }
-$$('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view === '2d')));
+$$('[data-view]').forEach((b) => b.addEventListener('click', () => jumpView(b.dataset.view === '2d')));
 $('#view-slider').addEventListener('click', () => setView(!state.view2d));
 function zoomBy(f) {
   const c = stage.controls;
