@@ -6510,7 +6510,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // coffret fermé : fines arêtes claires sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
     const edges = [];
-    polys.filter((p) => [Tw, Bw, LL.side, LR.side, LL.lf, LR.lf].includes(p.n)).forEach(({ n, pts }) => {
+    polys.filter((p) => [Tw, Bw, LL.side, LR.side, LL.lf, LR.lf, LL.T.ew, LL.B.ew, LR.T.ew, LR.B.ew].includes(p.n)).forEach(({ n, pts }) => {
       const q = P(n, pts).map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k));
       const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(q), edgeMat);
       l.visible = false;
@@ -6526,6 +6526,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       m.castShadow = true;
       m.receiveShadow = true;
       content.add(m);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x8b93a8, transparent: true, opacity: 0.8 }));
+      m.add(e); // arêtes du coffret intérieur : le contour des parois reste net
     };
     {
       const iw = 130 * qa;
