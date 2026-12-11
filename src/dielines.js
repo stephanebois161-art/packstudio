@@ -322,7 +322,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // pas de double trait, et le test de profondeur du GPU masque tout trait recouvert par une autre pièce
     const onFace = !!opts.lineOnFace;
     const outsideCopies = [];
-    if (!opts.hardware && !onFace) {
+    const keepLines = !opts.legacyLines; // legacyLines : anciens modèles dont les traits ne suivent pas les pièces (ils restent tracés seulement à plat)
+    if (!opts.hardware && !onFace && keepLines) {
       [...folds, ...keepCut].forEach((f) => {
         if (!f.isLine || !f.parent) return;
         const c = f.clone();
@@ -465,7 +466,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
       lifted.forEach((f) => (f.position.y = onFace ? -f.userData.vy : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
-      folds.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1))); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
+      folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
       only3d.forEach((f) => (f.visible = t > 0));
@@ -633,7 +634,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tuckBot.rotation.x = -flaps;
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + B + tuck + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte à couvercle arrondi (vidéo « boîte noire ») ----------
@@ -799,7 +800,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tuckTop.rotation.x = tuckF * (1 - oTongue); // la languette reste dans le plan du couvercle une fois dégagée
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, openBox ? -(H / 2 + 25) : -(H / 2 + lidL + tongue + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, openBox ? -(H / 2 + 25) : -(H / 2 + lidL + tongue + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte pignon (modèle 112044, PDF source) : toit à deux pans, ailette de scellage, fond à verrouillage ----------
@@ -1028,7 +1029,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
@@ -1181,7 +1182,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
@@ -1345,7 +1346,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lip.rotation.x = step(0.86, 1);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
@@ -1534,7 +1535,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 108 * fz + 25)), { legacyLines: true });
   }
 
   // ---------- Boîte à couvercle articulé (modèle 106016, PDF source et vidéos) ----------
@@ -1695,7 +1696,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25))); // la face avant est celle du dessus du couvercle et de la languette
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + Bt + 25)), { legacyLines: true }); // la face avant est celle du dessus du couvercle et de la languette
   }
 
   // ---------- Présentoir à alvéoles (modèle 170310, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
@@ -1930,7 +1931,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
       ['B', [110 * qa, -120.5 * qb], [110 * qa, 120.5 * qb], s.depth],
-    ], { pin: true, noFlip: true });
+    ], { pin: true, noFlip: true, legacyLines: true });
   }
 
   // ---------- Sac à soufflets ----------
@@ -2008,7 +2009,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       handles.forEach((h) => (h.visible = t > 0.97));
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + band + 25)));
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, glue, -(H / 2 + band + 25)), { legacyLines: true });
   }
 
   // ---------- Coffret : fond + couvercle, deux plateaux montés ----------
@@ -2212,7 +2213,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
       ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
-    ]);
+    ], { legacyLines: true });
   }
 
   // ---------- Boîte à fenêtre latérale (modèle 100242, PDF source et vidéos) ----------
