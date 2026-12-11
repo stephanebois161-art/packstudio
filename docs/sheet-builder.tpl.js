@@ -107,6 +107,14 @@
     }
 
     const dims = cfg.dims.map(([l, a, b, v]) => [l, [(a[0] - cfg.root[0]) * q, (a[1] - cfg.root[1]) * q], [(b[0] - cfg.root[0]) * q, (b[1] - cfg.root[1]) * q], v]);
+    if (cfg.upright) {
+      // patron dressé face à la caméra (comme la vidéo) : les pièces se replient vers la caméra
+      const outer = new THREE.Group();
+      outer.add(content);
+      if (cfg.mirror) content.scale.x = -1;
+      const dimsU = cfg.mirror ? dims.map(([l, a, b, v]) => [l, [-a[0], a[1]], [-b[0], b[1]], v]) : dims;
+      return finish(outer, k, fold, Q_GABLE, dimsU, { root: content, pin: true, noFlip: true, lowLift: true, lift: 0.0045, upright: true, noZoom: true, lineOnFace: true });
+    }
     if (cfg.down) {
       // face imprimée vers la caméra : les pièces se replient vers le bas (côté intérieur = dessous)
       const outer = new THREE.Group();
