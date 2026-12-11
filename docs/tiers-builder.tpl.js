@@ -33,7 +33,19 @@
     // bords qui sont des plis du PDF : pas de trait de coupe
     const skipOf = (pts) => pts.map((_, i) => i).filter((i) => FOLDS.some(([x0, y0, x1, y1]) => near(pts[i], x0, y0, x1, y1) && near(pts[(i + 1) % pts.length], x0, y0, x1, y1)));
     const polys = [];
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { skipEdges: skipOf(pts), ...o })));
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const g = panel(P(n, pts), { skipEdges: skipOf(pts), ...o });
+      // à plat, le trait de coupe doit passer au-dessus de la face (comme les plis) : copie visible en 2D seulement
+      const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
+      if (c) {
+        const c2 = c.clone();
+        c2.userData = { ...c.userData, innerContour: true };
+        c2.visible = true;
+        g.add(c2);
+      }
+      n.g.add(g);
+    };
     const mir = (pts) => pts.map(([x, y]) => [x === 155 ? 504 : 660 - x, y]);
 
     // gousset : triangle à pointe en haut, découpé dans le flanc
