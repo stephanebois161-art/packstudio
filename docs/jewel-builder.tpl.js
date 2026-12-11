@@ -114,8 +114,6 @@
     const Q = Math.PI / 2;
     Tw.g.rotation.x = Q;
     Bw.g.rotation.x = -Q;
-    LL.side.g.rotation.z = -Q;
-    LR.side.g.rotation.z = Q;
     [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
       L.T.ew.g.rotation.x = Q;
       L.B.ew.g.rotation.x = -Q;
@@ -135,11 +133,13 @@
     // le coffret monté n'a plus de traits de pli ni de coupe apparents (comme dans la vidéo)
     content.traverse((o) => o.isLine && (o.userData.hideAfter = -1));
     function fold(t) {
-      // vidéo : les deux ailes, d'abord debout à côté du coffret, s'ouvrent vers l'extérieur jusqu'à l'horizontale (0 à 1,5 s), puis se relèvent et se rabattent sur le dessus (1,7 à 5 s)
+      // départ (image 1 de la vidéo) : la paroi latérale est à plat vers l'extérieur et chaque aile, avec ses parois d'extrémité, se dresse au bout comme une boîte ouverte ;
+      // les deux ailes basculent d'abord un peu vers l'extérieur, puis se relèvent avec la paroi latérale, passent au-dessus du coffret et se rejoignent au milieu (image 2)
       const open = phase(t, 0.02, 0.3);
-      const close = phase(t, 0.36, 0.95);
+      const close = phase(t, 0.4, 0.95);
       [[LL, -1], [LR, 1]].forEach(([L, sg]) => {
-        L.lf.g.rotation.z = -sg * Q * open + sg * Math.PI * close;
+        L.side.g.rotation.z = sg * Q * close;
+        L.lf.g.rotation.z = sg * Q * (1 - 0.67 * open + 0.67 * close); // les ailes s'inclinent d'environ 60° vers l'extérieur (vidéo, 0 à 2 s), puis reviennent
       });
       edges.forEach((l) => (l.visible = true));
     }
