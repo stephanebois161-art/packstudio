@@ -102,7 +102,7 @@
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     [postTL, postBL, postTR, postBR].forEach((n) => hideAt(n, 0.3));
-    [tabLT, tabLB, tabRT, tabRB].forEach((n) => hideAt(n, 0.72));
+    [tabLT, tabLB, tabRT, tabRB].forEach((n) => hideAt(n, 0.78));
 
     // boîte fermée : fines arêtes claires sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x7a8299, transparent: true, opacity: 0.75 });
@@ -117,23 +117,24 @@
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre de la vidéo : les montants d'angle se dressent, les parois gauche et droite se lèvent, puis les parois haute et basse ; les ailes se rabattent sur le dessus,
-      // leurs languettes descendent ; enfin les rabats à dents (liseré, puis rabat) se couchent sur l'ensemble
+      // ordre du schéma : 1 montants d'angle, 2 parois gauche et droite, 3 parois haute et basse, 4 rabats à dents, 5 languettes des ailes, 6 ailes
       [[postTL, 1], [postTR, 1], [postBL, -1], [postBR, -1]].forEach(([p, sg]) => (p.g.rotation.x = sg * step(0.02, 0.07)));
       Lw.g.rotation.z = -step(0.09, 0.18);
       Rw.g.rotation.z = step(0.09, 0.18);
       Tw.g.rotation.x = step(0.22, 0.3);
       Bw.g.rotation.x = -step(0.22, 0.3);
-      WL.g.rotation.z = -step(0.36, 0.5);
-      WR.g.rotation.z = step(0.36, 0.5);
-      tabLT.g.rotation.x = step(0.52, 0.58);
-      tabRT.g.rotation.x = step(0.52, 0.58);
-      tabLB.g.rotation.x = -step(0.52, 0.58);
-      tabRB.g.rotation.x = -step(0.52, 0.58);
-      lipT.g.rotation.x = step(0.62, 0.7);
-      lipB.g.rotation.x = -step(0.62, 0.7);
-      flapT.g.rotation.x = -step(0.72, 0.8) * 0;
-      flapB.g.rotation.x = step(0.72, 0.8) * 0;
+      // 4 : liseré puis rabat à dents, rabattus à l'intérieur le long des parois haute et basse (les dents entrent dans les fentes du fond)
+      lipT.g.rotation.x = step(0.34, 0.38);
+      lipB.g.rotation.x = -step(0.34, 0.38);
+      flapT.g.rotation.x = step(0.38, 0.46);
+      flapB.g.rotation.x = -step(0.38, 0.46);
+      // 5 : languettes des ailes, puis 6 : les ailes se rabattent sur le dessus en les emportant (elles descendent le long des parois haute et basse)
+      tabLT.g.rotation.x = step(0.5, 0.56);
+      tabRT.g.rotation.x = step(0.5, 0.56);
+      tabLB.g.rotation.x = -step(0.5, 0.56);
+      tabRB.g.rotation.x = -step(0.5, 0.56);
+      WL.g.rotation.z = -step(0.6, 0.76);
+      WR.g.rotation.z = step(0.6, 0.76);
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
