@@ -1,0 +1,46 @@
+{
+ "type": "boite-cadeau-fenetre",
+ "model": "芭比礼品盒",
+ "title": "Boîte cadeau haute à fenêtre",
+ "sub": "Tracé de coupe, plis et saignée repris du fichier source (PDF) · 120 (L) × 60 (l) × 180 (H) mm · carton blanc · unité : mm",
+ "labels": [],
+ "dims": [
+  [
+   -13,
+   345.5,
+   107,
+   345.5,
+   "120 mm"
+  ],
+  [
+   376.5,
+   3,
+   376.5,
+   183,
+   "180 mm"
+  ]
+ ],
+ "notes": [
+  "Tracé de coupe, plis et saignée : repris du fichier source, sans retouche.",
+  "Quatre faces collées ; fenêtre découpée sur la face avant.",
+  "La 3D est une approximation générée à partir du patron ; l’ordre exact est celui de la vidéo."
+ ],
+ "chars": [
+  [
+   "Dimensions de fabrication",
+   "120 (L) × 60 (l) × 180 (H) mm"
+  ],
+  [
+   "Matière",
+   "Carton blanc"
+  ],
+  [
+   "Surface développée",
+   "376 × 329 mm"
+  ],
+  [
+   "Référence du modèle",
+   "芭比礼品盒"
+  ]
+ ]
+}
