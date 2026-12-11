@@ -39,11 +39,15 @@
       const skip2d = skipOf(pts);
       // en 3D, le bord libre du flanc (joint collé avec la patte) n'est pas tracé : la pièce est collée, il n'y a plus de coupe visible
       const skip3d = [...skip2d, ...pts.map((_, i) => i).filter((i) => pts[i][0] >= 503.5 && pts[(i + 1) % pts.length][0] >= 503.5)];
-      const g = panel(P(n, pts), { skipEdges: skip3d, ...o });
+      // only3dEdges : seuls ces bords sont tracés en 3D (rabat plaqué contre le dos : ses côtés se confondraient avec le flanc)
+      const keep3d = o.only3dEdges;
+      const skip3dFinal = keep3d ? pts.map((_, i) => i).filter((i) => !keep3d.includes(i)) : skip3d;
+      const { only3dEdges, ...po } = o;
+      const g = panel(P(n, pts), { skipEdges: skip3dFinal, ...po });
       const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
       if (c) {
         c.material = edgeMat; // bords nets : le carton blanc se confond sinon avec le fond
-        if (o.part === 'glue') c.visible = false; // la patte est cachée derrière le flanc
+        if (o.part === 'glue' || (keep3d && !keep3d.length)) c.visible = false; // la patte est cachée derrière le flanc
         // à plat, le trait de coupe doit passer au-dessus de la face (comme les plis) : tracé complet visible en 2D seulement
         const pp = P(n, pts);
         const v = [];
@@ -102,10 +106,10 @@
     const sideLpts = dedupe(sideL);
     const sideRpts = dedupe(mir(sideLpts).reverse());
 
-    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160]], { art: has('back'), part: 'back' });
+    add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160]], { art: has('back'), part: 'back', only3dEdges: [3] }); // en 3D, ses bords latéraux sont contre les flancs : seul le bas est tracé
     add(gl, [[5, 160], [-11, 164.29], [-11, 454.71], [5, 459]], { part: 'glue', inset: 1 });
-    add(band, [[5, 80], [155, 80], [155, 85], [5, 85]], { part: 'lid' });
-    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80]], { part: 'lid', lining: true });
+    add(band, [[5, 80], [155, 80], [155, 85], [5, 85]], { part: 'lid', only3dEdges: [] });
+    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80]], { part: 'lid', lining: true, only3dEdges: [0] });
     add(sL, sideLpts, { art: has('sideL'), part: 'side' });
     add(sR, sideRpts, { art: has('sideR'), part: 'side' });
     add(lipA, [[255, 160], [405, 160], [405, 194], [255, 194]], { art: has('front'), part: 'front' });
