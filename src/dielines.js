@@ -1617,7 +1617,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const oSmall = phase(o, 0.65, 1); // les deux petits rabats se relèvent en dernier
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       // Ordre indiqué : 1 patte ; 2, 3, 4 les faces ; 5 fond de la face 1 ; 6 grands rabats arrondis (faces 2 et 4) ; 7 fond de la face 3 ;
-      // 8 et 9 rabat à trou rond (deux plis) ; 10 les deux petits rabats du haut ; 11 couvercle ; 12 languette.
+      // 9 puis 8 : rabat à trou rond (le pli de la partie à trou d'abord, puis le grand pli) ; 10 les deux petits rabats du haut ; 11 couvercle ; 12 languette.
       gl.rotation.z = step(0, 0.05);
       p2.rotation.z = -step(0.05, 0.12);
       p3.rotation.z = -step(0.12, 0.19);
@@ -1626,9 +1626,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       b2.rotation.x = -step(0.36, 0.45);
       b4.rotation.x = -step(0.36, 0.45);
       b3.rotation.x = -step(0.46, 0.53);
-      topP2.rotation.x = Math.PI * phase(t, 0.56, 0.64); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
-      topP2.position.y = 0.012 * phase(t, 0.56, 0.64); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
-      hz.rotation.x = -(Math.PI / 2) * phase(t, 0.64, 0.72); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
+      topP2.rotation.x = Math.PI * phase(t, 0.64, 0.72); // pli 1 : 180° vers la face non imprimée, le rabat se plaque contre la paroi intérieure
+      topP2.position.y = 0.012 * phase(t, 0.64, 0.72); // décalage appliqué seulement une fois replié : il reste du bon côté de la paroi sans cacher les traits du patron
+      hz.rotation.x = -(Math.PI / 2) * phase(t, 0.56, 0.64); // pli 2 : 90° vers la face imprimée (donc vers le centre de la boîte) : plaque horizontale à trou rond
       topS1.rotation.x = step(0.74, 0.82) - Math.PI * oSmall; // ouvert : à plat vers l'extérieur, parallèle au sol
       topS3.rotation.x = step(0.74, 0.82) - Math.PI * oSmall;
       topP4.rotation.x = step(0.84, 0.92) - (Math.PI / 2 + 0.45) * oLid;
