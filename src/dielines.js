@@ -6890,7 +6890,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && o.userData.hideAfter === undefined && (o.userData.hideAfter = 0.97));
 
     // boîte finie : fines arêtes sur les parois
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0x6b7180 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     const edges = [];
     polys.filter((p) => W.includes(p.n)).forEach(({ n, pts }) => {
       [-0.0016, 0.0016].forEach((yy) => {
