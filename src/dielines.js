@@ -402,7 +402,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Chaque trait a donc une copie côté extérieur (-y), visible seulement quand la caméra regarde cette face (voir le test d'occlusion).
     // lineOnFace : un seul trait par pli ou coupe, posé exactement sur la face (les faces sont légèrement reculées pour que le trait passe devant, des deux côtés) :
     // pas de double trait, et le test de profondeur du GPU masque tout trait recouvert par une autre pièce
-    const onFace = !!opts.lineOnFace;
+    const onFace = !opts.hardware; // tous les modèles (sauf ceux qui gèrent déjà leur profondeur) : traits sur la face, masqués par le tampon de profondeur
     const outsideCopies = [];
     const keepLines = !opts.legacyLines; // legacyLines : anciens modèles dont les traits ne suivent pas les pièces (ils restent tracés seulement à plat)
     if (!opts.hardware && !onFace && keepLines) {
@@ -417,7 +417,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // sans retournement, le dessus du patron est le côté +y : plis et coupes (tracés en y = -0,003) passent au-dessus des faces
     // (les pièces superposées sont décalées de inset × 0,006 : le tracé doit passer au-dessus de la plus haute)
-    const lifted = opts.noFlip ? [...folds, ...keepCut, ...alwaysCut] : [];
+    const lifted = opts.noFlip || onFace ? [...folds, ...keepCut, ...alwaysCut] : [];
     // opts.hardware : les traits sont posés à 0,6 mm (échelle de la scène) au-dessus de LEUR face (le builder les place dans le groupe de la pièce qui les porte) ;
     // c'est le tampon de profondeur du GPU qui cache alors tout trait recouvert par une autre pièce, sans calcul de visibilité à part.
     const hw = !!opts.hardware;
@@ -448,7 +448,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lineCache = [];
     content.traverse((l) => {
       if (!l.isLine) return;
-      if (onFace && (folds.includes(l) || keepCut.includes(l) || alwaysCut.includes(l))) return; // profondeur GPU
+      if (onFace) return; // profondeur GPU : aucun test de visibilité à part
       const attr = l.geometry.attributes.position;
       l.onBeforeRender = (renderer, scene, camera) => {
         const dr = l.geometry.drawRange;
