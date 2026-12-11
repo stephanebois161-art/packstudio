@@ -7,6 +7,29 @@ const pages = JSON.parse(fs.readFileSync(new URL('./jewel-pages.json', import.me
 const PH = 1126.7672, GAP = 20;
 const CX0 = 70, CW = 950, TOP = PH - 1100; // zone rognée : x de 70 à 1020, du haut du titre vers le bas du dessin
 const COL = { cut: '#3f3d99', fold: '#e8453c', bleed: '#6cc24a', ink: '#222222' };
+// traduction française des textes du PDF (chinois / anglais) ; les valeurs numériques restent celles du PDF
+const FR = {
+  '刀版信息': 'Informations de découpe',
+  '内尺寸(Inside dimensions)': 'Dimensions intérieures',
+  '外尺寸(Outside dimensions)': 'Dimensions extérieures',
+  '制造尺寸(Manufacture dimensions)': 'Dimensions de fabrication',
+  '材质(Material)': 'Matière',
+  '铜版纸157g': 'Papier couché 157 g',
+  '厚度(Thickness)': 'Épaisseur',
+  '展开面积(Design area)': 'Surface développée',
+  '盒型编号(Model ID)': 'Référence du modèle',
+  '出血线': 'Saignée',
+  '切割线': 'Coupe',
+  '折叠线': 'Pli',
+  '内盒面纸': 'Papier de surface · boîte intérieure',
+  '内盒灰板': 'Carton gris · boîte intérieure',
+  '外盒面纸': 'Papier de surface · boîte extérieure',
+  '连接面纸(右)': 'Papier de liaison (droite)',
+  '连接面纸(左)': 'Papier de liaison (gauche)',
+  '外盒灰板': 'Carton gris · boîte extérieure',
+  '外盒底板': 'Fond · boîte extérieure',
+};
+const fr = (t) => FR[t] || t.split('(W)').join('(l)');
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const FONT = "font-family=\"'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','Segoe UI',Arial,sans-serif\"";
 const nums = (d) => [...d.matchAll(/-?\d+\.?\d*/g)].map((m) => +m[0]);
@@ -51,7 +74,11 @@ rows.forEach((row, r) => {
     pg.cut.forEach((d) => add(`<path d="${d}" stroke="${COL.cut}" stroke-width="1.4173"/>`));
     pg.rects.forEach((q) => add(`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" stroke="${COL.cut}" stroke-width="1.4173"/>`));
     add('</g>');
-    pg.text.forEach((l) => add(`<text x="${l.x}" y="${(PH - l.y).toFixed(2)}" font-size="${l.size}" fill="${COL.ink}" ${FONT}>${esc(l.s)}</text>`));
+    pg.text.forEach((l) => {
+      const big = l.size > 15 && l.s !== '刀版信息'; // titre de la pièce : centré sur l'emplacement d'origine
+      const cx = big ? l.x + (l.s.length * l.size) / 2 : l.x;
+      add(`<text x="${cx.toFixed(2)}" y="${(PH - l.y).toFixed(2)}" font-size="${l.size}" fill="${COL.ink}" ${big ? 'text-anchor="middle" ' : ''}${FONT}>${esc(fr(l.s))}</text>`);
+    });
     add('</g>');
     add('</g>');
     ox += cwOf(pg) + GAP;
