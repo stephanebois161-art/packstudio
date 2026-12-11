@@ -69,8 +69,9 @@
     add(FL, [[211.5, 128.5], [412.5, 128.5], [412.5, 434.5], [211.5, 434.5]], { part: 'lid' });
     add(Tw, [[211.5, 128.5], [412.5, 128.5], [412.5, 67.5], [211.5, 67.5]], { art: has('front'), part: 'front' });
     add(Bw, my([[211.5, 128.5], [412.5, 128.5], [412.5, 67.5], [211.5, 67.5]]), { art: has('back'), part: 'back' });
-    add(Lw, [[211.5, 128.5], [211.5, 434.5], [150.5, 429.5], [150.5, 133.5]], { art: has('sideL'), part: 'side' });
-    add(Rw, mx([[211.5, 128.5], [211.5, 434.5], [150.5, 429.5], [150.5, 133.5]]), { art: has('sideR'), part: 'side' });
+    const wallSide = [[211.5, 128.5], [210, 130], [151.5, 130], [151.5, 132.5], [150.5, 133.5], [150.5, 429.5], [151.5, 430.5], [151.5, 433], [210, 433], [211.5, 434.5]];
+    add(Lw, wallSide, { art: has('sideL'), part: 'side' });
+    add(Rw, mx(wallSide), { art: has('sideR'), part: 'side' });
     add(postTL, post, { part: 'lid', inset: 1, lining: true });
     add(postBL, my(post), { part: 'lid', inset: 1, lining: true });
     add(postTR, mx(post), { part: 'lid', inset: 1, lining: true });
