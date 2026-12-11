@@ -322,8 +322,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         }
         return c || best <= tol;
       };
+      let allowed = null; // indices autorisés (pour les traits posés sur une charnière : seules les couches décalées qui s'y trouvent)
       const ownerAt = (wp) => {
         for (let i = 0; i < groups.length; i++) {
+          if (allowed && !allowed.includes(i)) continue;
           const lp = wp.clone().applyMatrix4(invs[i]);
           if (nearPoly(groups[i].userData.outlinePts, lp.x / k, lp.z / k, 0.6)) return i;
         }
@@ -331,11 +333,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       };
       const cands = [];
       content.traverse((o) => {
-        if (o.isLine && o.parent === content) cands.push(o); // seuls les traits posés sur le patron entier (ceux des pièces ou des charnières suivent déjà leur pièce)
+          if (o.isLine && o.parent === content) cands.push(o); // les traits posés sur le patron entier ne suivent aucune pièce
+          // traits posés sur une charnière à côté d'une couche décalée (inset) : ils doivent suivre le décalage de cette couche (sinon ils affleurent la paroi voisine)
+          else if (o.isLine && o.parent && !o.userData.isPanel && !o.parent.userData.isPanel && o.parent !== content && groups.some((gg) => gg.parent === o.parent && Math.abs(gg.position.y) > 1e-6)) cands.push(o);
       });
       cands.forEach((l) => {
         const pos = l.geometry.attributes.position;
         if (!pos || pos.count < 2) return;
+        allowed = l.parent === content ? null : groups.map((gg, i) => (gg.parent === l.parent && Math.abs(gg.position.y) > 1e-6 ? i : -1)).filter((i) => i >= 0);
         const wps = [];
         for (let i = 0; i < pos.count; i++) wps.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(l.matrixWorld));
         const home = l.parent;
@@ -560,7 +565,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       dimGroup.visible = t === 0;
       occlude = t > 0 && !hw;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = onFace ? -f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
+      lifted.forEach((f) => (f.position.y = onFace ? f.userData.y0 - f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
       folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
