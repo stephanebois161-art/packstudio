@@ -483,33 +483,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         // au tampon de profondeur : trois rayons caméra → trait, et s'ils rencontrent une autre pièce avant lui, il n'est pas dessiné.
         // Le reste (trait derrière une pièce lointaine) est masqué par le tampon de profondeur.
         if (l.parent && l.geometry.attributes.position) {
-          // sommets tous les ~1,5 mm au plus : le test de rayons coupe le trait au sommet près là où une paroi le recouvre
-          const p0 = l.geometry.attributes.position;
-          if (p0.count > 2) {
-            const pts = [];
-            const ld0 = l.geometry.attributes.lineDistance;
-            const lds = [];
-            const v0 = new THREE.Vector3();
-            const v1 = new THREE.Vector3();
-            const last = l.isLineLoop ? p0.count : p0.count - 1;
-            for (let i = 0; i < last; i++) {
-              v0.fromBufferAttribute(p0, i);
-              v1.fromBufferAttribute(p0, (i + 1) % p0.count);
-              const m = Math.max(1, Math.ceil(v0.distanceTo(v1) / 0.015));
-              for (let k = 0; k < m; k++) {
-                pts.push(v0.clone().lerp(v1, k / m));
-                if (ld0) lds.push(ld0.getX(i) + (ld0.getX((i + 1) % p0.count) - ld0.getX(i)) * (k / m));
-              }
-            }
-            if (!l.isLineLoop) {
-              pts.push(v1.clone());
-              if (ld0) lds.push(ld0.getX(p0.count - 1));
-            }
-            if (pts.length > p0.count) {
-              l.geometry.setFromPoints(pts);
-              if (ld0) l.geometry.setAttribute("lineDistance", new THREE.Float32BufferAttribute(lds, 1));
-            }
-          }
           l.onBeforeRender = (renderer, scene, camera) => {
             const attr0 = l.geometry.attributes.position;
             let show = true;
