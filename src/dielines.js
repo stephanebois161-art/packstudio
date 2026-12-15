@@ -787,7 +787,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
-      if (t > 0) content.traverse((o2) => o2.isLine && o2.userData.fold && (o2.visible = false));
+      if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.keepLine)) && (o2.visible = false));
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
@@ -1186,6 +1186,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // un exemplaire de chaque côté de la bande : celui qui est tourné vers l’intérieur est caché par le carton
       const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-tearW * k, yy, sgn * tearHalf * 0.8 * k), new THREE.Vector3(0, yy, sgn * tearHalf * 0.8 * k)]), cutMat);
       l3.userData.only3d = true;
+      l3.userData.keepLine = true; // reste tracée avec noLines
       sg.add(l3);
     })));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
@@ -1370,7 +1371,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     outer.add(content);
     content.scale.x = -1;
     const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
-    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noTurn: true, pin: true, still: true }); // pin : la face de base reste en place, la boîte ne se recentre pas à chaque image
+    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noTurn: true, pin: true, still: true, noLines: true }); // pin : la face de base reste en place, la boîte ne se recentre pas à chaque image
   }
 
   // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
