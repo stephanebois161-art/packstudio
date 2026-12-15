@@ -1280,24 +1280,25 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // la dernière partie de l'animation arrache la bande de déchirure.
       const t = Math.min(1, t0 / 0.63); // les 5,1 premières secondes (sur 8,1 s) plient la boîte, le reste soulève la bande tout doucement
       const tear = phase(t0, 0.63, 1);
-      const body = (Math.PI / 2) * phase(t, 0, 0.3);
+      // Ordre indiqué (schéma numéroté) : 1 pli dos / côté, 2 pli côté / face, 3 pli face / côté, 4 patte de collage ;
+      // 5 rabat de fond du dos, 6 rabats de fond des côtés, 7 rabat de fond de la face ; 8 pans de toit, 9 pignons, 10 ailette.
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      sR.rotation.z = body;
-      bk.rotation.z = body;
-      gl.rotation.z = body;
-      sL.rotation.z = -body;
-      sideBot.forEach((b) => (b.rotation.x = -step(0.3, 0.45)));
-      backBot.rotation.x = -step(0.4, 0.58);
-      frontBot.rotation.x = -step(0.52, 0.68);
-      const pg = phase(t, 0.68, 0.84); // en même temps que le toit se referme
+      bk.rotation.z = step(0, 0.06);
+      sR.rotation.z = step(0.06, 0.12);
+      sL.rotation.z = -step(0.12, 0.18);
+      gl.rotation.z = step(0.18, 0.24);
+      backBot.rotation.x = -step(0.26, 0.36);
+      sideBot.forEach((b) => (b.rotation.x = -step(0.36, 0.46)));
+      frontBot.rotation.x = -step(0.46, 0.56);
+      const tilt = phi * phase(t, 0.58, 0.68);
+      frontRoof.rotation.x = tilt;
+      backRoof.rotation.x = tilt;
+      const pg = phase(t, 0.68, 0.8);
       gables.forEach(({ g, hs }) => {
         g.rotation.x = phi * pg;
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * gusAngle * pg));
       });
-      const tilt = phi * phase(t, 0.68, 0.84);
-      frontRoof.rotation.x = tilt;
-      backRoof.rotation.x = tilt;
-      finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1);
+      finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.82, 1);
       placeDiagonals(t);
       // La bande reste toujours sur l'ailette : elle se soulève et se courbe de proche en proche, puis retombe à sa place.
       const wave = Math.sin(Math.PI * tear);
