@@ -1207,7 +1207,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     })();
     const gables = [];
     const paperLines = [];
-    const paperLineMat = new THREE.LineBasicMaterial({ color: 0xe9e9e6 });
+    const paperLineMat = new THREE.LineBasicMaterial({ color: 0xf2f2ef });
     const diagLines = []; // les quatre diagonales : toujours tracées, du patron à plat à la boîte montée
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
@@ -1229,11 +1229,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         g.add(l);
         diagLines.push({ l, g });
         // trait de la couleur du papier posé exactement sur la charnière : il comble la fente d’un pixel entre le pignon et le soufflet pendant le pliage
-        const pl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), paperLineMat);
-        pl.userData.only3d = true;
-        pl.userData.paperLine = true;
-        g.add(pl);
-        paperLines.push(pl);
+        [-0.0015, 0.0015].forEach((yy) => {
+          const pl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, yy, z * k))), paperLineMat);
+          pl.userData.only3d = true;
+          pl.userData.paperLine = true;
+          g.add(pl);
+          paperLines.push(pl);
+        });
       });
       gables.push({ g, hs: [hl, hr] });
     };
