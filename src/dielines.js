@@ -1331,7 +1331,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function placeDiagonals(t) {
       content.updateMatrixWorld(true);
       diagLines.forEach(({ l, g }) => {
-        paperLines.forEach((pl) => (pl.visible = t > 0 && t < 0.9));
+        paperLines.forEach((pl) => (pl.visible = t > 0));
         l.visible = t < 0.74; // dès que les pans de toit se rabattent sur les soufflets (0,68–0,8), ces plis sont à l’intérieur (soufflets rabattus derrière le pignon) : on ne les voit plus, comme les autres plis
         if (t === 0) return l.position.set(0, 0, 0);
         const p = g.localToWorld(new THREE.Vector3(l.userData.corner * k, 0, 0));
