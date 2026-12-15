@@ -792,6 +792,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
       if (hideAll && t === 0) content.traverse((o2) => o2.isLine && (o2.visible = false));
       if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.paperLine && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
+      content.traverse((o2) => o2.isLine && o2.userData.tearDetail && (o2.visible = true)); // la bande de déchirure dentelée ne change jamais
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
@@ -1185,14 +1186,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sg.add(panel(rect(-tearW, -tearHalf, 0, tearHalf), { part: 'ailette', inset: -1, noContour: true }));
       tearSegs.push(sg);
     }
-    // En 3D, la bande est simplement bordée de deux fines lignes (rangées de perforations), qui suivent chaque tronçon.
-    tearSegs.forEach((sg) => [-1, 1].forEach((sgn) => [-0.0075, 0.0075].forEach((yy) => {
-      // un exemplaire de chaque côté de la bande : celui qui est tourné vers l’intérieur est caché par le carton
-      const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-tearW * k, yy, sgn * tearHalf * 0.8 * k), new THREE.Vector3(0, yy, sgn * tearHalf * 0.8 * k)]), cutMat);
-      l3.userData.only3d = true;
-      l3.userData.keepLine = true; // reste tracée avec noLines
-      sg.add(l3);
-    })));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
@@ -1306,12 +1299,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const y0 = -H / 2 - roof - fin;
       const X = (x) => -A / 2 + x * sx; // x relevé sur le plan, 0 = bord gauche de l'ailette
       const Y = (y) => y0 + y * sy;
-      const add3 = (pts) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0075, z * k))), cutMat);
-        l.userData.innerContour = true;
-        l.userData.only2d = true; // le détail des coupes et des perforations n’apparaît que sur le patron à plat
-        content.add(l);
-      };
+      const zL = -H / 2 - roof; // origine de l’ailette (charnière) : les traits sont posés sur l’ailette et la suivent, à plat comme monté
+      const add3 = (pts) => [-0.0075, 0.0075].forEach((yy) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, yy, (z - zL) * k))), cutMat);
+        l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l’envers
+        l.userData.tearDetail = true; // toujours tracés, du patron à plat à la boîte montée, pendant le pliage comme le dépliage
+        finH.add(l);
+      });
       for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
         add3([[X(0), Y(yy)], [X(3.6), Y(yy)], [X(6.2), Y(yy)], [X(8.6), Y(yy + dir * 2)]]);
         for (let n = 0; n < 19; n++) {
