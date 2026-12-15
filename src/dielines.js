@@ -1152,7 +1152,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('back'), part: 'back', only3d: true, skipEdges: [1, 3] }));
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideL'), part: 'side', only3d: true, skipEdges: [1, 3] }));
+    sR.add(panel(rect(-0.6, -H / 2, B, H / 2), { art: has('sideL'), part: 'side', only3d: true, skipEdges: [1, 3] }));
     const sL = hinge(content, -A / 2, 0, k);
     sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true, skipEdges: [1] }));
     const bk = hinge(sR, B, 0, k);
