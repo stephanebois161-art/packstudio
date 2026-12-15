@@ -538,36 +538,39 @@ function setView(to2d) {
   stage.controls.autoRotate = false;
   if (STILL_VIEW.includes(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
   // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
-  const swingStart = STILL_VIEW.includes(state.type) ? stage.camera.position.clone() : null;
+  // Le trajet de la caméra est une fonction de l'avancement du pliage p (0 = à plat, de face ; 1 = monté, de trois quarts) : le dépliage rejoue exactement le pliage à l'envers.
+  let camAt = null;
+  if (STILL_VIEW.includes(state.type)) {
+    const cam = stage.camera;
+    const keep = cam.position.clone();
+    stage.beginFly(flatName())(1);
+    const pa = cam.position.clone();
+    stage.beginFly(homeName())(1);
+    const pb = cam.position.clone();
+    cam.position.copy(keep);
+    camAt = (p) => {
+      const c = stage.controls.target;
+      const e = p * p * (3 - 2 * p);
+      const v = pa.clone().lerp(pb, e);
+      const a = (-15 * Math.PI / 180) * Math.sin(Math.PI * p);
+      const dx = v.x - c.x;
+      const dz = v.z - c.z;
+      cam.position.set(c.x + dx * Math.cos(a) + dz * Math.sin(a), v.y, c.z - dx * Math.sin(a) + dz * Math.cos(a));
+    };
+  }
   animateFold(
     duration,
     (t) => {
       box.setFold(to2d ? 1 - t : t);
       setKnob(to2d ? t : 1 - t);
       stage.focus(box.sceneHeight());
-      if (swingStart) {
-        const c = stage.controls.target;
-        const a = (-15 * Math.PI / 180) * Math.sin(Math.PI * t);
-        const dx = swingStart.x - c.x;
-        const dz = swingStart.z - c.z;
-        stage.camera.position.set(c.x + dx * Math.cos(a) + dz * Math.sin(a), swingStart.y, c.z - dx * Math.sin(a) + dz * Math.cos(a));
-      }
+      camAt?.(to2d ? 1 - t : t);
       if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
       stage.holdView(false);
       refresh({ view2d: to2d });
-      if (STILL_VIEW.includes(state.type)) {
-        // patron de face, boîte montée de trois quarts : la caméra rejoint la vue d'arrivée en douceur une fois le pliage fini
-        const go = stage.beginFly(to2d ? flatName() : homeName());
-        const t0 = performance.now();
-        const step = (now) => {
-          const u = Math.min(1, (now - t0) / 700);
-          go(u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-          if (u < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      } else stage.setPreset(to2d ? flatName() : homeName());
+      stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
     },
     to2d
