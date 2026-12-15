@@ -306,7 +306,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-pignon': {
-    label: 'Boîte pignon',
+    label: 'Boîte pignon à bande de déchirure',
     dims: { width: 120, depth: 60, height: 200 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
