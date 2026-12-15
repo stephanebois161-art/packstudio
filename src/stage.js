@@ -80,6 +80,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   let zoomFactor = 1;
   let fitR = 0;
   let fitFirst = true;
+  let hold = false; // curseur 3D / 2D en cours de glissement : caméra et cadrage restent fixes
   const fitBox = new THREE.Box3();
   const tmpBox = new THREE.Box3();
   const fitC = new THREE.Vector3();
@@ -119,13 +120,14 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   }
 
   renderer.setAnimationLoop(() => {
-    if (fitObj) applyFit();
+    if (fitObj && !hold) applyFit();
     controls.update();
     renderer.render(scene, camera);
   });
 
   // Centre la caméra sur l'emballage (hauteur en unités de scène).
   function focus(height) {
+    if (hold) return;
     controls.target.set(0, height / 2, 0);
   }
 
@@ -269,5 +271,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     return out.toDataURL('image/png');
   }
 
-  return { renderer, scene, camera, controls, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
+  const holdView = (on) => { hold = on; };
+  const isHeld = () => hold;
+  return { renderer, scene, camera, controls, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }

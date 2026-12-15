@@ -539,7 +539,7 @@ function setView(to2d) {
       box.setFold(to2d ? 1 - t : t);
       setKnob(to2d ? t : 1 - t);
       stage.focus(box.sceneHeight());
-      fly(state.type === 'plateau-alveoles' ? t : ease(t));
+      if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
       refresh({ view2d: to2d });
@@ -565,6 +565,7 @@ track.addEventListener('pointermove', (ev) => {
   if (!drag.moved && Math.abs(ev.clientX - drag.x0) < 4) return;
   if (drag.live) {
     drag.moved = true;
+    stage.holdView(true); // la caméra ne bouge pas pendant qu'on fait glisser le curseur
     if (!paused) togglePause();
     const p = Math.min(1, Math.max(0, (ev.clientX - drag.left - 7) / drag.w));
     const t = anim.to2d ? p : 1 - p;
@@ -575,20 +576,18 @@ track.addEventListener('pointermove', (ev) => {
   if (!drag.moved) {
     drag.moved = true;
     stage.controls.autoRotate = false;
-    drag.fly = stage.beginFly(drag.origin ? homeName() : flatName());
+    stage.holdView(true); // la caméra ne bouge pas pendant qu'on fait glisser le curseur
   }
   const p = Math.min(1, Math.max(0, (ev.clientX - drag.left - 7) / drag.w));
   drag.p = p;
-  const s = Math.abs(p - drag.origin);
   box.setFold(1 - p);
   setKnob(p);
-  stage.focus(box.sceneHeight());
-  drag.fly(ease(s));
 });
 track.addEventListener('pointerup', () => {
   if (!drag) return;
   const d = drag;
   drag = null;
+  stage.holdView(false);
   if (d.live) return d.moved ? undefined : togglePause();
   if (!d.moved) return setView(!state.view2d);
   const to2d = d.p >= 0.5;
