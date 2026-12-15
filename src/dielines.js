@@ -1205,7 +1205,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hr.userData.sign = 1;
       // Les quatre diagonales : un simple trait noir sur le pli, du patron à plat à la boîte montée.
       [0, B].forEach((px) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.003, z * k))), foldMat);
+        l.computeLineDistances();
+        l.userData.fold = true; // même trait (pli en pointillés bleus) à plat, pendant le pliage et monté
         l.userData.corner = px;
         g.add(l);
         diagLines.push({ l, g });
@@ -1260,10 +1262,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       const xm = (x0 + x1) / 2;
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
-      [[x0, -H / 2, xm, -H / 2 - roof], [x1, -H / 2, xm, -H / 2 - roof]].forEach(([ax, az, bx, bz]) => {
-        foldLine(content, [ax, az], [bx, bz], k);
-        content.children[content.children.length - 1].userData.only2d = true; // en 3D, la diagonale est déjà tracée en noir sur le pli
-      });
       const v = [[x0, -H / 2], [x0, -H / 2 - roof], [x1, -H / 2 - roof], [x1, -H / 2]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
       const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), cutMat);
       cl.userData.innerContour = true;
