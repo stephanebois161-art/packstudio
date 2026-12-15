@@ -1487,7 +1487,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const frontF = hinge(content, 0, -H / 2, k);
     frontF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', only3d: true, slots: [slot] }));
     const backF = hinge(pL, A / 2, -H / 2, k);
-    backF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', inset: 1, noContour: true, slots: [slot] }));
+    backF.add(panel(rect(-A / 2, -F + 0.8, A / 2, 0), { part: 'toit', inset: 1, noContour: true, slots: [slot] })); // 0,8 mm plus court au faîte : sa face intérieure ne dépasse pas du pan visible (arête nette)
     const tabH = hinge(frontF, 0, -F, k);
     const TX = (x) => -(x - 257.5) * qa;
     const TZ = (y) => -(67 - y) * (F / 67);
