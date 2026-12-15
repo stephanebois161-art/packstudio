@@ -1321,6 +1321,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           tearMat.depthTest = dn <= 0.45;
           tearMat.opacity = cutMat.opacity * Math.min(1, Math.max(0, (dn - 0.25) / 0.2)); // vue rasante : la bande disparaît progressivement (aucun point isolé hors du toit)
           tearMat.uniformsNeedUpdate = true;
+          l.geometry.drawRange.count = sgn > 0 && dn > 0.45 ? 0 : Infinity; // vue de face : seul l'exemplaire extérieur se dessine (l'autre ferait un double trait, comme une ombre)
         };
         finH.add(l);
       });
