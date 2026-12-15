@@ -1232,7 +1232,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     cutOpen(finH, [[-A / 2, 0], [-A / 2, -fin], [A / 2, -fin], [A / 2, 0]]);
     cutOpen(backRoof, [[-A / 2, -roof], [A / 2, -roof]]);
-    cutOpen(sL, [[-B, -H / 2 - roof], [-B, H / 2]]);
+    cutOpen(sL, [[-B, -H / 2], [-B, H / 2]]);
+    cutOpen(sL, [[-B, -H / 2 - roof], [-B, -H / 2]]);
+    sL.children[sL.children.length - 1].userData.only2d = true; // bord du pignon à plat : en 3D, ce trait resterait debout au-dessus de la boîte
     cutOpen(gl, [[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]]);
     gl.children[gl.children.length - 1].userData.only2d = true; // contour du prolongement de la patte : patron à plat seulement (sinon il reste debout au-dessus de la boîte)
     cutOpen(gl, [[0, -H / 2 + 0.5], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2 - 0.4]]);
