@@ -1488,7 +1488,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     frontF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', only3d: true, slots: [slot] }));
     const backF = hinge(pL, A / 2, -H / 2, k);
     backF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', inset: 1, noContour: true, slots: [slot] }));
-    backF.children[0].children[1].scale.z = 1 - 0.9 / F; // face intérieure du pan opposé 0,9 mm plus courte au faîte : elle ne dépasse plus sur la crête (la face extérieure reste entière)
+    // Face intérieure du pan opposé : rognée au niveau du faîte (plan de coupe monde, actif une fois la boîte montée) pour qu'elle ne dépasse pas en liseré sombre
+    // sur la crête ; plus bas (fente de la poignée) elle reste entière.
+    const crestPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
+    const crestP = new THREE.Vector3();
+    let foldedT = 0;
+    {
+      const inside = frontF.children[0].children[1]; // pan opposé = celui qui porte la languette (le plus loin de la caméra)
+      inside.material = inside.material.clone();
+      inside.material.clippingPlanes = [crestPlane];
+      inside.onBeforeRender = () => {
+        if (foldedT < 0.99) return void (crestPlane.constant = 1e6);
+        backF.updateWorldMatrix(true, false);
+        crestP.set(0, 0, -F * k).applyMatrix4(backF.matrixWorld);
+        crestPlane.constant = crestP.y - 0.014;
+      };
+    }
     const tabH = hinge(frontF, 0, -F, k);
     const TX = (x) => -(x - 257.5) * qa;
     const TZ = (y) => -(67 - y) * (F / 67);
@@ -1602,6 +1617,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      foldedT = t;
       // Ordre du schéma numéroté (tous les plis vers la caméra) : 1 patte de collage, 2 côté droit, 3 côté gauche, 4 face arrière ;
       // 5 rabat de fond de la face arrière, 6 rabats de fond des côtés, 7 rabat de fond de la face avant ; 8 rabats de poignée et pignons, 9 languette.
       gl.rotation.z = step(0, 0.06);

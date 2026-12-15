@@ -20,6 +20,7 @@ const PRESETS = {
 export function createStage(canvas, { autoRotate = false, interactive = true } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, logarithmicDepthBuffer: true }) // profondeur précise même sur les cartes graphiques à tampon de profondeur réduit : un trait situé derrière une paroi à quelques millièmes ne transparaît plus;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.localClippingEnabled = true; // plans de coupe propres à certains matériaux
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.NoToneMapping;
