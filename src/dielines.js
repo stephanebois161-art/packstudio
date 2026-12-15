@@ -1618,7 +1618,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
       frontF.rotation.x = phi * pg;
       backF.rotation.x = phi * pg;
-      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
+      tabH.rotation.x = -Math.PI * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
     // Patron retourné (miroir vertical) : les plis se font vers la caméra, et chaque face montre le bon côté du carton.
