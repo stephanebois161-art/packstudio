@@ -1440,25 +1440,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     foldLine(content, [-A / 2, -H / 2 - F], [A / 2, -H / 2 - F], k);
 
+    // Ordre indiqué (schéma numéroté) : 1 pli dos / côté, 2 pli côté / face avant, 3 pli face avant / côté, 4 patte de collage ;
+    // 5 rabat de fond du dos, 6 rabats de fond des côtés, 7 grand rabat de fond de la face avant ; 8 rabats de toit, 9 pignons, 10 languette.
     function fold(t) {
-      const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      sR.rotation.z = body;
-      sL.rotation.z = -body;
-      pL.rotation.z = body;
-      gl.rotation.z = body;
-      bS1.rotation.x = -step(0.3, 0.45);
-      bS2.rotation.x = -step(0.3, 0.45);
-      bBack.rotation.x = -step(0.42, 0.58);
-      bFront.rotation.x = -step(0.52, 0.68);
-      const pg = phase(t, 0.68, 0.84);
+      pL.rotation.z = step(0, 0.07);
+      sR.rotation.z = step(0.07, 0.14);
+      sL.rotation.z = -step(0.14, 0.21);
+      gl.rotation.z = step(0.21, 0.27);
+      bBack.rotation.x = -step(0.29, 0.38);
+      bS1.rotation.x = -step(0.38, 0.47);
+      bS2.rotation.x = -step(0.38, 0.47);
+      bFront.rotation.x = -step(0.47, 0.56);
+      frontF.rotation.x = phi * phase(t, 0.58, 0.68);
+      backF.rotation.x = phi * phase(t, 0.58, 0.68);
+      const pg = phase(t, 0.68, 0.8);
       gables.forEach(({ g, hs }) => {
         g.rotation.x = phi * pg;
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
       });
-      frontF.rotation.x = phi * pg;
-      backF.rotation.x = phi * pg;
-      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1); // la languette passe le faîte et se rabat côté face arrière
+      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.82, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
