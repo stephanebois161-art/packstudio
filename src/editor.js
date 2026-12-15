@@ -47,8 +47,10 @@ const state = box.state;
 const isDisplay = () => state.type === 'presentoir';
 // patrons génériques dressés face à la caméra (comme dans la vidéo) : mêmes vues que la boîte hexagonale
 const UPRIGHT_SHEETS = ['boite-pignon', 'boite-popcorn', 'boite-insertion-etroite', 'boite-cadeau-fenetre', 'caisse-carton-carree'];
-const homeName = () => (state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
-const flatName = () => (state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
+// pignon : même vue pour le patron à plat et la boîte montée, la caméra ne bouge pas pendant le pliage
+const STILL_VIEW = ['boite-pignon'];
+const homeName = () => (STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
+const flatName = () => (STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
@@ -506,6 +508,7 @@ function animateFold(duration, fold, done, to2d = false) {
 // Clic sur « 3D » / « 2D » : affiche tout de suite la vue finale (boîte montée) ou la vue de départ (patron à plat), sans animation
 function jumpView(to2d) {
   if (isDisplay()) return;
+  stage.holdView(false);
   foldId++;
   folding = false;
   paused = false;
@@ -533,6 +536,7 @@ function setView(to2d) {
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
+  if (STILL_VIEW.includes(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
   animateFold(
     duration,
     (t) => {
@@ -542,6 +546,7 @@ function setView(to2d) {
       if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
+      stage.holdView(false);
       refresh({ view2d: to2d });
       stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;

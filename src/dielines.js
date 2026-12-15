@@ -725,6 +725,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lineCache.push(l);
     });
 
+    let pinY = null; // still : hauteur fixe (boîte montée posée au sol), pour que rien ne saute quand les rabats du fond se replient
     function place(t, o, scale) {
       fold(t, o);
       content.quaternion.slerpQuaternions(q0, q1, ease(t));
@@ -740,11 +741,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const cz = (box3.min.z + box3.max.z) / 2;
       // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
       // la pièce de base glisse vers le centre pendant le premier tiers du pliage, puis tout se plie autour d'elle
+      const yy = opts.still && pinY !== null ? pinY : -box3.min.y + 0.002;
       if (pin && t > 0) {
         const w = opts.still ? 1 : 1 - ease(Math.min(1, t / 0.33));
-        content.position.set(pin[0] * w, -box3.min.y + 0.002, pin[1] * w);
+        content.position.set(pin[0] * w, yy, pin[1] * w);
       }
-      else content.position.set(-cx, -box3.min.y + 0.002, -cz + (opts.still ? 0 : 0.18) * (1 - ease(t)));
+      else content.position.set(-cx, yy, -cz + (opts.still ? 0 : 0.18) * (1 - ease(t)));
       content.updateMatrixWorld(true);
       return box3.max.y - box3.min.y;
     }
@@ -757,6 +759,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const flatSize = { w: Math.round(size.x / k), l: Math.round((stand ? size.y : size.z) / k) };
     place(0, 0, flatScale);
     if (opts.pin) pin = [content.position.x, content.position.z];
+    if (opts.still) {
+      place(1, 0, 1);
+      pinY = content.position.y;
+      place(0, 0, flatScale);
+    }
 
     // Cotes A, B, H sur le patron à plat (positions calculées à plat, côté imprimé).
     const dimGroup = new THREE.Group();
@@ -1350,7 +1357,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     outer.add(content);
     content.scale.x = -1;
     const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
-    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noTurn: true });
+    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noTurn: true, pin: true, still: true }); // pin : la face de base reste en place, la boîte ne se recentre pas à chaque image
   }
 
   // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
