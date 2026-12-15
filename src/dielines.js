@@ -1300,7 +1300,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const X = (x) => -A / 2 + x * sx; // x relevé sur le plan, 0 = bord gauche de l'ailette
       const Y = (y) => y0 + y * sy;
       const zL = -H / 2 - roof; // origine de l’ailette (charnière) : les traits sont posés sur l’ailette et la suivent, à plat comme monté
-      const add3 = (pts) => [-0.0075, 0.0075].forEach((yy) => {
+      const add3 = (pts) => [-0.013, 0.013].forEach((yy) => {
         const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, yy, (z - zL) * k))), cutMat);
         l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l’envers
         l.userData.tearDetail = true; // toujours tracés, du patron à plat à la boîte montée, pendant le pliage comme le dépliage
