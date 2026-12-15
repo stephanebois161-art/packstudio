@@ -787,7 +787,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
-      if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
+      if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.paperLine && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
@@ -1206,6 +1206,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
     })();
     const gables = [];
+    const paperLines = [];
+    const paperLineMat = new THREE.LineBasicMaterial({ color: 0xe9e9e6 });
     const diagLines = []; // les quatre diagonales : toujours tracées, du patron à plat à la boîte montée
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
@@ -1226,6 +1228,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         l.userData.corner = px;
         g.add(l);
         diagLines.push({ l, g });
+        // trait de la couleur du papier posé exactement sur la charnière : il comble la fente d’un pixel entre le pignon et le soufflet pendant le pliage
+        const pl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[px, 0], [B / 2, -roof]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), paperLineMat);
+        pl.userData.only3d = true;
+        pl.userData.paperLine = true;
+        g.add(pl);
+        paperLines.push(pl);
       });
       gables.push({ g, hs: [hl, hr] });
     };
@@ -1321,6 +1329,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function placeDiagonals(t) {
       content.updateMatrixWorld(true);
       diagLines.forEach(({ l, g }) => {
+        paperLines.forEach((pl) => (pl.visible = t > 0 && t < 0.9));
         l.visible = t < 0.74; // dès que les pans de toit se rabattent sur les soufflets (0,68–0,8), ces plis sont à l’intérieur (soufflets rabattus derrière le pignon) : on ne les voit plus, comme les autres plis
         if (t === 0) return l.position.set(0, 0, 0);
         const p = g.localToWorld(new THREE.Vector3(l.userData.corner * k, 0, 0));
