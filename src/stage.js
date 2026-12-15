@@ -11,6 +11,7 @@ const PRESETS = {
   tiersfront: new THREE.Vector3(0, 2.4, 7),
   tiersflat: new THREE.Vector3(0, 2.4, 7),
   hexflat: new THREE.Vector3(0, 1, 4.5),
+  pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
@@ -141,6 +142,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'hexflat') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(0, d * 0.1, d * 0.62);
+    }
+    // boîte pignon : une seule vue de trois quarts (face large à gauche, côté étroit à droite), patron à plat comme boîte montée
+    if (name === 'pignon3q') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.32, d * 0.17, d * 0.62);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
