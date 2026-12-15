@@ -1347,12 +1347,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       backBot.rotation.x = -step(0.26, 0.36);
       sideBot.forEach((b) => (b.rotation.x = -step(0.36, 0.46)));
       frontBot.rotation.x = -step(0.46, 0.56);
-      const pg = phase(t, 0.58, 0.68);
+      const pg = phase(t, 0.66, 0.8); // pignons et pans de toit bougent ensemble : la pointe du pignon reste sur le coin du pan
       gables.forEach(({ g, hs }) => {
         g.rotation.x = phi * pg;
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * gusAngle * pg));
       });
-      const tilt = phi * phase(t, 0.68, 0.8);
+      const tilt = phi * phase(t, 0.66, 0.8);
       frontRoof.rotation.x = tilt;
       backRoof.rotation.x = tilt;
       finH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.82, 1);
