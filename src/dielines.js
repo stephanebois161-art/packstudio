@@ -1556,6 +1556,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     cutOpen(tabH, tabPts);
     cutOpen(backF, [[-A / 2, -F], [A / 2, -F]]);
     cutOpen(gl, [[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]]);
+    // Prolongement de la patte de collage vers le haut (épaule de la plan d'origine) : à plat seulement, du coin du rabat arrière jusqu'à la patte.
+    {
+      const sF = F / 66;
+      const ext = [[0, -H / 2 - F], [glue, -H / 2 - 34.7 * sF], [glue, -H / 2 - 3 * sF], [0, -H / 2 + sF]];
+      gl.add(panel(ext, { part: 'glue', only2d: true, noContour: true }));
+      const mk = (pts, fold) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, fold ? -0.003 : -0.0015, z * k))), fold ? foldMat : cutMat);
+        if (fold) l.computeLineDistances();
+        l.userData.only2d = true;
+        if (fold) l.userData.fold = true;
+        else l.userData.innerContour = true;
+        gl.add(l);
+      };
+      mk([[0, -H / 2 - F], [glue, -H / 2 - 34.7 * sF], [glue, -H / 2 - 3 * sF]], false); // bord extérieur (coupe)
+      mk([[glue, -H / 2 - 3 * sF], [0, -H / 2 + sF]], true); // pli à la base du prolongement
+      mk([[0, -H / 2 - F], [0, -H / 2]], true); // pli le long du rabat arrière
+    }
     cutOpen(sL, [[-B, -H / 2], [-B, H / 2]]);
     // Plis du patron (vue 2D)
     [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
@@ -1594,7 +1611,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.84, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)));
+    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { noLines: true });
   }
 
   // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
