@@ -545,16 +545,18 @@ function setView(to2d) {
   let camAt = null;
   if (STILL_VIEW.includes(state.type)) {
     const cam = stage.camera;
+    const tg = stage.controls.target;
+    const dist0 = cam.position.distanceTo(tg); // la distance ne change pas : le patron reste en place, ni zoom ni saut à la première image
     const keep = cam.position.clone();
     stage.beginFly(flatName())(1);
-    const pa = cam.position.clone();
+    const da = cam.position.clone().sub(tg).normalize();
     stage.beginFly(homeName())(1);
-    const pb = cam.position.clone();
+    const db = cam.position.clone().sub(tg).normalize();
     cam.position.copy(keep);
     camAt = (p) => {
-      // la boîte reste de trois quarts, debout, pendant tout le pliage ; seul le passage au patron de face (premiers 8 %) bouge la caméra
+      // la boîte reste de trois quarts, debout, pendant tout le pliage ; seul le passage au patron de face (premiers 8 %) tourne la caméra
       const u = Math.min(1, p / 0.08);
-      cam.position.copy(pa).lerp(pb, u * u * (3 - 2 * u));
+      cam.position.copy(da).lerp(db, u * u * (3 - 2 * u)).normalize().multiplyScalar(dist0).add(tg);
     };
   }
   animateFold(
