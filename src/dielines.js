@@ -1234,11 +1234,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     cutOpen(backRoof, [[-A / 2, -roof], [A / 2, -roof]]);
     cutOpen(sL, [[-B, -H / 2 - roof], [-B, H / 2]]);
     cutOpen(gl, [[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]]);
+    gl.children[gl.children.length - 1].userData.only2d = true; // contour du prolongement de la patte : patron à plat seulement (sinon il reste debout au-dessus de la boîte)
     cutOpen(gl, [[0, -H / 2 + 0.5], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2 - 0.4]]);
     [backBot, frontBot].forEach((b) => cutOpen(b, flap));
     cutOpen(botR, [[0, 0], [30.5, 30.3], [49.2, 30.3], [60.6, 0]].map(([x, y]) => [-B / 2 + x * qb, y * qb]));
     cutOpen(botL, [[0, 0], [11.4, 30.3], [30.3, 30.3], [60.1, 0]].map(([x, y]) => [B / 2 - x * qb, y * qb]));
     foldLine(content, [A / 2 + B + A, -H / 2], [A / 2 + B + A, -H / 2 - roof], k);
+    content.children[content.children.length - 1].userData.only2d = true; // pli du même prolongement : patron à plat seulement
 
     // Lignes de pliage (vue 2D).
     [A / 2, -A / 2, A / 2 + B, -A / 2 - B, A / 2 + B + A].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
