@@ -477,6 +477,7 @@ let foldId = 0;
 let anim = null;
 function animateFold(duration, fold, done, to2d = false) {
   const myId = ++foldId;
+  box.group.userData.animating = true; // pendant l'animation, aucun trait (même sur le patron à plat de départ)
   folding = true;
   paused = false;
   pauseFold.textContent = '⏸ Pause';
@@ -494,6 +495,7 @@ function animateFold(duration, fold, done, to2d = false) {
     const t = Math.min(1, elapsed / duration);
     if (!paused) fold(t);
     if (t < 1) return requestAnimationFrame(step);
+    box.group.userData.animating = false;
     done();
     markers.setVisible(true);
     markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
@@ -517,6 +519,7 @@ function jumpView(to2d) {
   pauseFold.setAttribute('aria-pressed', 'false');
   markers.setVisible(true);
   markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
+  box.group.userData.animating = false;
   box.setFold(to2d ? 0 : 1);
   refresh({ view2d: to2d });
   stage.focus(box.sceneHeight());
@@ -565,6 +568,7 @@ function setView(to2d) {
     },
     () => {
       stage.holdView(false);
+      box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
       stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
@@ -614,6 +618,7 @@ track.addEventListener('pointerup', () => {
   if (d.live) return d.moved ? undefined : togglePause();
   if (!d.moved) return setView(!state.view2d);
   const to2d = d.p >= 0.5;
+  box.group.userData.animating = false;
   box.setFold(to2d ? 0 : 1);
   refresh({ view2d: to2d });
   stage.setPreset(to2d ? flatName() : homeName());

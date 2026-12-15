@@ -775,7 +775,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function setState(t, o = 0) {
       const scale = flatScale + (1 - flatScale) * ease(t);
-      dimGroup.visible = t === 0;
+      let anim = false;
+      for (let p = g; p; p = p.parent) if (p.userData.animating) anim = true;
+      const hideAll = opts.noLines && anim; // animation de pliage : ni traits ni cotes, dès la première image
+      dimGroup.visible = t === 0 && !hideAll;
       occlude = t > 0 && !hw;
       folded = t > 0;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
@@ -787,6 +790,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
+      if (hideAll && t === 0) content.traverse((o2) => o2.isLine && (o2.visible = false));
       if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.paperLine && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
@@ -1333,7 +1337,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function placeDiagonals(t) {
       content.updateMatrixWorld(true);
       diagLines.forEach(({ l, g }) => {
-        paperLines.forEach((pl) => (pl.visible = t > 0 && t < 0.995));
+        paperLines.forEach((pl) => (pl.visible = t > 0.66 && t < 0.995)); // seulement pendant que les soufflets se replient
         // boîte terminée : le pignon rentre de 0,8 % (bord sous le toit, plus de jonction en pointillé)
         gables.forEach(({ pig }) => {
           const sc = t >= 0.995 ? 0.992 : 1;
