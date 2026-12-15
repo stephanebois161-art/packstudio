@@ -1625,7 +1625,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const outer = new THREE.Group();
     outer.add(content);
     content.scale.y = -1;
-    return finish(outer, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { root: content, noLines: true });
+    return finish(outer, k, fold, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI).multiply(Q_GABLE), bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { root: content, noLines: true, noTurn: true, pin: true, still: true });
   }
 
   // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
