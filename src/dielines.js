@@ -487,6 +487,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Le papier d'une autre pièce passe-t-il devant le point pt du trait l ? On compare, sur le rayon caméra → pt, la surface de la pièce qui porte le trait
     // (dOwn) à celle de la première autre pièce (dOther) : si l'autre est devant, le trait est derrière du papier. Les pièces plaquées à quelques dixièmes de mm
     // s'ordonnent ainsi sans dépendre de la précision du tampon de profondeur ; si la pièce du trait n'est pas touchée, une autre pièce devant ou à moins de 2 mm derrière le recouvre.
+    // le point touché est-il sur le bord de la pièce (à moins de 0,9 mm) ? Un pli est à la jonction de deux pièces : le voisin ne le recouvre pas.
+    const hitV = new THREE.Vector3();
+    const onEdge = (h) => {
+      const pg = h.object.parent;
+      const poly = pg && pg.userData.outlinePts;
+      if (!poly) return false;
+      hitV.copy(h.point);
+      pg.worldToLocal(hitV);
+      const px = hitV.x / k;
+      const pz = hitV.z / k;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const L2 = dx * dx + dz * dz || 1;
+        const u = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / L2));
+        if (Math.hypot(px - (a[0] + u * dx), pz - (a[1] + u * dz)) < 0.9) return true;
+      }
+      return false;
+    };
     const hitCover = (l, pt, camPos, ms, boxes) => {
       fcTo.copy(pt).sub(camPos);
       const dist = fcTo.length();
@@ -501,7 +522,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const hit = fcRay.ray.intersectBox(boxes[q], fcHit);
         if (!hit || hit.distanceTo(camPos) > fcRay.far) continue;
         const h = fcRay.intersectObject(m, false);
-        if (!h.length) continue;
+        if (!h.length || onEdge(h[0])) continue;
         if (h[0].distance < dist - 0.0015) return true;
         dOther = Math.min(dOther, h[0].distance);
       }
