@@ -537,12 +537,21 @@ function setView(to2d) {
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
   if (STILL_VIEW.includes(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
+  // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
+  const swingStart = STILL_VIEW.includes(state.type) ? stage.camera.position.clone() : null;
   animateFold(
     duration,
     (t) => {
       box.setFold(to2d ? 1 - t : t);
       setKnob(to2d ? t : 1 - t);
       stage.focus(box.sceneHeight());
+      if (swingStart) {
+        const c = stage.controls.target;
+        const a = (-15 * Math.PI / 180) * Math.sin(Math.PI * t);
+        const dx = swingStart.x - c.x;
+        const dz = swingStart.z - c.z;
+        stage.camera.position.set(c.x + dx * Math.cos(a) + dz * Math.sin(a), swingStart.y, c.z - dx * Math.sin(a) + dz * Math.cos(a));
+      }
       if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
