@@ -57,7 +57,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(30, 30),
-    new THREE.ShadowMaterial({ opacity: 0.14 })
+    new THREE.ShadowMaterial({ opacity: 0.14, depthWrite: false }) // le sol n’écrit pas la profondeur : une pièce qui descend sous le sol (patron à plat, rabats du fond) reste entièrement visible
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
