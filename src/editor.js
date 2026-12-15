@@ -549,13 +549,9 @@ function setView(to2d) {
     const pb = cam.position.clone();
     cam.position.copy(keep);
     camAt = (p) => {
-      const c = stage.controls.target;
-      const e = p * p * (3 - 2 * p);
-      const v = pa.clone().lerp(pb, e);
-      const a = (-15 * Math.PI / 180) * Math.sin(Math.PI * p);
-      const dx = v.x - c.x;
-      const dz = v.z - c.z;
-      cam.position.set(c.x + dx * Math.cos(a) + dz * Math.sin(a), v.y, c.z - dx * Math.sin(a) + dz * Math.cos(a));
+      // la boîte reste de trois quarts, debout, pendant tout le pliage ; seul le passage au patron de face (premiers 8 %) bouge la caméra
+      const u = Math.min(1, p / 0.08);
+      cam.position.copy(pa).lerp(pb, u * u * (3 - 2 * u));
     };
   }
   animateFold(
