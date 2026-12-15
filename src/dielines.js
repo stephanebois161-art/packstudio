@@ -1430,9 +1430,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const front = tearN * (1 - wave);
       tearSegs.forEach((sg, i) => {
         const d = i - front; // rang du tronçon depuis le front de soulèvement : les premiers se courbent, la suite se redresse presque droite
-        sg.rotation.z = d < 0 ? 0 : d < 8 ? 0.16 * Math.min(1, d + 1) : 0.02;
-        // largeur apparente régulière : la partie arrachée se tourne vers la caméra (de moins en moins près de l’attache, où les tronçons se recouvrent), et l’ailette garde sa largeur
-        const lw = d >= 0 && d < 8 ? 1 - 0.3 * (d / 7) : 0;
+        sg.rotation.z = d < 0 ? 0 : d < 12 ? 0.1 * Math.min(1, d + 1) : 0.02;
+        // largeur apparente identique : tous les tronçons soulevés ont la même torsion et le même élargissement, et la courbure est douce pour qu'ils ne se recouvrent pas
+        const lw = d >= 0 ? 1 : 0; // toute la partie soulevée (courbure puis bout libre) : même élargissement et même torsion
         sg.children[0].scale.z = 1 + 0.4 * lw;
         sg.children[0].rotation.x = -0.9 * lw;
       });
