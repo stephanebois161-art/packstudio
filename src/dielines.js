@@ -1303,7 +1303,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // décollement des traits : faible à gauche, plus fort à droite (le pan de toit passe devant le trait côté pignon droit, sinon le bout de la bande est caché)
       const lift = (x) => 0.011 + 0.03 * Math.pow(Math.max(0, (x + A / 2) / A), 2);
       const add3 = (pts) => [-1, 1].forEach((sgn) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, sgn * lift(x), (z - zL) * k))), cutMat);
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * 0.975 * k, sgn * lift(x), (z - zL) * k))), cutMat);
         l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l’envers
         l.userData.tearDetail = true; // toujours tracés, du patron à plat à la boîte montée, pendant le pliage comme le dépliage
         finH.add(l);
