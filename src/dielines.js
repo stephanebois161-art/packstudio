@@ -1167,7 +1167,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // Toit : pan avant + ailette, pan arrière.
     const frontRoof = hinge(content, 0, -H / 2, k);
-    frontRoof.add(panel(rect(-A / 2, -roof - 0.6, A / 2, 0), { part: 'toit', only3d: true })); // dépasse de 0,6 mm au faîte : aucune fente entre les deux pans, le faîte reste une droite continue
+    frontRoof.add(panel(rect(-A / 2, -roof + 0.8, A / 2, 0), { part: 'toit', only3d: true })); // 0,8 mm plus court au faîte : sa face intérieure ne dépasse pas du pan visible (plus de liseré gris sur la crête)
     const finH = hinge(frontRoof, 0, -roof, k);
     finH.add(panel(rect(-A / 2, -fin, A / 2, 0), { part: 'ailette', only3d: true }));
     // Bande de déchirure (entre les deux rangées de coupes) : une fois l'ailette rabattue, on la tire par un bout et on l'arrache.
