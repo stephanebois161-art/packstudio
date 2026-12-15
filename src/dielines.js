@@ -587,7 +587,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return true;
     };
     content.traverse((l) => {
-      if (!l.isLine) return;
+      if (!l.isLine || l.userData.tearDetail) return; // la bande de déchirure gère elle-même sa visibilité (voir buildGable)
       if (onFace) {
         // Tous les traits : (1) un trait en double exemplaire n'est dessiné que du côté de sa pièce que la caméra regarde ;
         // (2) un trait d'une couche décalée (rabat replié contre une paroi, patte) est à quelques millièmes de la paroi qui le recouvre, trop près pour s'en remettre
@@ -1300,12 +1300,28 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const X = (x) => -A / 2 + x * sx; // x relevé sur le plan, 0 = bord gauche de l'ailette
       const Y = (y) => y0 + y * sy;
       const zL = -H / 2 - roof; // origine de l’ailette (charnière) : les traits sont posés sur l’ailette et la suivent, à plat comme monté
-      // décollement des traits : faible à gauche, plus fort à droite (le pan de toit passe devant le trait côté pignon droit, sinon le bout de la bande est caché)
-      const lift = (x) => 0.011 + 0.03 * Math.pow(Math.max(0, (x + A / 2) / A), 2);
+      // Les traits sont posés à 0,011 de l'ailette. Vue de face (côté extérieur de l'ailette tourné vers la caméra), ils se tracent sans test de profondeur :
+      // aucune partie du toit ne peut en cacher un bout (le bout droit de la bande disparaissait). Vue de côté ou de dos, le test de profondeur reste actif :
+      // le trait ne flotte pas hors de la boîte et ne se voit pas à travers le carton.
+      const tearMat = cutMat.clone();
+      const qW = new THREE.Quaternion();
+      const nW = new THREE.Vector3();
+      const pW = new THREE.Vector3();
+      const vW = new THREE.Vector3();
       const add3 = (pts) => [-1, 1].forEach((sgn) => {
-        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * 0.975 * k, sgn * lift(x), (z - zL) * k))), cutMat);
-        l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l’envers
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * 0.98 * k, sgn * 0.011, (z - zL) * k))), tearMat);
+        l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l'envers
         l.userData.tearDetail = true; // toujours tracés, du patron à plat à la boîte montée, pendant le pliage comme le dépliage
+        l.onBeforeRender = (renderer, scene, camera) => {
+          finH.getWorldQuaternion(qW);
+          finH.getWorldPosition(pW);
+          nW.set(0, -1, 0).applyQuaternion(qW);
+          vW.copy(camera.position).sub(pW).normalize();
+          const dn = nW.dot(vW);
+          tearMat.depthTest = dn <= 0.45;
+          tearMat.opacity = cutMat.opacity * Math.min(1, Math.max(0, (dn - 0.25) / 0.2)); // vue rasante : la bande disparaît progressivement (aucun point isolé hors du toit)
+          tearMat.uniformsNeedUpdate = true;
+        };
         finH.add(l);
       });
       for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
