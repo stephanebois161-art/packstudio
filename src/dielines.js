@@ -296,6 +296,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // englobante à chaque image (qui fait dériver tout le patron quand des pièces se déplacent loin du plateau).
   function finish(content, k, fold, q1, dims, opts = {}) {
     let pin = null;
+    const stand = !!(opts.upright || opts.noTurn); // patron dressé : mêmes cotes et mêmes dimensions à plat que l’option upright
     const g = new THREE.Group();
     g.add(content);
 
@@ -384,7 +385,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
     })();
     // À plat, côté imprimé en haut : retourné autour de l'axe vertical du patron, pour garder le haut en haut.
-    const q0 = opts.upright ? q1.clone() : opts.noFlip ? new THREE.Quaternion() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI); // noFlip : le patron ne se retourne pas, il se plie à l'endroit
+    const q0 = opts.upright || opts.noTurn ? q1.clone() : opts.noFlip ? new THREE.Quaternion() : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI); // noFlip : le patron ne se retourne pas, il se plie à l'endroit
     const box3 = new THREE.Box3();
     const faceBox = new THREE.Box3();
     const size = new THREE.Vector3();
@@ -444,7 +445,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     lifted.forEach((f) => (f.userData.y0 = f.position.y));
     lifted.forEach((f) => (f.userData.vy = f.geometry.attributes.position.getY(0)));
     const lsign = opts.outsideView ? -1 : 1; // outsideView : la caméra voit la face extérieure (côté -y) : traits et plis sont soulevés de ce côté
-    const lift0 = opts.upright ? 0.005 : 0.03; // patron dressé vu de biais : un trait trop soulevé paraîtrait détaché du bord (double contour)
+    const lift0 = stand ? 0.005 : 0.03; // patron dressé vu de biais : un trait trop soulevé paraîtrait détaché du bord (double contour)
     if (!onFace) lifted.forEach((f) => (f.position.y += lsign * lift0));
 
     // Occlusion des traits : un pli ou une coupe n'est tracé que s'il est visible depuis la caméra, c'est-à-dire non caché par une AUTRE pièce
@@ -726,16 +727,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box3.getSize(size); // place() vient de calculer la boîte englobante
     const flatScale = opts.still || opts.noZoom ? 1 : 3.1 / Math.max(size.x, size.z); // still : la maquette ne change ni de taille ni de place
     // Format à plat du patron (mm), largeur × hauteur telles qu'affichées en 2D.
-    const flatSize = { w: Math.round(size.x / k), l: Math.round((opts.upright ? size.y : size.z) / k) };
+    const flatSize = { w: Math.round(size.x / k), l: Math.round((stand ? size.y : size.z) / k) };
     place(0, 0, flatScale);
     if (opts.pin) pin = [content.position.x, content.position.z];
 
     // Cotes A, B, H sur le patron à plat (positions calculées à plat, côté imprimé).
     const dimGroup = new THREE.Group();
     g.add(dimGroup);
-    const toWorld = (x, z) => (opts.upright ? content.localToWorld(new THREE.Vector3(x * k, 0, z * k)) : content.localToWorld(new THREE.Vector3(x * k, 0, z * k)).setY(0.02));
+    const toWorld = (x, z) => (stand ? content.localToWorld(new THREE.Vector3(x * k, 0, z * k)) : content.localToWorld(new THREE.Vector3(x * k, 0, z * k)).setY(0.02));
     dims.forEach(([letter, a, b, value]) =>
-      dimGroup.add(letter === 'note' ? makeNote(toWorld(...a), b && toWorld(...b), value) : makeDimension(letter, toWorld(...a), toWorld(...b), value, !!opts.upright))
+      dimGroup.add(letter === 'note' ? makeNote(toWorld(...a), b && toWorld(...b), value) : makeDimension(letter, toWorld(...a), toWorld(...b), value, stand))
     );
 
     function setState(t, o = 0) {
@@ -1309,7 +1310,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       });
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)));
+    // Sans pivotement : le patron reste dressé face à la caméra ; miroir pour retrouver la disposition du PDF (patte de collage à gauche)
+    const outer = new THREE.Group();
+    outer.add(content);
+    content.scale.x = -1;
+    const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + roof + fin + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
+    return finish(outer, k, fold, Q_GABLE, dimsM, { root: content, noTurn: true });
   }
 
   // ---------- Boîte à poignée (modèle 112043, PDF source et vidéos) ----------
