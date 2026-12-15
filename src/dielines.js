@@ -783,7 +783,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
-      only3d.forEach((f) => (f.visible = t > 0));
+      only3d.forEach((f) => (f.visible = t > 0 && t >= (f.userData.showAt ?? 0)));
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
@@ -1138,14 +1138,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const content = new THREE.Group();
 
     // Corps : [côté B][face A][côté B][dos A][patte de collage], face avant au centre ; pignons dans le plan des côtés.
-    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('back'), part: 'back', only3d: true }));
+    // Les arêtes entre les faces du corps sont des plis : pas de trait noir pendant le pliage, l'arête n'est tracée qu'une fois le pli fermé
+    // (t0 = fin du mouvement de la face qui se rabat, dans l'échelle de fold()).
+    const seam = (parent, x, showAt) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x * k, -0.0015, (-H / 2) * k), new THREE.Vector3(x * k, -0.0015, (H / 2) * k)]), cutMat);
+      l.userData.only3d = true;
+      l.userData.showAt = showAt;
+      parent.add(l);
+    };
+    content.add(panel(rect(-A / 2, -H / 2, A / 2, H / 2), { art: has('back'), part: 'back', only3d: true, skipEdges: [1, 3] }));
     const sR = hinge(content, A / 2, 0, k);
-    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideL'), part: 'side', only3d: true }));
+    sR.add(panel(rect(0, -H / 2, B, H / 2), { art: has('sideL'), part: 'side', only3d: true, skipEdges: [1, 3] }));
     const sL = hinge(content, -A / 2, 0, k);
-    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true }));
+    sL.add(panel(rect(-B, -H / 2, 0, H / 2), { art: has('sideR'), part: 'side', only3d: true, skipEdges: [1] }));
     const bk = hinge(sR, B, 0, k);
-    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('front'), part: 'front', only3d: true }));
+    bk.add(panel(rect(0, -H / 2, A, H / 2), { art: has('front'), part: 'front', only3d: true, skipEdges: [1, 3] }));
     const gl = hinge(bk, A, 0, k);
+    seam(content, A / 2, 0.113);
+    seam(content, -A / 2, 0.151);
+    seam(sR, B, 0.076);
+    seam(bk, A, 0.038);
     gl.add(panel([[0, -H / 2], [glue, -H / 2 + 4.8], [glue, H / 2 - 16], [0, H / 2]], { part: 'glue', inset: 1, noContour: true }));
     gl.add(panel([[0, -H / 2], [glue, -H / 2 - 34.9 * (roof / 66)], [glue, -H / 2 - roof], [0, -H / 2 - roof]], { part: 'glue', only2d: true, noContour: true }));
 
