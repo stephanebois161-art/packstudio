@@ -1485,15 +1485,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const slotX = 36.25 * qa;
     const slot = [-slotX, -51.5 * (F / 67), slotX, -34.5 * (F / 67)];
     const frontF = hinge(content, 0, -H / 2, k);
-    frontF.add(panel(rect(-A / 2, -F - 0.9, A / 2, 0), { part: 'toit', only3d: true, slots: [slot] })); // dépasse de 0,9 mm au faîte : le pan visible couvre l'arête, aucune fente ni liseré
+    frontF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', only3d: true, slots: [slot] }));
     const backF = hinge(pL, A / 2, -H / 2, k);
     backF.add(panel(rect(-A / 2, -F, A / 2, 0), { part: 'toit', inset: 1, noContour: true, slots: [slot] }));
-    { // même couleur des deux côtés du pan opposé : sa face intérieure sombre ne fait plus un liseré gris sur la crête
-      const [o, i] = backF.children[0].children;
-      o.material = o.material.clone();
-      o.material.side = THREE.DoubleSide;
-      i.visible = false;
-    }
+    backF.children[0].children[1].scale.z = 1 - 0.9 / F; // face intérieure du pan opposé 0,9 mm plus courte au faîte : elle ne dépasse plus sur la crête (la face extérieure reste entière)
     const tabH = hinge(frontF, 0, -F, k);
     const TX = (x) => -(x - 257.5) * qa;
     const TZ = (y) => -(67 - y) * (F / 67);
