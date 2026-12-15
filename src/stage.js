@@ -86,10 +86,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   const tmpBox = new THREE.Box3();
   const fitC = new THREE.Vector3();
   const tmpV = new THREE.Vector3();
+  let fitScale = 1; // éloigne un peu la caméra (boîte plus petite dans le cadre)
   const fitDistance = (r) => {
     const v = (camera.fov * Math.PI) / 360;
     const h = Math.atan(Math.tan(v) * camera.aspect);
-    return (r / Math.sin(Math.min(v, h))) * 1.3;
+    return (r / Math.sin(Math.min(v, h))) * 1.3 * fitScale;
   };
   function applyFit() {
     fitBox.makeEmpty();
@@ -141,12 +142,12 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     // boîte hexagonale : patron dressé face à la caméra, puis vue de trois quarts sur la boîte fermée
     if (name === 'hexflat') {
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(0, d * 0.1, d * 0.62);
+      return new THREE.Vector3(0, d * 0.1, d * 0.62).multiplyScalar(fitScale);
     }
     // boîte pignon : une seule vue de trois quarts (face large à gauche, côté étroit à droite), patron à plat comme boîte montée
     if (name === 'pignon3q') {
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(d * 0.32, d * 0.17, d * 0.62);
+      return new THREE.Vector3(d * 0.32, d * 0.17, d * 0.62).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
@@ -279,5 +280,6 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
 
   const holdView = (on) => { hold = on; };
   const isHeld = () => hold;
-  return { renderer, scene, camera, controls, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
+  const setFitScale = (s) => { fitScale = s; };
+  return { renderer, scene, camera, controls, setFitScale, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
