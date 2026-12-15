@@ -28,3 +28,9 @@
 - Changer `opacity` dans `onBeforeRender` d'un matériau partagé demande `material.uniformsNeedUpdate = true`.
 - Un trait à 0,01 de la surface flotte vu de côté : le faire disparaître en vue rasante (voir la bande de déchirure).
 - Ne pas ajouter de crochet provisoire dans editor.js (l'ancien script de commit supprimait les lignes `DEBUGTMP`) : utiliser `?debug=1`.
+
+## Agents (`.claude/agents/`)
+- `box-qa` : audit en lecture seule d'**un** type de boîte (planches contact, comptage de traits, liste de contrôle) ; rapport court. Un agent par type, en parallèle. Liste des types : `docs/box-types.txt`.
+- `box-fixer` : corrige **un** défaut sur **une** boîte dans un worktree séparé, vérifie, commit sans push ; la session principale fusionne et pousse.
+- On ne lance ces agents que sur demande de l'utilisateur. Le serveur de développement (`npm run dev`, port 5173) doit tourner.
+- Sortie d'un audit : trier les défauts par gravité, ne corriger qu'avec l'accord de l'utilisateur.
