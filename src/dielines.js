@@ -241,7 +241,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       contour.userData.innerContour = inset !== 0;
       contour.userData.only3d = only3d; // contour visible en 3D seulement (le patron 2D a son propre tracé)
       g.add(outside, inside, contour);
-      if (noContour) contour.visible = false; // bords qui sont des plis, pas des coupes
+      if (noContour) {
+        contour.visible = false; // bords qui sont des plis, pas des coupes
+        contour.userData.hiddenContour = true; // jamais rétabli par le pliage (voir finish)
+      }
       if (noContour && only3d) contour.userData.only3d = contour.userData.innerContour = false; // sinon finish() le rendrait visible en 3D
       if (only2d) g.userData.only2d = true; // pièce visible seulement sur le patron à plat (repliée à l'intérieur une fois montée)
       polyHoles.forEach((pts) => {
@@ -396,6 +399,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const alwaysCut = []; // traits de coupe toujours visibles (contours de la boîte montée)
     const keepCut = []; // coupes qui restent tracées pendant le pliage (masquées une fois la boîte montée)
     content.traverse((o) => {
+      if (o.userData.hiddenContour) return; // contour de pli (noContour) : jamais tracé, ni à plat ni en 3D
       if (o.userData.only2d) only2d.push(o);
       if (o.userData.only3d) only3d.push(o);
       else if (o.userData.cutAlways) alwaysCut.push(o);
@@ -421,6 +425,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           f.userData.twin = 1;
           f.parent.add(c);
           list.push(c);
+          if (f.userData.only2d) only2d.push(c); // la copie suit le trait : un trait réservé au patron à plat ne doit pas apparaître en 3D
+          if (f.userData.only3d) only3d.push(c);
         });
       });
     }
@@ -1133,6 +1139,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       sg.add(panel(rect(-tearW, -tearHalf, 0, tearHalf), { part: 'ailette', inset: -1, noContour: true }));
       tearSegs.push(sg);
     }
+    // En 3D, la bande est simplement bordée de deux fines lignes (rangées de perforations), qui suivent chaque tronçon.
+    tearSegs.forEach((sg) => [-1, 1].forEach((sgn) => [-0.0075, 0.0075].forEach((yy) => {
+      // un exemplaire de chaque côté de la bande : celui qui est tourné vers l’intérieur est caché par le carton
+      const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-tearW * k, yy, sgn * tearHalf * 0.8 * k), new THREE.Vector3(0, yy, sgn * tearHalf * 0.8 * k)]), cutMat);
+      l3.userData.only3d = true;
+      sg.add(l3);
+    })));
     const backRoof = hinge(bk, A / 2, -H / 2, k);
     backRoof.add(panel(rect(-A / 2, -roof, A / 2, 0), { part: 'toit', inset: 1, noContour: true }));
 
@@ -1215,8 +1228,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       const xm = (x0 + x1) / 2;
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
-      foldLine(content, [x0, -H / 2], [xm, -H / 2 - roof], k);
-      foldLine(content, [x1, -H / 2], [xm, -H / 2 - roof], k);
+      [[x0, -H / 2, xm, -H / 2 - roof], [x1, -H / 2, xm, -H / 2 - roof]].forEach(([ax, az, bx, bz]) => {
+        foldLine(content, [ax, az], [bx, bz], k);
+        content.children[content.children.length - 1].userData.only2d = true; // en 3D, la diagonale est déjà tracée en noir sur le pli
+      });
       const v = [[x0, -H / 2], [x0, -H / 2 - roof], [x1, -H / 2 - roof], [x1, -H / 2]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k));
       const cl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), cutMat);
       cl.userData.innerContour = true;
@@ -1233,13 +1248,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const add3 = (pts) => {
         const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, -0.0075, z * k))), cutMat);
         l.userData.innerContour = true;
+        l.userData.only2d = true; // le détail des coupes et des perforations n’apparaît que sur le patron à plat
         content.add(l);
-        // Même dessin sur la bande, côté extérieur : visible en 3D seulement (le patron 2D garde son tracé).
-        const xs = pts.map(([x]) => x + A / 2);
-        const si = Math.max(0, Math.min(tearN - 1, Math.floor((A - xs.reduce((u, v) => u + v, 0) / xs.length) / tearW)));
-        const l3 = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3((x - A / 2 + si * tearW) * k, -0.0075, (z + H / 2 + roof - (tearZ0 + tearZ1) / 2) * k))), cutMat);
-        l3.userData.only3d = true;
-        tearSegs[si].add(l3);
       };
       for (const [yy, dir] of [[28.5, 1], [38.5, -1]]) {
         add3([[X(0), Y(yy)], [X(3.6), Y(yy)], [X(6.2), Y(yy)], [X(8.6), Y(yy + dir * 2)]]);
