@@ -1213,11 +1213,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const g = hinge(parent, x0, -H / 2, k);
       g.add(panel([[0, 0], [B, 0], [B / 2, -roof]], { part: 'pignon', noContour: true }));
       const hl = hinge(g, 0, 0, k);
-      hl.add(panel([[0, 0], [0, -roof], [B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
+      const eps = 0.7; const dL = Math.hypot(B / 2, roof); const ex = (eps * roof) / dL; const ez = (eps * (B / 2)) / dL; // le soufflet dépasse de 0,7 mm sous le pignon : aucune fente à la charnière
+      hl.add(panel([[ex, ez], [0, -roof], [B / 2 + ex, -roof + ez]], { part: 'soufflet', inset: -1, noContour: true }));
       hl.userData.axis = new THREE.Vector3(B / 2, 0, -roof).normalize();
       hl.userData.sign = -1;
       const hr = hinge(g, B, 0, k);
-      hr.add(panel([[0, 0], [0, -roof], [-B / 2, -roof]], { part: 'soufflet', inset: -1, noContour: true }));
+      hr.add(panel([[-ex, ez], [0, -roof], [-B / 2 - ex, -roof + ez]], { part: 'soufflet', inset: -1, noContour: true }));
       hr.userData.axis = new THREE.Vector3(-B / 2, 0, -roof).normalize();
       hr.userData.sign = 1;
       // Les quatre diagonales : un simple trait noir sur le pli, du patron à plat à la boîte montée.
@@ -1331,7 +1332,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function placeDiagonals(t) {
       content.updateMatrixWorld(true);
       diagLines.forEach(({ l, g }) => {
-        paperLines.forEach((pl) => (pl.visible = t > 0));
+        paperLines.forEach((pl) => (pl.visible = t > 0 && t < 0.995));
+        gables.forEach(({ hs }) => hs.forEach((h) => (h.visible = t < 0.995))); // boîte terminée : les soufflets sont repliés à l’intérieur, derrière le pignon et les pans de toit : rien à montrer (aucune trace)
         l.visible = t < 0.74; // dès que les pans de toit se rabattent sur les soufflets (0,68–0,8), ces plis sont à l’intérieur (soufflets rabattus derrière le pignon) : on ne les voit plus, comme les autres plis
         if (t === 0) return l.position.set(0, 0, 0);
         const p = g.localToWorld(new THREE.Vector3(l.userData.corner * k, 0, 0));
