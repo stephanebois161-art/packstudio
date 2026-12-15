@@ -1594,22 +1594,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       // Ordre du schéma numéroté (tous les plis vers la caméra) : 1 patte de collage, 2 côté droit, 3 côté gauche, 4 face arrière ;
       // 5 rabat de fond de la face arrière, 6 rabats de fond des côtés, 7 rabat de fond de la face avant ; 8 rabats de poignée et pignons, 9 languette.
-      gl.rotation.z = step(0, 0.06);
-      sL.rotation.z = -step(0.06, 0.12);
-      sR.rotation.z = step(0.12, 0.18);
-      pL.rotation.z = step(0.18, 0.24);
-      bBack.rotation.x = -step(0.26, 0.36);
-      bS1.rotation.x = -step(0.36, 0.46);
-      bS2.rotation.x = -step(0.36, 0.46);
-      bFront.rotation.x = -step(0.46, 0.56);
+      gl.rotation.z = -step(0, 0.06);
+      sL.rotation.z = step(0.06, 0.12);
+      sR.rotation.z = -step(0.12, 0.18);
+      pL.rotation.z = -step(0.18, 0.24);
+      bBack.rotation.x = step(0.26, 0.36);
+      bS1.rotation.x = step(0.36, 0.46);
+      bS2.rotation.x = step(0.36, 0.46);
+      bFront.rotation.x = step(0.46, 0.56);
       const pg = phase(t, 0.58, 0.76);
       gables.forEach(({ g, hs }) => {
-        g.rotation.x = phi * pg;
-        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
+        g.rotation.x = -phi * pg;
+        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, -h.userData.sign * ear * pg));
       });
-      frontF.rotation.x = phi * pg;
-      backF.rotation.x = phi * pg;
-      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
+      frontF.rotation.x = -phi * pg;
+      backF.rotation.x = -phi * pg;
+      tabH.rotation.x = -(Math.PI - 2 * phi) * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
     return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { noLines: true });
