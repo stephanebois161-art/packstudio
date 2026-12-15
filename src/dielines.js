@@ -1431,6 +1431,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tearSegs.forEach((sg, i) => {
         const d = i - front; // rang du tronçon depuis le front de soulèvement : les premiers se courbent, la suite se redresse presque droite
         sg.rotation.z = d < 0 ? 0 : d < 8 ? 0.16 * Math.min(1, d + 1) : 0.02;
+        sg.children[0].scale.z = 1 + 0.4 * Math.min(1, sg.rotation.z / 0.16);
+        sg.children[0].rotation.x = -0.9 * Math.min(1, sg.rotation.z / 0.16); // la partie arrachée se tourne face à la caméra : elle paraît aussi large que la bande sur l’ailette
       });
     }
 
