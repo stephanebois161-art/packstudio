@@ -1538,16 +1538,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const g = hinge(parent, x0, -H / 2, k);
       g.add(panel([[0, 0], [B, 0], [B - cx, -h2], [cx, -h2]], { part: 'pignon', noContour: true }));
       const hl = hinge(g, 0, 0, k);
-      hl.add(panel([[0, 0], [0, -F], [cx, -h2]], { part: 'soufflet', inset: -1, noContour: true }));
+      const eL = Math.hypot(cx, h2); const ex = (0.7 * h2) / eL; const ez = (0.7 * cx) / eL; // le soufflet dépasse de 0,7 mm sous le pignon : aucune fente à la charnière diagonale
+      hl.add(panel([[ex, ez], [0, -F], [cx + ex, -h2 + ez]], { part: 'soufflet', inset: -1, noContour: true }));
       hl.userData.axis = new THREE.Vector3(cx, 0, -h2).normalize();
       hl.userData.sign = -1;
       const hr = hinge(g, B, 0, k);
-      hr.add(panel([[0, 0], [0, -F], [-cx, -h2]], { part: 'soufflet', inset: -1, noContour: true }));
+      hr.add(panel([[-ex, ez], [0, -F], [-cx - ex, -h2 + ez]], { part: 'soufflet', inset: -1, noContour: true }));
       sameBothSides(hl.children[0]);
       sameBothSides(hr.children[0]);
       hr.userData.axis = new THREE.Vector3(-cx, 0, -h2).normalize();
       hr.userData.sign = 1;
-      gables.push({ g, hs: [hl, hr] });
+      gables.push({ g, hs: [hl, hr], pig: g.children[0] });
     };
     mkGable(sR, 0);
     mkGable(sL, -B);
@@ -1629,8 +1630,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       bS2.rotation.x = -step(0.36, 0.46);
       bFront.rotation.x = -step(0.46, 0.56);
       const pg = phase(t, 0.58, 0.76);
-      gables.forEach(({ g, hs }) => {
+      gables.forEach(({ g, hs, pig }) => {
         g.rotation.x = phi * pg;
+        const sc = t >= 0.995 ? 0.992 : 1; // boîte montée : le pignon rentre de 0,8 % (plus de jonction sombre avec le pan)
+        pig.scale.set(sc, 1, sc);
+        pig.position.set((B / 2) * k * (1 - sc), 0, 0);
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
       });
       frontF.rotation.x = phi * pg;
