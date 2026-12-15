@@ -1181,9 +1181,32 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const tearW = A / tearN;
     const tearHalf = (tearZ1 - tearZ0) / 2;
     const tearSegs = [];
+    // Forme de la bande : bords dentelés, comme les deux rangées de coupes du plan (dents de 6 mm, pente de 2 mm), pas un simple ruban droit.
+    const tearSx = A / 120.6;
+    const tearSy = fin / 67;
+    const toothY = (xd) => {
+      if (xd < 6.2) return 0;
+      if (xd < 8.6) return (2 * (xd - 6.2)) / 2.4;
+      if (xd < 9.6) return 2 * (1 - (xd - 8.6));
+      const u = (xd - 9.6) % 6;
+      if (u < 2.586) return 0;
+      if (u < 5) return (2 * (u - 2.586)) / 2.414;
+      return 2 * (1 - (u - 5));
+    };
+    const tearOutline = (i) => {
+      const xdA = (A / 2 - (i + 1) * tearW + A / 2) / tearSx; // bord gauche du tronçon, en mm du plan
+      const xdB = (A / 2 - i * tearW + A / 2) / tearSx;
+      const bp = [xdA, xdB, 6.2, 8.6, 9.6];
+      for (let n = -1; n < 21; n++) [0, 2.586, 5, 5.999].forEach((o) => bp.push(9.6 + 6 * n + o));
+      const xs = [...new Set(bp.filter((x) => x >= xdA - 1e-9 && x <= xdB + 1e-9).map((x) => +x.toFixed(4)))].sort((a, b) => a - b);
+      const toX = (xd) => xd * tearSx - A / 2 - (A / 2 - i * tearW); // abscisse locale du tronçon (de -tearW à 0)
+      const top = xs.map((xd) => [toX(xd), (28.5 + toothY(xd) - 33.5) * tearSy]);
+      const bot = xs.map((xd) => [toX(xd), (38.5 - toothY(xd) - 33.5) * tearSy]).reverse();
+      return [...top, ...bot];
+    };
     for (let i = 0; i < tearN; i++) {
       const sg = hinge(i === 0 ? tearG : tearSegs[i - 1], i === 0 ? 0 : -tearW, 0, k);
-      sg.add(panel(rect(-tearW, -tearHalf, 0, tearHalf), { part: 'ailette', inset: -1, noContour: true }));
+      sg.add(panel(tearOutline(i), { part: 'ailette', inset: -1, noContour: true }));
       tearSegs.push(sg);
     }
     const backRoof = hinge(bk, A / 2, -H / 2, k);
