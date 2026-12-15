@@ -50,7 +50,7 @@ const UPRIGHT_SHEETS = ['boite-pignon', 'boite-popcorn', 'boite-insertion-etroit
 // pignon : même vue pour le patron à plat et la boîte montée, la caméra ne bouge pas pendant le pliage
 const STILL_VIEW = ['boite-pignon'];
 const homeName = () => (STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
-const flatName = () => (STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
+const flatName = () => (STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
@@ -548,7 +548,17 @@ function setView(to2d) {
     () => {
       stage.holdView(false);
       refresh({ view2d: to2d });
-      stage.setPreset(to2d ? flatName() : homeName());
+      if (STILL_VIEW.includes(state.type)) {
+        // patron de face, boîte montée de trois quarts : la caméra rejoint la vue d'arrivée en douceur une fois le pliage fini
+        const go = stage.beginFly(to2d ? flatName() : homeName());
+        const t0 = performance.now();
+        const step = (now) => {
+          const u = Math.min(1, (now - t0) / 700);
+          go(u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+          if (u < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      } else stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
     },
     to2d
