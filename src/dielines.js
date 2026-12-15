@@ -792,7 +792,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
       if (hideAll && t === 0) content.traverse((o2) => o2.isLine && (o2.visible = false));
       if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.paperLine && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
-      content.traverse((o2) => o2.isLine && o2.userData.tearDetail && (o2.visible = true)); // la bande de déchirure dentelée ne change jamais
+      content.traverse((o2) => o2.isLine && o2.userData.tearDetail && ((o2.visible = true), (o2.userData.flatNow = t === 0))); // la bande de déchirure dentelée ne change jamais
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
@@ -1336,6 +1336,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         l.userData.only3d = true; // pas de copie jumelle : un exemplaire de chaque côté, le carton cache celui qui est à l'envers
         l.userData.tearDetail = true; // toujours tracés, du patron à plat à la boîte montée, pendant le pliage comme le dépliage
         l.onBeforeRender = (renderer, scene, camera) => {
+          if (l.userData.flatNow) {
+            // patron à plat : traits ordinaires posés sur la feuille (test de profondeur normal, les deux exemplaires)
+            tearMat.depthTest = true;
+            tearMat.opacity = cutMat.opacity;
+            tearMat.uniformsNeedUpdate = true;
+            l.geometry.drawRange.count = Infinity;
+            return;
+          }
           finH.getWorldQuaternion(qW);
           finH.getWorldPosition(pW);
           nW.set(0, -1, 0).applyQuaternion(qW);

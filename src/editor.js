@@ -50,7 +50,7 @@ const UPRIGHT_SHEETS = ['boite-pignon', 'boite-popcorn', 'boite-insertion-etroit
 // pignon : même vue pour le patron à plat et la boîte montée, la caméra ne bouge pas pendant le pliage
 const STILL_VIEW = ['boite-pignon'];
 const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(STILL_VIEW.includes(state.type))), STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
-const flatName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(STILL_VIEW.includes(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
+const flatName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 0.88 : 1), stage.setContrast(STILL_VIEW.includes(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
 const dimsTitle = (type) => (type === 'presentoir' ? 'Mesures principales' : 'Mesures internes');
@@ -550,12 +550,14 @@ function setView(to2d) {
     const keepFold = to2d ? 1 : 0;
     // les deux cadrages de repos (patron à plat / boîte montée) : le trajet de la caméra est une fonction de p seulement, donc le dépliage est le pliage à l'envers
     box.setFold(0);
+    const flatNm = flatName(); // règle aussi l’échelle de cadrage du patron à plat (plus grand que la boîte montée)
     const m0 = stage.measureFit();
-    stage.beginFly(flatName())(1);
+    stage.beginFly(flatNm)(1);
     const da = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize(); // direction de repos : vue prédéfinie vue depuis le centre de cadrage (comme jumpView)
     box.setFold(1);
+    const homeNm = homeName();
     const m1 = stage.measureFit();
-    stage.beginFly(homeName())(1);
+    stage.beginFly(homeNm)(1);
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
     box.setFold(keepFold);
     cam.position.copy(keep);
