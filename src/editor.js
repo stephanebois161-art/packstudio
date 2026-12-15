@@ -546,17 +546,24 @@ function setView(to2d) {
   if (STILL_VIEW.includes(state.type)) {
     const cam = stage.camera;
     const tg = stage.controls.target;
-    const dist0 = cam.position.distanceTo(tg); // la distance ne change pas : le patron reste en place, ni zoom ni saut à la première image
     const keep = cam.position.clone();
+    const keepFold = to2d ? 1 : 0;
+    // les deux cadrages de repos (patron à plat / boîte montée) : le trajet de la caméra est une fonction de p seulement, donc le dépliage est le pliage à l'envers
+    box.setFold(0);
+    const m0 = stage.measureFit();
     stage.beginFly(flatName())(1);
-    const da = cam.position.clone().sub(tg).normalize();
+    const da = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize(); // direction de repos : vue prédéfinie vue depuis le centre de cadrage (comme jumpView)
+    box.setFold(1);
+    const m1 = stage.measureFit();
     stage.beginFly(homeName())(1);
-    const db = cam.position.clone().sub(tg).normalize();
+    const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
+    box.setFold(keepFold);
     cam.position.copy(keep);
     camAt = (p) => {
-      // la boîte reste de trois quarts, debout, pendant tout le pliage ; seul le passage au patron de face (premiers 8 %) tourne la caméra
-      const u = Math.min(1, p / 0.08);
-      cam.position.copy(da).lerp(db, u * u * (3 - 2 * u)).normalize().multiplyScalar(dist0).add(tg);
+      const s = p * p * (3 - 2 * p);
+      const u = Math.min(1, p / 0.08); // la boîte reste de trois quarts, debout, pendant tout le pliage ; seul le passage au patron de face (premiers 8 %) tourne la caméra
+      const c = tg.copy(m0.c).lerp(m1.c, s);
+      cam.position.copy(da).lerp(db, u * u * (3 - 2 * u)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(c);
     };
   }
   animateFold(
@@ -572,7 +579,8 @@ function setView(to2d) {
       stage.holdView(false);
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
-      stage.setPreset(to2d ? flatName() : homeName());
+      if (STILL_VIEW.includes(state.type)) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
+      else stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
     },
     to2d

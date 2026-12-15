@@ -281,6 +281,18 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   const holdView = (on) => { hold = on; };
   const isHeld = () => hold;
   const setFitScale = (s) => { fitScale = s; };
+  // cadrage de repos de l'état courant de l'emballage (centre et distance), sans bouger la caméra : sert à relier les deux vues de repos par un trajet réversible
+  const measureFit = () => {
+    fitBox.makeEmpty();
+    fitObj.updateMatrixWorld(true);
+    fitObj.traverseVisible((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      fitBox.union(tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+    });
+    const c = fitBox.getCenter(new THREE.Vector3());
+    return { c, d: fitDistance(tmpV.copy(fitBox.max).sub(fitBox.min).length() / 2) * zoomFactor };
+  };
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
   const setContrast = (on) => {
     scene.environmentIntensity = on ? 0.4 : 0.75;
@@ -288,5 +300,5 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     sun.shadow.normalBias = on ? 0.012 : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
     ground.material.opacity = on ? 0.26 : 0.14;
   };
-  return { renderer, scene, camera, controls, setFitScale, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
+  return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
