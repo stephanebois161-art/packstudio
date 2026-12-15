@@ -1511,6 +1511,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.acos(Math.max(-1, Math.min(1, a.dot(b) / (a.length() * b.length()))));
     })();
     const gables = [];
+    // Les petits triangles (oreilles) montrent la même couleur des deux côtés : plus de face intérieure plus sombre qui tranche avec le reste du carton.
+    const sameBothSides = (grp) => {
+      const [outside, inside] = grp.children;
+      outside.material = outside.material.clone();
+      outside.material.side = THREE.DoubleSide;
+      inside.visible = false;
+    };
     const mkGable = (parent, x0) => {
       const g = hinge(parent, x0, -H / 2, k);
       g.add(panel([[0, 0], [B, 0], [B - cx, -h2], [cx, -h2]], { part: 'pignon', noContour: true }));
@@ -1520,6 +1527,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hl.userData.sign = -1;
       const hr = hinge(g, B, 0, k);
       hr.add(panel([[0, 0], [0, -F], [-cx, -h2]], { part: 'soufflet', inset: -1, noContour: true }));
+      sameBothSides(hl.children[0]);
+      sameBothSides(hr.children[0]);
       hr.userData.axis = new THREE.Vector3(-cx, 0, -h2).normalize();
       hr.userData.sign = 1;
       gables.push({ g, hs: [hl, hr] });
@@ -1594,25 +1603,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       // Ordre du schéma numéroté (tous les plis vers la caméra) : 1 patte de collage, 2 côté droit, 3 côté gauche, 4 face arrière ;
       // 5 rabat de fond de la face arrière, 6 rabats de fond des côtés, 7 rabat de fond de la face avant ; 8 rabats de poignée et pignons, 9 languette.
-      gl.rotation.z = -step(0, 0.06);
-      sL.rotation.z = step(0.06, 0.12);
-      sR.rotation.z = -step(0.12, 0.18);
-      pL.rotation.z = -step(0.18, 0.24);
-      bBack.rotation.x = step(0.26, 0.36);
-      bS1.rotation.x = step(0.36, 0.46);
-      bS2.rotation.x = step(0.36, 0.46);
-      bFront.rotation.x = step(0.46, 0.56);
+      gl.rotation.z = step(0, 0.06);
+      sL.rotation.z = -step(0.06, 0.12);
+      sR.rotation.z = step(0.12, 0.18);
+      pL.rotation.z = step(0.18, 0.24);
+      bBack.rotation.x = -step(0.26, 0.36);
+      bS1.rotation.x = -step(0.36, 0.46);
+      bS2.rotation.x = -step(0.36, 0.46);
+      bFront.rotation.x = -step(0.46, 0.56);
       const pg = phase(t, 0.58, 0.76);
       gables.forEach(({ g, hs }) => {
-        g.rotation.x = -phi * pg;
-        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, -h.userData.sign * ear * pg));
+        g.rotation.x = phi * pg;
+        hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
       });
-      frontF.rotation.x = -phi * pg;
-      backF.rotation.x = -phi * pg;
-      tabH.rotation.x = -(Math.PI - 2 * phi) * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
+      frontF.rotation.x = phi * pg;
+      backF.rotation.x = phi * pg;
+      tabH.rotation.x = (Math.PI - 2 * phi) * phase(t, 0.78, 1); // la languette passe le faîte et se rabat côté face arrière
     }
 
-    return finish(content, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { noLines: true });
+    // Patron retourné (miroir vertical) : les plis se font vers la caméra, et chaque face montre le bon côté du carton.
+    const outer = new THREE.Group();
+    outer.add(content);
+    content.scale.y = -1;
+    return finish(outer, k, fold, Q_GABLE, bodyDims(A, B, H, A + glue, -(H / 2 + F + 25)), { root: content, noLines: true });
   }
 
   // ---------- Boîte à languette de suspension (modèle 100027, PDF source et vidéos) ----------
