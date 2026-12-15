@@ -831,4 +831,5 @@ function toast(msg) {
 setColor(DEFAULT_STATE.color);
 setType(new URLSearchParams(location.search).get('type') || DEFAULT_STATE.type);
 document.fonts?.ready.then(() => refresh());
+if (new URLSearchParams(location.search).has('debug')) import('./debug.js').then((m) => m.installDebug({ box, stage })); // outil de vérification : voir src/debug.js
 if (location.hash === '#devis') setTimeout(openQuote, 400);

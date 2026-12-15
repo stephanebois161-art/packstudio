@@ -1,0 +1,30 @@
+# PackStudio — règles de travail (à lire avant toute modification)
+
+## Collaboration
+- Répondre en chinois, court et direct. Dire honnêtement ce qui n'a **pas** été vérifié ou qui n'est qu'une approximation.
+- Ne changer **que** ce que l'utilisateur demande. Quand il signale une *catégorie* de défaut (trait parasite, arête sombre, couleur différente…), balayer toute la boîte concernée pour cette catégorie, sans qu'il ait à le répéter.
+- Après chaque modification : `git add -A`, commit (message en français, fin : `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`), `git push origin main`.
+- Quand l'utilisateur envoie une capture sans texte, c'est qu'un détail visible lui paraît faux : l'identifier, ne pas deviner la boîte (demander si ambigu).
+- Une question dont la réponse change le comportement et qui a déjà fait rater deux essais → poser la question (ex. sens de pliage de la languette).
+
+## Vérifier avant de dire « c'est fait »
+- Ouvrir `http://127.0.0.1:5173/editor.html?type=<slug>&debug=1&t=<0..1>&view=<front|3q|left|right|back|top|crest|corner>` (voir `src/debug.js`).
+- Console : `await __dbg.sheet([0,0.2,0.5,0.8,1], '3q')` → planche contact en une seule capture ; `__dbg.lines()` compte les traits visibles ; `__dbg.parts()` liste les maillages par pièce (les cacher un à un pour trouver la pièce fautive).
+- Mesurer avant de supposer : positions monde des pièces (le nom `frontF` / `backF` ne dit rien de leur place après rotation ou miroir).
+- Ne pas affirmer qu'un défaut a disparu sans l'avoir regardé au même cadrage que la capture de l'utilisateur.
+
+## Conventions des boîtes « debout » (boîte pignon, boîte à poignée)
+- `finish(..., { noLines, noTurn, pin, still })` + noms dans `STILL_VIEW` et `UPRIGHT_SHEETS` (editor.js) : patron debout face caméra, caméra figée pendant l'animation, pas de rotation automatique.
+- Pendant le pliage **et** le dépliage (dès la première image) : aucun trait ni cote (`group.userData.animating`). Traits seulement à plat et, éventuellement, sur la boîte terminée (`keepLine` / `paperLine` / `tearDetail` sont les exceptions).
+- Le dépliage est le pliage à l'envers : tout est fonction de l'avancement `p`, y compris le trajet de caméra (`camAt` dans `setView`, bornes mesurées avec `stage.measureFit()`).
+- Plis du corps vers la caméra (schéma numéroté de l'utilisateur) ; la boîte à poignée est retournée par `content.scale.y = -1`, ne pas inverser les signes de rotation à la main.
+- Ces réglages ne concernent que les boîtes listées ; ne pas les propager aux autres sans demande.
+
+## Pièges de rendu déjà rencontrés
+- Deux faces qui se rejoignent à angle droit ou deux pans sur le faîte laissent une fente d'un pixel (trait sombre ou pointillé). Remèdes qui ont marché : prolonger légèrement une pièce sous l'autre, rentrer légèrement la pièce voisine, ou un plan de coupe sur la face intérieure qui dépasse (`clippingPlanes`, `renderer.localClippingEnabled`).
+- Face intérieure plus sombre qui dépasse sur une crête : la rogner ou donner la même couleur aux deux faces (`sameBothSides`) — mais cela change aussi l'intérieur visible par les fentes.
+- `logarithmicDepthBuffer` est actif : `polygonOffset` ne sert à rien.
+- `finish()` installe sur **tous** les traits un test d'occlusion par rayons qui peut cacher un bout de trait à tort : exclure un trait avec un drapeau dans `userData` (voir `tearDetail`). Il remplace aussi `onBeforeRender` des traits.
+- Changer `opacity` dans `onBeforeRender` d'un matériau partagé demande `material.uniformsNeedUpdate = true`.
+- Un trait à 0,01 de la surface flotte vu de côté : le faire disparaître en vue rasante (voir la bande de déchirure).
+- Ne pas ajouter de crochet provisoire dans editor.js (l'ancien script de commit supprimait les lignes `DEBUGTMP`) : utiliser `?debug=1`.
