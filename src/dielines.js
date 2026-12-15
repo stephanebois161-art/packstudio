@@ -1528,6 +1528,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     })();
     const gables = [];
     // Les petits triangles (oreilles) montrent la même couleur des deux côtés : plus de face intérieure plus sombre qui tranche avec le reste du carton.
+    const seamPaperMat = new THREE.LineBasicMaterial({ color: 0xf1f1ee });
+    const seamPapers = [];
     const sameBothSides = (grp) => {
       const [outside, inside] = grp.children;
       outside.material = outside.material.clone();
@@ -1544,10 +1546,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       hl.userData.sign = -1;
       const hr = hinge(g, B, 0, k);
       hr.add(panel([[-ex, ez], [0, -F], [-cx - ex, -h2 + ez]], { part: 'soufflet', inset: -1, noContour: true }));
+      sameBothSides(g.children[0]); // pignon : mêmes couleurs des deux côtés
+      {
+        const pm = g.children[0].children[0].material; // un peu de lumière propre : vu de biais, son bord à l’ombre ne fait plus une ligne grise
+        if (pm.emissive) {
+          pm.emissive = new THREE.Color(0xffffff);
+          pm.emissiveIntensity = 0.3;
+        }
+      }
       sameBothSides(hl.children[0]);
       sameBothSides(hr.children[0]);
       hr.userData.axis = new THREE.Vector3(-cx, 0, -h2).normalize();
       hr.userData.sign = 1;
+      // trait de la couleur du papier sur les arêtes obliques du pignon, une fois la boîte montée : il comble la fente d'un pixel avec le pan voisin
+      [[[0, 0], [cx, -h2]], [[B, 0], [B - cx, -h2]]].forEach((seg) => [-0.004, 0.004].forEach((yy) => {
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg.map(([x, z]) => new THREE.Vector3(x * k, yy, z * k))), seamPaperMat);
+        l.userData.only3d = true;
+        l.userData.paperLine = true;
+        l.userData.seamPaper = true;
+        g.add(l);
+        seamPapers.push(l);
+      }));
       gables.push({ g, hs: [hl, hr], pig: g.children[0] });
     };
     mkGable(sR, 0);
@@ -1632,7 +1651,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const pg = phase(t, 0.58, 0.76);
       gables.forEach(({ g, hs, pig }) => {
         g.rotation.x = phi * pg;
-        const sc = t >= 0.995 ? 0.992 : 1; // boîte montée : le pignon rentre de 0,8 % (plus de jonction sombre avec le pan)
+        seamPapers.forEach((l) => (l.visible = t >= 0.995));
+        const sc = t >= 0.995 ? 0.985 : 1; // boîte montée : le pignon rentre de 1,5 % (plus de jonction sombre avec le pan)
         pig.scale.set(sc, 1, sc);
         pig.position.set((B / 2) * k * (1 - sc), 0, 0);
         hs.forEach((h) => h.quaternion.setFromAxisAngle(h.userData.axis, h.userData.sign * ear * pg));
