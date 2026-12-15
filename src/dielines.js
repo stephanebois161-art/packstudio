@@ -1308,6 +1308,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function placeDiagonals(t) {
       content.updateMatrixWorld(true);
       diagLines.forEach(({ l, g }) => {
+        l.visible = t < 0.995; // une fois le toit refermé, ces plis sont à l’intérieur (soufflets rabattus derrière le pignon) : on ne les voit plus, comme les autres plis
         if (t === 0) return l.position.set(0, 0, 0);
         const p = g.localToWorld(new THREE.Vector3(l.userData.corner * k, 0, 0));
         const pan = frontRoof.getWorldPosition(new THREE.Vector3()).distanceTo(p) < backRoof.getWorldPosition(new THREE.Vector3()).distanceTo(p) ? frontRoof : backRoof;
