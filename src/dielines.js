@@ -787,7 +787,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       only2d.forEach((f) => (f.visible = t === 0));
       const h = place(t, o, scale);
       // pendant le pliage (et le dépliage), seuls les traits de coupe noirs restent : les plis bleus ne se voient qu'à plat
-      if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !o2.userData.keepLine)) && (o2.visible = false));
+      if (t > 0) content.traverse((o2) => o2.isLine && (o2.userData.fold || (opts.noLines && !(o2.userData.keepLine && t >= 1))) && (o2.visible = false)); // keepLine : la bande de déchirure ne se trace que sur la boîte terminée
       meshes.forEach((m) => (m.castShadow = t > 0 && !m.userData.noCast)); // noCast : couche cachée derrière une autre (évite l'auto-ombrage)
       return h;
     }
