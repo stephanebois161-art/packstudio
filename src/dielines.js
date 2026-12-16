@@ -1101,10 +1101,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const lidF = botStep(0.68, 0.82);
       const tuckF = botStep(0.82, 0.9); // 1re insertion : la languette du couvercle
       const ins = phase(t, 0.9, 1); // dernière insertion : la petite patte de la face avant
-      sR.rotation.z = body;
-      bk.rotation.z = body;
-      gl.rotation.z = body;
-      sL.rotation.z = -body;
+      // Boîte cintrée à dessus ouvert : 7 étapes du schéma (1 patte, 2 côté gauche, 3 côté voisin de la face avant, 4 dos, 5 fond du dos, 6 fonds des côtés, 7 fond de la face avant), la face avant reste en place.
+      const S7 = (n) => [(n - 1) / 7, n / 7];
+      sR.rotation.z = openBox ? botStep(...S7(3)) : body;
+      bk.rotation.z = openBox ? botStep(...S7(4)) : body;
+      gl.rotation.z = openBox ? botStep(...S7(1)) : body;
+      sL.rotation.z = openBox ? -botStep(...S7(2)) : -body;
       const lidMax = Math.PI / 2; // comme au dépliage 3D → 2D : le couvercle finit droit, dans le plan du dos
       // Ouverture (curseur Fermé → Ouvert), dans l'ordre : 1) la petite patte ressort, 2) la languette du couvercle
       // se dégage de la face avant, 3) le couvercle se lève en dernier.
@@ -1116,10 +1118,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const insNow = ins * (1 - oTab);
       dusts.forEach(([top, bot]) => {
         top.rotation.x = topFlaps; // les rabats restent à plat, le couvercle se lève au-dessus
-        bot.rotation.x = -(openBox ? botStep(0.35, 0.6) : botStep(0.22, 0.38));
+        bot.rotation.x = -(openBox ? botStep(...S7(6)) : botStep(0.22, 0.38));
       });
-      backBot.rotation.x = -(openBox ? botStep(0.5, 0.8) : botStep(0.3, 0.46));
-      frontBot.rotation.x = -(openBox ? botStep(0.7, 1) : botStep(0.4, 0.56));
+      backBot.rotation.x = -(openBox ? botStep(...S7(5)) : botStep(0.3, 0.46));
+      frontBot.rotation.x = -(openBox ? botStep(...S7(7)) : botStep(0.4, 0.56));
       // Patte (vidéo) : pendant le pliage, tablette vers l'extérieur (pli 1) + partie arrondie redressée (pli 2),
       // elle passe dans l'encoche du couvercle. Insertion : la tablette se rabat dans le plan de la face avant
       // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
