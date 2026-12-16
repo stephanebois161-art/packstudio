@@ -1031,7 +1031,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     bk.add(panel(openBox ? [...archPts(A / 2), [A, H / 2], [0, H / 2]] : rect(0, -H / 2, A, H / 2), { art: has('back'), part: 'back' }));
     // Patte de collage : sur le bord extérieur du dos, collée à l'intérieur du côté gauche.
     const gl = hinge(bk, A, 0, k);
-    gl.add(panel([[0, topY + 3], [glue, topY + 3 + glue * 0.15], [glue, H / 2 - 3 - glue * 0.15], [0, H / 2 - 3]], { part: 'glue', inset: 1 }));
+    // Plan d'origine (boîte à couvercle) : pli sur toute la hauteur, bord libre rentré de 3,1 mm en haut et de 5,8 mm en bas.
+    gl.add(panel(tube ? [[0, topY + 3], [glue, topY + 3 + glue * 0.15], [glue, H / 2 - 3 - glue * 0.15], [0, H / 2 - 3]] : [[0, -H / 2], [glue, -H / 2 + 3.1 * (H / 111.7)], [glue, H / 2 - 5.8 * (H / 111.7)], [0, H / 2]], { part: 'glue', inset: 1 }));
 
     // Haut : couvercle (sur le dos) avec encoche semi-circulaire au pli, puis languette arrondie.
     const lidTop = hinge(bk, A / 2, -H / 2, k);
@@ -1055,10 +1056,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const mirror = (pts) => pts.map(([x, y]) => [A / 2 - x * qa, y * (botD / 32.3)]);
     const backTube = mirror([[0.5, 0], [100.1, 0], [100.1, 32.3], [80.6, 32.3], [80.6, 20.3], [60.6, 20.3], [60.6, 32.3], [40, 32.3], [40, 20.3], [20, 20.3], [20, 32.3], [0.5, 32.3]]);
     const frontTube = [[0, 0], [99.8, 0], [79.95, 20.3], [79.95, 32.3], [60.45, 32.3], [60.45, 20.3], [39.35, 20.3], [39.35, 32.3], [19.85, 32.3], [19.85, 20.3]].map(([x, y]) => [x * qa - A / 2, y * (botD / 32.3)]);
-    backBot.add(panel(tube ? backTube : [[-A / 2, 0], [A / 2 - inL, 0], [A / 2 - inL, botD], [A / 2 - inL - tooth, botD], [A / 2 - inL - tooth, notchD], [-A / 2 + tooth, notchD], [-A / 2 + tooth, botD], [-A / 2, botD]], { part: 'lid', inset: 1 }));
+    // Boîte à couvercle : fond relevé sur le plan d'origine (x en mm depuis le bord gauche du dos du plan, y vers le bas ; angles des dents coupés à 1,5 mm).
+    const bsx = A / 70;
+    const bsy = botD / 24.6;
+    const lidBackBot = [[4.5, 0], [70, 0], [70, 23.1], [68.5, 24.6], [55.9, 24.6], [54.4, 23.1], [54.4, 16.8], [20.1, 16.8], [20.1, 23.1], [18.6, 24.6], [6, 24.6], [4.5, 23.1]].map(([x, y]) => [A / 2 - x * bsx, y * bsy]);
+    const lidFrontBot = [[0, 0], [70, 0], [51.3, 16.8], [51.3, 23.1], [49.9, 24.6], [20.1, 24.6], [18.6, 23.1], [18.6, 16.8]].map(([x, y]) => [(x - 35) * bsx, y * bsy]);
+    backBot.add(panel(tube ? backTube : lidBackBot, { part: 'lid', inset: 1 }));
     const frontBot = hinge(content, 0, H / 2, k);
     const ch = Math.min(A * 0.26, botD * 0.8);
-    frontBot.add(panel(tube ? frontTube : [[-A / 2, 0], [A / 2, 0], [A / 2 - ch, ch], [A / 2 - ch, botD], [-A / 2 + ch, botD], [-A / 2 + ch, ch]], { part: 'lid', inset: 0 }));
+    frontBot.add(panel(tube ? frontTube : lidFrontBot, { part: 'lid', inset: 0 }));
 
     // Rabats des côtés : haut = anti-poussière biseauté ; bas = rabat biseauté du fond.
     // Rabats des côtés, d'après l'image : e = sens « vers la face avant » (+1 : +x), u = position le long du bord.
@@ -1070,7 +1076,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const q = B / 32.8;
       return [[-16.5, 0], [-13.5, -4.3], [-12.5, -dust], [9.2, -dust], [14, -6], [16.5, -4.3], [16.5, 0]].map(([u, y]) => [e * u * q, y]);
     };
-    const botShape = (e) => tube ? tubeBot(-e) : [[-0.5 * B, 0], [0.03 * B, 0.51 * B], [0.03 * B, botD], [0.5 * B + 0.15, botD], [0.5 * B + 0.15, 0]].map(([u, y]) => [e * u, y]);
+    // Boîte à couvercle (plan d'origine) : biseau du côté opposé à la face avant, bord droit côté face avant (il dépasse de 0,7 mm), angles coupés à 1,5 mm.
+    const sideBotLid = [[0, 0], [17.4, 16.8], [17.4, 23.1], [18.9, 24.6], [32, 24.6], [33.5, 23.1], [33.5, 0]].map(([r, y]) => [-B / 2 + r * (B / 32.8), y * (botD / 24.6)]);
+    const botShape = (e) => tube ? tubeBot(-e) : sideBotLid.map(([u, y]) => [-e * u, y]);
     const dusts = [];
     // sR : avant du côté vers -x (e = -1) ; sL : vers +x (e = +1). Haut : biseau vers l'avant ; bas : biseau côté dos / bord libre.
     for (const [parent, cx, e] of [[sR, B / 2, -1], [sL, -B / 2, 1]]) {
@@ -1090,8 +1098,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (!tube) {
         foldLine(content, [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], k);
         foldLine(content, [-lw / 2, -H / 2], [lw / 2, -H / 2], k);
+        // Plan d'origine : les deux fentes et le fond de l'encoche sont des traits de coupe pleins (le pli pointillé passe dessus). Patron à plat seulement.
+        const slit = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[-lw / 2, -H / 2], [-lw / 2, -H / 2 + lt], [lw / 2, -H / 2 + lt], [lw / 2, -H / 2]].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        slit.userData.innerContour = true;
+        slit.userData.only2d = true;
+        content.add(slit);
       }
-      foldLine(content, [A / 2 + B + A / 2 - tw / 2, -H / 2 - lidL], [A / 2 + B + A / 2 + tw / 2, -H / 2 - lidL], k);
+      // Plan d'origine : le pli de la languette s'interrompt à l'encoche du pouce (boîte à couvercle).
+      const lidCx = A / 2 + B + A / 2;
+      if (tube) foldLine(content, [lidCx - tw / 2, -H / 2 - lidL], [lidCx + tw / 2, -H / 2 - lidL], k);
+      else {
+        foldLine(content, [lidCx - tw / 2, -H / 2 - lidL], [lidCx - notchR, -H / 2 - lidL], k);
+        foldLine(content, [lidCx + notchR, -H / 2 - lidL], [lidCx + tw / 2, -H / 2 - lidL], k);
+      }
     }
     [[A / 2, A / 2 + B], [-A / 2 - B, -A / 2]].forEach(([x0, x1]) => {
       if (!openBox) foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
