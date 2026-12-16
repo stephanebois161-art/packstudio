@@ -2879,21 +2879,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // o : ouverture (0 = fermé, 1 = ouvert) — la languette sort de la fente, puis le couvercle se relève.
       const oLip = phase(o, 0, 0.3);
       const oLid = phase(o, 0.3, 1);
-      const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      f4.g.rotation.z = -body;
-      f2.g.rotation.z = body;
-      f1.g.rotation.z = body;
-      gl.g.rotation.z = body;
-      b2.g.rotation.x = -step(0.3, 0.4);
-      b4.g.rotation.x = -step(0.3, 0.4);
-      b1.g.rotation.x = -step(0.4, 0.52);
-      b3.g.rotation.x = -step(0.46, 0.58);
-      tf2.g.rotation.x = step(0.6, 0.7);
-      tf4.g.rotation.x = step(0.6, 0.7);
-      tf3.g.rotation.x = step(0.68, 0.78);
-      lid.g.rotation.x = step(0.8, 0.9) - (Math.PI / 2 + 0.45) * oLid;
-      lip.g.rotation.x = step(0.9, 1) * (1 - oLip);
+      const S = (n) => [(n - 1) / 11, n / 11]; // 11 étapes du schéma, l'une après l'autre
+      gl.g.rotation.z = step(...S(1)); // 1 : patte de collage
+      f1.g.rotation.z = step(...S(2)); // 2 : face à couvercle
+      f2.g.rotation.z = step(...S(3)); // 3 : face à côté de la fenêtre
+      f4.g.rotation.z = -step(...S(4)); // 4 : face de l'autre côté
+      b1.g.rotation.x = -step(...S(5)); // 5 : fond de la face à couvercle
+      b2.g.rotation.x = -step(...S(6)); // 6 : rabats de fond des côtés
+      b4.g.rotation.x = -step(...S(6));
+      b3.g.rotation.x = -step(...S(7)); // 7 : grand rabat de fond sous la fenêtre
+      tf2.g.rotation.x = step(...S(8)); // 8 : rabats du haut des côtés
+      tf4.g.rotation.x = step(...S(8));
+      tf3.g.rotation.x = step(...S(9)); // 9 : rabat du haut sous la fenêtre
+      lid.g.rotation.x = step(...S(10)) - (Math.PI / 2 + 0.45) * oLid; // 10 : couvercle
+      lip.g.rotation.x = step(...S(11)) * (1 - oLip); // 11 : sa languette
     }
 
     // Couvercle : sa face supérieure laissait voir un liseré sombre sur le bord haut de la face (zone mal éclairée au pli) : un peu d'émissif l'éclaircit.
