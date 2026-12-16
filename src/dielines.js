@@ -1697,7 +1697,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const glue = 16 * qa;
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
+    // La face arrière (celle de la languette de suspension) reste en place pendant le pliage : `content` est recalé à chaque image sur sa position à plat.
+    const outer = new THREE.Group();
     const content = new THREE.Group();
+    content.matrixAutoUpdate = false;
+    outer.add(content);
     // Contour : [x, y] = point ; [c1, c2, p] = courbe de Bézier cubique depuis le point précédent.
     const path = (items) => {
       const out = [];
@@ -1837,26 +1841,33 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (x0 !== -A / 2 - B - A) foldLine(content, [x0, H / 2], [x1, H / 2], k);
     });
 
+    // Ordre de pliage du schéma (1 à 11), une étape après l'autre.
+    const flatBack = new THREE.Matrix4().makeTranslation(sL1.position.x, 0, sL1.position.z).multiply(new THREE.Matrix4().makeTranslation(pL3.position.x, 0, pL3.position.z));
+    const nowBack = new THREE.Matrix4();
     function fold(t) {
-      const body = (Math.PI / 2) * phase(t, 0.14, 0.4);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      h2h.rotation.x = Math.PI * phase(t, 0, 0.12); // la languette de suspension se plie en deux
-      tuckH.rotation.x = -(Math.PI / 2) * phase(t, 0.08, 0.14); // le bout rentre dans la boîte
-      sL1.rotation.z = -body;
-      pL3.rotation.z = -body;
-      sL2.rotation.z = -body;
-      gl.rotation.z = body;
-      botS1.rotation.x = -step(0.4, 0.5);
-      botS2.rotation.x = -step(0.4, 0.5);
-      botBig.rotation.x = -step(0.69, 0.81);
-      botLip.rotation.x = -step(0.58, 0.68);
-      dTop1.rotation.x = step(0.62, 0.72);
-      dTop2.rotation.x = step(0.62, 0.72);
-      lid.rotation.x = step(0.72, 0.86);
-      lip.rotation.x = step(0.86, 1);
+      const S = (n) => [0.1 + (n - 2) * 0.09, 0.1 + (n - 1) * 0.09]; // étapes 2 à 11
+      h2h.rotation.x = Math.PI * phase(t, 0, 0.06); // 1 : la languette de suspension se plie en deux…
+      tuckH.rotation.x = -(Math.PI / 2) * phase(t, 0.05, 0.1); // … et son bout rentre
+      gl.rotation.z = step(...S(2)); // 2 : patte de collage
+      sL2.rotation.z = -step(...S(3)); // 3 : côté de gauche
+      pL3.rotation.z = -step(...S(4)); // 4 : côté suivant
+      sL1.rotation.z = -step(...S(5)); // 5 : face avant
+      botS1.rotation.x = -step(...S(6)); // 6 : rabats de fond des côtés
+      botS2.rotation.x = -step(...S(6));
+      botBig.rotation.x = -step(...S(7)); // 7 : fond de la face arrière
+      botLip.rotation.x = -step(...S(8)); // 8 : sa languette
+      dTop1.rotation.x = step(...S(9)); // 9 : rabats anti-poussière
+      dTop2.rotation.x = step(...S(9));
+      lid.rotation.x = step(...S(10)); // 10 : couvercle
+      lip.rotation.x = step(...S(11)); // 11 : sa languette
+      sL1.updateMatrix();
+      pL3.updateMatrix();
+      content.matrix.copy(flatBack).multiply(nowBack.multiplyMatrices(sL1.matrix, pL3.matrix).invert());
+      content.matrixWorldNeedsUpdate = true;
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
+    return finish(outer, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)), { root: content });
   }
 
   // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
