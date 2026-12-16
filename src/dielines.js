@@ -129,7 +129,7 @@ export function makeNote(A, B, text) {
 
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false };
-const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
+const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'presentoir-trous']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isStillType = (type) => !STILL_EXCLUDE.has(type);
 
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
