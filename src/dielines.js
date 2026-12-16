@@ -1848,7 +1848,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lip.rotation.x = step(0.86, 1);
     }
 
-    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
+    // miroir pour retrouver la disposition du PDF (patte de collage à gauche, face avant à gauche, languette au-dessus de la face arrière)
+    const outer = new THREE.Group();
+    outer.add(content);
+    content.scale.x = -1;
+    const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
+    return finish(outer, k, fold, Q_STANDING, dimsM, { root: content });
   }
 
   // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
