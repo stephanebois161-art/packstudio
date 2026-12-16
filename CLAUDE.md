@@ -9,7 +9,7 @@
 
 ## Vérifier avant de dire « c'est fait »
 - Ouvrir `http://127.0.0.1:5173/editor.html?type=<slug>&debug=1&t=<0..1>&view=<front|3q|left|right|back|top|crest|corner>` (voir `src/debug.js`).
-- Console : `await __dbg.sheet([0,0.2,0.5,0.8,1], '3q')` → planche contact en une seule capture ; `__dbg.lines()` compte les traits visibles ; `__dbg.parts()` liste les maillages par pièce (les cacher un à un pour trouver la pièce fautive).
+- Console : `await __dbg.shot(1, "crest")` → UNE grande vignette cadrée automatiquement (à privilégier pour juger un détail) ; `await __dbg.sheet([0,0.2,0.5,0.8,1], "3q")` → planche contact (enchaînement seulement) ; `__dbg.lines()` compte les traits visibles ; `__dbg.parts()` / `__dbg.hide(nom)` pour cacher une pièce ; `__dbg.inside(true/false)` colore en rouge la face intérieure ; `__dbg.reset()` remet tout en état.
 - Mesurer avant de supposer : positions monde des pièces (le nom `frontF` / `backF` ne dit rien de leur place après rotation ou miroir).
 - Ne pas affirmer qu'un défaut a disparu sans l'avoir regardé au même cadrage que la capture de l'utilisateur.
 
@@ -30,7 +30,7 @@
 - Ne pas ajouter de crochet provisoire dans editor.js (l'ancien script de commit supprimait les lignes `DEBUGTMP`) : utiliser `?debug=1`.
 
 ## Agents (`.claude/agents/`)
-- `box-qa` : audit en lecture seule d'**un** type de boîte (planches contact, comptage de traits, liste de contrôle) ; rapport court. Un agent par type, en parallèle. Liste des types : `docs/box-types.txt`.
+- `box-qa` : audit en lecture seule d'**un** type de boîte (planches contact, comptage de traits, liste de contrôle) ; rapport court. Un type à la fois (le navigateur intégré est unique : en parallèle les agents se volent les captures). Liste des types : `docs/box-types.txt`.
 - `box-fixer` : corrige **un** défaut sur **une** boîte dans un worktree séparé, vérifie, commit sans push ; la session principale fusionne et pousse.
 - On ne lance ces agents que sur demande de l'utilisateur. Le serveur de développement (`npm run dev`, port 5173) doit tourner.
 - Sortie d'un audit : trier les défauts par gravité, ne corriger qu'avec l'accord de l'utilisateur.
