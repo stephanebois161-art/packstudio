@@ -53,7 +53,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
   sun.shadow.radius = 6;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.002;
   scene.add(sun);
 
   const ground = new THREE.Mesh(
@@ -298,7 +298,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   const setContrast = (on) => {
     scene.environmentIntensity = on ? 0.4 : 0.75;
     sun.intensity = on ? 2.4 : 1.6;
-    sun.shadow.normalBias = on ? 0.012 : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
+    sun.shadow.normalBias = on ? 0.03 : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
     ground.material.opacity = on ? 0.26 : 0.14;
   };
   return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
