@@ -1126,9 +1126,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
       const S10 = (n) => [(n - 1) / (v === 'lid' ? 12 : 10), n / (v === 'lid' ? 12 : 10)]; // 10 étapes du schéma (boîte tube), 12 pour la boîte à couvercle (11 : patte de la face avant sort, 12 : elle s'insère)
       const topFlaps = tubeSeq ? botStep(...S10(8)) : botStep(0.56, 0.68);
-      const lidF = tubeSeq ? botStep(...S10(9)) : botStep(0.68, 0.82);
-      const tuckF = tubeSeq ? botStep(...S10(10)) : botStep(0.82, 0.9); // 1re insertion : la languette du couvercle
-      const lockF = v === 'lid' ? botStep(...S10(11)) : topFlaps;
+      const lidF = tubeSeq ? botStep(...S10(v === 'lid' ? 10 : 9)) : botStep(0.68, 0.82);
+      const tuckF = tubeSeq ? botStep(...S10(v === 'lid' ? 11 : 10)) : botStep(0.82, 0.9); // 1re insertion : la languette du couvercle
+      const lockF = v === 'lid' ? botStep(...S10(9)) : topFlaps; // boîte à couvercle : 9 la patte de la face avant sort (pour passer dans l'encoche du couvercle), 10 couvercle, 11 languette, 12 la patte s'insère
       const ins = v === 'lid' ? phase(t, ...S10(12)) : phase(t, 0.9, 1); // dernière insertion : la petite patte de la face avant
       // Boîte cintrée à dessus ouvert : 7 étapes du schéma (1 patte, 2 côté gauche, 3 côté voisin de la face avant, 4 dos, 5 fond du dos, 6 fonds des côtés, 7 fond de la face avant), la face avant reste en place.
       const S7 = (n) => [(n - 1) / 7, n / 7];
