@@ -23,7 +23,7 @@
 ## Pièges de rendu déjà rencontrés
 - Deux faces qui se rejoignent à angle droit ou deux pans sur le faîte laissent une fente d'un pixel (trait sombre ou pointillé). Remèdes qui ont marché : prolonger légèrement une pièce sous l'autre, rentrer légèrement la pièce voisine, ou un plan de coupe sur la face intérieure qui dépasse (`clippingPlanes`, `renderer.localClippingEnabled`).
 - Face intérieure plus sombre qui dépasse sur une crête : la rogner ou donner la même couleur aux deux faces (`sameBothSides`) — mais cela change aussi l'intérieur visible par les fentes.
-- `logarithmicDepthBuffer` est actif : `polygonOffset` ne sert à rien.
+- Le tampon de profondeur logarithmique est désactivé (il cassait l'antialiasing MSAA : arêtes en pointillés qui scintillent à la rotation) ; `?log=1` le réactive. `polygonOffset` ne sert à rien avec lui. Mesure du scintillement : rendre ~10 images en tournant la caméra de 0,0025 rad et compter les pixels dont la valeur monte puis descend.
 - `finish()` installe sur **tous** les traits un test d'occlusion par rayons qui peut cacher un bout de trait à tort : exclure un trait avec un drapeau dans `userData` (voir `tearDetail`). Il remplace aussi `onBeforeRender` des traits.
 - Changer `opacity` dans `onBeforeRender` d'un matériau partagé demande `material.uniformsNeedUpdate = true`.
 - Un trait à 0,01 de la surface flotte vu de côté : le faire disparaître en vue rasante (voir la bande de déchirure).
