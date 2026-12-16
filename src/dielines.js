@@ -1844,7 +1844,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Ordre de pliage du schéma (1 à 11), une étape après l'autre.
     const flatBack = new THREE.Matrix4().makeTranslation(sL1.position.x, 0, sL1.position.z).multiply(new THREE.Matrix4().makeTranslation(pL3.position.x, 0, pL3.position.z));
     const nowBack = new THREE.Matrix4();
+    // Faces avant et arrière un peu plus larges (0,8 mm de chaque côté) une fois montées : elles recouvrent l'arête avec les côtés (sinon fente d'un pixel qui scintille quand la boîte tourne).
+    const wide = [];
+    content.traverse((o) => o.userData.part === 'front' && wide.push([o, 0]));
+    content.traverse((o) => o.userData.part === 'back' && wide.push([o, -A / 2 * k]));
+    const wideE = (2 * 0.8) / A;
     function fold(t) {
+      const sx = 1 + wideE * phase(t, 0.28, 0.46);
+      wide.forEach(([o, c]) => {
+        o.scale.x = sx;
+        o.position.x = (1 - sx) * c;
+      });
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
       const S = (n) => [0.1 + (n - 2) * 0.09, 0.1 + (n - 1) * 0.09]; // étapes 2 à 11
       h2h.rotation.x = Math.PI * phase(t, 0, 0.06); // 1 : la languette de suspension se plie en deux…
