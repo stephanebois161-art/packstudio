@@ -1877,6 +1877,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       content.matrixWorldNeedsUpdate = true;
     }
 
+    // Pas d'auto-ombrage : les ombres portées sur les faces fines (acné d'ombre) scintillent quand la boîte tourne ; l'ombre au sol reste.
+    content.traverse((o) => o.isMesh && (o.receiveShadow = false));
     return finish(outer, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)), { root: content });
   }
 
