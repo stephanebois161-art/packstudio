@@ -2782,10 +2782,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       back.rotation.x = Math.PI * g3;
     }
 
-    content.traverse((o) => {
-      if (o.isLine && o.userData.innerContour && !o.userData.fold) o.material = cutRedMat;
-    });
-
     const q1 = new THREE.Quaternion(); // monté : face intérieure du plancher vers le haut
     // patron simplifié : seules les cotes A, B et H sont affichées
     return finish(content, k, fold, q1, [
