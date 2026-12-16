@@ -2775,7 +2775,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const k = SCENE_SIZE / Math.max(A, B, H + 10);
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
+    // La face à couvercle (f1) reste en place pendant le pliage : `content` est recalé à chaque image sur sa position à plat.
+    const outer = new THREE.Group();
     const content = new THREE.Group();
+    content.matrixAutoUpdate = false;
+    outer.add(content);
     const M = -1; // patron affiché en miroir (côté imprimé en haut), comme les autres boîtes hautes
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
@@ -2875,6 +2879,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
 
+    const flatF1 = new THREE.Matrix4().makeTranslation(f2.g.position.x, 0, f2.g.position.z).multiply(new THREE.Matrix4().makeTranslation(f1.g.position.x, 0, f1.g.position.z));
+    const nowF1 = new THREE.Matrix4();
     function fold(t, o = 0) {
       // o : ouverture (0 = fermé, 1 = ouvert) — la languette sort de la fente, puis le couvercle se relève.
       const oLip = phase(o, 0, 0.3);
@@ -2894,6 +2900,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       tf3.g.rotation.x = step(...S(9)); // 9 : rabat du haut sous la fenêtre
       lid.g.rotation.x = step(...S(10)) - (Math.PI / 2 + 0.45) * oLid; // 10 : couvercle
       lip.g.rotation.x = step(...S(11)) * (1 - oLip); // 11 : sa languette
+      f2.g.updateMatrix();
+      f1.g.updateMatrix();
+      content.matrix.copy(flatF1).multiply(nowF1.multiplyMatrices(f2.g.matrix, f1.g.matrix).invert());
+      content.matrixWorldNeedsUpdate = true;
     }
 
     // Couvercle : sa face supérieure laissait voir un liseré sombre sur le bord haut de la face (zone mal éclairée au pli) : un peu d'émissif l'éclaircit.
@@ -2904,11 +2914,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       inside.material.emissive.set(0xe8e8e8);
     });
     const yDim = -(100.8 * fh + 140.1 * qb + 25);
-    return finish(content, k, fold, Q_STANDING, [
+    return finish(outer, k, fold, Q_STANDING, [
       ['A', [-A / 2, yDim], [A / 2, yDim], A],
       ['B', [A / 2, yDim], [A / 2 + B, yDim], B],
       ['H', [A / 2 + B + A + 16 * qa + 25, -H / 2], [A / 2 + B + A + 16 * qa + 25, H / 2], H],
-    ]);
+    ], { root: content });
   }
 
   // ---------- Panier à cloisons croisées (modèle 120221, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
