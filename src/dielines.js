@@ -129,7 +129,7 @@ export function makeNote(A, B, text) {
 
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false };
-const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'presentoir-trous']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
+const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'presentoir-trous', 'presentoir-retail']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isStillType = (type) => !STILL_EXCLUDE.has(type);
 
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
@@ -5445,7 +5445,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, noLines: true });
   }
 
   // ---------- Boîte cadeau haute à fond automatique (80 × 80 × 204 mm), contours repris du fichier source ----------
