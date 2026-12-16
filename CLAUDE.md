@@ -31,6 +31,7 @@
 
 ## Agents (`.claude/agents/`)
 - `box-qa` : audit en lecture seule d'**un** type de boîte (planches contact, comptage de traits, liste de contrôle) ; rapport court. Un type à la fois (le navigateur intégré est unique : en parallèle les agents se volent les captures). Liste des types : `docs/box-types.txt`.
+- `plan-matcher` : rend le patron à plat d'**un** type identique au plan d'origine (coupes, plis, encoches) ; ne met jamais le patron en miroir.
 - `box-fixer` : corrige **un** défaut sur **une** boîte dans un worktree séparé, vérifie, commit sans push ; la session principale fusionne et pousse.
 - On ne lance ces agents que sur demande de l'utilisateur. Le serveur de développement (`npm run dev`, port 5173) doit tourner.
 - Sortie d'un audit : trier les défauts par gravité, ne corriger qu'avec l'accord de l'utilisateur.
