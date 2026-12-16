@@ -994,7 +994,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const botD = B * (tube ? 0.8 : 0.76); // profondeur des rabats du fond
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
-    const tubeSeq = v === 'tube'; // boîte tube : ordre de pliage numéroté, le dos (face à couvercle) reste en place
+    const tubeSeq = v === 'tube' || v === 'lid'; // boîte tube et boîte à couvercle : ordre de pliage numéroté, le dos (face à couvercle) reste en place
     const outer = new THREE.Group();
     const content = new THREE.Group();
     if (tubeSeq) {
@@ -1124,11 +1124,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // rabats latéraux et patte, couvercle rabattu, enfin la languette rentre dans la face avant.
       const body = (Math.PI / 2) * phase(t, 0, openBox ? 0.35 : 0.22);
       const botStep = (x, y) => (Math.PI / 2) * phase(t, x, y);
-      const S10 = (n) => [(n - 1) / 10, n / 10]; // boîte tube : 10 étapes du schéma
+      const S10 = (n) => [(n - 1) / (v === 'lid' ? 12 : 10), n / (v === 'lid' ? 12 : 10)]; // 10 étapes du schéma (boîte tube), 12 pour la boîte à couvercle (11 : patte de la face avant sort, 12 : elle s'insère)
       const topFlaps = tubeSeq ? botStep(...S10(8)) : botStep(0.56, 0.68);
       const lidF = tubeSeq ? botStep(...S10(9)) : botStep(0.68, 0.82);
       const tuckF = tubeSeq ? botStep(...S10(10)) : botStep(0.82, 0.9); // 1re insertion : la languette du couvercle
-      const ins = phase(t, 0.9, 1); // dernière insertion : la petite patte de la face avant
+      const lockF = v === 'lid' ? botStep(...S10(11)) : topFlaps;
+      const ins = v === 'lid' ? phase(t, ...S10(12)) : phase(t, 0.9, 1); // dernière insertion : la petite patte de la face avant
       // Boîte cintrée à dessus ouvert : 7 étapes du schéma (1 patte, 2 côté gauche, 3 côté voisin de la face avant, 4 dos, 5 fond du dos, 6 fonds des côtés, 7 fond de la face avant), la face avant reste en place.
       const S7 = (n) => [(n - 1) / 7, n / 7];
       // Boîte tube : 1 patte, 2 côté voisin du dos, 3 face avant, 4 côté de gauche, 5 fond du dos, 6 fonds des côtés, 7 fond de la face avant, 8 rabats du haut, 9 couvercle, 10 languette.
@@ -1154,8 +1155,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // Patte (vidéo) : pendant le pliage, tablette vers l'extérieur (pli 1) + partie arrondie redressée (pli 2),
       // elle passe dans l'encoche du couvercle. Insertion : la tablette se rabat dans le plan de la face avant
       // (elle ferme l'encoche) et la partie arrondie bascule à l'horizontale sous le couvercle.
-      lockTab.rotation.x = -topFlaps * (1 - insNow);
-      lockTop.rotation.x = topFlaps;
+      lockTab.rotation.x = -lockF * (1 - insNow);
+      lockTop.rotation.x = lockF;
       // Une fois insérée, la patte est cachée : plus de contour (il ferait un cadre sur la face avant).
       lockTab.traverse((o) => { if (o.isLine) o.visible = insNow < 0.001; });
       lidTop.rotation.x = lidF - theta * scale;
