@@ -127,6 +127,11 @@ export function makeNote(A, B, text) {
   return g;
 }
 
+// Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
+export const buildMode = { still: false };
+const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
+export const isStillType = (type) => !STILL_EXCLUDE.has(type);
+
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
   const cutMat = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
   const foldMat = new THREE.LineDashedMaterial({ color: 0x2b5cff, dashSize: 0.035, gapSize: 0.025 });
@@ -298,6 +303,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // opts.pin : la pièce de base (à l'origine du contenu) reste en place pendant le pliage au lieu de recentrer la boîte
   // englobante à chaque image (qui fait dériver tout le patron quand des pièces se déplacent loin du plateau).
   function finish(content, k, fold, q1, dims, opts = {}) {
+    if (buildMode.still) {
+      const stood = !!(opts.upright || opts.noTurn);
+      opts = { noLines: true, noTurn: true, pin: true, still: true, ...opts }; // réglages communs ; une boîte peut les surcharger
+      if (!stood) q1 = Q_GABLE; // patron dressé face à la caméra, les pièces se replient vers elle
+    }
     let pin = null;
     const stand = !!(opts.upright || opts.noTurn); // patron dressé : mêmes cotes et mêmes dimensions à plat que l’option upright
     const g = new THREE.Group();

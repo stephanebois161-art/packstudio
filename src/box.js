@@ -1,7 +1,8 @@
 // Emballages paramétriques : boîte pliante, sac et coffret.
 // Dimensions, couleur, finition, logo et texte se règlent en direct.
 import * as THREE from 'three';
-import { makeDielineBuilders, DIELINE_ART, makeDimension, rect } from './dielines.js';
+import { makeDielineBuilders, DIELINE_ART, makeDimension, rect, buildMode, isStillType } from './dielines.js';
+export { isStillType };
 
 // Taille maximale de l'emballage dans la scène (en unités 3D).
 export const SCENE_SIZE = 2.2;
@@ -787,6 +788,7 @@ export function createPackaging(initial = {}) {
     const type = BUILDERS[state.type] ? state.type : 'boite-pliante';
     const artMap = DIELINE_ART[type] ?? ART_FACES[type];
     const art = artMap[state.placement] ?? artMap.front;
+    buildMode.still = isStillType(type);
     const built = BUILDERS[type](state, art);
     current = built.group;
     setFold = built.setFold ?? null;
