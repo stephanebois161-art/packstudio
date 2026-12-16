@@ -2792,7 +2792,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, z0 - tab - 25], [A / 2, z0 - tab - 25], A],
       ['B', [-A / 2 - 25, z1], [-A / 2 - 25, z1 + T], T],
       ['H', [A / 2 + 25, z1 + T], [A / 2 + 25, z1 + T + H], H],
-    ]);
+    ], { noLines: true }); // aucun trait (ni coupe ni pli) pendant le pliage, le dépliage et sur la boîte montée ; traits seulement à plat
   }
 
   // ---------- Boîte à fenêtre latérale (modèle 100242, PDF source et vidéos) ----------
