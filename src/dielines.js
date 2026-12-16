@@ -2896,6 +2896,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lip.g.rotation.x = step(0.9, 1) * (1 - oLip);
     }
 
+    // Couvercle : sa face supérieure laissait voir un liseré sombre sur le bord haut de la face (zone mal éclairée au pli) : un peu d'émissif l'éclaircit.
+    content.traverse((o) => {
+      if (o.userData.part !== 'couvercle' || !o.userData.isPanel) return;
+      const inside = o.children[1];
+      inside.material = inside.material.clone();
+      inside.material.emissive.set(0xe8e8e8);
+    });
     const yDim = -(100.8 * fh + 140.1 * qb + 25);
     return finish(content, k, fold, Q_STANDING, [
       ['A', [-A / 2, yDim], [A / 2, yDim], A],
