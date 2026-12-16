@@ -2068,7 +2068,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       topS1.rotation.x = step(0.74, 0.82) - Math.PI * oSmall; // ouvert : à plat vers l'extérieur, parallèle au sol
       topS3.rotation.x = step(0.74, 0.82) - Math.PI * oSmall;
       topP4.rotation.x = step(0.84, 0.92) - (Math.PI / 2 + 0.45) * oLid;
-      topP4.scale.z = 1 - 0.03 * phase(t, 0.84, 0.92) * (1 - oLip); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
+      topP4.scale.z = 1 - 0.008 * phase(t, 0.84, 0.92) * (1 - oLip); // le couvercle est un peu plus court une fois posé : la languette descend à l'intérieur de la paroi, pas dans son plan
       lipHinge.rotation.x = step(0.92, 1) * (1 - oLip);
     }
 
