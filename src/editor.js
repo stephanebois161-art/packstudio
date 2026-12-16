@@ -578,12 +578,14 @@ function setView(to2d) {
       if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
     },
     () => {
-      stage.holdView(false);
+      const still = STILL_VIEW.includes(state.type);
+      if (!still) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
       if (STILL_VIEW.includes(state.type)) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
       else stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
+      if (still) stage.holdView(false);
     },
     to2d
   );
