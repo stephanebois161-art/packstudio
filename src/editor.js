@@ -568,16 +568,30 @@ function setView(to2d) {
       cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(c);
     };
   }
+  // Boîte à couvercle articulé : la dernière seconde, une fois montée, le couvercle s'ouvre puis se referme (comme dans la vidéo de référence) ; le dépliage rejoue tout à l'envers.
+  const OPEN_MS = state.type === 'boite-articulee' ? 1000 : 0;
+  const total = duration + OPEN_MS;
+  const sm = (a, b, u) => {
+    const x = Math.min(1, Math.max(0, (u - a) / (b - a)));
+    return x * x * (3 - 2 * x);
+  };
   animateFold(
-    duration,
-    (t) => {
-      box.setFold(to2d ? 1 - t : t);
-      setKnob(to2d ? t : 1 - t);
+    total,
+    (T) => {
+      const tt = to2d ? 1 - T : T; // temps « vers l'avant » : 0 = à plat, 1 = montée et couvercle refermé
+      const f = Math.min(1, (tt * total) / duration); // avancement du pliage
+      if (OPEN_MS) {
+        const u = Math.max(0, (tt * total - duration) / OPEN_MS);
+        box.state.open = 0.88 * (sm(0.17, 0.62, u) - sm(0.62, 1, u)); // ouvre en ≈0,45 s (≈58°), se referme en ≈0,4 s
+      }
+      box.setFold(f);
+      setKnob(1 - f);
       stage.focus(box.sceneHeight());
-      camAt?.(to2d ? 1 - t : t);
-      if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? t : ease(t));
+      camAt?.(f);
+      if (!stage.isHeld()) fly(state.type === 'plateau-alveoles' ? T : ease(T));
     },
     () => {
+      if (OPEN_MS) box.state.open = 0;
       const still = STILL_VIEW.includes(state.type);
       if (!still) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
