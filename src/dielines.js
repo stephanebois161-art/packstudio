@@ -128,9 +128,12 @@ export function makeNote(A, B, text) {
 }
 
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
-export const buildMode = { still: false };
-const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'presentoir-trous', 'presentoir-retail']); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
-export const isStillType = (type) => !STILL_EXCLUDE.has(type);
+export const buildMode = { still: false, flat: false };
+// Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
+const FLAT_REST = new Set(['boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail']);
+const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
+export const isFlatRest = (type) => FLAT_REST.has(type);
+export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
 
 export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCENE_SIZE }) {
   const cutMat = new THREE.LineBasicMaterial({ color: 0x12172a, transparent: true, opacity: 0.4 });
@@ -307,7 +310,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const stood = !!(opts.upright || opts.noTurn);
       opts = { noLines: true, noTurn: true, pin: true, still: true, ...opts }; // réglages communs ; une boîte peut les surcharger
       if (!stood) q1 = Q_GABLE; // patron dressé face à la caméra, les pièces se replient vers elle
-    }
+    } else if (buildMode.flat) opts = { noLines: true, ...opts }; // boîtes posées sur leur plancher : orientation d'origine, mais aucun trait pendant le pliage
     let pin = null;
     const stand = !!(opts.upright || opts.noTurn); // patron dressé : mêmes cotes et mêmes dimensions à plat que l’option upright
     const g = new THREE.Group();

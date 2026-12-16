@@ -35,3 +35,7 @@
 - `box-fixer` : corrige **un** défaut sur **une** boîte dans un worktree séparé, vérifie, commit sans push ; la session principale fusionne et pousse.
 - On ne lance ces agents que sur demande de l'utilisateur. Le serveur de développement (`npm run dev`, port 5173) doit tourner.
 - Sortie d'un audit : trier les défauts par gravité, ne corriger qu'avec l'accord de l'utilisateur.
+
+## Orientation du produit fini
+- Le mode « patron dressé » (`isStillType`, dielines.js) ne convient qu'aux emballages dont le patron est dressé dans son orientation finale (boîtes hautes, pignon, poignée, tube…). Les emballages posés sur leur plancher (boîtes plates, plateaux, présentoirs, porte-gobelets… : liste `FLAT_REST`) finiraient sur la tranche : ils gardent leur orientation d'origine, avec seulement « aucun trait pendant le pliage » et le rendu contrasté.
+- Comparer à l'ancien rendu : ajouter `&nostill=1` à l'URL.
