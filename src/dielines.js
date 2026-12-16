@@ -2219,24 +2219,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     foldLine(content, [-A / 2 - B - A, -H / 2], [-A / 2 - B, -H / 2], k);
 
     function fold(t, o = 0) {
-      const body = (Math.PI / 2) * phase(t, 0, 0.3);
       const step = (x, y) => (Math.PI / 2) * phase(t, x, y);
+      const S = (n) => [(n - 1) / 10, n / 10]; // 10 étapes du schéma, l'une après l'autre
       const oLid = phase(o, 0, 1); // la languette reste repliée, comme à l'état fermé : seul le couvercle pivote
-      sL1.rotation.z = -body;
-      pL3.rotation.z = -body;
-      sL2.rotation.z = -body;
-      l1.rotation.z = -body;
-      l3.rotation.z = -body;
-      l2.rotation.z = -body;
-      gl.rotation.z = body;
-      b1.rotation.x = -step(0.3, 0.42);
-      b3.rotation.x = -step(0.3, 0.42);
-      bs1.rotation.x = -step(0.42, 0.52);
-      bs2.rotation.x = -step(0.42, 0.52);
-      d1.rotation.x = step(0.56, 0.66);
-      d2.rotation.x = step(0.56, 0.66);
-      topH.rotation.x = step(0.7, 0.84);
-      lipHinge.rotation.x = step(0.86, 0.94);
+      gl.rotation.z = step(...S(1)); // 1 : patte de collage
+      sL1.rotation.z = l1.rotation.z = -step(...S(2)); // 2 : côté voisin de la face à patte (avec la paroi du couvercle au-dessus)
+      pL3.rotation.z = l3.rotation.z = -step(...S(3)); // 3 : face du centre
+      sL2.rotation.z = l2.rotation.z = -step(...S(4)); // 4 : côté de gauche
+      b3.rotation.x = -step(...S(5)); // 5 : fond de la face du centre
+      bs1.rotation.x = -step(...S(6)); // 6 : rabats de fond des côtés
+      bs2.rotation.x = -step(...S(6));
+      b1.rotation.x = -step(...S(7)); // 7 : fond de la face à patte
+      d1.rotation.x = step(...S(8)); // 8 : rabats anti-poussière
+      d2.rotation.x = step(...S(8));
+      topH.rotation.x = step(...S(9)); // 9 : dessus du couvercle
+      lipHinge.rotation.x = step(...S(10)); // 10 : sa languette
       lid.rotation.x = -1.15 * oLid; // ouverture maximale ≈ 66°
     }
 
