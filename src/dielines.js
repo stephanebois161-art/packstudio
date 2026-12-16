@@ -1786,7 +1786,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const botBig = hinge(pL3, -A / 2, H / 2, k);
     botBig.add(panel([[-60.3 * qa, 0], [-60.3 * qa, botY(310.45)], [60.3 * qa, botY(310.45)], [60.3 * qa, 0]], { part: 'lid', inset: 1, noContour: true }));
     const botLip = hinge(botBig, 0, botY(310.45), k);
-    botLip.add(panel(bBig.filter(([, y]) => y >= 310.45 - 1e-6).map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]), { part: 'lid', inset: 1, noContour: true }));
+    const bLip = [[197.2, 310.45]].concat(bBig.filter(([, y]) => y >= 310.45 - 1e-6), [[317.8, 310.45]]); // la languette part du pli, sans jour de 0,75 mm
+    botLip.add(panel(bLip.map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]), { part: 'lid', inset: 1, noContour: true }));
 
     // Patron 2D : seuls les bords extérieurs sont des coupes ; le reste est tracé en plis.
     const cutOpen = (parent, pts) => {
@@ -1813,14 +1814,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     cutOpen(sL1, [[196.2, 90], [197.7, 90]].map(([x, y]) => [-B / 2 - (x - 166.9) * qb, lidY(y) - H / 2]));
     cutOpen(botBig, [[-60.3 * qa, 0], [-60.3 * qa, botY(310.45)]]);
     cutOpen(botBig, [[60.3 * qa, botY(310.45)], [60.3 * qa, 0]]);
-    cutOpen(botLip, bBig.filter(([, y]) => y >= 310.45 - 1e-6).map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]));
+    cutOpen(botLip, bLip.map(([x, y]) => [-(x - 257.5) * qa, botY(y) - botY(310.45)]));
     foldLine(botBig, [-52 * qa, botY(310.45)], [52 * qa, botY(310.45)], k);
+    // Petites encoches arrondies aux angles du fond de la face arrière (PDF) ; le pli du fond n'est tracé qu'au milieu.
+    const nL = path([[197.2, 250.6], [[197.2, 250.414], [197.12, 250.237], [196.981, 250.113]], [[196.841, 249.99], [196.656, 249.932], [196.471, 249.955]], [[196.286, 249.978], [196.12, 250.078], [196.014, 250.232]]]);
+    const nR = path([[317.8, 250.6], [[317.8, 250.435], [317.863, 250.275], [317.976, 250.155]], [[318.09, 250.034], [318.245, 249.961], [318.41, 249.951]], [[318.575, 249.941], [318.738, 249.994], [318.865, 250.1]], [[318.911, 250.138], [318.952, 250.183], [318.986, 250.232]]]);
+    [nL, nR].forEach((n) => cutOpen(botBig, n.map(([x, y]) => [-(x - 257.5) * qa, botY(y)])));
+    foldLine(botBig, [-36.3 * qa, 0], [36.3 * qa, 0], k);
     cutOpen(gl, [[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]]);
     cutOpen(sL2, [[-B, -H / 2], [-B, H / 2]]);
     [A / 2, -A / 2, -A / 2 - B, -A / 2 - B - A, -A / 2 - B - A - B].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
     [[-A / 2, A / 2], [-A / 2 - B, -A / 2], [-A / 2 - B - A, -A / 2 - B], [-A / 2 - 2 * B - A, -A / 2 - B - A]].forEach(([x0, x1]) => {
       foldLine(content, [x0, -H / 2], [x1, -H / 2], k);
-      foldLine(content, [x0, H / 2], [x1, H / 2], k);
+      if (x0 !== -A / 2 - B - A) foldLine(content, [x0, H / 2], [x1, H / 2], k);
     });
 
     function fold(t) {
