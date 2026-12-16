@@ -1941,20 +1941,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const mapX = (pts, c, q) => pts.map(([x, y]) => [-(x - c) * q, zt(y)]);
     const topS1 = hinge(content, 0, -H / 2, k);
     const small1 = mapX(small, 60.5, qa);
-    topS1.add(panel(small1, { part: 'dust', inset: 6, noContour: true }));
+    topS1.add(panel(small1, { part: 'dust', inset: 2, noContour: true }));
     const topS3 = hinge(p3, -A / 2, -H / 2, k);
     const small3 = mapX(shift(small, 178), 238.5, qa);
-    topS3.add(panel(small3, { part: 'dust', inset: 6, noContour: true }));
+    topS3.add(panel(small3, { part: 'dust', inset: 2, noContour: true }));
 
     // Face 2 : rabat haut en deux parties (24 mm puis 84 mm à trou rond), le tout rentre dans la boîte.
     const lowSeg = path([[105.5, 108], [105.5, 84], [193.5, 84], [193.5, 108]]);
     const topP2 = hinge(p2, -B / 2, -H / 2, k);
-    topP2.add(panel(mapX(lowSeg, 149.5, qb), { part: 'dust', inset: 3, noContour: true }));
+    topP2.add(panel(mapX(lowSeg, 149.5, qb), { part: 'dust', inset: 1, noContour: true }));
     const hz = hinge(topP2, 0, zt(84), k);
     const upSeg = path([[105.5, 84], [105.5, 0], [178.5, 0], [[178.5, 3.978], [180.08, 7.794], [182.893, 10.607]], [[185.706, 13.42], [189.522, 15], [193.5, 15]], [193.5, 84]]);
     const zu = (y) => -(84 - y) * fz;
     const upPts = upSeg.map(([x, y]) => [-(x - 149.5) * qb, zu(y)]);
-    hz.add(panel(upPts, { part: 'dust', inset: 3, noContour: true, holes: [[0, -(84 - 42) * fz, 16.5 * qb]] }));
+    hz.add(panel(upPts, { part: 'dust', inset: 1, noContour: true, holes: [[0, -(84 - 42) * fz, 16.5 * qb]] }));
 
     // Face 4 : couvercle de 88 mm + languette arrondie d'insertion.
     const topP4 = hinge(p4, -B / 2, -H / 2, k);
