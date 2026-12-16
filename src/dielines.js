@@ -2510,7 +2510,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-103.5 * qa, 125 * qb], [103.5 * qa, 125 * qb], s.width],
       ['B', [110 * qa, -120.5 * qb], [110 * qa, 120.5 * qb], s.depth],
-    ], { pin: true, noFlip: true });
+    ], { pin: true, noFlip: true, noLines: true });
   }
 
   // ---------- Sac à soufflets ----------
