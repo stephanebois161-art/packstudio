@@ -2771,15 +2771,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Repère local : le côté intérieur (carton brut) est vers +y, les plis montants vont vers +y.
     function fold(t) {
       // Ordre de la vidéo : côtés, feuille dressée d'un bloc, puis les plis se ferment ensemble (face percée à plat, dos debout).
-      const g1 = phase(t, 0, 0.2); // cotes
-      const g2 = phase(t, 0.2, 0.45); // toute la feuille restante se dresse d'un bloc
-      const g3 = phase(t, 0.45, 1); // les 3 plis se ferment ensemble pendant que la face bascule sur le plancher
-      const lift = (65 * Math.PI) / 180; // inclinaison atteinte par la feuille entiere avant que les plis se ferment
-      sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * g1));
-      apron.rotation.x = -(lift * g2 + (Math.PI / 2 + psi - lift) * g3);
-      tray.rotation.x = -(Math.PI / 2 - psi) * g3;
-      upper.rotation.x = -(Math.PI / 2) * g3;
-      back.rotation.x = Math.PI * g3;
+      // Ordre du schéma : 1 les deux côtés, 3 le tablier, 4 le plateau percé, 5 la partie haute du plateau, 6 le dos ; le plancher reste en place.
+      const S = (n) => phase(t, (n - 1) / 5, n / 5);
+      sides.forEach(([h, sgn]) => (h.rotation.z = sgn * (Math.PI / 2) * S(1)));
+      apron.rotation.x = -(Math.PI / 2 + psi) * S(2);
+      tray.rotation.x = -(Math.PI / 2 - psi) * S(3);
+      upper.rotation.x = -(Math.PI / 2) * S(4);
+      back.rotation.x = Math.PI * S(5);
     }
 
     content.traverse((o) => {
