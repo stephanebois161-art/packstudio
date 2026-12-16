@@ -2483,6 +2483,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       bwr.g.rotation.z = M * step(0.02, 0.12, Math.PI / 2);
       fwl.g.rotation.z = M * -step(0.02, 0.12, Math.PI / 2);
       fwr.g.rotation.z = M * step(0.02, 0.12, Math.PI / 2);
+      // les ailes avant et arrière (119 mm chacune) se rejoignent au milieu de la paroi latérale : sans cela, une fente claire d'environ 2 mm coupe la paroi intérieure
+      const wingS = 1 + ((120 * qb + 0.3) / (119 * qh) - 1) * phase(t, 0.02, 0.12);
+      [bwl, bwr, fwl, fwr].forEach((n) => (n.g.scale.x = wingS));
       bw.g.rotation.x = step(0.12, 0.24, Math.PI / 2);
       fw.g.rotation.x = -step(0.12, 0.24, Math.PI / 2);
       lw.g.rotation.z = M * -step(0.24, 0.34, Math.PI / 2);
