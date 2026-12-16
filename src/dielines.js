@@ -1821,6 +1821,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const nR = path([[317.8, 250.6], [[317.8, 250.435], [317.863, 250.275], [317.976, 250.155]], [[318.09, 250.034], [318.245, 249.961], [318.41, 249.951]], [[318.575, 249.941], [318.738, 249.994], [318.865, 250.1]], [[318.911, 250.138], [318.952, 250.183], [318.986, 250.232]]]);
     [nL, nR].forEach((n) => cutOpen(botBig, n.map(([x, y]) => [-(x - 257.5) * qa, botY(y)])));
     foldLine(botBig, [-36.3 * qa, 0], [36.3 * qa, 0], k);
+    // Coupes du PDF : fentes à la base de la face arrière (de chaque angle vers le pli du fond) et petites fentes au pli de la languette.
+    const hookL = path([[197.2, 252.6], [219.7, 252.6], [[220.098, 252.6], [220.479, 252.442], [220.761, 252.161]], [[221.042, 251.879], [221.2, 251.498], [221.2, 251.1]], [221.2, 250.1]]);
+    const hookR = path([[317.8, 252.6], [295.3, 252.6], [[294.902, 252.6], [294.521, 252.442], [294.239, 252.161]], [[293.958, 251.879], [293.8, 251.498], [293.8, 251.1]], [293.8, 250.1]]);
+    [hookL, hookR].forEach((n) => cutOpen(botBig, n.map(([x, y]) => [-(x - 257.5) * qa, botY(y)])));
+    const lipY = (y) => botY(y) - botY(310.45);
+    const slitL = path([[197.7, 311.2], [204.7, 311.2], [[204.833, 311.2], [204.96, 311.147], [205.054, 311.054]], [[205.147, 310.96], [205.2, 310.833], [205.2, 310.7]], [205.2, 309.95]]);
+    const slitR = path([[317.3, 311.2], [310.3, 311.2], [[310.167, 311.2], [310.04, 311.147], [309.946, 311.054]], [[309.853, 310.96], [309.8, 310.833], [309.8, 310.7]], [309.8, 309.95]]);
+    [slitL, slitR].forEach((n) => cutOpen(botLip, n.map(([x, y]) => [-(x - 257.5) * qa, lipY(y)])));
     cutOpen(gl, [[0, -H / 2], [glue, -H / 2 + 4.3 * qb], [glue, H / 2 - 4.3 * qb], [0, H / 2]]);
     cutOpen(sL2, [[-B, -H / 2], [-B, H / 2]]);
     [A / 2, -A / 2, -A / 2 - B, -A / 2 - B - A, -A / 2 - B - A - B].forEach((x) => foldLine(content, [x, -H / 2], [x, H / 2], k));
@@ -1848,12 +1856,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       lip.rotation.x = step(0.86, 1);
     }
 
-    // miroir pour retrouver la disposition du PDF (patte de collage à gauche, face avant à gauche, languette au-dessus de la face arrière)
-    const outer = new THREE.Group();
-    outer.add(content);
-    content.scale.x = -1;
-    const dimsM = bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)).map(([l, p0, p1, v]) => [l, [-p0[0], p0[1]], [-p1[0], p1[1]], v]);
-    return finish(outer, k, fold, Q_STANDING, dimsM, { root: content });
+    return finish(content, k, fold, Q_STANDING, bodyDims(A, B, H, A + glue, -(H / 2 + 90 * fz + 25)));
   }
 
   // ---------- Boîte haute à fond automatique (modèle 110430, PDF source et vidéos) ----------
