@@ -747,14 +747,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // Boîte englobante des seules faces visibles : les traits du patron (plis, coupes) masqués en 3D ne doivent pas décaler le centre.
       content.updateMatrixWorld(true);
       box3.makeEmpty();
+      let groundMin = Infinity; // groundParts : le sol est le bas de ces pièces (un rabat doublé qui dépasse sous le plancher n'est pas un pied)
       content.traverseVisible((o) => {
-        if (o.isMesh) box3.union(faceBox.setFromObject(o));
+        if (!o.isMesh) return;
+        box3.union(faceBox.setFromObject(o));
+        if (opts.groundParts) {
+          let p = o;
+          while (p && !p.userData.part) p = p.parent;
+          if (p && opts.groundParts.includes(p.userData.part)) groundMin = Math.min(groundMin, faceBox.min.y);
+        }
       });
       const cx = (box3.min.x + box3.max.x) / 2;
       const cz = (box3.min.z + box3.max.z) / 2;
       // À plat, le patron est un peu décalé vers le bas de l'écran pour laisser la place au badge en haut.
       // la pièce de base glisse vers le centre pendant le premier tiers du pliage, puis tout se plie autour d'elle
-      const yy = opts.still && pinY !== null ? pinY : -box3.min.y + 0.002;
+      const yy = opts.still && pinY !== null ? pinY : -(groundMin < Infinity ? groundMin : box3.min.y) + 0.002;
       if (pin && t > 0) {
         const w = opts.still ? 1 : 1 - ease(Math.min(1, t / 0.33));
         content.position.set(pin[0] * w, yy, pin[1] * w);
@@ -5444,11 +5451,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // cotes : A (311) sous le patron, B (207,5) à droite, H (102) à gauche
     const zBot = 215 * qh + 25;
     const xR = 155.5 * qa + 195 * qh + 25;
+    // Le plancher repose au sol : les rabats doublés des côtés qui pendent sous le plancher passent sous le sol, on ne les voit pas (plan de coupe horizontal au niveau du sol).
+    const groundClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    content.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = o.material.clone();
+      o.material.clippingPlanes = [groundClip];
+    });
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -207 * qh], [-xR, -104.5 * qh], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true, noLines: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, noLines: true, groundParts: ['front'] });
   }
 
   // ---------- Boîte cadeau haute à fond automatique (80 × 80 × 204 mm), contours repris du fichier source ----------
