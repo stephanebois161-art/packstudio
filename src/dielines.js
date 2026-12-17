@@ -7163,7 +7163,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // épaisseur du carton (2 mm) : une dalle sous chaque grande face (aile, paroi latérale, parois d'extrémité), du côté extérieur de la face, avec ses arêtes
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
     const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
+    // boîte propre (comme dans la vidéo de référence) : pas de dalles d'épaisseur sous les faces, donc aucune marche ni double arête
+    const THICK_SLABS = false;
     const thick = (n, x0, y0, x1, y1, right, bottom) => {
+      if (!THICK_SLABS) return;
       const xa = right ? 407.1 - x1 : x0;
       const xb = right ? 407.1 - x0 : x1;
       const ya = bottom ? 237.6 - y1 : y0;
