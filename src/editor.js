@@ -50,7 +50,7 @@ const UPRIGHT_SHEETS = ['boite-pignon', 'boite-poignee', 'boite-popcorn', 'boite
 // pignon : même vue pour le patron à plat et la boîte montée, la caméra ne bouge pas pendant le pliage
 const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron plié (voir box.js / dielines.js)
 // emballages tout blancs aux faces nombreuses (porte-gobelets) : contraste plus fort pour bien distinguer les faces
-const STRONG_CONTRAST = ['porte-gobelets'];
+const STRONG_CONTRAST = ['porte-gobelets', 'tiroir-fourreau'];
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail';
 const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), state.type === 'tiroir-fourreau' ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
