@@ -5981,7 +5981,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const panelOf = new Map(); // groupe de la face de chaque pièce : les traits y sont placés pour suivre son décalage de couche
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
-      const pg = panel(P(n, pts), { ...o, lining: false, skipEdges: skipOf(pts) }); // même couleur sur toutes les pièces à plat (pas de carton plus clair sur les rabats doublés)
+      const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
       n.g.add(pg);
       if (!panelOf.has(n)) panelOf.set(n, pg);
     };
