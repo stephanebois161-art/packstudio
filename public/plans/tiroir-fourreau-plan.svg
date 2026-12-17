@@ -86,4 +86,6 @@
 <text x="768" y="798" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">A</text>
 <text x="858" y="787" font-size="7.5" text-anchor="start" fill="#777" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">ÉTABLI PAR</text>
 <text x="858" y="798" font-size="11" text-anchor="start" fill="#222" font-weight="400" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif">PackStudio</text>
+<defs><mask id="bleedMask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="1040" height="860"><rect x="-20" y="-20" width="1040" height="860" fill="#fff"/><path transform="translate(70 110) scale(0.95)" d="M473.6 180.8L473.6 72L676.7 72L676.7 402.7L672.41 418.7L477.89 418.7L473.6 402.7L473.6 180.8Z" fill="#000" stroke="#000" stroke-width="4.5" stroke-linejoin="round"/></mask></defs>
+<g id="bleed" mask="url(#bleedMask)" fill="none"><path transform="translate(70 110) scale(0.95)" d="M473.6 180.8L473.6 72L676.7 72L676.7 402.7L672.41 418.7L477.89 418.7L473.6 402.7L473.6 180.8Z" stroke="#3fae4a" stroke-width="6.3" stroke-linejoin="round"/></g>
 </svg>
