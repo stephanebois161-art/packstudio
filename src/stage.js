@@ -295,11 +295,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     return { c, d: fitDistance(tmpV.copy(fitBox.max).sub(fitBox.min).length() / 2) * zoomFactor };
   };
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
-  const setContrast = (on) => {
-    scene.environmentIntensity = on ? 0.4 : 0.75;
-    sun.intensity = on ? 2.4 : 1.6;
+  const setContrast = (on, strong = false) => {
+    scene.environmentIntensity = on ? (strong ? 0.16 : 0.4) : 0.75;
+    sun.intensity = on ? (strong ? 3.1 : 2.4) : 1.6;
     sun.shadow.normalBias = on ? 0.03 : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
-    ground.material.opacity = on ? 0.26 : 0.14;
+    ground.material.opacity = on ? (strong ? 0.34 : 0.26) : 0.14;
   };
   return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
