@@ -543,7 +543,7 @@ function setView(to2d) {
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
-  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || state.type === 'tiroir-fourreau') stage.holdView(true); // (tiroir à fourreau : la caméra ne bouge pas du tout, seul le pliage s'anime) cadrage figé pendant le pliage : l'image ne bouge pas
   // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
   // Le trajet de la caméra est une fonction de l'avancement du pliage p (0 = à plat, de face ; 1 = monté, de trois quarts) : le dépliage rejoue exactement le pliage à l'envers.
   let camAt = null;
@@ -597,11 +597,12 @@ function setView(to2d) {
     () => {
       if (OPEN_MS) box.state.open = 0;
       const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type);
-      if (!still) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
+      const camStatic = state.type === 'tiroir-fourreau'; // la caméra reste exactement où elle est
+      if (!still && !camStatic) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
       if (still) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
-      else stage.setPreset(to2d ? flatName() : homeName());
+      else if (!camStatic) stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
       if (still) stage.holdView(false);
     },
