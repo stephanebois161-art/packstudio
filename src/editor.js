@@ -53,7 +53,7 @@ const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron p
 const STRONG_CONTRAST = ['porte-gobelets'];
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail' || type === 'tiroir-fourreau';
-const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : state.type === 'tiroir-fourreau' ? 0.9 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
+const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : state.type === 'tiroir-fourreau' ? 0.9 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), state.type === 'tiroir-fourreau' ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : même direction de caméra à plat et monté (aucune rotation pendant le pliage)
 const flatName = () => ((stage.setFitScale(state.type === 'tiroir-fourreau' ? 0.65 : STILL_VIEW.includes(state.type) ? 0.88 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
@@ -551,6 +551,7 @@ function setView(to2d) {
     const cam = stage.camera;
     const tg = stage.controls.target;
     const keep = cam.position.clone();
+    const keepT = tg.clone(); // cible actuelle : beginFly() plus bas la déplace, il faut la remettre (sinon saut de toute l'image au premier instant)
     const keepFold = to2d ? 1 : 0;
     // les deux cadrages de repos (patron à plat / boîte montée) : le trajet de la caméra est une fonction de p seulement, donc le dépliage est le pliage à l'envers
     box.setFold(0);
@@ -563,45 +564,10 @@ function setView(to2d) {
     const m1 = stage.measureFit();
     stage.beginFly(homeNm)(1);
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
-    // tiroir à fourreau : le cadrage est mesuré à 21 étapes du pliage, puis lissé : la caméra reste toujours assez loin pour tout contenir, sans à-coup ni balancement
-    const camD = [];
-    const camC = [];
-    if (state.type === 'tiroir-fourreau') {
-      const N = 20;
-      for (let i = 0; i <= N; i++) {
-        box.setFold(i / N);
-        const m = stage.measureFit();
-        camD.push(m.d);
-        camC.push(m.c.clone());
-      }
-      // départ = la caméra telle qu'elle est (aucun saut au premier instant) ; l'autre extrémité = cadrage de repos de la vue d'arrivée
-      const curD = keep.distanceTo(tg);
-      const curC = tg.clone();
-      camD[0] = m0.d;
-      camC[0] = m0.c.clone();
-      if (to2d) { camD[N] = curD; camC[N] = curC; } else { camD[0] = curD; camC[0] = curC; }
-      const mx = camD.map((_, i) => Math.max(...camD.slice(Math.max(1, i - 2), Math.min(N, i + 2) + 1)));
-      const avg = (a, i) => (a[Math.max(0, i - 1)] + a[i] + a[Math.min(N, i + 1)]) / 3;
-      for (let k = 0; k < 2; k++) mx.forEach((_, i, a) => (a[i] = i === 0 || i === N ? a[i] : Math.max(avg(a, i), camD[i])));
-      for (let i = 1; i < N; i++) camD[i] = mx[i] * 0.85;
-      // les extrémités (cadrage de repos) restent telles quelles : on lisse tout le trajet pour qu'il n'y ait aucun saut de distance au début ni à la fin
-      for (let k = 0; k < 10; k++) { const c = camD.slice(); for (let i = 1; i < N; i++) camD[i] = (c[i - 1] + c[i] + c[i + 1]) / 3; }
-      for (let k = 0; k < 2; k++) {
-        const c2 = camC.map((c, i) => (i === 0 || i === N ? c.clone() : camC[i - 1].clone().add(c).add(camC[i + 1]).multiplyScalar(1 / 3)));
-        c2.forEach((c, i) => camC[i].copy(c));
-      }
-    }
     box.setFold(keepFold);
     cam.position.copy(keep);
-    if (state.type === 'tiroir-fourreau') camAt = (p) => {
-      const f = Math.min(19.999, Math.max(0, p * 20));
-      const i = Math.floor(f);
-      const w = f - i;
-      const e = w * w * (3 - 2 * w);
-      const u = Math.min(1, p / 0.3);
-      const c = tg.copy(camC[i]).lerp(camC[i + 1], e);
-      cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(camD[i] + (camD[i + 1] - camD[i]) * e).add(c);
-    };
+    tg.copy(keepT);
+    if (state.type === 'tiroir-fourreau') camAt = null; // caméra immobile pendant tout le pliage / dépliage (ni zoom, ni rotation, ni saut)
     else camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
