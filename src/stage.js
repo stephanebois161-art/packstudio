@@ -297,17 +297,17 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
   const setContrast = (on, strong = false) => {
     // strong === 2 : niveau maximal (tiroirs à fourreau) : peu de lumière ambiante, soleil net, ombres franches
-    scene.environmentIntensity = on ? (strong === 2 ? 0.38 : strong ? 0.16 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
-    sun.intensity = on ? (strong === 2 ? 2.2 : strong ? 3.1 : 2.4) : 1.6;
+    scene.environmentIntensity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.38 : strong ? 0.16 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
+    sun.intensity = on ? (strong === 3 ? 2.6 : strong === 2 ? 2.2 : strong ? 3.1 : 2.4) : 1.6;
     // niveau 2 : ombres nettes (carte d'ombre 4096, biais ajustés) et rendu suréchantillonné x2 (arêtes et traits nets, sans crénelage)
-    const sharp = strong === 2;
+    const sharp = strong >= 2; // niveau 3 : un cran de plus (coffret à bijoux)
     sun.position.set(sharp ? 1.8 : 3, sharp ? 9 : 7, sharp ? 2.4 : 4); // niveau 2 : soleil plus haut, ombre portée courte et nette, faces intérieures mieux éclairées
     if (sun.shadow.mapSize.x !== (sharp ? 4096 : 2048)) { sun.shadow.mapSize.set(sharp ? 4096 : 2048, sharp ? 4096 : 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     sun.shadow.bias = sharp ? -0.0004 : -0.002;
     const pr = sharp ? 2 : Math.min(window.devicePixelRatio, 2);
     if (renderer.getPixelRatio() !== pr) { renderer.setPixelRatio(pr); resize(); }
     sun.shadow.normalBias = on ? (sharp ? 0.015 : 0.03) : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
-    ground.material.opacity = on ? (strong === 2 ? 0.2 : strong ? 0.34 : 0.26) : 0.14;
+    ground.material.opacity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.2 : strong ? 0.34 : 0.26) : 0.14;
   };
   return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
