@@ -6143,6 +6143,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ST.g.rotation.x = -step(0.81, 0.85);
       SLV.position.x = base + (slideX - base) * phase(t, 0.88, 0.98);
       SLV.position.y = -0.004 * phase(t, 0.88, 0.98);
+      // produit fini : plus de marche à l'intérieur du tiroir (languettes posées sur le fond, ailettes d'angle qui dépassent) ; le liseré affleure le bord des parois
+      const fin = t >= 0.98;
+      [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr, S.tab].forEach((n) => (panelOf.get(n).visible = !fin)));
+      [Lf, Rt].forEach((S) => (panelOf.get(S.tab).visible = !fin));
+      [T, Bt, Lf, Rt].forEach((S) => (panelOf.get(S.lip).position.y = 0.009 * phase(t, 0.45, 0.5)));
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
