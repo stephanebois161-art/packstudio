@@ -296,10 +296,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   };
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
   const setContrast = (on, strong = false) => {
-    scene.environmentIntensity = on ? (strong ? 0.16 : 0.4) : 0.75;
-    sun.intensity = on ? (strong ? 3.1 : 2.4) : 1.6;
+    // strong === 2 : niveau maximal (tiroirs à fourreau) : peu de lumière ambiante, soleil net, ombres franches
+    scene.environmentIntensity = on ? (strong === 2 ? 0.06 : strong ? 0.16 : 0.4) : 0.75;
+    sun.intensity = on ? (strong === 2 ? 2.7 : strong ? 3.1 : 2.4) : 1.6;
     sun.shadow.normalBias = on ? 0.03 : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
-    ground.material.opacity = on ? (strong ? 0.34 : 0.26) : 0.14;
+    ground.material.opacity = on ? (strong === 2 ? 0.5 : strong ? 0.34 : 0.26) : 0.14;
   };
   return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
