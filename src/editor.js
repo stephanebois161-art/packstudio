@@ -49,6 +49,8 @@ const isDisplay = () => state.type === 'presentoir';
 const UPRIGHT_SHEETS = ['boite-pignon', 'boite-poignee', 'boite-popcorn', 'boite-insertion-etroite', 'boite-cadeau-fenetre', 'caisse-carton-carree'];
 // pignon : même vue pour le patron à plat et la boîte montée, la caméra ne bouge pas pendant le pliage
 const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron plié (voir box.js / dielines.js)
+// présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
+const FIXED_CAM = (type) => type === 'presentoir-retail';
 const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir')), STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
 const flatName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 0.88 : 1), stage.setContrast(state.type !== 'presentoir')), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
@@ -539,11 +541,11 @@ function setView(to2d) {
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
-  if (STILL_VIEW.includes(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type)) stage.holdView(true); // cadrage figé pendant le pliage : l'image ne bouge pas
   // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
   // Le trajet de la caméra est une fonction de l'avancement du pliage p (0 = à plat, de face ; 1 = monté, de trois quarts) : le dépliage rejoue exactement le pliage à l'envers.
   let camAt = null;
-  if (STILL_VIEW.includes(state.type)) {
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type)) {
     const cam = stage.camera;
     const tg = stage.controls.target;
     const keep = cam.position.clone();
@@ -561,7 +563,7 @@ function setView(to2d) {
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = (p) => {
+    camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); cam.position.copy(db).multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // direction fixe : seuls la distance et le centre suivent le cadrage de repos
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
       const c = tg.copy(m0.c).lerp(m1.c, s);
@@ -592,11 +594,11 @@ function setView(to2d) {
     },
     () => {
       if (OPEN_MS) box.state.open = 0;
-      const still = STILL_VIEW.includes(state.type);
+      const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type);
       if (!still) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
-      if (STILL_VIEW.includes(state.type)) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
+      if (still) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
       else stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
       if (still) stage.holdView(false);
