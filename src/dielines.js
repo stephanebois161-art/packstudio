@@ -6147,6 +6147,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const fin = t >= 0.98;
       [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr, S.tab, S.lin, S.wgl, S.wgr].forEach((n) => (panelOf.get(n).visible = !fin)));
       [Lf, Rt].forEach((S) => [S.tab, S.lin].forEach((n) => (panelOf.get(n).visible = !fin)));
+      // le liseré affleure le haut des parois (vu de côté : même hauteur, ni rainure ni marche)
+      [T, Bt, Lf, Rt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 * (1 - phase(t, 0.45, 0.5))));
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
