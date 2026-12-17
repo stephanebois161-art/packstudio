@@ -51,7 +51,7 @@ const UPRIGHT_SHEETS = ['boite-pignon', 'boite-poignee', 'boite-popcorn', 'boite
 const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron plié (voir box.js / dielines.js)
 // emballages tout blancs aux faces nombreuses (porte-gobelets) : contraste plus fort pour bien distinguer les faces
 const STRONG_CONTRAST = ['porte-gobelets', 'tiroir-fourreau', 'boite-rabats']; // Tiroir à fourreau : rendu d'avant le niveau maximal (inchangé)
-const MAX_CONTRAST = ['boite-tiroir']; // rendu le plus contrasté (volumes et plis bien lisibles)
+const MAX_CONTRAST = ['boite-tiroir', 'coffret-bijoux']; // rendu le plus contrasté (volumes et plis bien lisibles)
 const contrastLevel = (type) => (MAX_CONTRAST.includes(type) ? 2 : STRONG_CONTRAST.includes(type));
 // tiroirs à fourreau : caméra immobile pendant le pliage et le dépliage, un seul cadrage à plat et monté (pliage et dépliage exactement inverses)
 const STATIC_CAM = (type) => type === 'tiroir-fourreau' || type === 'boite-tiroir';

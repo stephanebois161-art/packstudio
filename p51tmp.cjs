@@ -1,0 +1,13 @@
+const fs=require('fs');
+let f='src/dielines.js';let s=fs.readFileSync(f,'utf8');
+const i0=s.indexOf('function buildJewel(s, art)'); const i1=s.indexOf('// ---------- Boîte pignon à fenêtre et poignée');
+let seg=s.slice(i0,i1);
+const rep=(x,y)=>{ if(!seg.includes(x)) throw new Error('absent '+x.slice(0,60)); seg=seg.replace(x,y); };
+rep("      edges.forEach((l) => (l.visible = true));","      edges.forEach((l) => (l.visible = false)); // aucun trait : la forme se lit par le rendu (ombres et lumière), pas par des contours");
+rep("      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xaab0bd }));\n      m.add(e); // arêtes du coffret intérieur : le contour des parois reste net","");
+s=s.slice(0,i0)+seg+s.slice(i1); fs.writeFileSync(f,s);
+f='src/editor.js'; s=fs.readFileSync(f,'utf8');
+const a="const MAX_CONTRAST = ['boite-tiroir'];";
+if(!s.includes(a)) throw new Error('max');
+s=s.replace(a,"const MAX_CONTRAST = ['boite-tiroir', 'coffret-bijoux'];");
+fs.writeFileSync(f,s);

@@ -7258,8 +7258,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       m.castShadow = true;
       m.receiveShadow = true;
       content.add(m);
-      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xaab0bd }));
-      m.add(e); // arêtes du coffret intérieur : le contour des parois reste net
+
     };
     {
       const iw = 130 * qa;
@@ -7306,7 +7305,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // les petites parois du fond (17 mm) sont cachées par le coffret intérieur au départ et par les parois d'extrémité des ailes à la fin : on ne les montre pas
       Tw.g.visible = false;
       Bw.g.visible = false;
-      edges.forEach((l) => (l.visible = true));
+      edges.forEach((l) => (l.visible = false)); // aucun trait : la forme se lit par le rendu (ombres et lumière), pas par des contours
     }
 
     // cotes : A (138,7) sous le coffret, B (105,6) à droite, H (48,9) à gauche
