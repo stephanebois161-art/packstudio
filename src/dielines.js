@@ -3455,7 +3455,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const k = SCENE_SIZE / Math.max(W, D, 2 * H + 10);
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
+    const outer = new THREE.Group();
     const content = new THREE.Group();
+    content.matrixAutoUpdate = false; // recalé à chaque image : la paroi A (celle qui porte la patte de collage) reste en place
+    outer.add(content);
     const M = -1; // patron affiché en miroir (côté imprimé en haut), comme les autres boîtes
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
@@ -3543,9 +3546,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
 
+    const flatA = new THREE.Matrix4().makeTranslation(wA.g.position.x, 0, wA.g.position.z);
+    const nowA = new THREE.Matrix4();
     function fold(t) {
-      // Ordre du schéma : 1 patte de collage, 2 paroi A (à droite de la paroi B sur l'image), 3 paroi à échancrure, 4 dernière paroi,
-      // 5 fond de la paroi à échancrure, 6 fonds des parois courtes, 7 fond de la paroi A ; la paroi B (courte, au centre) reste en place.
+      // Ordre du schéma : 1 patte de collage, 2 paroi courte voisine de la paroi A, 3 paroi à échancrure, 4 dernière paroi courte,
+      // 5 fond de la paroi à échancrure, 6 fonds des parois courtes, 7 fond de la paroi A ; la paroi A (celle qui porte la patte de collage) reste en place.
       const S = (n) => (Math.PI / 2) * phase(t, (n - 1) / 7, n / 7);
       gl.g.rotation.z = S(1);
       wA.g.rotation.z = S(2);
@@ -3555,14 +3560,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       f2.g.rotation.x = -S(6);
       f4.g.rotation.x = -S(6);
       f1.g.rotation.x = -S(7);
+      wA.g.updateMatrix();
+      content.matrix.copy(flatA).multiply(nowA.copy(wA.g.matrix).invert());
+      content.matrixWorldNeedsUpdate = true;
     }
 
     const yDim = -(50.4 * fh + 25);
-    return finish(content, k, fold, Q_STANDING, [
+    return finish(outer, k, fold, Q_STANDING, [
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
       ['H', [W / 2 + D + 50, -H / 2], [W / 2 + D + 50, H / 2], H],
-    ]);
+    ], { root: content });
   }
 
   // ---------- Bac ouvert à flancs inclinés (modèle 171002, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
