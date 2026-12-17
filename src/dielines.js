@@ -6148,10 +6148,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr, S.tab, S.lin, S.wgl, S.wgr].forEach((n) => (panelOf.get(n).visible = !fin)));
       [Lf, Rt].forEach((S) => [S.tab, S.lin].forEach((n) => (panelOf.get(n).visible = !fin)));
       // le liseré affleure le haut des parois (vu de côté : même hauteur, ni rainure ni marche)
-      // haut plat : parois longues à la hauteur des parois courtes (51 mm au lieu de 50,5 dans le PDF), liserés courts à peine plus bas pour éviter le scintillement dans les coins
+      // haut plat : parois longues à la hauteur des parois courtes (51 mm au lieu de 50,5 dans le PDF), liserés posés 0,05 au-dessus du bord des parois (et ceux du haut/bas au-dessus de ceux des côtés) : aucun bord ni coin coplanaire, donc pas de scintillement
       [T, Bt].forEach((S) => (S.wall.g.position.y = 0.0016 * phase(t, 0.04, 0.2)));
-      [T, Bt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 * (1 - phase(t, 0.45, 0.5))));
-      [Lf, Rt].forEach((S) => (panelOf.get(S.lip).position.y = 0.0004 + 0.0056 * (1 - phase(t, 0.45, 0.5))));
+      [T, Bt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 - 0.0065 * phase(t, 0.45, 0.5)));
+      [Lf, Rt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 - 0.0063 * phase(t, 0.45, 0.5)));
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
