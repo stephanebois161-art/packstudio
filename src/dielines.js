@@ -6044,7 +6044,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       add(tab, R([[15, 136.5], [15, 225.1], [0, 210.1], [0, 151.5]]), { part: 'lid', inset: 1, lining: true });
       return { wall, lip, lin, tab };
     };
-    const FLRoot = (add(FL, [[126.5, 125.5], [327.1, 125.5], [327.1, 236.1], [126.5, 236.1]], { part: 'lid' }), FL);
+    const FLRoot = (add(FL, [[126.5, 125.5], [327.1, 125.5], [327.1, 236.1], [126.5, 236.1]], { part: 'ground' }), FL); // 'ground' : le sol est le fond du tiroir (un rabat qui passe sous le plancher en se pliant ne doit pas soulever toute la boîte)
     const Lf = sideSet(false);
     const Rt = sideSet(true);
     const T = topSet(false, Lf, Rt);
@@ -6162,7 +6162,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'] });
   }
 
   // ---------- Boîte à biscuits à fenêtre, fermeture à languette (120,6 × 60,6 × 161,1 mm), contours repris du fichier source ----------
