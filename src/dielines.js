@@ -6655,6 +6655,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      // couches de carton minces : liseré à fleur du bord de la paroi (même hauteur), doublures et languettes plaquées côté intérieur (pas de marche entre les couches)
+      if (o.lip) pg.position.y = -0.0003;
+      else if (o.inset === 1) pg.position.y = -0.0015;
       n.g.add(pg);
       if (!panelOf.has(n)) panelOf.set(n, pg);
     };
@@ -6687,7 +6690,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const wgl = node(lin, fx0 + 1, Y((linTop + lipTop - 1) / 2), ch, ch);
         const wgr = node(lin, fx1 - 1, Y((linTop + lipTop - 1) / 2), ch, ch);
         add(wall, R([[fx0, fy0], [fx1, fy0], [fx1, wallTop], [fx0, wallTop]]), { art: has(bottom ? 'back' : 'front') && arts, part: bottom ? 'back' : 'front' });
-        add(lip, R([[fx0, wallTop], [fx0 + 5, lipTop], [fx1 - 5, lipTop], [fx1, wallTop]]), { part: 'lid', inset: 1, lining: true });
+        add(lip, R([[fx0, wallTop], [fx0 + 5, lipTop], [fx1 - 5, lipTop], [fx1, wallTop]]), { part: 'lid', inset: 1, lining: true, lip: true });
         add(lin, R([[fx0 + 5, lipTop], [fx0 + 1, lipTop - 1], [fx0 + 1, linTop], [fx0 + 5, linTop], [fx1 - 5, linTop], [fx1 - 1, linTop], [fx1 - 1, lipTop - 1], [fx1 - 5, lipTop]]), { part: 'lid', inset: 1, lining: true });
         add(tab, R([[fx0 + 5, linTop], [fx0 + 20, tabTop], [fx1 - 20, tabTop], [fx1 - 5, linTop]]), { part: 'lid', inset: 1, lining: true });
         const wing = [[fx0 + 1, lipTop - 1], [fx0 + 1 - wh, lipTop - 1], [fx0 + 1 - wh, linTop], [fx0 + 1, linTop]];
@@ -6707,7 +6710,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const cfT = node(wall, X(cfx), fy0 + 1, ch, ch);
         const cfB = node(wall, X(cfx), fy1 - 1, ch, ch);
         add(wall, R([[fx0, fy0], [fx0 - 1, fy0 + 1], [o1, fy0 + 1], [outer, fy0], [outer, fy1], [o1, fy1 - 1], [fx0 - 1, fy1 - 1], [fx0, fy1]]), { art: has(right ? 'sideR' : 'sideL') && arts, part: 'side' });
-        add(lip, R([[outer, fy0], [lipX, fy0 + 5], [lipX, fy1 - 5], [outer, fy1]]), { part: 'lid', inset: 1, lining: true });
+        add(lip, R([[outer, fy0], [lipX, fy0 + 5], [lipX, fy1 - 5], [outer, fy1]]), { part: 'lid', inset: 1, lining: true, lip: true });
         add(lin, R([[lipX, fy0 + 5], [tabX, fy0 + 5], [tabX, fy1 - 5], [lipX, fy1 - 5]]), { part: 'lid', inset: 1, lining: true });
         add(tab, R([[tabX, fy0 + 5], [tabX - 15, fy0 + 20], [tabX - 15, fy1 - 20], [tabX, fy1 - 5]]), { part: 'lid', inset: 1, lining: true });
         const cf = [[o1, fy0 + 1], [o1, wallTop], [fx0 - 3, wallTop], [fx0 - 3, fy0 - 3], [fx0 - 2, fy0 + 0.3], [fx0 - 1, fy0 + 1]];
@@ -6795,7 +6798,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // les ailerons, à plat contre la paroi latérale, sont décalés vers l'intérieur : sinon ils se confondent avec la face extérieure de la paroi (teinte différente aux extrémités)
       [bodyT, bodyL].forEach((b) => [b.T, b.Bt].forEach((S) => { panelOf.get(S.wgl).position.y = WING * phase(t, 0.3, 0.36); panelOf.get(S.wgr).position.y = WING * phase(t, 0.3, 0.36); }));
       // les languettes finissent à plat DESSUS le fond, côté intérieur (leur face est retournée : on les relève pour qu'elles ne passent pas sous le fond)
-      [bodyT, bodyL].forEach((b) => { [[b.T, 0.49], [b.Bt, 0.49], [b.Lf, 0.63], [b.Rt, 0.63]].forEach(([S, e]) => { panelOf.get(S.tab).position.y = -4 * 0.0025 * phase(t, e - 0.04, e); }); });
+      [bodyT, bodyL].forEach((b) => { [[b.T, 0.49], [b.Bt, 0.49], [b.Lf, 0.63], [b.Rt, 0.63]].forEach(([S, e]) => { panelOf.get(S.tab).position.y = -1 * 0.0025 * phase(t, e - 0.04, e); }); });
       // le couvercle glisse au-dessus du fond, se retourne et se pose
       const slide = phase(t, 0.68, 0.8);
       const flip = phase(t, 0.8, 0.9);
