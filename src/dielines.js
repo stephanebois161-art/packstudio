@@ -6158,11 +6158,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // cotes : A (200,6) sous le tiroir, B (110,6) à droite, H (51) à gauche
     const zBot = 181 * Math.max(qb, qh) + 24;
     const xR = 227 * Math.max(qa, qh) + 24;
-    return finish(content, k, fold, Q_FLAT, [
+    const built = finish(content, k, fold, Q_FLAT, [
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
     ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'] });
+    // volume invisible = emprise du patron à plat : le cadrage automatique de la caméra reste le même à plat, pendant le pliage et monté (aucun zoom, pliage et dépliage exactement inverses)
+    const flatBox = new THREE.Box3().setFromObject(built.group);
+    const flatSize = flatBox.getSize(new THREE.Vector3());
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(flatSize.x, 0.01, flatSize.z), new THREE.MeshBasicMaterial({ visible: false }));
+    frame.position.copy(flatBox.getCenter(new THREE.Vector3()));
+    frame.castShadow = frame.receiveShadow = false;
+    built.group.add(frame);
+    return built;
   }
 
   // ---------- Boîte à biscuits à fenêtre, fermeture à languette (120,6 × 60,6 × 161,1 mm), contours repris du fichier source ----------
