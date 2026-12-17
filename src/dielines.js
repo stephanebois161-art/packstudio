@@ -3414,6 +3414,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LugL.g.rotation.z = step(0.14, 0.24);
       LugR.g.rotation.z = -step(0.14, 0.24);
       Lip.g.rotation.x = -step(0.26, 0.36);
+      Lip.g.scale.z = 1 + (2 / 41.5) * phase(t, 0.26, 0.36); // la lèvre (41,5 mm) monte à la hauteur des murets des côtés (43,5 mm)
       Lip.g.scale.x = 1 + (3 / 206) * phase(t, 0.26, 0.36); // la lèvre (206 mm) rejoint les côtés (209 mm) : plus de jour aux deux bouts
       const body = step(0.38, 0.52);
       G.g.rotation.z = body;
