@@ -97,7 +97,7 @@ export const TYPES = {
     placements: { front: 'Couvercle et faces visibles', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-essence': {
-    label: 'Boîte à insertion (tuck)',
+    label: 'Boîte à insertion',
     dims: { width: 35.6, depth: 25.6, height: 121.6 },
     placements: { front: 'Face avant seule', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -132,7 +132,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'porte-gobelets': {
-    label: 'Porte-gobelets à poignée',
+    label: 'Porte-gobelets à poignée centrale',
     dims: { width: 250, depth: 152, height: 62 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -157,7 +157,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-patisserie': {
-    label: 'Boîte pâtisserie',
+    label: 'Boîte pâtisserie à fenêtre',
     dims: { width: 200, depth: 150, height: 51 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -167,22 +167,22 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-biscuits': {
-    label: 'Boîte à biscuits',
+    label: 'Boîte à biscuits à fenêtre',
     dims: { width: 120.6, depth: 60.6, height: 161.1 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-tiroir': {
-    label: 'Boîte tiroir',
+    label: 'Boîte tiroir à fourreau',
     dims: { width: 201.6, depth: 101.6, height: 50.6 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-jeu': {
-    label: 'Boîte de jeu',
+    label: 'Boîte de jeu à couvercle',
     dims: { width: 361, depth: 261, height: 52 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'plateau-repas': {
-    label: 'Plateau alimentaire',
+    label: 'Plateau alimentaire en papier',
     dims: { width: 120, depth: 75, height: 35 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -197,7 +197,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-pignon-fenetre': {
-    label: 'Boîte pignon à fenêtre',
+    label: 'Boîte pignon à fenêtre et poignée',
     dims: { width: 300, depth: 150, height: 180 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -312,17 +312,17 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-cintree': {
-    label: 'Boîte cintrée',
+    label: 'Boîte cintrée à dessus ouvert',
     dims: { width: 116, depth: 45, height: 81 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-tube': {
-    label: 'Boîte tube',
+    label: 'Boîte tube à couvercle',
     dims: { width: 100, depth: 40, height: 140 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'boite-couvercle': {
-    label: 'Boîte à couvercle',
+    label: 'Boîte à couvercle arrondi',
     dims: { width: 70, depth: 33, height: 110 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
@@ -337,7 +337,7 @@ export const TYPES = {
     placements: { front: 'Dessus du couvercle', 'front-back': 'Dessus et face avant du couvercle', all: 'Couvercle entier' },
   },
   'presentoir-trous': {
-    label: 'Présentoir 12 trous',
+    label: 'Présentoir de comptoir 12 trous',
     dims: { width: 110, depth: 95, height: 100 },
     placements: { front: 'Dos du présentoir', 'front-back': 'Dos et rebord avant', all: 'Dos, rebord avant et plateau' },
   },
