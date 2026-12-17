@@ -7164,7 +7164,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
     const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     // boîte propre (comme dans la vidéo de référence) : pas de dalles d'épaisseur sous les faces, donc aucune marche ni double arête
-    const THICK_SLABS = false;
+    const THICK_SLABS = true; // dalle de 2 mm sous chaque face, du côté INTÉRIEUR : même épaisseur que le coffret intérieur, silhouette extérieure inchangée (une seule arête)
     const thick = (n, x0, y0, x1, y1, right, bottom) => {
       if (!THICK_SLABS) return;
       const xa = right ? 407.1 - x1 : x0;
@@ -7175,10 +7175,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const d = (yb - ya) * n.sz * k;
       const th = 2 * k;
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), slabMat);
-      m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k, -th / 2 - 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k);
+      m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k, th / 2 + 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k);
       m.castShadow = true;
       m.receiveShadow = true;
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), slabEdge));
       n.g.add(m);
     };
     const leaf = (right) => {
