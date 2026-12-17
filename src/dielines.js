@@ -3346,7 +3346,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(Bf, R(243.1, 310.5, 403.6, 379), { part: 'lid', inset: 1 });
     add(Df, R(448.4, 310.5, 611.5, 379), { part: 'lid', inset: 1 });
     add(A2, R(30.5, 310.5, 239.5, 477.6), { part: 'lid', inset: 2 });
-    add(Lip, [[32, 477.6], [238, 477.6], [238, 519.1], ...arcLip, [32, 519.1]], { part: 'lid', inset: 3 });
+    add(Lip, [[32, 477.6], [238, 477.6], [238, 519.1], ...arcLip, [32, 519.1]], { part: 'lid', inset: 0 }); // à fleur des côtés (le décalage de 3 couches la reculait de 1,8 mm)
     add(LugL, [[32, 479.1], [0, 479.1], [0, 517.6], [30.5, 517.6], [32, 519.1]], { part: 'lid', inset: 0 });
     add(LugR, [[238, 479.1], [270, 479.1], [270, 517.6], [239.5, 517.6], [238, 519.1]], { part: 'lid', inset: 0 });
 
@@ -3391,7 +3391,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte : sinon ils flottent à côté d'elle une fois la boîte montée
-    new Map([[G, 4], [Bt, 1], [Dt, 1], [Lid, 0], [Tuck, 3], [E1, -3], [E1d, -3], [Bf, 1], [Df, 1], [A2, 2], [Lip, 3], [LugL, 0], [LugR, 0]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    new Map([[G, 4], [Bt, 1], [Dt, 1], [Lid, 0], [Tuck, 3], [E1, -3], [E1d, -3], [Bf, 1], [Df, 1], [A2, 2], [Lip, 0], [LugL, 0], [LugR, 0]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     const hidden = [G, Bt, Dt, Tuck, E1, E1d, Bf, Df, LugL, LugR].map((nd) => nd.g);
     content.traverse((o) => {
@@ -3406,6 +3406,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       C.g.position.z = cz0 + 1.5 * fh * k * phase(t, 0.38, 0.52);
       Dn.g.position.z = dz0 - 1.5 * fh * k * phase(t, 0.38, 0.52);
+      B.g.scale.x = 1 + 0.0089 * phase(t, 0.38, 0.52); // le côté B (1,5 mm plus court que la lèvre) rejoint le plan avant ; D, porté par C, suit
       // 1) rabats de fond des côtés ; 2) pattes de la lèvre ; 3) lèvre (à plat) ; puis le tube (collage, côtés, bandeau),
       // le plancher ; 4) les murets bas à double épaisseur, avant le dessus (rabats, couvercle, languette)
       Bf.g.rotation.x = -step(0.02, 0.12);
@@ -3420,14 +3421,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       B.g.rotation.z = -body;
       C.g.rotation.z = -body;
       Dn.g.rotation.z = -body;
-      Dn.g.scale.x = 1 + (0.95 / 81.5) * (body / (Math.PI / 2)); // D est plus courte que B sur le PDF : allongée de 1 mm une fois montée, elle déborde légèrement derrière A et ferme le coin sans fente (la patte de collage ne se voit plus de l’extérieur)
+      Dn.g.scale.x = 1 + (0.505 / 81.5) * (body / (Math.PI / 2)); Dn.g.position.y = 0.44 * k * (body / (Math.PI / 2)); // D : 0,45 mm de moins qu'avant, décalée de 0,44 mm vers l'arrière : le bord avant rejoint celui de B, le bord arrière reste contre A. // D est plus courte que B sur le PDF : allongée de 1 mm une fois montée, elle déborde légèrement derrière A et ferme le coin sans fente (la patte de collage ne se voit plus de l’extérieur)
       A2.g.rotation.x = -step(0.54, 0.62);
       E1.g.rotation.x = step(0.64, 0.76, Math.PI);
       E1d.g.rotation.x = step(0.64, 0.76, Math.PI);
       Bt.g.rotation.x = step(0.78, 0.84);
       Dt.g.rotation.x = step(0.78, 0.84);
       Lid.g.rotation.x = step(0.85, 0.92);
-      Lid.g.scale.z = 1 + (1.6 / 80.5) * phase(t, 0.85, 0.92); // le couvercle (80,5 mm) rejoint le dos : plus de fente par laquelle on verrait l'intérieur
+      Lid.g.scale.z = 1 + (2.3 / 80.5) * phase(t, 0.85, 0.92); // le couvercle (80,5 mm) rejoint le dos : plus de fente par laquelle on verrait l'intérieur
       Tuck.g.rotation.x = step(0.92, 1);
     }
 
