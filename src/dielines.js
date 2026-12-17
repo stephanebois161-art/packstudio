@@ -6364,10 +6364,33 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
     const panelOf = new Map(); // groupe de la face de chaque pièce : les traits y sont placés pour suivre son décalage de couche
+    const DRAWER_T = 2 * k; // paroi du tiroir : double couche (2 mm)
+    const SLEEVE_T = k; // fourreau : simple couche (1 mm)
+    const thickMat = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.9 });
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
-      pg.position.y = o.inset === 1 ? -0.0015 : pg.position.y * 0.25; // couches de carton minces, doublures et languettes du côté intérieur de la paroi / au-dessus du fond (plus de marches visibles)
+      // épaisseur du carton (comme sur la boîte réelle, pendant tout le pliage et le dépliage) : doublure à 2 mm de la paroi (paroi doublée),
+      // fourreau en simple couche (1 mm) ; la tranche du pli est un petit bloc de carton brut qui suit la pièce
+      pg.position.y = o.inset === 1 ? -DRAWER_T : pg.position.y * 0.25;
+      if (o.hinge) {
+        const [p0, p1] = P(n, o.hinge).map(([u, v]) => [u * k, v * k]);
+        const dx = Math.abs(p1[0] - p0[0]) || 0.0005;
+        const dz = Math.abs(p1[1] - p0[1]) || 0.0005;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(dx, DRAWER_T, dz), thickMat);
+        cap.position.set((p0[0] + p1[0]) / 2, -DRAWER_T / 2, (p0[1] + p1[1]) / 2);
+        cap.userData.cap = true;
+        n.g.add(cap);
+      }
+      if (o.ends) {
+        const Q = P(n, pts).map(([u, v]) => [u * k, v * k]);
+        const u0 = Math.min(...Q.map((q) => q[0])), u1 = Math.max(...Q.map((q) => q[0])), v0 = Math.min(...Q.map((q) => q[1])), v1 = Math.max(...Q.map((q) => q[1]));
+        [u0, u1].forEach((u, j) => {
+          const e = new THREE.Mesh(new THREE.BoxGeometry(0.0006, SLEEVE_T, v1 - v0), thickMat);
+          e.position.set(u + (j ? -0.0003 : 0.0003), SLEEVE_T / 2, (v0 + v1) / 2);
+          n.g.add(e);
+        });
+      }
       n.g.add(pg);
       if (!panelOf.has(n)) panelOf.set(n, pg);
     };
@@ -6396,7 +6419,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const cfbl = nodeD(cfal, 115.7, Y(209.3), 82.47, Y(176.06), qh, qh, R(cbPts));
       const cfbr = nodeD(cfar, 317.3, Y(209.3), 350.53, Y(176.06), qh, qh, R(mxx(cbPts)));
       add(wall, R([[115.7, 209.3], [317.3, 209.3], [317.3, 159.2], [317, 158.7], [116, 158.7], [115.7, 159.2]]), { art: has(bottom ? 'back' : 'front'), part: bottom ? 'back' : 'front' });
-      add(lin, R([[116, 158.7], [317, 158.7], [317, 134.6], [315.7, 134.3], [315.7, 108.6], [117.3, 108.6], [117.3, 134.3], [116, 134.6]]), { part: 'lid', inset: 1, lining: true });
+      add(lin, R([[116, 158.7], [317, 158.7], [317, 134.6], [315.7, 134.3], [315.7, 108.6], [117.3, 108.6], [117.3, 134.3], [116, 134.6]]), { part: 'lid', inset: 1, lining: true, hinge: R([[116, 158.7], [317, 158.7]]) });
       add(tab, R([[117.3, 108.6], [117.3, 107.3], [132.3, 101.84], [132.3, 93.6], [300.7, 93.6], [300.7, 101.84], [315.7, 107.3], [315.7, 108.6]]), { part: 'lid', inset: 1, lining: true });
       const ca = [[115.7, 209.3], [115.7, 159.2], [84.12, 164.77], [82.47, 166.74], [82.47, 176.06]]; // les deux triangles partagent exactement la diagonale (aucune fente entre eux)
       add(cfal, R(ca), { part: 'lid', inset: -2, lining: true }); // retourné de 180° : décalé vers l'intérieur de la boîte
@@ -6413,7 +6436,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const lin = node(wall, X(65.1), 260.1, qh, qb);
       const tab = node(lin, X(15), 260.1, qh, qb);
       add(wall, R([[115.7, 209.3], [65.6, 209.3], [65.6, 210.1], [65.1, 210.6], [65.1, 309.6], [65.6, 310.1], [65.6, 310.9], [115.7, 310.9]]), { art: has(right ? 'sideR' : 'sideL'), part: 'side' });
-      add(lin, R([[65.1, 210.6], [39.1, 210.6], [38.8, 209.6], [15, 209.6], [15, 310.6], [38.8, 310.6], [39.1, 309.6], [65.1, 309.6]]), { part: 'lid', inset: 1, lining: true });
+      add(lin, R([[65.1, 210.6], [39.1, 210.6], [38.8, 209.6], [15, 209.6], [15, 310.6], [38.8, 310.6], [39.1, 309.6], [65.1, 309.6]]), { part: 'lid', inset: 1, lining: true, hinge: R([[65.1, 210.6], [65.1, 309.6]]) });
       add(tab, R([[15, 211.4], [0, 216.86], [0, 303.34], [15, 308.8]]), { part: 'lid', inset: 1, lining: true });
       return { wall, lin, tab };
     };
@@ -6430,10 +6453,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const SC = node(SB, 554.8, 155.7, qa, qh);
     const SD = node(SC, 554.8, 208.3, qa, qb);
     const ST = node(SD, 554.8, 311.9, qa, qh);
-    add(SB, [[453, 52.1], [656.6, 52.1], [656.6, 155.7], [453, 155.7]], { part: 'lid' });
-    add(SA, [[453, 52.1], [656.6, 52.1], [656.6, 0], [453, 0]], { part: 'back' });
-    add(SC, [[453, 155.7], [656.6, 155.7], [656.6, 208.3], [453, 208.3]], { part: 'side' });
-    add(SD, [[453, 208.3], [656.6, 208.3], [656.6, 311.9], [453, 311.9]], { art: has('front'), part: 'front' });
+    add(SB, [[453, 52.1], [656.6, 52.1], [656.6, 155.7], [453, 155.7]], { part: 'lid', ends: true });
+    add(SA, [[453, 52.1], [656.6, 52.1], [656.6, 0], [453, 0]], { part: 'back', ends: true });
+    add(SC, [[453, 155.7], [656.6, 155.7], [656.6, 208.3], [453, 208.3]], { part: 'side', ends: true });
+    add(SD, [[453, 208.3], [656.6, 208.3], [656.6, 311.9], [453, 311.9]], { art: has('front'), part: 'front', ends: true });
     add(ST, [[453, 311.9], [656.6, 311.9], [652.31, 327.9], [457.28, 327.9]], { part: 'lid', inset: 1, lining: true });
 
     // le fourreau ne reçoit pas l'ombre du tiroir qui se trouve juste derrière ses faces (sinon une partie de la face paraît plus sombre)
