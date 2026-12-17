@@ -3544,17 +3544,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     function fold(t) {
-      const body = (Math.PI / 2) * phase(t, 0.05, 0.4);
-      const step = (a, b) => (Math.PI / 2) * phase(t, a, b);
-      wA.g.rotation.z = body;
-      gl.g.rotation.z = body;
-      wC.g.rotation.z = -body;
-      wD.g.rotation.z = -body;
-      // rabats de fond : les courts (B, D) d'abord, puis les longs (A, C) par-dessus
-      f2.g.rotation.x = -step(0.44, 0.58);
-      f4.g.rotation.x = -step(0.44, 0.58);
-      f1.g.rotation.x = -step(0.62, 0.78);
-      f3.g.rotation.x = -step(0.62, 0.78);
+      // Ordre du schéma : 1 patte de collage, 2 paroi A (à droite de la paroi B sur l'image), 3 paroi à échancrure, 4 dernière paroi,
+      // 5 fond de la paroi à échancrure, 6 fonds des parois courtes, 7 fond de la paroi A ; la paroi B (courte, au centre) reste en place.
+      const S = (n) => (Math.PI / 2) * phase(t, (n - 1) / 7, n / 7);
+      gl.g.rotation.z = S(1);
+      wA.g.rotation.z = S(2);
+      wC.g.rotation.z = -S(3);
+      wD.g.rotation.z = -S(4);
+      f3.g.rotation.x = -S(5);
+      f2.g.rotation.x = -S(6);
+      f4.g.rotation.x = -S(6);
+      f1.g.rotation.x = -S(7);
     }
 
     const yDim = -(50.4 * fh + 25);
