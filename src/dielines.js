@@ -5804,7 +5804,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const lay = (n, ins, a, b) => layers.push([panelOf.get(n), ins, a, b]);
     const cub = (a, b, c, d, n = 4) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
     const mx = (pts) => pts.map(([x, y]) => [409.6 - x, y]).reverse(); // symétrie par rapport à l'axe du plateau (x = 204,8)
-    const rrect = (x0, y0, x1, y1, r) => [...cub([x0 + r, y0], [x0 + r * 0.45, y0], [x0, y0 + r * 0.45], [x0, y0 + r], 3), ...cub([x0, y1 - r], [x0, y1 - r * 0.45], [x0 + r * 0.45, y1], [x0 + r, y1], 3), ...cub([x1 - r, y1], [x1 - r * 0.45, y1], [x1, y1 - r * 0.45], [x1, y1 - r], 3), ...cub([x1, y0 + r], [x1, y0 + r * 0.45], [x1 - r * 0.45, y0], [x1 - r, y0], 3)];
+    const rrect = (x0, y0, x1, y1, r) => [...cub([x0 + r, y0], [x0 + r * 0.45, y0], [x0, y0 + r * 0.45], [x0, y0 + r], 14), ...cub([x0, y1 - r], [x0, y1 - r * 0.45], [x0 + r * 0.45, y1], [x0 + r, y1], 14), ...cub([x1 - r, y1], [x1 - r * 0.45, y1], [x1, y1 - r * 0.45], [x1, y1 - r], 14), ...cub([x1, y0 + r], [x1, y0 + r * 0.45], [x1 - r * 0.45, y0], [x1 - r, y0], 14)];
 
     // Pièces : plateau (BS), parois latérales doublées (WL1/WL2, WR1/WR2), paroi arrière (BW) et ailettes (BWL, BWR), couvercle à fenêtre (L1) avec volet (L2) et languette (TB),
     // paroi avant (FW) et ailettes (FWL, FWR), rabat (FL) et plaque présentoir (LN) avec pattes (LNL, LNR, LNT)
