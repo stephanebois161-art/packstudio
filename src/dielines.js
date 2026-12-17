@@ -6529,6 +6529,45 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       }
       clipped = true;
     };
+    // bords épais du produit fini (voir fold) : bandes de carton brut posées sur le haut des parois du tiroir et sur les deux extrémités ouvertes du fourreau
+    const thick = new THREE.Group();
+    thick.visible = false;
+    content.add(thick);
+    let thickBuilt = false;
+    const thickMat = new THREE.MeshStandardMaterial({ color: 0xf3f1ec, roughness: 0.9 });
+    const strip = (x0, y0, z0, x1, y1, z1) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), thickMat);
+      m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      m.receiveShadow = true;
+      thick.add(m);
+    };
+    const localBox = (obj) => {
+      const b = new THREE.Box3().setFromObject(obj);
+      const p = content.worldToLocal(b.min.clone());
+      const q = content.worldToLocal(b.max.clone());
+      return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), y0: Math.min(p.y, q.y), y1: Math.max(p.y, q.y), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
+    };
+    function buildThickness() {
+      thickBuilt = true;
+      content.updateMatrixWorld(true);
+      const wt = k * 1.0; // 1 mm de carton
+      const eps = 0.0004;
+      const bT = localBox(panelOf.get(T.wall)), bB = localBox(panelOf.get(Bt.wall)), bL = localBox(panelOf.get(Lf.wall)), bR = localBox(panelOf.get(Rt.wall));
+      const top = Math.max(bT.y1, bB.y1, bL.y1, bR.y1) + eps;
+      const x0 = bL.x0, x1 = bR.x1, z0 = bT.z0, z1 = bB.z1;
+      const d = 2 * wt; // paroi doublée
+      strip(x0, top, z0, x1, top + eps, z0 + d);
+      strip(x0, top, z1 - d, x1, top + eps, z1);
+      strip(x0, top, z0, x0 + d, top + eps, z1);
+      strip(x1 - d, top, z0, x1, top + eps, z1);
+      const sb = localBox(SLV); // fourreau : anneau d'une couche à chaque extrémité ouverte
+      [sb.x0 - eps, sb.x1 + eps].forEach((x) => {
+        strip(x, sb.y0, sb.z0, x + eps, sb.y0 + wt, sb.z1);
+        strip(x, sb.y1 - wt, sb.z0, x + eps, sb.y1, sb.z1);
+        strip(x, sb.y0, sb.z0, x + eps, sb.y1, sb.z0 + wt);
+        strip(x, sb.y0, sb.z1 - wt, x + eps, sb.y1, sb.z1);
+      });
+    }
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // tiroir : ailettes d'angle et quatre parois se lèvent ensemble, doublures retournées vers l'intérieur (haut et bas, puis côtés), languettes sur le fond ;
@@ -6576,6 +6615,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
       // les ailettes d'angle, prises entre la paroi et la doublure, disparaissent une fois les doublures rabattues (dans la boîte réelle, elles sont collées dessous)
       [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr].forEach((n) => (n.g.visible = t < 0.6)));
+      // épaisseur du carton : bord de la paroi du tiroir = double couche (2 mm), bord du fourreau = simple couche (1 mm) ; visible seulement sur la boîte terminée
+      if (t >= 0.98 && !thickBuilt) buildThickness();
+      thick.visible = t >= 0.98;
       if (t >= 0.98 && !clipped) clipDrawerEdges();
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
