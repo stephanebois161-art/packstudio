@@ -7164,7 +7164,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
     const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     // boîte propre (comme dans la vidéo de référence) : pas de dalles d'épaisseur sous les faces, donc aucune marche ni double arête
-    const THICK_SLABS = true; // dalle de 2 mm sous chaque face, du côté INTÉRIEUR : même épaisseur que le coffret intérieur, silhouette extérieure inchangée (une seule arête)
+    const THICK_SLABS = false; // les ailes sont de simples feuilles, comme le coffret du milieu : plus de liseré clair d'épaisseur (mettre true pour des dalles de 2 mm côté intérieur)
     const slabMats = {}; // même matière que les faces voisines (carton brut à l'intérieur, couleur du produit à l'extérieur) : l'épaisseur se fond avec la face
     const slabMaterial = (lining) => {
       const key = lining ? 'raw' : 'color';
