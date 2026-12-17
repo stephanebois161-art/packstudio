@@ -6416,7 +6416,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       add(tab, R([[15, 211.4], [0, 216.86], [0, 303.34], [15, 308.8]]), { part: 'lid', inset: 1, lining: true });
       return { wall, lin, tab };
     };
-    const FLRoot = (add(FL, [[115.7, 209.3], [317.3, 209.3], [317.3, 310.9], [115.7, 310.9]], { part: 'lid' }), FL);
+    const FLRoot = (add(FL, [[115.7, 209.3], [317.3, 209.3], [317.3, 310.9], [115.7, 310.9]], { part: 'ground' }), FL); // 'ground' : le sol est le fond du tiroir (un rabat qui passe sous le plancher en se pliant ne doit pas soulever toute la boîte)
     const Lf = sideSet(false);
     const Rt = sideSet(true);
     const T = topSet(false);
@@ -6582,11 +6582,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // cotes : A (201,6) sous le tiroir, B (101,6) à droite, H (50,6) à gauche
     const zBot = 167 * Math.max(qb, qh) + 24;
     const xR = 217 * Math.max(qa, qh) + 24;
-    return finish(content, k, fold, Q_FLAT, [
+    const built = finish(content, k, fold, Q_FLAT, [
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'], endScale: 3 });
+    // volume invisible = emprise du patron à plat : le cadrage automatique de la caméra reste le même à plat, pendant le pliage et monté (aucun zoom, pliage et dépliage exactement inverses)
+    const flatBox = new THREE.Box3().setFromObject(built.group);
+    const flatSize = flatBox.getSize(new THREE.Vector3());
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(flatSize.x, 0.01, flatSize.z), new THREE.MeshBasicMaterial({ visible: false }));
+    frame.position.copy(flatBox.getCenter(new THREE.Vector3()));
+    frame.castShadow = frame.receiveShadow = false;
+    built.group.add(frame);
+    return built;
   }
 
   // ---------- Boîte de jeu à couvercle (361 × 261 × 52 mm), contours repris du fichier source ----------
