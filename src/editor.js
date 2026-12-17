@@ -574,12 +574,18 @@ function setView(to2d) {
         camD.push(m.d);
         camC.push(m.c.clone());
       }
+      // départ = la caméra telle qu'elle est (aucun saut au premier instant) ; l'autre extrémité = cadrage de repos de la vue d'arrivée
+      const curD = keep.distanceTo(tg);
+      const curC = tg.clone();
       camD[0] = m0.d;
       camC[0] = m0.c.clone();
+      if (to2d) { camD[N] = curD; camC[N] = curC; } else { camD[0] = curD; camC[0] = curC; }
       const mx = camD.map((_, i) => Math.max(...camD.slice(Math.max(1, i - 2), Math.min(N, i + 2) + 1)));
       const avg = (a, i) => (a[Math.max(0, i - 1)] + a[i] + a[Math.min(N, i + 1)]) / 3;
       for (let k = 0; k < 2; k++) mx.forEach((_, i, a) => (a[i] = i === 0 || i === N ? a[i] : Math.max(avg(a, i), camD[i])));
-      for (let i = 1; i < N; i++) camD[i] = mx[i] * 0.8;
+      for (let i = 1; i < N; i++) camD[i] = mx[i] * 0.85;
+      // les extrémités (cadrage de repos) restent telles quelles : on lisse tout le trajet pour qu'il n'y ait aucun saut de distance au début ni à la fin
+      for (let k = 0; k < 10; k++) { const c = camD.slice(); for (let i = 1; i < N; i++) camD[i] = (c[i - 1] + c[i] + c[i + 1]) / 3; }
       for (let k = 0; k < 2; k++) {
         const c2 = camC.map((c, i) => (i === 0 || i === N ? c.clone() : camC[i - 1].clone().add(c).add(camC[i + 1]).multiplyScalar(1 / 3)));
         c2.forEach((c, i) => camC[i].copy(c));

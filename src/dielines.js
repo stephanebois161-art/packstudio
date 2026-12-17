@@ -6145,8 +6145,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SLV.position.y = -0.004 * phase(t, 0.88, 0.98);
       // produit fini : plus de marche à l'intérieur du tiroir (languettes posées sur le fond, ailettes d'angle qui dépassent) ; le liseré (bord du haut) reste ; doublures, ailerons, languettes et ailettes d'angle masqués : intérieur lisse comme sur la capture de référence
       const fin = t >= 0.98;
-      [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr, S.tab, S.lin, S.wgl, S.wgr].forEach((n) => (panelOf.get(n).visible = !fin)));
-      [Lf, Rt].forEach((S) => [S.tab, S.lin].forEach((n) => (panelOf.get(n).visible = !fin)));
+      // les pièces cachées rentrent progressivement vers leur charnière (pas de disparition d'un coup, ni au pliage ni au dépliage)
+      const tuck = (n) => { const k = 1 - phase(t, 0.9, 0.98); const g = panelOf.get(n); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.002; };
+      [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr, S.tab, S.lin, S.wgl, S.wgr].forEach(tuck));
+      [Lf, Rt].forEach((S) => [S.tab, S.lin].forEach(tuck));
       // le liseré affleure le haut des parois (vu de côté : même hauteur, ni rainure ni marche)
       // haut plat : parois longues à la hauteur des parois courtes (51 mm au lieu de 50,5 dans le PDF), liserés posés 0,05 au-dessus du bord des parois (et ceux du haut/bas au-dessus de ceux des côtés) : aucun bord ni coin coplanaire, donc pas de scintillement
       [T, Bt].forEach((S) => (S.wall.g.position.y = 0.0016 * phase(t, 0.04, 0.2)));
