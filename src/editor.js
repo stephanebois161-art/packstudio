@@ -563,7 +563,7 @@ function setView(to2d) {
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); cam.position.copy(db).multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // direction fixe : seuls la distance et le centre suivent le cadrage de repos
+    camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
       const c = tg.copy(m0.c).lerp(m1.c, s);
