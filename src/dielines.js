@@ -7164,16 +7164,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const slabMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
     const slabEdge = new THREE.LineBasicMaterial({ color: 0xaab0bd });
     // boîte propre (comme dans la vidéo de référence) : pas de dalles d'épaisseur sous les faces, donc aucune marche ni double arête
-    const THICK_SLABS = false; // les ailes sont de simples feuilles, comme le coffret du milieu : plus de liseré clair d'épaisseur (mettre true pour des dalles de 2 mm côté intérieur)
-    const slabMats = {}; // même matière que les faces voisines (carton brut à l'intérieur, couleur du produit à l'extérieur) : l'épaisseur se fond avec la face
-    const slabMaterial = (lining) => {
-      const key = lining ? 'raw' : 'color';
-      if (!slabMats[key]) {
-        slabMats[key] = makeMaterial(drawFace(64, 64, { ...s, color: lining ? '#f3f1ec' : s.color }), lining ? (s.finish === 'kraft' ? 'kraft' : 'mat') : s.finish);
-        slabMats[key].side = THREE.FrontSide;
-      }
-      return slabMats[key];
-    };
+    const THICK_SLABS = true; // dalle de 2 mm sous chaque face, côté INTÉRIEUR, dans la même matière que le coffret intérieur : l'épaisseur des ailes se lit comme celle du coffret du milieu
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 }); // matière unique du coffret intérieur, reprise pour l'épaisseur des ailes
+    const slabMaterial = () => innerMat;
     const thick = (n, x0, y0, x1, y1, right, bottom, lining = false) => {
       if (!THICK_SLABS) return;
       const xa = right ? 407.1 - x1 : x0;
@@ -7259,7 +7252,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     // coffret intérieur (pages « 内盒 » du PDF : 130 × 100 × 45 mm, carton gris de 2 mm) posé au centre du fond : on le voit au départ ; il disparaît sous les ailes à la fin
-    const innerMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
     const slab = (w, h, d, x, y, z) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w * k, h * k, d * k), innerMat);
       m.position.set(x * k, 0.0075 + (y + h / 2) * k, z * k);
