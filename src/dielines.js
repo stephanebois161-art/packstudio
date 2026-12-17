@@ -7233,6 +7233,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     small.forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
     small.forEach((n) => hideAt(n, 0.58));
+    // coffret monté : les épaisseurs intérieures (liserés, rabats, languettes, bords) sont collées derrière les parois et ne se voient pas ; seules les parois extérieures restent (boîte propre, comme dans la vidéo de référence)
+    small.forEach((n) => panelOf.get(n) && (panelOf.get(n).visible = false));
 
     // coffret fermé : fines arêtes claires sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
