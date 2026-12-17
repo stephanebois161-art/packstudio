@@ -794,7 +794,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     );
 
     function setState(t, o = 0) {
-      const scale = flatScale + (1 - flatScale) * ease(t);
+      const scale = flatScale + ((opts.endScale ?? 1) - flatScale) * ease(t); // endScale : taille de la boîte montée (la caméra ne bouge pas, la boîte grandit pour remplir le cadre)
       let anim = false;
       for (let p = g; p; p = p.parent) if (p.userData.animating) anim = true;
       const hideAll = opts.noLines && anim; // animation de pliage : ni traits ni cotes, dès la première image
@@ -6162,7 +6162,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'] });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'], endScale: 1.4 });
     // volume invisible = emprise du patron à plat : le cadrage automatique de la caméra reste le même à plat, pendant le pliage et monté (aucun zoom, pliage et dépliage exactement inverses)
     const flatBox = new THREE.Box3().setFromObject(built.group);
     const flatSize = flatBox.getSize(new THREE.Vector3());
