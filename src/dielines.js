@@ -7173,8 +7173,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const xb = right ? 407.1 - x0 : x1;
       const ya = bottom ? 237.6 - y1 : y0;
       const yb = bottom ? 237.6 - y0 : y1;
-      const w = (xb - xa) * n.sx * k;
-      const d = (yb - ya) * n.sz * k;
+      const e = 0.004; // la dalle reste en retrait du plan des faces voisines : son bord n'affleure pas (sinon bande claire sur la paroi)
+      const w = (xb - xa) * n.sx * k - 2 * e;
+      const d = (yb - ya) * n.sz * k - 2 * e;
       const th = 2 * k;
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), slabMaterial(lining));
       m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k, th / 2 + 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k);
