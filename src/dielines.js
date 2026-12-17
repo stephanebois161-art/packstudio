@@ -802,7 +802,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       occlude = t > 0 && !hw;
       folded = t > 0;
       // lowLift : montée, les tracés des pièces dos à dos (cloisons) ne doivent pas se dédoubler : soulèvement minimal
-      lifted.forEach((f) => (f.position.y = onFace ? f.userData.y0 - f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? (opts.lift ?? 0.008) : lift0)));
+      lifted.forEach((f) => (f.position.y = onFace ? f.userData.y0 - f.userData.vy + 0.0012 * (f.userData.twin ?? 1) : hw && t > 0 ? 0.0006 - f.userData.vy : f.userData.y0 + lsign * (opts.lowLift && t > 0 ? lift0 + ((opts.lift ?? 0.008) - lift0) * Math.min(1, t / 0.03) : lift0))); // soulèvement progressif : aucun saut de traits à la première image du pliage
       folds.forEach((f) => (f.visible = keepLines ? t < (f.userData.hideAfter ?? 1) : t === 0)); // plis et coupes intérieures : tracés pendant tout le pliage (et le dépliage), retirés seulement une fois la boîte montée
       keepCut.forEach((f) => (f.visible = t < (f.userData.hideAfter ?? 1)));
       outsideCopies.forEach((f) => (f.visible = t > 0 && t < (f.userData.hideAfter ?? 1)));
@@ -6086,7 +6086,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [T, Bt, Lf, Rt].forEach((S) => Object.values(S).forEach((n) => n && n.g && n !== S.wall && n.g.traverse((o) => o.isMesh && (o.userData.noCast = true))));
 
     // tiroir et fourreau montés : fines arêtes grises sur les faces visibles
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd, transparent: true, opacity: 0 });
     const edges = [];
     const outer = [T.wall, Bt.wall, Lf.wall, Rt.wall, SB, SC, SD, SA];
     polys.filter((p) => outer.includes(p.n)).forEach(({ n, pts }) => {
@@ -6154,7 +6154,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       [T, Bt].forEach((S) => (S.wall.g.position.y = 0.0016 * phase(t, 0.04, 0.2)));
       [T, Bt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 - 0.0065 * phase(t, 0.45, 0.5)));
       [Lf, Rt].forEach((S) => (panelOf.get(S.lip).position.y = 0.006 - 0.0063 * phase(t, 0.45, 0.5)));
-      edges.forEach((l) => (l.visible = t >= 0.98));
+      edgeMat.opacity = phase(t, 0.9, 0.98); // arêtes grises : apparition progressive (pas de saut en fin de pliage ni en début de dépliage)
+      edges.forEach((l) => (l.visible = edgeMat.opacity > 0.01));
     }
 
     // cotes : A (200,6) sous le tiroir, B (110,6) à droite, H (51) à gauche
