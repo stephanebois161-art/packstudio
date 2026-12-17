@@ -6575,8 +6575,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
       // les ailettes d'angle, prises entre la paroi et la doublure, disparaissent une fois les doublures rabattues (dans la boîte réelle, elles sont collées dessous)
       [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr].forEach((n) => (n.g.visible = t < 0.6)));
-      // tiroir fini : une seule épaisseur de paroi (les doublures, collées contre les parois, ne se voient pas : pas de double bord ni de coins en biseau) ; seules les languettes restent à plat sur le fond
-      [T, Bt, Lf, Rt].forEach((S) => (panelOf.get(S.lin).visible = t < 0.98));
+      // tiroir fini : une seule épaisseur de paroi (les doublures, collées contre les parois, ne se voient pas : pas de double bord ni de coins en biseau) ; les languettes à plat sur le fond sont masquées aussi : aucune couche visible, ni au bord ni au pied des parois
+      [T, Bt, Lf, Rt].forEach((S) => [S.lin, S.tab].forEach((n) => (panelOf.get(n).visible = t < 0.98)));
       if (t >= 0.98 && !clipped) clipDrawerEdges();
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
