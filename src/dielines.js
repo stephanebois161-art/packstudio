@@ -3347,7 +3347,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(Df, R(448.4, 310.5, 611.5, 379), { part: 'lid', inset: 1 });
     add(A2, R(30.5, 310.5, 239.5, 477.6), { part: 'lid', inset: 2 });
     add(Lip, [[32, 477.6], [238, 477.6], [238, 519.1], ...arcLip, [32, 519.1]], { part: 'lid', inset: 0 }); // à fleur des côtés (le décalage de 3 couches la reculait de 1,8 mm)
-    add(Lip, arcLip, { part: 'lid', inset: 0, only3d: true, noContour: true }); // monté, la lèvre est pleine hauteur comme les murets des côtés (le creux de l'arc n'existe que sur le patron à plat)
     add(LugL, [[32, 479.1], [0, 479.1], [0, 517.6], [30.5, 517.6], [32, 519.1]], { part: 'lid', inset: 0 });
     add(LugR, [[238, 479.1], [270, 479.1], [270, 517.6], [239.5, 517.6], [238, 519.1]], { part: 'lid', inset: 0 });
 
