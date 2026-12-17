@@ -5849,7 +5849,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(L1, [[105.3, 298], [304.3, 298], [304.3, 148.5], [105.3, 148.5]], { part: 'lid', polyHoles: [P(L1, rrect(138.3, 173.25, 271.3, 273.25, 13))] });
     add(L2, l2, { part: 'lid', inset: 1, lining: true });
     lay(L2, -1, 0.68, 0.76);
-    add(TB, tb, { part: 'lid', inset: 1, lining: true });
+    add(TB, tb, { part: 'lid', inset: 1 }); // languette visible devant la paroi avant : face imprimée comme le reste (et non carton brut)
     lay(TB, -1, 0.9, 0.96);
     add(FW, [[105.3, 499], [304.3, 499], [304.3, 549.2], [105.3, 549.2]], { art: has('front'), part: 'front' });
     add(FWR, fwr, { part: 'lid', inset: 1, lining: true });
