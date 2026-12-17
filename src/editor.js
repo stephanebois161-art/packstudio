@@ -52,8 +52,8 @@ const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron p
 // emballages tout blancs aux faces nombreuses (porte-gobelets) : contraste plus fort pour bien distinguer les faces
 const STRONG_CONTRAST = ['porte-gobelets'];
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
-const FIXED_CAM = (type) => type === 'presentoir-retail' || type === 'tiroir-fourreau';
-const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : state.type === 'tiroir-fourreau' ? 0.9 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), state.type === 'tiroir-fourreau' ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : même direction de caméra à plat et monté (aucune rotation pendant le pliage)
+const FIXED_CAM = (type) => type === 'presentoir-retail';
+const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo
 const flatName = () => ((stage.setFitScale(state.type === 'tiroir-fourreau' ? 0.65 : STILL_VIEW.includes(state.type) ? 0.88 : 1), stage.setContrast(state.type !== 'presentoir', STRONG_CONTRAST.includes(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
@@ -551,7 +551,6 @@ function setView(to2d) {
     const cam = stage.camera;
     const tg = stage.controls.target;
     const keep = cam.position.clone();
-    const keepT = tg.clone(); // cible actuelle : beginFly() plus bas la déplace, il faut la remettre (sinon saut de toute l'image au premier instant)
     const keepFold = to2d ? 1 : 0;
     // les deux cadrages de repos (patron à plat / boîte montée) : le trajet de la caméra est une fonction de p seulement, donc le dépliage est le pliage à l'envers
     box.setFold(0);
@@ -566,9 +565,7 @@ function setView(to2d) {
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
     box.setFold(keepFold);
     cam.position.copy(keep);
-    tg.copy(keepT);
-    if (state.type === 'tiroir-fourreau') camAt = null; // caméra immobile pendant tout le pliage / dépliage (ni zoom, ni rotation, ni saut)
-    else camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
+    camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
       const c = tg.copy(m0.c).lerp(m1.c, s);
