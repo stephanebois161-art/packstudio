@@ -6372,7 +6372,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
       // épaisseur du carton (comme sur la boîte réelle, pendant tout le pliage et le dépliage) : doublure à 2 mm de la paroi (paroi doublée),
       // fourreau en simple couche (1 mm) ; la tranche du pli est un petit bloc de carton brut qui suit la pièce
-      pg.position.y = o.inset === 1 ? -DRAWER_T : pg.position.y * 0.25;
+      pg.position.y = o.sleeveGlue ? SLEEVE_T : o.inset === 1 ? -DRAWER_T : pg.position.y * 0.25; // patte de collage du fourreau : à l'intérieur du fourreau, contre la face (1 mm)
       if (o.hinge) {
         const [p0, p1] = P(n, o.hinge).map(([u, v]) => [u * k, v * k]);
         const dx = Math.abs(p1[0] - p0[0]) || 0.0005;
@@ -6457,10 +6457,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SA, [[453, 52.1], [656.6, 52.1], [656.6, 0], [453, 0]], { part: 'back', ends: true });
     add(SC, [[453, 155.7], [656.6, 155.7], [656.6, 208.3], [453, 208.3]], { part: 'side', ends: true });
     add(SD, [[453, 208.3], [656.6, 208.3], [656.6, 311.9], [453, 311.9]], { art: has('front'), part: 'front', ends: true });
-    add(ST, [[453, 311.9], [656.6, 311.9], [652.31, 327.9], [457.28, 327.9]], { part: 'lid', inset: 1, lining: true });
+    add(ST, [[453, 311.9], [656.6, 311.9], [652.31, 327.9], [457.28, 327.9]], { part: 'lid', inset: 1, lining: true, sleeveGlue: true });
 
     // le fourreau ne reçoit pas l'ombre du tiroir qui se trouve juste derrière ses faces (sinon une partie de la face paraît plus sombre)
     SLV.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
+    Object.entries({ SB, SA, SC, SD, ST }).forEach(([nm, n]) => (n.g.name = 'S.' + nm));
     Object.entries({ T, B: Bt, L: Lf, R: Rt }).forEach(([nm, S]) => Object.entries(S).forEach(([key, n]) => n && n.g && (n.g.name = nm + '.' + key)));
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
