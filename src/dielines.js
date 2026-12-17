@@ -6097,8 +6097,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       edges.push(l);
     });
 
-    // pas de rainure intérieure : le liseré (bord de 10,5 mm) disparaît en fin de pliage et la doublure glisse contre la paroi
-    const liningSlide = [[T, 0.5], [Bt, 0.5], [Lf, 0.68], [Rt, 0.68]].map(([S, t1]) => ({ S, t1, x: S.lin.g.position.x, z: S.lin.g.position.z }));
     // le tiroir ressort du fourreau de 60 mm
     const slideX = 60 * qa * k;
     const base = (575.15 - 226.8) * qa * k;
@@ -6145,12 +6143,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ST.g.rotation.x = -step(0.81, 0.85);
       SLV.position.x = base + (slideX - base) * phase(t, 0.88, 0.98);
       SLV.position.y = -0.004 * phase(t, 0.88, 0.98);
-      liningSlide.forEach(({ S, t1, x, z }) => {
-        const sl = phase(t, t1 - 0.04, t1);
-        S.lin.g.position.x = x * (1 - sl);
-        S.lin.g.position.z = z * (1 - sl);
-        panelOf.get(S.lip).visible = t < t1;
-      });
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
 
