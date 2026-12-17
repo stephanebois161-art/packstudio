@@ -6162,7 +6162,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'], endScale: 1.4 });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['ground'], endScale: 1.7 });
     // volume invisible = emprise du patron à plat : le cadrage automatique de la caméra reste le même à plat, pendant le pliage et monté (aucun zoom, pliage et dépliage exactement inverses)
     const flatBox = new THREE.Box3().setFromObject(built.group);
     const flatSize = flatBox.getSize(new THREE.Vector3());
