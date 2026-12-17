@@ -6367,6 +6367,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      pg.position.y = o.inset === 1 ? -0.0015 : pg.position.y * 0.25; // couches de carton minces, doublures et languettes du côté intérieur de la paroi / au-dessus du fond (plus de marches visibles)
       n.g.add(pg);
       if (!panelOf.has(n)) panelOf.set(n, pg);
     };
@@ -6563,7 +6564,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       T.tab.g.rotation.x = Tt;
       Bt.tab.g.rotation.x = -Tt;
       // les languettes finissent à plat DESSUS le fond (leur face est retournée : on les relève de l'épaisseur voulue)
-      [[Lf, 0.38], [Rt, 0.38], [T, 0.58], [Bt, 0.58]].forEach(([S, b]) => { panelOf.get(S.tab).position.y = -4 * 0.0025 * phase(t, b - 0.05, b); });
+      [[Lf, 0.38], [Rt, 0.38], [T, 0.58], [Bt, 0.58]].forEach(([S, b]) => { panelOf.get(S.tab).position.y = -0.3 * 0.0025 * phase(t, b - 0.05, b); });
       SC.g.rotation.x = -step(0.62, 0.67);
       SA.g.rotation.x = step(0.62, 0.67);
       SD.g.rotation.x = -step(0.67, 0.71);
@@ -6575,8 +6576,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SLV.position.y = -0.004 * phase(t, 0.8, 0.95);
       // les ailettes d'angle, prises entre la paroi et la doublure, disparaissent une fois les doublures rabattues (dans la boîte réelle, elles sont collées dessous)
       [T, Bt].forEach((S) => [S.cfal, S.cfar, S.cfbl, S.cfbr].forEach((n) => (n.g.visible = t < 0.6)));
-      // tiroir fini : une seule épaisseur de paroi (les doublures, collées contre les parois, ne se voient pas : pas de double bord ni de coins en biseau) ; les languettes à plat sur le fond sont masquées aussi : aucune couche visible, ni au bord ni au pied des parois
-      [T, Bt, Lf, Rt].forEach((S) => [S.lin, S.tab].forEach((n) => (panelOf.get(n).visible = t < 0.98)));
       if (t >= 0.98 && !clipped) clipDrawerEdges();
       edges.forEach((l) => (l.visible = t >= 0.98));
     }
