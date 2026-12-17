@@ -7167,18 +7167,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const THICK_SLABS = true; // dalle de 2 mm sous chaque face, côté INTÉRIEUR, dans la même matière que le coffret intérieur : l'épaisseur des ailes se lit comme celle du coffret du milieu
     const innerMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 }); // matière unique du coffret intérieur, reprise pour l'épaisseur des ailes
     const slabMaterial = () => innerMat;
-    const thick = (n, x0, y0, x1, y1, right, bottom, lining = false) => {
+    // free : bord libre de la face ('x0' ou 'y0', avant symétrie) ; la dalle y reste à fleur de la feuille (pas de marche), alors que sur les autres bords elle reste en retrait du plan de la face voisine (sinon bande claire sur la paroi)
+    const thick = (n, x0, y0, x1, y1, right, bottom, lining = false, free = null) => {
       if (!THICK_SLABS) return;
       const xa = right ? 407.1 - x1 : x0;
       const xb = right ? 407.1 - x0 : x1;
       const ya = bottom ? 237.6 - y1 : y0;
       const yb = bottom ? 237.6 - y0 : y1;
-      const e = 0.004; // la dalle reste en retrait du plan des faces voisines : son bord n'affleure pas (sinon bande claire sur la paroi)
-      const w = (xb - xa) * n.sx * k - 2 * e;
-      const d = (yb - ya) * n.sz * k - 2 * e;
+      const e = 0.004;
+      const freeXa = free === 'x0' && !right || free === 'x1' && right;
+      const freeXb = free === 'x0' && right || free === 'x1' && !right;
+      const freeYa = free === 'y0' && !bottom || free === 'y1' && bottom;
+      const freeYb = free === 'y0' && bottom || free === 'y1' && !bottom;
+      const sxa = freeXa ? 0 : e;
+      const sxb = freeXb ? 0 : e;
+      const sya = freeYa ? 0 : e;
+      const syb = freeYb ? 0 : e;
+      const w = (xb - xa) * n.sx * k - sxa - sxb;
+      const d = (yb - ya) * n.sz * k - sya - syb;
       const th = 2 * k;
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), slabMaterial(lining));
-      m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k, th / 2 + 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k);
+      m.position.set(((xa + xb) / 2 - n.hx) * n.sx * k + (sxa - sxb) / 2, th / 2 + 0.0009, ((ya + yb) / 2 - n.hy) * n.sz * k + (sya - syb) / 2);
       m.castShadow = true;
       m.receiveShadow = true;
       n.g.add(m);
@@ -7192,7 +7201,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       thick(side, 85.3, 66, 134.2, 171.6, right, false);
       const lf = node(side, X(85.3), 118.8, qa, qb);
       add(lf, R([[85.3, 66], [85.3, 171.6], [17.1, 171.6], [17.1, 66]]), { part: 'lid', inset: 1, lining: true });
-      thick(lf, 17.1, 66, 85.3, 171.6, right, false, true);
+      thick(lf, 17.1, 66, 85.3, 171.6, right, false, true, 'x0');
       // bords gauche (droite) de l'aile : liseré et rabat du milieu
       const lpm = node(lf, X(17.1), 118.8, qa, qb);
       add(lpm, R([[17.1, 66], [17.1, 171.6], [15, 170.28], [15, 67.32]]), { part: 'lid', inset: 1, lining: true });
@@ -7209,7 +7218,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const lp = node(ew, X(17.1), Y(41.5), qa, qh);
         const corner = node(lp, X(15), Y(41), qa, qh);
         add(ew, RR([[85.3, 66], [17.1, 66], [17.1, 17.1], [85.3, 17.1]]), { part: 'lid', inset: 1, lining: true });
-        thick(ew, 17.1, 17.1, 85.3, 66, right, bottom, true);
+        thick(ew, 17.1, 17.1, 85.3, 66, right, bottom, true, 'x0');
         add(lip, RR([[17.1, 17.1], [85.3, 17.1], [84.3, 15.15], [17.1, 15.15]]), { part: 'lid', inset: 1, lining: true });
         add(flap, RR([[17.1, 15.15], [84.61, 15.15], [84.3, 14.5], [84.3, 0], [28.59, 0], [17.1, 11.49]]), { part: 'lid', inset: 1, lining: true });
         add(tab, RR([[85.3, 17.1], [100.3, 21.12], [100.3, 61.35], [86.54, 65.03], [85.3, 66]]), { part: 'lid', inset: 1, lining: true });
