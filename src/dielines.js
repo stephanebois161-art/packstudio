@@ -6994,6 +6994,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const pg = panel(P(n, pts), { ...o, skipEdges: skipOf(pts) });
+      pg.position.y *= 0.25; // couches de carton minces (rabats, liserés, ailes) : pas de marches visibles entre les épaisseurs
       n.g.add(pg);
       if (!panelOf.has(n)) panelOf.set(n, pg);
     };
