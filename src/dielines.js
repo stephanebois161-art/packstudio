@@ -3165,10 +3165,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(deck, R(174, 260, 250, 412), { art: has('front'), part: 'front', polyHoles: [P(deck, CUT8), P(deck, CUT9)], noContour: true });
     add(w1, R(0, 198, 250, 260), { art: has('sideL'), part: 'side', noContour: true });
     add(f1, R(0, 122.5, 250, 198), { part: 'lid', inset: 1, noContour: true });
-    add(p1, topTab, { part: 'cloison', noContour: true, polyHoles: [P(p1, CUT4)] });
+    add(p1, topTab, { part: 'cloison', inset: 1, noContour: true, polyHoles: [P(p1, CUT4)] });
     add(w2, R(0, 412, 250, 474), { art: has('sideR'), part: 'side', noContour: true });
     add(f2, R(0, 474, 250, 549.5), { part: 'lid', inset: 1, noContour: true });
-    add(p2, botTab, { part: 'cloison', noContour: true, polyHoles: [P(p2, CUT5)] });
+    add(p2, botTab, { part: 'cloison', inset: 1, noContour: true, polyHoles: [P(p2, CUT5)] });
     add(vLa, R(76, 261, 125, 336), { part: 'cloison', inset: 1, noContour: true });
     add(vLb, R(76, 336, 125, 411), { part: 'cloison', inset: 1, noContour: true });
     add(vRa, R(125, 261, 174, 336), { part: 'cloison', inset: 1, noContour: true });
