@@ -3339,7 +3339,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(C, [[321.5, 105.5], [530.5, 105.5], ...arcC], { art: has('back'), part: 'front' });
     add(Dn, [[530.5, 107], [611.5, 107], [611.5, 310.5], [448.4, 310.5], [446.9, 309], [446.9, 267], [557.5, 267], [557.5, 156.38], [530.5, 156.38]], { art: has('sideR'), part: 'side' });
     add(Dt, [[533.29, 107], [535, 102.5], [536, 53], [587.96, 53], [592.63, 53.63], [596.3, 55.52], [598.97, 58.67], [600.63, 63.08], [608, 95], [611, 98], [611, 107]], { part: 'lid', inset: 1 });
-    add(Lid, R(321.5, 25, 530.5, 105.5), { art: has('back'), part: 'lid', inset: 2 });
+    add(Lid, R(321.5, 25, 530.5, 105.5), { art: has('back'), part: 'lid', inset: 0 }); // couvercle à fleur du haut des parois
     add(Tuck, [[323, 25], [529, 25], [529, 13], [528.19, 7.31], [525.75, 3.25], [521.69, 0.81], [516, 0], [336, 0], [330.31, 0.81], [326.25, 3.25], [323.81, 7.31], [323, 13]], { part: 'lid', inset: 3 });
     add(E1, R(294.5, 225, 403.6, 267), { part: 'lid', inset: -3 });
     add(E1d, R(448.4, 225, 557.5, 267), { part: 'lid', inset: -3 });
@@ -3391,7 +3391,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
     });
     // les traits suivent le décalage (inset) de la pièce qui les porte : sinon ils flottent à côté d'elle une fois la boîte montée
-    new Map([[G, 4], [Bt, 1], [Dt, 1], [Lid, 2], [Tuck, 3], [E1, -3], [E1d, -3], [Bf, 1], [Df, 1], [A2, 2], [Lip, 3], [LugL, 0], [LugR, 0]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+    new Map([[G, 4], [Bt, 1], [Dt, 1], [Lid, 0], [Tuck, 3], [E1, -3], [E1d, -3], [Bf, 1], [Df, 1], [A2, 2], [Lip, 3], [LugL, 0], [LugR, 0]]).forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
     // traits de coupe et plis : ils restent tracés pendant le pliage (masqués une fois la boîte montée)
     const hidden = [G, Bt, Dt, Tuck, E1, E1d, Bf, Df, LugL, LugR].map((nd) => nd.g);
     content.traverse((o) => {
@@ -3399,8 +3399,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       if (o.isLine && (o.userData.innerContour || o.userData.fold)) o.userData[hidden.includes(o.parent) ? 'cutKeep' : 'cutAlways'] = true;
     });
 
+    const cz0 = C.g.position.z;
+    const dz0 = Dn.g.position.z; // le côté D est porté par C : on compense pour qu'il reste en place
+    // le bandeau C dépasse de 1,5 mm le haut des côtés sur le PDF (pli du couvercle à 105,5 au lieu de 107) : une fois monté il est descendu de 1,5 mm, tout le haut est au même niveau
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      C.g.position.z = cz0 + 1.5 * fh * k * phase(t, 0.38, 0.52);
+      Dn.g.position.z = dz0 - 1.5 * fh * k * phase(t, 0.38, 0.52);
       // 1) rabats de fond des côtés ; 2) pattes de la lèvre ; 3) lèvre (à plat) ; puis le tube (collage, côtés, bandeau),
       // le plancher ; 4) les murets bas à double épaisseur, avant le dessus (rabats, couvercle, languette)
       Bf.g.rotation.x = -step(0.02, 0.12);
