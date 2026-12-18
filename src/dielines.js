@@ -7697,6 +7697,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     model.add(base);
     plate(base, bw, bd, 2, 0);
     ring(base, bw, bd, 2, hBase, 0);
+    ring(base, bw, bd, (bw - nw) / 2, 0.6, hBase - 0.59); // couronne qui ferme la fente de 1,25 mm entre la paroi du plateau et le col (sinon fente noire ouverte sur l'intérieur du plateau)
     ring(base, nw, nd, 2, hNeck, hBase);
 
     // couvercle : 184,3 × 104,3 mm, hauteur 40,3 mm (parois et dessus de 2,4 mm), posé sur le col
