@@ -52,7 +52,7 @@ const STILL_VIEW = { includes: isStillType }; // tous les emballages à patron p
 // emballages tout blancs aux faces nombreuses (porte-gobelets) : contraste plus fort pour bien distinguer les faces
 const STRONG_CONTRAST = ['porte-gobelets', 'tiroir-fourreau', 'boite-rabats']; // Tiroir à fourreau : rendu d'avant le niveau maximal (inchangé)
 const MAX_CONTRAST = ['boite-tiroir']; // rendu le plus contrasté (volumes et plis bien lisibles)
-const contrastLevel = (type) => (type === 'coffret-bijoux' ? 3 : MAX_CONTRAST.includes(type) ? 2 : STRONG_CONTRAST.includes(type));
+const contrastLevel = (type) => (type === 'coffret-bijoux' || type === 'coffret-couvercle' ? 3 : MAX_CONTRAST.includes(type) ? 2 : STRONG_CONTRAST.includes(type));
 // tiroirs à fourreau : caméra immobile pendant le pliage et le dépliage, un seul cadrage à plat et monté (pliage et dépliage exactement inverses)
 const STATIC_CAM = (type) => type === 'tiroir-fourreau' || type === 'boite-tiroir';
 // coffret à bijoux : vue de face fixe (jewel2d), aucune rotation pendant le pliage ni le dépliage (le cadrage, lui, suit la taille de l'emballage)

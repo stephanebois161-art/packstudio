@@ -7668,14 +7668,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     model.scale.setScalar(k);
     content.add(model);
     const mat = new THREE.MeshStandardMaterial({ color: 0xf7f6f1, roughness: 0.85 });
-    const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
-    const put = (parent, geo, x, y, z) => {
+    const put =(parent, geo, x, y, z) => {
       const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
       m.castShadow = true;
       m.receiveShadow = true;
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), edgeMat));
-      parent.add(m);
+      parent.add(m); // aucun trait : les volumes se lisent par le rendu (ombres et lumière)
       return m;
     };
     // anneau de parois : rectangle w × d, épaisseur t, hauteur h, posé en y0
@@ -7700,9 +7698,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     plate(base, bw, bd, 2, 0);
     ring(base, bw, bd, 2, hBase, 0);
     ring(base, nw, nd, 2, hNeck, hBase);
-    // trait de jonction plateau / col
-    const seam = [[-nw / 2, -nd / 2], [nw / 2, -nd / 2], [nw / 2, nd / 2], [-nw / 2, nd / 2]].map(([x, z]) => new THREE.Vector3(x, hBase, z));
-    base.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(seam), edgeMat));
 
     // couvercle : 184,3 × 104,3 mm, hauteur 40,3 mm (parois et dessus de 2,4 mm), posé sur le col
     const hLid = 38 * qh; // même hauteur et même emprise que le plateau
