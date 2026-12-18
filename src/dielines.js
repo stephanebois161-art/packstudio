@@ -750,7 +750,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       let groundMin = Infinity; // groundParts : le sol est le bas de ces pièces (un rabat doublé qui dépasse sous le plancher n'est pas un pied)
       content.traverseVisible((o) => {
         if (!o.isMesh) return;
-        box3.union(faceBox.setFromObject(o));
+        box3.union(faceBox.setFromObject(o, !!opts.preciseGround)); // preciseGround : boîte exacte des sommets (la boîte rapide agrandit les panneaux inclinés et le sol se retrouve trop bas : la boîte flotte)
         if (opts.groundParts) {
           let p = o;
           while (p && !p.userData.part) p = p.parent;
@@ -8371,7 +8371,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       outer.add(content);
       if (cfg.mirror) content.scale.x = -1;
       const dimsU = cfg.mirror ? dims.map(([l, a, b, v]) => [l, [-a[0], a[1]], [-b[0], b[1]], v]) : dims;
-      return finish(outer, k, fold, Q_GABLE, dimsU, { root: content, pin: true, noFlip: true, lowLift: true, lift: 0.0045, upright: true, noZoom: true, lineOnFace: true });
+      return finish(outer, k, fold, Q_GABLE, dimsU, { root: content, pin: true, noFlip: true, lowLift: true, lift: 0.0045, upright: true, noZoom: true, lineOnFace: true, preciseGround: !!cfg.tilt });
     }
     if (cfg.down) {
       // face imprimée vers la caméra : les pièces se replient vers le bas (côté intérieur = dessous)
