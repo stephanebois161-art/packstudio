@@ -8210,7 +8210,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const holesOf = (pts) => (cfg.windowHoles ? (cfg.slits || []).filter((h) => h.length > 4 && h[0][0] === h[h.length - 1][0] && h[0][1] === h[h.length - 1][1] && inPoly(h[h.length >> 1], pts)) : []);
     polys.forEach(({ n, pts, t }) => {
       const skip = skipOf(pts);
-      const g = panel(P(n, pts), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holesOf(pts).map((h) => P(n, h.slice(0, -1))) });
+      const holes = holesOf(pts);
+      const g = panel(P(n, pts), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holes.map((h) => P(n, h.slice(0, -1))) });
+      if (holes.length) g.traverse((o) => o.isMesh && (o.userData.noCast = true)); // pas d'ombre portée du couvercle dans la fenêtre : bords nets et uniformes
+      if (cfg.windowHoles && t.parent < 0) {
+        // fond du plateau un peu plus sombre : la fenêtre se lit comme un rectangle uniforme (sinon blanc sur blanc)
+        g.traverse((o) => {
+          if (!o.isMesh) return;
+          o.material = o.material.clone();
+          o.material.color.multiplyScalar(0.8);
+          o.receiveShadow = false; // pas d'ombre des parois sur le fond : la fenêtre reste uniforme
+        });
+      }
       const c = g.children.find((o2) => o2.isLine && !o2.userData.innerContour);
       if (c) {
         c.material = edgeMat;
