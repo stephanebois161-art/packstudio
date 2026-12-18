@@ -8218,8 +8218,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         // fond du plateau un peu plus sombre : la fenêtre se lit comme un rectangle uniforme (sinon blanc sur blanc)
         g.traverse((o) => {
           if (!o.isMesh) return;
-          o.material = o.material.clone();
-          o.material.color.multiplyScalar(0.8);
+          o.material = new THREE.MeshBasicMaterial({ color: 0xffffff, side: o.material.side, toneMapped: false }); // blanc franc non éclairé : la fenêtre ressort nettement sur le dessus crème, comme avec le couvercle soulevé
           o.receiveShadow = false; // pas d'ombre des parois sur le fond : la fenêtre reste uniforme
         });
       }
