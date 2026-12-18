@@ -177,7 +177,7 @@ a.card:hover .card-visual svg { transform: scale(1.08) translateY(-4px); }
 /* ---------- Éditeur ---------- */
 body.editor-page { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 .editor { flex: 1; display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
-.viewport { position: relative; background: radial-gradient(circle at 50% 35%, #e9eaec 0%, #d3d5d9 75%); min-height: 0; } /* fond gris clair, neutre (les boîtes blanches s'y détachent) */
+.viewport { position: relative; background: radial-gradient(circle at 50% 35%, #d2d3d5 0%, #aeafb2 80%); min-height: 0; } /* fond gris neutre (les boîtes blanches s'y détachent) */
 .viewport canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 .viewport canvas:active { cursor: grabbing; }
 .vp-toolbar { position: absolute; top: 16px; left: 16px; display: flex; gap: 8px; }
