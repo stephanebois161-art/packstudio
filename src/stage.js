@@ -14,6 +14,7 @@ const PRESETS = {
   pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
+  biscuit3q: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (boîte à biscuits à couvercle rabattable : de face, ≈38° de plongée)
   jewel2d: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret à bijoux : vue de face fixe)
   jewel3d: new THREE.Vector3(0, 3.5, 3), // calculée dans presetPosition (coffret à bijoux)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
@@ -169,6 +170,10 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'lidfront') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(0, d * 0.1, d * 0.4); // presque de face (≈10° de plongée), comme l'image de départ validée
+    }
+    if (name === 'biscuit3q') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.32, d * 0.4); // de face, ≈38° de plongée : on voit le dessus avec sa fenêtre et la face avant
     }
     // coffret à bijoux : vues de face, proches de celles de la vidéo (départ : coffret monté ; fin : coffret fermé vu d'en haut)
     if (name === 'jewel2d' || name === 'jewel3d') {
