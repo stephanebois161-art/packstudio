@@ -57,6 +57,8 @@ const contrastLevel = (type) => (type === 'coffret-bijoux' ? 3 : MAX_CONTRAST.in
 const STATIC_CAM = (type) => type === 'tiroir-fourreau' || type === 'boite-tiroir';
 // coffret à bijoux : vue de face fixe (jewel2d), aucune rotation pendant le pliage ni le dépliage (le cadrage, lui, suit la taille de l'emballage)
 const DIR_LOCK = (type) => type === 'coffret-bijoux';
+// boîte pignon à fenêtre : la caméra est une fonction pure de l'avancement f (direction entre les deux vues de repos, cadrage exact de la forme courante, sans recul progressif) : le dépliage est exactement le pliage à l'envers
+const PURE_CAM = (type) => type === 'boite-pignon-fenetre';
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail';
 const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), state.type === 'coffret-bijoux' ? 'jewel2d' : STATIC_CAM(state.type) ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
@@ -555,11 +557,11 @@ function setView(to2d) {
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
-  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || STATIC_CAM(state.type) || DIR_LOCK(state.type)) stage.holdView(true); // (tiroir à fourreau : la caméra ne bouge pas du tout, seul le pliage s'anime) cadrage figé pendant le pliage : l'image ne bouge pas
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || STATIC_CAM(state.type) || DIR_LOCK(state.type) || PURE_CAM(state.type)) stage.holdView(true); // (tiroir à fourreau : la caméra ne bouge pas du tout, seul le pliage s'anime) cadrage figé pendant le pliage : l'image ne bouge pas
   // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
   // Le trajet de la caméra est une fonction de l'avancement du pliage p (0 = à plat, de face ; 1 = monté, de trois quarts) : le dépliage rejoue exactement le pliage à l'envers.
   let camAt = null;
-  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type)) {
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type) || PURE_CAM(state.type)) {
     const cam = stage.camera;
     const tg = stage.controls.target;
     const keep = cam.position.clone();
@@ -577,7 +579,7 @@ function setView(to2d) {
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
+    camAt = PURE_CAM(state.type) ? (p) => { const m = stage.measureFit(); cam.position.copy(da).lerp(db, ease(p)).normalize().multiplyScalar(m.d).add(m.c); tg.copy(m.c); } : FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
       const c = tg.copy(m0.c).lerp(m1.c, s);
@@ -608,7 +610,7 @@ function setView(to2d) {
     },
     () => {
       if (OPEN_MS) box.state.open = 0;
-      const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type);
+      const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type) || PURE_CAM(state.type);
       const camStatic = STATIC_CAM(state.type); // la caméra reste exactement où elle est
       if (!still && !camStatic) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
