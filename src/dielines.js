@@ -8213,6 +8213,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const holes = holesOf(pts);
       const g = panel(P(n, pts), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holes.map((h) => P(n, h.slice(0, -1))) });
       if (holes.length) g.traverse((o) => o.isMesh && (o.userData.noCast = true)); // pas d'ombre portée du couvercle dans la fenêtre : bords nets et uniformes
+      if (cfg.windowHoles && t.f === 1) g.position.y = -0.004; // couvercle : un peu au-dessus des parois (elles dépassaient du dessus et laissaient deux traits sur les côtés)
       if (cfg.windowHoles && (t.f === 8 || t.f === 13)) g.position.y = 0.012; // ailes des parois d'extrémité du plateau : sous le dessus du couvercle (sinon elles le traversent, débordent dans la fenêtre et scintillent)
       if (cfg.windowHoles && (t.parent < 0 || t.f === 8 || t.f === 13)) { // fond et ailes d'extrémité (visibles par la fenêtre) : même teinte
         // fond du plateau un peu plus sombre : la fenêtre se lit comme un rectangle uniforme (sinon blanc sur blanc)
