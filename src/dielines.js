@@ -8211,9 +8211,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     polys.forEach(({ n, pts, t }) => {
       const skip = skipOf(pts);
       const holes = holesOf(pts);
-      const g = panel(P(n, pts), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holes.map((h) => P(n, h.slice(0, -1))) });
+      // fenêtre : le couvercle est élargi pour recouvrir les parois d'extrémité (il était 3 mm plus étroit : leur tranche faisait un trait sur le côté) et la paroi avant est un peu rehaussée jusqu'au couvercle (sinon fente et encoche aux angles)
+      const fit = (pp) => (cfg.windowHoles && t.f === 1 ? pp.map(([x, y]) => [x + (x < 257.75 ? -1.9 : 1.9), y]) : cfg.windowHoles && t.f === 9 ? pp.map(([x, y]) => [x, y >= 405.4 ? y + 1.2 : y]) : pp);
+      const g = panel(P(n, fit(pts)), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holes.map((h) => P(n, h.slice(0, -1))) });
       if (holes.length) g.traverse((o) => o.isMesh && (o.userData.noCast = true)); // pas d'ombre portée du couvercle dans la fenêtre : bords nets et uniformes
-      if (cfg.windowHoles && t.f === 1) g.position.y = -0.004; // couvercle : un peu au-dessus des parois (elles dépassaient du dessus et laissaient deux traits sur les côtés)
+      if (cfg.windowHoles && t.f === 1) g.position.y = -0.0029;
+      // (réglage du couvercle ci-dessus : posé juste au-dessus des parois) // couvercle : un peu au-dessus des parois (elles dépassaient du dessus et laissaient deux traits sur les côtés)
       if (cfg.windowHoles && (t.f === 8 || t.f === 13)) g.position.y = 0.012; // ailes des parois d'extrémité du plateau : sous le dessus du couvercle (sinon elles le traversent, débordent dans la fenêtre et scintillent)
       if (cfg.windowHoles && (t.parent < 0 || t.f === 8 || t.f === 13)) { // fond et ailes d'extrémité (visibles par la fenêtre) : même teinte
         // fond du plateau un peu plus sombre : la fenêtre se lit comme un rectangle uniforme (sinon blanc sur blanc)
