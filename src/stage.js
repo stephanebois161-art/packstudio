@@ -168,7 +168,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     // coffret à couvercle : face avant en plein cadre, caméra fixe, comme dans la vidéo
     if (name === 'lidfront') {
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(0, d * 0.3, d * 0.4);
+      return new THREE.Vector3(0, d * 0.1, d * 0.4); // presque de face (≈10° de plongée), comme l'image de départ validée
     }
     // coffret à bijoux : vues de face, proches de celles de la vidéo (départ : coffret monté ; fin : coffret fermé vu d'en haut)
     if (name === 'jewel2d' || name === 'jewel3d') {
