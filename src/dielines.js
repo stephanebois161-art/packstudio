@@ -8275,6 +8275,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const dq = new THREE.Quaternion().setFromAxisAngle(n.axis, ((ang * Math.PI) / 180) * phase(t, a, b));
         n.g.quaternion.premultiply(dq);
       });
+      // fenêtre : une fois le couvercle fermé, les ailes d'extrémité (cachées sous lui) ne doivent plus apparaître par les bords de la fenêtre (leurs encoches y font des dents)
+      if (cfg.windowHoles) nodes[8].g.visible = nodes[13].g.visible = t < 0.84;
     }
 
     const dims = cfg.dims.map(([l, a, b, v]) => [l, [(a[0] - cfg.root[0]) * q, (a[1] - cfg.root[1]) * q], [(b[0] - cfg.root[0]) * q, (b[1] - cfg.root[1]) * q], v]);
