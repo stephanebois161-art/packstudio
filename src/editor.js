@@ -55,9 +55,11 @@ const MAX_CONTRAST = ['boite-tiroir']; // rendu le plus contrasté (volumes et p
 const contrastLevel = (type) => (type === 'coffret-bijoux' ? 3 : MAX_CONTRAST.includes(type) ? 2 : STRONG_CONTRAST.includes(type));
 // tiroirs à fourreau : caméra immobile pendant le pliage et le dépliage, un seul cadrage à plat et monté (pliage et dépliage exactement inverses)
 const STATIC_CAM = (type) => type === 'tiroir-fourreau' || type === 'boite-tiroir';
+// coffret à bijoux : vue de face fixe (jewel2d), aucune rotation pendant le pliage ni le dépliage (le cadrage, lui, suit la taille de l'emballage)
+const DIR_LOCK = (type) => type === 'coffret-bijoux';
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail';
-const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), STATIC_CAM(state.type) ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
+const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), state.type === 'coffret-bijoux' ? 'jewel2d' : STATIC_CAM(state.type) ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
 const flatName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 0.88 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
 const isFlatView = () => (isDisplay() ? state.flat : state.view2d);
@@ -539,21 +541,25 @@ function setView(to2d) {
   const duration = { 'presentoir-trous': 5000, 'boite-couvercle': 11000, 'boite-tube': 9000, 'boite-cintree': 9000, 'boite-pignon': 12000, 'boite-poignee': 6500, 'boite-suspendue': 12000, 'boite-haute': 7000, 'boite-articulee': 9000, 'boite-fenetre': 12000, 'panier-cloisons': 8000, 'porte-gobelets': 8000, 'presentoir-ouvert': 8000, 'bac-echancre': 10000, 'boite-biscuits-fenetre': 8000, 'coffret-livre': 8000, 'boite-insertion-etroite': 8000, 'boite-popcorn': 8000, 'boite-cadeau-fenetre': 8000, 'caisse-carton-carree': 8000, 'caisse-transport': 8000, 'coffret-rigide-rabat': 8000, 'boite-presentoir-emballage': 8000, 'boite-pizza': 8000, 'presentoir-efco': 12000, 'boite-gateau-fenetre': 10000, 'boite-presentoir-etui': 8000, 'boite-cadeau-couvercle': 10000, 'boite-biais': 8000, 'boite-tissu': 8000, 'boite-double-couche': 8000, 'boite-hexagonale': 5000, 'presentoir-etages': 5000, 'coffret-couvercle': 8000, 'boite-evasee': 8000, 'boite-pignon-fenetre': 12000, 'coffret-bijoux': 12000, 'boite-rabats': 12000, 'plateau-repas': 10000, 'boite-jeu': 14000, 'boite-tiroir': 8000, 'boite-biscuits': 8000, 'tiroir-fourreau': 12000, 'boite-patisserie': 8000, 'boite-cadeau': 8000, 'caisse-carree': 8000, 'presentoir-retail': 8000, 'boite-poignee-carree': 8000, 'boite-gateau': 8000, 'boite-carree': 8000, 'boite-burger': 8000, 'boite-essence': 8000, 'boite-rabat': 8000, 'boite-chaussures': 8000, 'boite-postale': 8000, 'porte-bouteilles': 8000, 'presentoir-cloison': 8000, 'presentoir-dossier': 8000, 'bac-dossier': 8000, 'bac-pente': 8000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
   if (state.type === 'plateau-alveoles') stage.setPreset(to2d ? 'home' : 'top'); // départ toujours de face, même si la vue a été tournée à la souris
+  if (state.type === 'coffret-bijoux') {
+    // coffret à bijoux : toujours la même vue de face (même si la vue tournait toute seule ou à la souris) ; la direction ne change plus pendant le pliage, seul le cadrage suit la taille de l'emballage
+    stage.setPreset(homeName());
+  }
   // Présentoir à alvéoles : le patron ne se retourne pas ; la caméra passe tout de suite de face (la face avant à échancrure reste
   // visible pendant tout le pliage, on ne voit jamais le dessous), puis rejoint la vue finale une fois le plateau monté.
   const fly = state.type === 'plateau-alveoles'
     ? stage.beginPath(to2d ? [[0, 'home'], [0.12, 'front'], [0.85, 'front'], [1, 'top']] : [[0, 'top'], [0.15, 'front'], [0.88, 'front'], [1, 'home']], 0.2)
-    : STATIC_CAM(state.type)
-      ? () => {} // la caméra ne bouge pas (beginFly la déplacerait dès la première image)
+    : STATIC_CAM(state.type) || DIR_LOCK(state.type)
+      ? () => {} // la caméra ne tourne pas (beginFly la déplacerait dès la première image)
       : stage.beginFly(to2d ? flatName() : homeName());
   // La rotation automatique est suspendue pendant le pliage (sinon la vue tourne et on voit l'arrière du présentoir) ; rétablie ensuite.
   const wasRotating = $('#auto-rotate').getAttribute('aria-pressed') === 'true';
   stage.controls.autoRotate = false;
-  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || STATIC_CAM(state.type)) stage.holdView(true); // (tiroir à fourreau : la caméra ne bouge pas du tout, seul le pliage s'anime) cadrage figé pendant le pliage : l'image ne bouge pas
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || STATIC_CAM(state.type) || DIR_LOCK(state.type)) stage.holdView(true); // (tiroir à fourreau : la caméra ne bouge pas du tout, seul le pliage s'anime) cadrage figé pendant le pliage : l'image ne bouge pas
   // boîte pignon : pendant le pliage / dépliage la caméra pivote de 15° vers la gauche puis revient (0 au début et à la fin)
   // Le trajet de la caméra est une fonction de l'avancement du pliage p (0 = à plat, de face ; 1 = monté, de trois quarts) : le dépliage rejoue exactement le pliage à l'envers.
   let camAt = null;
-  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type)) {
+  if (STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type)) {
     const cam = stage.camera;
     const tg = stage.controls.target;
     const keep = cam.position.clone();
@@ -602,13 +608,13 @@ function setView(to2d) {
     },
     () => {
       if (OPEN_MS) box.state.open = 0;
-      const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type);
+      const still = STILL_VIEW.includes(state.type) || FIXED_CAM(state.type) || DIR_LOCK(state.type);
       const camStatic = STATIC_CAM(state.type); // la caméra reste exactement où elle est
       if (!still && !camStatic) stage.holdView(false); // boîtes à caméra figée : la caméra reste figée pendant refresh() (qui recadre), elle n'est libérée qu'ensuite (sinon saut de la caméra à la fin)
       box.setFold(to2d ? 0 : 1); // animation terminée : les traits de la vue à plat réapparaissent
       refresh({ view2d: to2d });
       if (still) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
-      else if (!camStatic) stage.setPreset(to2d ? flatName() : homeName());
+      else if (!camStatic && !DIR_LOCK(state.type)) stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
       if (still) stage.holdView(false);
     },
