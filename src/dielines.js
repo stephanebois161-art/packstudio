@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre']);
+const FLAT_REST = new Set(['boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -8140,10 +8140,69 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return buildSheet(s, art, CFG_buildPopcorn);
   }
 
-  // ---------- Modèle book-box (patron PDF) ----------
-  const CFG_buildBookBox = {"faces":[[[28,37.5],[30.5,35],[30.5,37.5]],[[28,37.5],[30.5,37.5],[30.5,140.8],[28,140.8]],[[28,37.5],[28,140.8],[3,140.8],[3,41.91]],[[62.5,3],[184.8,3],[216.8,35],[30.5,35]],[[219.3,37.5],[244.3,41.91],[244.3,140.8],[219.3,140.8]],[[219.3,37.5],[219.3,140.8],[216.8,140.8],[216.8,37.5]],[[219.3,37.5],[216.8,37.5],[216.8,35]],[[244.3,285.84],[219.3,290.25],[219.3,186.95],[244.3,186.95]],[[219.3,290.25],[216.8,290.25],[216.8,186.95],[219.3,186.95]],[[184.8,324.75],[62.5,324.75],[30.5,292.75],[216.8,292.75]],[[28,290.25],[3,285.84],[3,186.95],[28,186.95]],[[28,290.25],[28,186.95],[30.5,186.95],[30.5,290.25]],[[30.5,37.5],[30.5,35],[216.8,35],[216.8,37.5]],[[30.5,37.5],[216.8,37.5],[216.8,140.8],[30.5,140.8]],[[30.5,290.25],[30.5,186.95],[216.8,186.95],[216.8,290.25]],[[30.5,290.25],[216.8,290.25],[216.8,292.75],[30.5,292.75]],[[28,140.8],[30.5,140.8],[30.5,186.95],[28,186.95]],[[28,140.8],[28,186.95],[3,186.95],[3,140.8]],[[30.5,140.8],[216.8,140.8],[216.8,186.95],[30.5,186.95]],[[216.8,140.8],[219.3,140.8],[219.3,186.95],[216.8,186.95]],[[219.3,140.8],[244.3,140.8],[244.3,186.95],[219.3,186.95]]],"tree":[{"f":13,"parent":-1,"inset":0},{"f":1,"parent":13,"hinge":[[30.5,37.5],[30.5,140.8]],"inset":0},{"f":12,"parent":13,"hinge":[[30.5,37.5],[216.8,37.5]],"inset":0},{"f":5,"parent":13,"hinge":[[216.8,37.5],[216.8,140.8]],"inset":0},{"f":18,"parent":13,"hinge":[[30.5,140.8],[216.8,140.8]],"inset":0},{"f":2,"parent":1,"hinge":[[28,37.5],[28,140.8]],"inset":1},{"f":0,"parent":1,"hinge":[[28,37.5],[30.5,37.5]],"inset":1},{"f":16,"parent":1,"hinge":[[28,140.8],[30.5,140.8]],"inset":1},{"f":3,"parent":12,"hinge":[[30.5,35],[216.8,35]],"inset":1},{"f":6,"parent":5,"hinge":[[219.3,37.5],[216.8,37.5]],"inset":1},{"f":4,"parent":5,"hinge":[[219.3,37.5],[219.3,140.8]],"inset":1},{"f":19,"parent":5,"hinge":[[216.8,140.8],[219.3,140.8]],"inset":1},{"f":14,"parent":18,"hinge":[[30.5,186.95],[216.8,186.95]],"inset":1},{"f":17,"parent":2,"hinge":[[28,140.8],[3,140.8]],"inset":2},{"f":11,"parent":16,"hinge":[[28,186.95],[30.5,186.95]],"inset":2},{"f":20,"parent":4,"hinge":[[219.3,140.8],[244.3,140.8]],"inset":2},{"f":8,"parent":19,"hinge":[[216.8,186.95],[219.3,186.95]],"inset":2},{"f":15,"parent":14,"hinge":[[30.5,290.25],[216.8,290.25]],"inset":2},{"f":10,"parent":17,"hinge":[[28,186.95],[3,186.95]],"inset":3},{"f":7,"parent":20,"hinge":[[219.3,186.95],[244.3,186.95]],"inset":3},{"f":9,"parent":15,"hinge":[[30.5,292.75],[216.8,292.75]],"inset":3}],"steps":[{"f":0,"ang":90,"a":0.23,"b":0.45},{"f":1,"ang":90,"a":0.03,"b":0.25},{"f":2,"ang":90,"a":0.23,"b":0.45},{"f":16,"ang":90,"a":0.23,"b":0.45},{"f":17,"ang":90,"a":0.43,"b":0.65},{"f":12,"ang":90,"a":0.03,"b":0.25},{"f":5,"ang":90,"a":0.03,"b":0.25},{"f":18,"ang":90,"a":0.03,"b":0.25},{"f":11,"ang":90,"a":0.43,"b":0.65},{"f":10,"ang":90,"a":0.63,"b":0.85},{"f":3,"ang":90,"a":0.23,"b":0.45},{"f":6,"ang":90,"a":0.23,"b":0.45},{"f":4,"ang":90,"a":0.23,"b":0.45},{"f":19,"ang":90,"a":0.23,"b":0.45},{"f":14,"ang":90,"a":0.23,"b":0.45},{"f":20,"ang":90,"a":0.43,"b":0.65},{"f":8,"ang":90,"a":0.43,"b":0.65},{"f":15,"ang":90,"a":0.43,"b":0.65},{"f":7,"ang":90,"a":0.63,"b":0.85},{"f":9,"ang":90,"a":0.63,"b":0.85}],"folds":[[30.5,35,216.8,35],[28,37.5,28,140.8],[28,37.5,30.5,37.5],[30.5,37.5,30.5,140.8],[30.5,37.5,216.8,37.5],[216.8,37.5,216.8,140.8],[216.8,37.5,219.3,37.5],[219.3,37.5,219.3,140.8],[3,140.8,28,140.8],[28,140.8,28,186.95],[28,140.8,30.5,140.8],[30.5,140.8,30.5,186.95],[30.5,140.8,216.8,140.8],[216.8,140.8,216.8,186.95],[216.8,140.8,219.3,140.8],[219.3,140.8,219.3,186.95],[219.3,140.8,244.3,140.8],[3,186.95,28,186.95],[28,186.95,28,290.25],[28,186.95,30.5,186.95],[30.5,186.95,30.5,290.25],[30.5,186.95,216.8,186.95],[216.8,186.95,216.8,290.25],[216.8,186.95,219.3,186.95],[219.3,186.95,219.3,290.25],[219.3,186.95,244.3,186.95],[30.5,290.25,216.8,290.25],[30.5,292.75,216.8,292.75]],"slits":[[[30.5,37.5],[30.5,35]],[[216.8,37.5],[216.8,35]],[[30.5,290.25],[30.5,292.75]],[[216.8,290.25],[216.8,292.75]]],"dims":[["A",[3,338.75],[183.3,338.75],180.3],["B",[3,354.75],[103.3,354.75],100.3],["H",[258.3,3],[258.3,43.15],40.15]],"ref":180.3,"size":[241.3,321.8],"root":[123.65,89.15],"down":false,"upright":false,"mirror":false};
+  // ---------- Coffret livre rigide (180,3 × 100,3 × 40,15 mm), d'après le PDF source 360101 et la vidéo ----------
+  // Coque en carton gris recouvert de papier : plateau (parois de 40,15 mm) posé sur une plaque de fond un peu plus large (liseré de 3 mm), dos plein, et couvercle articulé sur le haut du dos.
+  // Départ de la vidéo : le coffret est monté, ouvert, le couvercle dressé derrière le plateau ; il reste presque immobile un instant, puis bascule vers l'avant en ralentissant et se pose sur le plateau.
   function buildBookBox(s, art) {
-    return buildSheet(s, art, CFG_buildBookBox);
+    const A = s.width; // plateau : longueur
+    const B = s.depth; // plateau : profondeur
+    const H = s.height; // hauteur des parois du plateau
+    const FL = 3; // liseré de la plaque de fond (de chaque côté)
+    const T0 = 3; // plaque de fond
+    const TL = 3.3; // couvercle
+    const WT = 2.3; // épaisseur des parois
+    const D = B + 3; // profondeur de la plaque de fond (et du couvercle)
+    const L = A + 2 * FL;
+    const Htot = T0 + H + TL;
+    const k = SCENE_SIZE / (Math.max(L, D) * 1.45 + 40);
+    const content = new THREE.Group();
+    const model = new THREE.Group();
+    model.scale.setScalar(k);
+    content.add(model);
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(s.color || '#ffffff').multiplyScalar(0.97), roughness: 0.85 });
+    const put = (parent, geo, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+    const box = (parent, w, h, d, x, y0, z) => put(parent, new THREE.BoxGeometry(w, h, d), x, y0 + h / 2, z);
+    // plaque de fond, dos plein
+    box(model, L, T0, D, 0, 0, 0);
+    box(model, L, Htot - TL, WT, 0, 0, -D / 2 + WT / 2);
+    // plateau : fond et quatre parois, collé contre le dos (liseré de 2 mm devant)
+    const zc = D / 2 - 2 - B / 2;
+    box(model, A, 2, B, 0, T0, zc);
+    box(model, A, H, WT, 0, T0, zc - B / 2 + WT / 2);
+    box(model, A, H, WT, 0, T0, zc + B / 2 - WT / 2);
+    box(model, WT, H, B - 2 * WT, -A / 2 + WT / 2, T0, zc);
+    box(model, WT, H, B - 2 * WT, A / 2 - WT / 2, T0, zc);
+    // couvercle : articulé sur le haut du dos ; en position fermée il repose sur les parois
+    const lid = new THREE.Group();
+    lid.position.set(0, Htot, -D / 2 + 0.3);
+    model.add(lid);
+    box(lid, L, TL, D - 0.3, 0, -TL, (D - 0.3) / 2).userData.noFit = true; // le couvercle dressé ne compte pas dans le cadrage : même caméra ouvert et fermé (comme la vidéo)
+    const OPEN = (98 * Math.PI) / 180; // couvercle dressé, un peu penché vers l'arrière
+    const sm = (u) => {
+      const x = Math.min(1, Math.max(0, u));
+      return x * x * (3 - 2 * x);
+    };
+    function fold(t) {
+      const v = sm((t - 0.12) / 0.88);
+      const e = 1 - (1 - v) * (1 - v); // reste presque immobile au début, puis ralentit en se posant
+      lid.rotation.x = -OPEN * (1 - e);
+    }
+
+    // cotes : A sous le coffret, B à droite, H à gauche
+    const zBot = D / 2 + 24;
+    const xR = L / 2 + 24;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-A / 2, zBot], [A / 2, zBot], A],
+      ['B', [xR, -B / 2], [xR, B / 2], B],
+      ['H', [-xR, -H / 2], [-xR, H / 2], H],
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, still: true });
   }
 
   // ---------- Constructeur générique « patron PDF → pliage » ----------

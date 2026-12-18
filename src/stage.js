@@ -14,6 +14,7 @@ const PRESETS = {
   pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
+  bookfront: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret livre rigide : de face, ≈25° de plongée)
   biscuit3q: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (boîte à biscuits à couvercle rabattable : de face, ≈38° de plongée)
   jewel2d: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret à bijoux : vue de face fixe)
   jewel3d: new THREE.Vector3(0, 3.5, 3), // calculée dans presetPosition (coffret à bijoux)
@@ -100,7 +101,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     fitBox.makeEmpty();
     fitObj.updateMatrixWorld(true);
     fitObj.traverseVisible((o) => {
-      if (!o.isMesh || !o.geometry) return;
+      if (!o.isMesh || !o.geometry || o.userData.noFit) return; // noFit : pièce mobile qui ne doit pas changer le cadrage (ex. couvercle dressé du coffret livre)
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       fitBox.union(tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
     });
@@ -170,6 +171,10 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'lidfront') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(0, d * 0.1, d * 0.4); // presque de face (≈10° de plongée), comme l'image de départ validée
+    }
+    if (name === 'bookfront') {
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.19, d * 0.4); // de face, ≈25° de plongée, comme la vidéo (coffret ouvert puis fermé sous la même caméra)
     }
     if (name === 'biscuit3q') {
       const d = Math.max(9, 13 / camera.aspect);
@@ -294,7 +299,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     fitBox.makeEmpty();
     fitObj.updateMatrixWorld(true);
     fitObj.traverseVisible((o) => {
-      if (!o.isMesh || !o.geometry) return;
+      if (!o.isMesh || !o.geometry || o.userData.noFit) return; // noFit : pièce mobile qui ne doit pas changer le cadrage (ex. couvercle dressé du coffret livre)
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       fitBox.union(tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
     });
