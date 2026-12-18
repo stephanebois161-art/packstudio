@@ -58,7 +58,7 @@ const STATIC_CAM = (type) => type === 'tiroir-fourreau' || type === 'boite-tiroi
 // coffret à bijoux : vue de face fixe (jewel2d), aucune rotation pendant le pliage ni le dépliage (le cadrage, lui, suit la taille de l'emballage)
 const DIR_LOCK = (type) => type === 'coffret-bijoux';
 // boîte pignon à fenêtre : la caméra est une fonction pure de l'avancement f (direction entre les deux vues de repos, cadrage exact de la forme courante, sans recul progressif) : le dépliage est exactement le pliage à l'envers
-const PURE_CAM = (type) => type === 'boite-pignon-fenetre';
+const PURE_CAM = (type) => type === 'boite-pignon-fenetre' || type === 'boite-evasee'; // + boîte évasée à bord festonné (même défaut : applyFit avec retard)
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail';
 const homeName = () => ((stage.setFitScale(STILL_VIEW.includes(state.type) ? 1.25 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), state.type === 'coffret-bijoux' ? 'jewel2d' : STATIC_CAM(state.type) ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
