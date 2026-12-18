@@ -2,7 +2,7 @@
 // Dimensions, couleur, finition, logo et texte se règlent en direct.
 import * as THREE from 'three';
 import { makeDielineBuilders, DIELINE_ART, makeDimension, rect, buildMode, isStillType, isFlatRest } from './dielines.js';
-export { isStillType };
+export { isStillType, isFlatRest };
 
 // Taille maximale de l'emballage dans la scène (en unités 3D).
 export const SCENE_SIZE = 2.2;
