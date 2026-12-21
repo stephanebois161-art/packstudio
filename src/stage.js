@@ -18,6 +18,7 @@ const PRESETS = {
   biscuit3q: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (boîte à biscuits à couvercle rabattable : de face, ≈38° de plongée)
   jewel2d: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret à bijoux : vue de face fixe)
   jewel3d: new THREE.Vector3(0, 3.5, 3), // calculée dans presetPosition (coffret à bijoux)
+  etui3q: new THREE.Vector3(0.75, 0.85, 1), // étui présentoir à grand rabat : vue finale de trois quarts (face longue à gauche, petit côté à droite, un peu de plongée)
   front: new THREE.Vector3(0, 3.7, 5.2), // de face, en plongée douce : la face avant du présentoir reste visible pendant le pliage
 };
 
