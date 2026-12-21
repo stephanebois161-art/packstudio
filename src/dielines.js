@@ -8247,6 +8247,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return new THREE.Vector3(ax, 0, az);
     };
     let tiltG = null;
+    // dalles d'épaisseur : leurs tranches sont dans le même plan que la face extérieure de la pièce voisine à chaque pli (z-fighting qui scintille à la rotation) : la dalle est repoussée un peu en profondeur
+    let slabMat = null;
+    if (cfg.thickness) {
+      slabMat = plainMaterials(s).insideMat.clone();
+      slabMat.polygonOffset = true;
+      slabMat.polygonOffsetFactor = 2;
+      slabMat.polygonOffsetUnits = 2;
+    }
     const edgeSlabMat = cfg.edgeColor ? new THREE.MeshStandardMaterial({ color: cfg.edgeColor, roughness: 0.95 }) : null;
     cfg.tree.forEach((t) => {
       const pts = cfg.faces[t.f];
@@ -8282,13 +8290,28 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const g = panel(P(n, fitG(pts)), { skipEdges: skip, part: t.part || 'front', inset: t.inset || 0, art: !!t.art && art.includes(t.art), polyHoles: holes.map((h) => P(n, h.slice(0, -1))) });
       if (cfg.thickness) {
         // épaisseur réelle du carton (cfg.thickness, mm du patron) : dalle extrudée côté intérieur (+y) de la feuille, même matière que la face intérieure ; les tranches ferment les fentes aux plis et aux angles
-        const slabShape = new THREE.Shape(P(n, fitG(pts)).map(([x, z]) => new THREE.Vector2(x * k, -z * k)));
+        // bords de pli reculés de 0,15 mm : la tranche de la dalle ne doit pas se retrouver exactement dans le plan de la face extérieure de la pièce voisine (scintillement aux arêtes à la rotation)
+        const sp0 = fitG(pts);
+        const spC = [sp0.reduce((a, p) => a + p[0], 0) / sp0.length, sp0.reduce((a, p) => a + p[1], 0) / sp0.length];
+        const disp = sp0.map(() => [0, 0]);
+        skip.forEach((i) => {
+          const a = sp0[i];
+          const b = sp0[(i + 1) % sp0.length];
+          let nx = -(b[1] - a[1]);
+          let ny = b[0] - a[0];
+          const len = Math.hypot(nx, ny) || 1;
+          nx /= len;
+          ny /= len;
+          if (nx * (spC[0] - a[0]) + ny * (spC[1] - a[1]) < 0) { nx = -nx; ny = -ny; }
+          [i, (i + 1) % sp0.length].forEach((j) => { disp[j][0] += nx * 0.15; disp[j][1] += ny * 0.15; });
+        });
+        const slabShape = new THREE.Shape(P(n, sp0.map(([x, y], j) => [x + disp[j][0], y + disp[j][1]])).map(([x, z]) => new THREE.Vector2(x * k, -z * k)));
         const slabGeo = new THREE.ExtrudeGeometry(slabShape, { depth: cfg.thickness * q * k, bevelEnabled: false, curveSegments: 8 });
         slabGeo.rotateX(-Math.PI / 2);
         const up = (cfg.slabUp || []).includes(t.f); // l'extrusion va vers -y par défaut : dans ce patron dressé, le côté +y des feuilles est celui qui finit à l'extérieur, sauf pour slabUp
         if (!up) slabGeo.translate(0, -cfg.thickness * q * k, 0);
         // cfg.edgeColor : tranche du carton d'une autre teinte que les faces (carton ondulé : tranche plus foncée, cannelures)
-        const slab = new THREE.Mesh(slabGeo, cfg.edgeColor ? [plainMaterials(s).insideMat, edgeSlabMat] : plainMaterials(s).insideMat);
+        const slab = new THREE.Mesh(slabGeo, cfg.edgeColor ? [slabMat, edgeSlabMat] : slabMat);
         slab.position.y = up ? 0.0003 : -0.0003;
         slab.userData.face = t.f; // numéro de la face (pour régler cfg.slabUp)
         slab.userData.only3d = true; // à plat, seule la feuille est tracée
