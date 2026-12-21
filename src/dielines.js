@@ -8211,6 +8211,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       probe.position.set(0, fy, fz);
       probe.castShadow = false;
       probe.receiveShadow = false;
+      probe.userData.noCast = true; // finish() remet castShadow à vrai sur tous les meshes sauf ceux-ci : sinon le repère jette une ombre fine à côté du coffret
       model.add(probe);
     }
     function fold(t) {
