@@ -268,7 +268,6 @@ export const TYPES = {
   },
   'caisse-carton-carree': {
     label: 'Caisse carton à fond automatique',
-    finish: 'kraft',
     dims: { width: 252, depth: 155, height: 258 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
