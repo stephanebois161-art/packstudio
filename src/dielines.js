@@ -8203,6 +8203,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const x = Math.min(1, Math.max(0, u));
       return x * x * (3 - 2 * x);
     };
+    if (o.cap) {
+      // repère invisible à la place du bord libre du couvercle ouvert (+ marge) : le cadrage compte toujours le couvercle dressé, la caméra reste la même ouvert ou fermé et le couvercle ne sort jamais de l'image, quelle que soit la forme de la fenêtre
+      const fy = Htot + (D - 0.3) * Math.sin(OPEN) + 0.14 * L;
+      const fz = -D / 2 + 0.3 + (D - 0.3) * Math.cos(OPEN);
+      const probe = new THREE.Mesh(new THREE.BoxGeometry(L, 2, 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      probe.position.set(0, fy, fz);
+      probe.castShadow = false;
+      probe.receiveShadow = false;
+      model.add(probe);
+    }
     function fold(t) {
       const v = sm((t - 0.12) / 0.88);
       const e = 1 - (1 - v) * (1 - v); // reste presque immobile au début, puis ralentit en se posant
