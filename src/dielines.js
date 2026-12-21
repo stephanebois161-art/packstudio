@@ -8198,7 +8198,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const y0 = -TL - SK;
       box(lid, L, SK, WT, 0, y0, zl - WT / 2).userData.noFit = true;
     }
-    const OPEN = (98 * Math.PI) / 180; // couvercle dressé, un peu penché vers l'arrière
+    const OPEN = ((o.openDeg ?? 98) * Math.PI) / 180; // couvercle dressé, un peu penché vers l'arrière (coffret à rabat : moins ouvert, il reste dans l'image)
     const sm = (u) => {
       const x = Math.min(1, Math.max(0, u));
       return x * x * (3 - 2 * x);
@@ -8222,7 +8222,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // ---------- Coffret rigide à rabat (254 × 200 × 100 mm), d'après le PDF source 360130 et la vidéo ----------
   // Même mouvement que le coffret livre : départ couvercle dressé, il bascule vers l'avant et se pose sur le plateau. Cotes extérieures 258 × 204 × 104 mm, parois affleurantes.
   function buildRabatBox(s, art) {
-    return buildBookBox(s, art, { FL: 2, T0: 2, TL: 4, WT: 2, dExtra: 4, hAdj: -2, cap: 100 });
+    return buildBookBox(s, art, { FL: 2, T0: 2, TL: 4, WT: 2, dExtra: 4, hAdj: -2, cap: 100, openDeg: 72 });
   }
 
   // ---------- Constructeur générique « patron PDF → pliage » ----------
