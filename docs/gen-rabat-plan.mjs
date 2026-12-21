@@ -6,7 +6,7 @@ import fs from 'fs';
 
 const pages = JSON.parse(fs.readFileSync(new URL('./rabat-pages.json', import.meta.url), 'utf8'));
 const f = (n) => (Math.round(n * 10) / 10).toString();
-const VW = 1100, VH = 1960;
+const VW = 1600, VH = 1230;
 const S = 1;
 const PIECES = {
   3: ['Papier central · extérieur', '299,5 × 767,5 mm · 0,15 mm', 299.5, 767.5],
@@ -46,13 +46,14 @@ text(40, 76, 'Tracé de coupe et plis repris du fichier source (PDF), même éch
 add(`<path d="M40 90H${VW - 40}" stroke="#14213d" stroke-width="1"/>`);
 
 const GAP = 22, PAD = 12, LAB = 40;
-let y = 108;
-ROWS.forEach((row) => {
-  const cells = row.map((id) => ({ id, d: pages[id], meta: PIECES[id] }));
-  const rowH = Math.max(...cells.map((c) => c.meta[3] * S)) + LAB + PAD * 2;
-  let x = 50;
+// mise en page serrée : les trois grandes pièces à gauche, les papiers latéraux, les plaques et les carrés à droite (plan plus compact, donc plus grand une fois affiché à la taille de l'écran)
+const PLACE = [[3, 50, 108], [4, 396, 108], [11, 702, 108], [1, 1004, 108], [2, 1294, 108], [7, 1004, 646], [10, 1150, 646], [5, 1004, 932], [6, 1147, 932], [8, 1290, 932], [9, 1433, 932]];
+let y = 960; // les légendes et notes viennent sous le bloc de gauche
+PLACE.forEach(([id, x, y]) => {
+  const cells = [{ id, d: pages[id], meta: PIECES[id] }];
+  const rowH = cells[0].meta[3] * S + LAB + PAD * 2;
   cells.forEach(({ id, d, meta }) => {
-    const w = Math.max(meta[2] * S + PAD * 2, 150);
+    const w = Math.max(meta[2] * S + PAD * 2, 121);
     add(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(rowH)}" fill="#f6f8fd" stroke="#bbb" stroke-width="0.6" stroke-dasharray="4 4"/>`);
     text(x + 8, y + 17, meta[0], { size: 11, anchor: 'start', weight: 700, fill: '#14213d' });
     text(x + 8, y + 31, meta[1], { size: 9.5, anchor: 'start', fill: '#555' });
@@ -65,9 +66,7 @@ ROWS.forEach((row) => {
     }
     d.cut.forEach((p) => add(`<path d="${p}" transform="${tr}" fill="none" stroke="#d31f1f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>`));
     d.fold.forEach((p) => add(`<path d="${p}" transform="${tr}" fill="none" stroke="#2b5cff" stroke-width="1" stroke-dasharray="7 4"/>`));
-    x += w + GAP;
   });
-  y += rowH + GAP;
 });
 
 // Légende
@@ -89,7 +88,7 @@ text(lx, ny, 'NOTES', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' 
   'Plaque articulée et plaques en carton gris : cartons rigides recouverts de papier couché.',
   'Les pièces en papier (côtés, central extérieur et intérieur) se collent sur les cartons.',
 ].forEach((t, i) => text(lx, ny + 22 + i * 20, t, { size: 11.5, anchor: 'start' }));
-const ox = 600;
+const ox = 760;
 text(ox, ny, 'CARACTÉRISTIQUES (source PDF)', { size: 12, anchor: 'start', weight: 700, fill: '#14213d' });
 [
   ['Dimensions intérieures', '250 (L) × 200 (l) × 100 (H) mm'],
