@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre']);
+const FLAT_REST = new Set(['boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -8143,15 +8143,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // ---------- Coffret livre rigide (180,3 × 100,3 × 40,15 mm), d'après le PDF source 360101 et la vidéo ----------
   // Coque en carton gris recouvert de papier : plateau (parois de 40,15 mm) posé sur une plaque de fond un peu plus large (liseré de 3 mm), dos plein, et couvercle articulé sur le haut du dos.
   // Départ de la vidéo : le coffret est monté, ouvert, le couvercle dressé derrière le plateau ; il reste presque immobile un instant, puis bascule vers l'avant en ralentissant et se pose sur le plateau.
-  function buildBookBox(s, art) {
+  // o : réglages d'un coffret voisin (coffret rigide à rabat : plateau affleurant, pas de plaque de fond plus large)
+  function buildBookBox(s, art, o = {}) {
     const A = s.width; // plateau : longueur
     const B = s.depth; // plateau : profondeur
-    const H = s.height; // hauteur des parois du plateau
-    const FL = 3; // liseré de la plaque de fond (de chaque côté)
-    const T0 = 3; // plaque de fond
-    const TL = 3.3; // couvercle
-    const WT = 2.3; // épaisseur des parois
-    const D = B + 3; // profondeur de la plaque de fond (et du couvercle)
+    const H = s.height + (o.hAdj ?? 0); // hauteur des parois du plateau
+    const FL = o.FL ?? 3; // liseré de la plaque de fond (de chaque côté)
+    const T0 = o.T0 ?? 3; // plaque de fond
+    const TL = o.TL ?? 3.3; // couvercle
+    const WT = o.WT ?? 2.3; // épaisseur des parois
+    const D = B + (o.dExtra ?? 3); // profondeur de la plaque de fond (et du couvercle)
     const L = A + 2 * FL;
     const Htot = T0 + H + TL;
     const k = SCENE_SIZE / (Math.max(L, D) * 1.45 + 40);
@@ -8170,20 +8171,34 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     const box = (parent, w, h, d, x, y0, z) => put(parent, new THREE.BoxGeometry(w, h, d), x, y0 + h / 2, z);
     // plaque de fond, dos plein
-    box(model, L, T0, D, 0, 0, 0);
-    box(model, L, Htot - TL, WT, 0, 0, -D / 2 + WT / 2);
+    // (o.cap : couvercle à jupe qui coiffe le plateau, comme le coffret à rabat : pas de plaque de fond plus large ni de dos plein, le plateau fait A × B)
+    if (!o.cap) {
+      box(model, L, T0, D, 0, 0, 0);
+      box(model, L, Htot - TL, WT, 0, 0, -D / 2 + WT / 2);
+    } else box(model, A, T0, B, 0, 0, 0);
     // plateau : fond et quatre parois, collé contre le dos (liseré de 2 mm devant)
-    const zc = D / 2 - 2 - B / 2;
-    box(model, A, 2, B, 0, T0, zc);
-    box(model, A, H, WT, 0, T0, zc - B / 2 + WT / 2);
-    box(model, A, H, WT, 0, T0, zc + B / 2 - WT / 2);
-    box(model, WT, H, B - 2 * WT, -A / 2 + WT / 2, T0, zc);
-    box(model, WT, H, B - 2 * WT, A / 2 - WT / 2, T0, zc);
+    const TA = A;
+    const TB = B;
+    const zc = o.cap ? 0 : D / 2 - 2 - B / 2;
+    if (!o.cap) box(model, TA, 2, TB, 0, T0, zc);
+    box(model, TA, H, WT, 0, T0, zc - TB / 2 + WT / 2);
+    box(model, TA, H, WT, 0, T0, zc + TB / 2 - WT / 2);
+    box(model, WT, H, TB - 2 * WT, -TA / 2 + WT / 2, T0, zc);
+    box(model, WT, H, TB - 2 * WT, TA / 2 - WT / 2, T0, zc);
     // couvercle : articulé sur le haut du dos ; en position fermée il repose sur les parois
     const lid = new THREE.Group();
     lid.position.set(0, Htot, -D / 2 + 0.3);
     model.add(lid);
     box(lid, L, TL, D - 0.3, 0, -TL, (D - 0.3) / 2).userData.noFit = true; // le couvercle dressé ne compte pas dans le cadrage : même caméra ouvert et fermé (comme la vidéo)
+    if (o.cap) {
+      // jupe du couvercle : deux côtés et le devant (pas de dos, la charnière est au bord arrière) ; dans la vidéo elle recouvre presque tout le plateau
+      const SK = o.cap;
+      const zl = D - 0.3;
+      const y0 = -TL - SK;
+      box(lid, WT, SK, zl, -L / 2 + WT / 2, y0, zl / 2).userData.noFit = true;
+      box(lid, WT, SK, zl, L / 2 - WT / 2, y0, zl / 2).userData.noFit = true;
+      box(lid, L - 2 * WT, SK, WT, 0, y0, zl - WT / 2).userData.noFit = true;
+    }
     const OPEN = (98 * Math.PI) / 180; // couvercle dressé, un peu penché vers l'arrière
     const sm = (u) => {
       const x = Math.min(1, Math.max(0, u));
@@ -8203,6 +8218,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['B', [xR, -B / 2], [xR, B / 2], B],
       ['H', [-xR, -H / 2], [-xR, H / 2], H],
     ], { pin: true, noFlip: true, lowLift: true, hardware: true, still: true });
+  }
+
+  // ---------- Coffret rigide à rabat (254 × 200 × 100 mm), d'après le PDF source 360130 et la vidéo ----------
+  // Même mouvement que le coffret livre : départ couvercle dressé, il bascule vers l'avant et se pose sur le plateau. Cotes extérieures 258 × 204 × 104 mm, parois affleurantes.
+  function buildRabatBox(s, art) {
+    return buildBookBox(s, art, { FL: 2, T0: 2, TL: 4, WT: 2, dExtra: 4, hAdj: -2, cap: 78 });
   }
 
   // ---------- Constructeur générique « patron PDF → pliage » ----------
@@ -8415,7 +8436,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return buildSheet(s, art, { ...CFG_buildCookieFlip, windowHoles: true }); // le couvercle a sa vraie fenêtre (on la voit en vue de dessus une fois fermé)
   }
 
-  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildHingedRigid, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
