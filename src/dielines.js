@@ -8175,9 +8175,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     if (!o.cap) {
       box(model, L, T0, D, 0, 0, 0);
       box(model, L, Htot - TL, WT, 0, 0, -D / 2 + WT / 2);
-    } else box(model, A, T0, B, 0, 0, 0);
+    } else box(model, L, T0, B, 0, 0, 0);
     // plateau : fond et quatre parois, collé contre le dos (liseré de 2 mm devant)
-    const TA = A;
+    const TA = o.cap ? L : A; // coffret à rabat : plateau aussi large que le couvercle (côtés affleurants)
     const TB = B;
     const zc = o.cap ? 0 : D / 2 - 2 - B / 2;
     if (!o.cap) box(model, TA, 2, TB, 0, T0, zc);
@@ -8192,12 +8192,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box(lid, L, TL, D - 0.3, 0, -TL, (D - 0.3) / 2).userData.noFit = true; // le couvercle dressé ne compte pas dans le cadrage : même caméra ouvert et fermé (comme la vidéo)
     if (o.cap) {
       // jupe du couvercle : deux côtés et le devant (pas de dos, la charnière est au bord arrière) ; dans la vidéo elle recouvre presque tout le plateau
+      // d'après les images de référence : pas de jupe sur les côtés, seulement le devant, qui descend jusqu'au sol (devant d'une seule pièce une fois fermé)
       const SK = o.cap;
       const zl = D - 0.3;
       const y0 = -TL - SK;
-      box(lid, WT, SK, zl, -L / 2 + WT / 2, y0, zl / 2).userData.noFit = true;
-      box(lid, WT, SK, zl, L / 2 - WT / 2, y0, zl / 2).userData.noFit = true;
-      box(lid, L - 2 * WT, SK, WT, 0, y0, zl - WT / 2).userData.noFit = true;
+      box(lid, L, SK, WT, 0, y0, zl - WT / 2).userData.noFit = true;
     }
     const OPEN = (98 * Math.PI) / 180; // couvercle dressé, un peu penché vers l'arrière
     const sm = (u) => {
@@ -8223,7 +8222,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
   // ---------- Coffret rigide à rabat (254 × 200 × 100 mm), d'après le PDF source 360130 et la vidéo ----------
   // Même mouvement que le coffret livre : départ couvercle dressé, il bascule vers l'avant et se pose sur le plateau. Cotes extérieures 258 × 204 × 104 mm, parois affleurantes.
   function buildRabatBox(s, art) {
-    return buildBookBox(s, art, { FL: 2, T0: 2, TL: 4, WT: 2, dExtra: 4, hAdj: -2, cap: 78 });
+    return buildBookBox(s, art, { FL: 2, T0: 2, TL: 4, WT: 2, dExtra: 4, hAdj: -2, cap: 100 });
   }
 
   // ---------- Constructeur générique « patron PDF → pliage » ----------
