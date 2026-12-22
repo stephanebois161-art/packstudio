@@ -615,7 +615,7 @@ function setView(to2d) {
     })() : null;
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = ZOOM_LOCK(state.type) ? (p) => { const u = Math.min(1, p / 0.2); const zk = state.type === 'boite-double-couche' ? 0.58 : state.type === 'caisse-carree' ? 0.85 : 1; const zs = Math.min(1, p / 0.04); const dd = m0.d * (1 - (1 - zk) * zs * zs * (3 - 2 * zs)); /* cadrage plus serré, atteint avant le premier pli (p = 0,04) puis constant : des pièces peuvent sortir un instant de l'image */ cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(dd).add(m0.c); tg.copy(m0.c); if (state.type === 'caisse-carree') { /* caisse : la boîte finie remplit le cadre : zoom lent vers le cadrage de la boîte montée sur la fin du pliage (au début du dépliage, l'inverse), sans saut */ const w = Math.min(1, Math.max(0, (p - 0.8) / 0.2)), sw = w * w * (3 - 2 * w); cam.position.lerp(db.clone().multiplyScalar(m1.d).add(m1.c), sw); tg.lerp(m1.c, sw); } } : sf ? (p) => {
+    camAt = ZOOM_LOCK(state.type) ? (p) => { const u = Math.min(1, p / 0.2); const zk = state.type === 'boite-double-couche' ? 0.58 : state.type === 'caisse-carree' ? 0.6 : 1; const zs = Math.min(1, p / 0.04); const dd = m0.d * (1 - (1 - zk) * zs * zs * (3 - 2 * zs)); /* cadrage plus serré, atteint avant le premier pli (p = 0,04) puis constant : des pièces peuvent sortir un instant de l'image */ cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(dd).add(m0.c); tg.copy(m0.c); } : sf ? (p) => {
       const x = Math.min(sf.N - 1e-6, Math.max(0, p * sf.N));
       const i = Math.floor(x), t = x - i;
       const e = sf.tbl[i].map((a, k) => a + (sf.tbl[i + 1][k] - a) * t);
