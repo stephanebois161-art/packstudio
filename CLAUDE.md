@@ -8,7 +8,7 @@
 - Une question dont la réponse change le comportement et qui a déjà fait rater deux essais → poser la question (ex. sens de pliage de la languette).
 
 ## Schémas numérotés de l'utilisateur (erreur récurrente : la mauvaise pièce modifiée)
-- **Fiche de contrôle** : avant de toucher au pliage d'un type, régénérer sa fiche (, le fichier  associe chaque pièce au numéro du schéma de l'utilisateur) et la lui montrer ; une fois qu'il a confirmé ou corrigé les numéros, ne plus rediscuter le mapping. Mettre à jour le  dès qu'il envoie un nouveau schéma.
+- **Fiche de contrôle** : avant de toucher au pliage d'un type, régénérer sa fiche (`node scripts/fold-spec.cjs <CFG_buildXxx> docs/fold-spec/<type>.svg docs/fold-spec/<type>.labels.json` ; le fichier `.labels.json` associe chaque pièce au numéro du schéma de l'utilisateur) et la lui montrer ; une fois qu'il a confirmé ou corrigé les numéros, ne plus rediscuter le mapping. Mettre à jour le `.labels.json` dès qu'il envoie un nouveau schéma.
 - Avant toute modification d'un pliage, écrire en tête de réponse : « numéro → pièce (taille, position sur le patron) → sens (vers la face imprimée ou non) → pose finale ». La numérotation change d'un schéma à l'autre : se fier au schéma le plus récent, jamais à un numéro d'un schéma précédent.
 - Après la modification, donner la pose finale **mesurée** de cette pièce précise (normale, position monde) et le sens de balayage pendant le pliage.
 - Si l'utilisateur répète la même consigne ou dit « rien n'a changé » / « toujours pareil » : ne pas défendre mes mesures. Supposer d'abord que j'ai modifié la mauvaise pièce ou mal lu le numéro, redire laquelle j'avais prise, et vérifier avec lui avant un nouvel essai. Jamais un troisième essai deviné.
