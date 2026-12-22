@@ -5162,7 +5162,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [xT - W / 2, zBot], [xT + W / 2, zBot], W],
       ['B', [-231 * qa - 14, -D / 2], [-231 * qa - 14, D / 2], D],
       ['H', [231 * qa + 14, -Ht / 2], [231 * qa + 14, Ht / 2], Ht],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'] });
   }
 
   // ---------- Coffret à poignée (étui à deux pans), 302 × 152 × 182 mm, contours repris du fichier source ----------
