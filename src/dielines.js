@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'boite-biscuits', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
+const FLAT_REST = new Set(['boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -6217,7 +6217,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Pièces : face avant à fenêtre (P3, base), faces latérales P2 et P4, face arrière P1, patte de collage G ; dessus : grand rabat (L) et languette (TT), petits rabats T2, T4 ; fond : B1 à B4
     const stage = new THREE.Group(); // l'étui se dresse après avoir été plié à plat, sur place
     content.add(stage);
-    const P1 = { g: stage, hx: 76.3, hy: 155.55, sx: qa, sz: qh }; // base : la face à fenêtre ; les faces se plient vers le dessous (face imprimée dessus), la boîte se dresse devant la caméra sans tourner
+    const P1 = { g: stage, hx: 257.5, hy: 155.55, sx: qa, sz: qh }; // origine du patron au centre de la face à fenêtre (comme avant) : les cotes restent à leur place // base : la face à fenêtre ; les faces se plient vers le dessous (face imprimée dessus), la boîte se dresse devant la caméra sans tourner
     const G = node(P1, 16, 155.55, qb, qh);
     const P2 = node(P1, 136.6, 155.55, qb, qh);
     const P3 = node(P2, 197.2, 155.55, qa, qh);
@@ -6294,7 +6294,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       P2.g.rotation.z = -step(0.08, 0.15);
       P3.g.rotation.z = -step(0.15, 0.22);
       P4.g.rotation.z = -step(0.22, 0.29);
-      stage.rotation.x = Math.PI / 2; // le patron est dressé dès la première image (pas posé à plat)
+      stage.rotation.x = 0; // le patron est dressé par finish() (mode patron dressé) dès la première image
       B1.g.rotation.x = -step(0.44, 0.5);
       B2.g.rotation.x = B4.g.rotation.x = -step(0.5, 0.56);
       B3.g.rotation.x = -step(0.56, 0.62);
