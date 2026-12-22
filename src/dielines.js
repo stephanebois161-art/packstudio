@@ -6294,7 +6294,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       P2.g.rotation.z = step(0.08, 0.15);
       P3.g.rotation.z = step(0.15, 0.22);
       P4.g.rotation.z = step(0.22, 0.29);
-      stage.rotation.x = step(0.3, 0.42);
+      stage.rotation.x = Math.PI / 2; // le patron est dressé dès la première image (pas posé à plat)
       B1.g.rotation.x = step(0.44, 0.5);
       B2.g.rotation.x = B4.g.rotation.x = step(0.5, 0.56);
       B3.g.rotation.x = step(0.56, 0.62);
