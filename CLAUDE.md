@@ -7,6 +7,11 @@
 - Quand l'utilisateur envoie une capture sans texte, c'est qu'un détail visible lui paraît faux : l'identifier, ne pas deviner la boîte (demander si ambigu).
 - Une question dont la réponse change le comportement et qui a déjà fait rater deux essais → poser la question (ex. sens de pliage de la languette).
 
+## Schémas numérotés de l'utilisateur (erreur récurrente : la mauvaise pièce modifiée)
+- Avant toute modification d'un pliage, écrire en tête de réponse : « numéro → pièce (taille, position sur le patron) → sens (vers la face imprimée ou non) → pose finale ». La numérotation change d'un schéma à l'autre : se fier au schéma le plus récent, jamais à un numéro d'un schéma précédent.
+- Après la modification, donner la pose finale **mesurée** de cette pièce précise (normale, position monde) et le sens de balayage pendant le pliage.
+- Si l'utilisateur répète la même consigne ou dit « rien n'a changé » / « toujours pareil » : ne pas défendre mes mesures. Supposer d'abord que j'ai modifié la mauvaise pièce ou mal lu le numéro, redire laquelle j'avais prise, et vérifier avec lui avant un nouvel essai. Jamais un troisième essai deviné.
+
 ## Vérifier avant de dire « c'est fait »
 - Ouvrir `http://127.0.0.1:5173/editor.html?type=<slug>&debug=1&t=<0..1>&view=<front|3q|left|right|back|top|crest|corner>` (voir `src/debug.js`).
 - Console : `await __dbg.shot(1, "crest")` → UNE grande vignette cadrée automatiquement (à privilégier pour juger un détail) ; `await __dbg.sheet([0,0.2,0.5,0.8,1], "3q")` → planche contact (enchaînement seulement) ; `__dbg.lines()` compte les traits visibles ; `__dbg.parts()` / `__dbg.hide(nom)` pour cacher une pièce ; `__dbg.inside(true/false)` colore en rouge la face intérieure ; `__dbg.reset()` remet tout en état.
