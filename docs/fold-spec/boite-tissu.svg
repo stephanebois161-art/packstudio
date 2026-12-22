@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-33 -17 397.9 440.3" width="676" height="749" font-family="Arial">
+<rect x="-33" y="-17" width="397.9" height="440.3" fill="#fff"/>
+<polygon points="174.2,268.7 174.03,268.46 124.1,268.45 123.6,268.45 123.6,67.85 173.92,67.85 174.19,67.68" fill="hsl(94,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="294.81,268.62 294.8,268.7 174.2,268.7 174.19,67.68 174.2,67.6 294.8,67.6" fill="#d8d8d8" stroke="#222" stroke-width="0.6"/>
+<polygon points="294.8,67.6 294.97,67.84 344.9,67.85 344.9,268.45 295.08,268.45 294.81,268.62" fill="hsl(94,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="344.9,268.45 344.9,274.45 341.9,277.45 337.79,295.25 337.18,297.14 336.29,298.69 335.13,299.9 333.69,300.76 331.98,301.28 330,301.45 298.3,301.45 298.3,271.45 295.22,268.52" fill="hsl(188,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="294.97,67.84 298.3,64.85 298.3,34.85 330,34.85 331.98,35.12 333.69,35.94 335.13,37.3 336.29,39.21 337.18,41.66 337.79,44.65 341.9,58.85 344.9,61.85 344.9,67.85" fill="hsl(188,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="294.8,268.7 294.8,318.3 174.2,318.3 174.2,268.7" fill="hsl(282,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="174.2,67.6 174.2,18 294.8,18 294.8,67.6" fill="hsl(282,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="174.03,268.46 170.7,271.45 170.7,301.45 139.01,301.45 137.02,301.28 135.31,300.76 133.87,299.9 132.71,298.69 131.82,297.14 131.21,295.25 127.1,277.45 124.1,274.45 124.1,268.45" fill="hsl(188,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="124.1,67.85 124.1,61.85 127.1,58.85 131.21,41.05 131.82,39.16 132.71,37.61 133.87,36.4 135.31,35.54 137.02,35.02 139.01,34.85 170.7,34.85 170.7,64.85 173.78,67.78" fill="hsl(188,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="3,67.85 48.3,67.85 48.3,84.85 78.3,84.85 78.3,67.85 123.6,67.85 123.6,268.45 78.3,268.45 78.3,251.45 48.3,251.45 48.3,268.45 3,268.45" fill="hsl(141,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="78.3,268.45 78.3,280.45 78.16,281.98 77.74,283.23 77.05,284.2 76.08,284.89 74.83,285.31 73.3,285.45 53.3,285.45 51.77,285.31 50.52,284.89 49.55,284.2 48.86,283.23 48.44,281.98 48.3,280.45 48.3,268.45" fill="hsl(16,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="48.3,67.85 48.3,55.85 48.44,54.32 48.86,53.07 49.55,52.1 50.52,51.41 51.77,50.99 53.3,50.85 73.3,50.85 74.83,50.99 76.08,51.41 77.05,52.1 77.74,53.07 78.16,54.32 78.3,55.85 78.3,67.85" fill="hsl(16,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="3,268.45 -13,264.16 -13,72.14 3,67.85" fill="hsl(47,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="294.8,318.3 294.8,319.05 294.3,319.05 294.3,325.3 294.08,327.74 293.41,329.74 292.3,331.3 290.74,332.41 288.74,333.08 286.3,333.3 182.7,333.3 180.26,333.08 178.26,332.41 176.7,331.3 175.59,329.74 174.92,327.74 174.7,325.3 174.7,319.05 174.2,319.05 174.2,318.3" fill="hsl(329,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="174.2,18 174.2,17.25 174.7,17.25 174.7,11 174.92,8.56 175.59,6.56 176.7,5 178.26,3.89 180.26,3.22 182.7,3 286.3,3 288.74,3.22 290.74,3.89 292.3,5 293.41,6.56 294.08,8.56 294.3,11 294.3,17.25 294.8,17.25 294.8,18" fill="hsl(329,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="48.3,84.85 48.3,67.85 78.3,67.85 78.3,84.85" fill="hsl(235,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<polygon points="48.3,251.45 78.3,251.45 78.3,268.45 48.3,268.45" fill="hsl(235,70%,85%)" stroke="#222" stroke-width="0.6"/>
+<line x1="174.2" y1="268.7" x2="174.2" y2="67.6" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="123.6" y1="67.85" x2="123.6" y2="268.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="3" y1="67.85" x2="3" y2="268.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="294.8" y1="268.7" x2="294.8" y2="67.6" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="173.95" y1="67.85" x2="124.1" y2="67.85" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="124.1" y1="268.45" x2="173.95" y2="268.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="344.9" y1="67.85" x2="295.05" y2="67.85" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="295.05" y1="268.45" x2="344.9" y2="268.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="294.8" y1="67.35" x2="174.2" y2="67.35" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="174.2" y1="268.95" x2="294.8" y2="268.95" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="78.3" y1="84.85" x2="48.3" y2="84.85" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="78.3" y1="67.85" x2="48.3" y2="67.85" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="48.3" y1="251.45" x2="78.3" y2="251.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="48.3" y1="268.45" x2="78.3" y2="268.45" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="294.8" y1="318.3" x2="174.2" y2="318.3" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="174.2" y1="18" x2="294.8" y2="18" stroke="#d00" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="152.52" y="174.49142857142854" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">2 侧壁</text><text x="152.52" y="181.49142857142854" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#0</text><text x="152.52" y="189.49142857142854" font-size="5.95" text-anchor="middle" fill="#a00">步2+90°</text>
+<text x="234.5" y="160.15" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">0 基准板</text><text x="234.5" y="167.15" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#1</text><text x="234.5" y="175.15" font-size="5.95" text-anchor="middle" fill="#a00">0 基准板(不动)</text>
+<text x="311.57666666666665" y="160.13500000000002" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">2 侧壁</text><text x="311.57666666666665" y="167.13500000000002" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#2</text><text x="311.57666666666665" y="175.13500000000002" font-size="5.95" text-anchor="middle" fill="#a00">步2+90°</text>
+<text x="328.1215384615385" y="280.9415384615384" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">4 小耳朵</text><text x="328.1215384615385" y="287.9415384615384" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#3</text><text x="328.1215384615385" y="295.9415384615384" font-size="5.95" text-anchor="middle" fill="#a00">步4+90°</text>
+<text x="328.1023076923077" y="40.06307692307693" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">4 小耳朵</text><text x="328.1023076923077" y="47.06307692307693" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#4</text><text x="328.1023076923077" y="55.06307692307693" font-size="5.95" text-anchor="middle" fill="#a00">步4+90°</text>
+<text x="234.5" y="285.5" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">6 大盖板</text><text x="234.5" y="292.5" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#5</text><text x="234.5" y="300.5" font-size="5.95" text-anchor="middle" fill="#a00">步6+90°</text>
+<text x="234.5" y="34.8" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">6 大盖板</text><text x="234.5" y="41.8" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#6</text><text x="234.5" y="49.8" font-size="5.95" text-anchor="middle" fill="#a00">步6+90°</text>
+<text x="140.8984615384615" y="280.93692307692305" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">4 小耳朵</text><text x="140.8984615384615" y="287.93692307692305" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#7</text><text x="140.8984615384615" y="295.93692307692305" font-size="5.95" text-anchor="middle" fill="#a00">步4+90°</text>
+<text x="140.8792307692308" y="39.35846153846153" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">4 小耳朵</text><text x="140.8792307692308" y="46.35846153846153" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#8</text><text x="140.8792307692308" y="54.35846153846153" font-size="5.95" text-anchor="middle" fill="#a00">步4+90°</text>
+<text x="63.29999999999998" y="160.15" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">3 带三角孔盖板</text><text x="63.29999999999998" y="167.15" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#9</text><text x="63.29999999999998" y="175.15" font-size="5.95" text-anchor="middle" fill="#a00">步3+90°</text>
+<text x="63.29999999999998" y="276.74499999999995" font-size="4.6" text-anchor="middle" fill="#0033cc" font-weight="bold">8 小插舌</text><text x="63.29999999999998" y="280.74499999999995" font-size="3.2" text-anchor="middle" fill="#555">#10</text><text x="63.29999999999998" y="285.74499999999995" font-size="3.4" text-anchor="middle" fill="#a00">步8+90°</text>
+<text x="63.29999999999999" y="49.555000000000014" font-size="4.6" text-anchor="middle" fill="#0033cc" font-weight="bold">8 小插舌</text><text x="63.29999999999999" y="53.555000000000014" font-size="3.2" text-anchor="middle" fill="#555">#11</text><text x="63.29999999999999" y="58.555000000000014" font-size="3.4" text-anchor="middle" fill="#a00">步8+90°</text>
+<text x="-5" y="160.15" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">1 胶边</text><text x="-5" y="167.15" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#12</text><text x="-5" y="175.15" font-size="5.95" text-anchor="middle" fill="#a00">步1+90°</text>
+<text x="234.5" y="318.927" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">7 插舌</text><text x="234.5" y="325.927" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#13</text><text x="234.5" y="333.927" font-size="5.95" text-anchor="middle" fill="#a00">步7+90°</text>
+<text x="234.50000000000006" y="1.373000000000001" font-size="8.049999999999999" text-anchor="middle" fill="#0033cc" font-weight="bold">7 插舌</text><text x="234.50000000000006" y="8.373000000000001" font-size="5.6000000000000005" text-anchor="middle" fill="#555">#14</text><text x="234.50000000000006" y="16.373" font-size="5.95" text-anchor="middle" fill="#a00">步7+90°</text>
+<text x="63.3" y="71.35" font-size="4.6" text-anchor="middle" fill="#0033cc" font-weight="bold">5 小带</text><text x="63.3" y="75.35" font-size="3.2" text-anchor="middle" fill="#555">#15</text><text x="63.3" y="80.35" font-size="3.4" text-anchor="middle" fill="#a00">步5-90° 步9+180°</text>
+<text x="63.3" y="254.95" font-size="4.6" text-anchor="middle" fill="#0033cc" font-weight="bold">5 小带</text><text x="63.3" y="258.95" font-size="3.2" text-anchor="middle" fill="#555">#16</text><text x="63.3" y="263.95" font-size="3.4" text-anchor="middle" fill="#a00">步5-90° 步9+180°</text>
+<text x="-27" y="353.3" font-size="8" font-weight="bold">折叠顺序 (红色虚线 = 折痕;角度 + / − 表示折叠方向)</text>
+<text x="-27" y="364.3" font-size="7">步1: #12</text>
+<text x="72.475" y="364.3" font-size="7">步2: #0 #2</text>
+<text x="171.95" y="364.3" font-size="7">步3: #9</text>
+<text x="271.42499999999995" y="364.3" font-size="7">步4: #7 #8 #3 #4</text>
+<text x="-27" y="375.3" font-size="7">步5: #15 #16</text>
+<text x="72.475" y="375.3" font-size="7">步6: #5 #6</text>
+<text x="171.95" y="375.3" font-size="7">步7: #13 #14</text>
+<text x="271.42499999999995" y="375.3" font-size="7">步8: #10 #11</text>
+<text x="-27" y="386.3" font-size="7">步9: #15 #16</text>
+</svg>
