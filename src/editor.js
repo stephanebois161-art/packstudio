@@ -61,7 +61,7 @@ const DIR_LOCK = (type) => type === 'coffret-bijoux';
 // tous les emballages posés sur leur plancher (FLAT_REST) sauf ceux à caméra figée ou verrouillée : même défaut sans cela (applyFit avec retard, dépendant de l'historique)
 const PURE_CAM = (type) => isFlatRest(type) && !STATIC_CAM(type) && !DIR_LOCK(type) && !FIXED_CAM(type);
 // boîte cadeau à manchon : un seul cadrage pour tout le pliage (union des formes successives), la caméra ne bouge pas
-const STATIC_FRAME = (type) => type === 'boite-cadeau-couvercle';
+const STATIC_FRAME = (type) => type === 'boite-cadeau-couvercle' || type === 'boite-gateau';
 const ZOOM_LOCK = (type) => type === 'boite-biais' || type === 'boite-double-couche'; // boîte à insertion oblique : la distance et le centre de la caméra ne changent jamais pendant le pliage et le dépliage (aucun zoom), seule la direction passe doucement de la vue à plat à la vue de trois quarts
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
 const FIXED_CAM = (type) => type === 'presentoir-retail' || type === 'boite-gateau-fenetre' || STATIC_FRAME(type) || ZOOM_LOCK(type); // boîte à gâteau : cadrage interpolé entre les deux vues de repos (fonction de l'avancement seul) : pas de secousse quand le couvercle monte ou glisse
