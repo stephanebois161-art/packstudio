@@ -6217,10 +6217,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Pièces : face avant à fenêtre (P3, base), faces latérales P2 et P4, face arrière P1, patte de collage G ; dessus : grand rabat (L) et languette (TT), petits rabats T2, T4 ; fond : B1 à B4
     const stage = new THREE.Group(); // l'étui se dresse après avoir été plié à plat, sur place
     content.add(stage);
-    const P3 = { g: stage, hx: 257.5, hy: 155.55, sx: qa, sz: qh }; // base : la face à fenêtre ; les faces se plient vers le dessous (face imprimée dessus), la boîte se dresse devant la caméra sans tourner
-    const P2 = node(P3, 197.2, 155.55, qb, qh);
-    const P1 = node(P2, 136.6, 155.55, qa, qh);
+    const P1 = { g: stage, hx: 76.3, hy: 155.55, sx: qa, sz: qh }; // base : la face à fenêtre ; les faces se plient vers le dessous (face imprimée dessus), la boîte se dresse devant la caméra sans tourner
     const G = node(P1, 16, 155.55, qb, qh);
+    const P2 = node(P1, 136.6, 155.55, qb, qh);
+    const P3 = node(P2, 197.2, 155.55, qa, qh);
     const P4 = node(P3, 317.8, 155.55, qb, qh);
     const L = node(P3, 257.5, 74.85, qa, qb);
     const TT = node(L, 257.5, 15, qa, qb);
@@ -6245,7 +6245,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(P1, [[16, 75.35], [136.6, 75.35], [136.6, 235.75], [16, 235.75]], { art: has('back'), part: 'back' });
     add(P4, [[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]], { art: has('sideR'), part: 'side' });
     add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: -1, lining: true });
-    lay(G, -1, 0.2, 0.26);
+    lay(G, -1, 0.02, 0.08);
     add(L, lid, { part: 'lid' });
     add(TT, tab, { part: 'lid', inset: 1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
     lay(TT, -2, 0.85, 0.92);
@@ -6254,13 +6254,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(T4, t4, { part: 'lid', inset: -1, lining: true });
     lay(T4, -1, 0.65, 0.7);
     add(B1, b1, { part: 'lid', inset: -1, lining: true });
-    lay(B1, -3, 0.5, 0.56);
+    lay(B1, -3, 0.44, 0.5);
     add(B2, b2, { part: 'lid', inset: -1, lining: true });
-    lay(B2, -1, 0.43, 0.49);
+    lay(B2, -1, 0.5, 0.56);
     add(B3, b3, { part: 'lid', inset: -1, lining: true });
-    lay(B3, -4, 0.57, 0.63);
+    lay(B3, -4, 0.56, 0.62);
     add(B4, b4, { part: 'lid', inset: -1, lining: true });
-    lay(B4, -1, 0.43, 0.49);
+    lay(B4, -1, 0.5, 0.56);
     [G, T2, T4, B1, B2, B3, B4, TT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -6273,7 +6273,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[G, 0.26], [T2, 0.7], [T4, 0.7], [B1, 0.56], [B2, 0.49], [B3, 0.63], [B4, 0.49], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
+    [[G, 0.08], [T2, 0.7], [T4, 0.7], [B1, 0.5], [B2, 0.56], [B3, 0.62], [B4, 0.56], [TT, 0.92]].forEach(([n, t]) => hideAt(n, t));
 
     // boîte fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
@@ -6290,14 +6290,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // faces latérales, face arrière, patte de collage ; l'étui se dresse ; fond : petits rabats, rabat arrière, rabat avant à languette ; dessus : petits rabats, grand rabat, languette
-      P2.g.rotation.z = -step(0.02, 0.12);
-      P4.g.rotation.z = step(0.02, 0.12);
-      P1.g.rotation.z = -step(0.12, 0.2);
-      G.g.rotation.z = -step(0.2, 0.26);
-      stage.rotation.x = step(0.28, 0.4);
-      B2.g.rotation.x = B4.g.rotation.x = step(0.43, 0.49);
-      B1.g.rotation.x = step(0.5, 0.56);
-      B3.g.rotation.x = step(0.57, 0.63);
+      G.g.rotation.z = -step(0.02, 0.08);
+      P2.g.rotation.z = step(0.08, 0.15);
+      P3.g.rotation.z = step(0.15, 0.22);
+      P4.g.rotation.z = step(0.22, 0.29);
+      stage.rotation.x = step(0.3, 0.42);
+      B1.g.rotation.x = step(0.44, 0.5);
+      B2.g.rotation.x = B4.g.rotation.x = step(0.5, 0.56);
+      B3.g.rotation.x = step(0.56, 0.62);
       T2.g.rotation.x = T4.g.rotation.x = -step(0.65, 0.7);
       L.g.rotation.x = -step(0.72, 0.84);
       TT.g.rotation.x = -step(0.85, 0.92);
