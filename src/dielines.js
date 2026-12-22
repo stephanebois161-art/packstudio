@@ -4893,6 +4893,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(LSR, lsr, { part: 'lid', inset: 1 });
     add(LSL, mx(lsr), { part: 'lid', inset: 1 });
     add(LP, lip, { part: 'lid', inset: 1 });
+    // boîte fermée : le dessus du couvercle s'arrête 6 mm avant le bord de la paroi avant (fente) ; bande de 3D seulement qui prolonge le dessus jusqu'au bord
+    LD.g.add(panel(P(LD, [[47.75, 762.5], [349.25, 762.5], [349.25, 768.5], [47.75, 768.5]]), { part: 'lid', only3d: true, noContour: true }));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
