@@ -6244,23 +6244,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(P2, [[136.6, 75.35], [197.2, 75.35], [197.2, 235.75], [136.6, 235.75]], { art: has('sideL'), part: 'side' });
     add(P1, [[16, 75.35], [136.6, 75.35], [136.6, 235.75], [16, 235.75]], { art: has('back'), part: 'back' });
     add(P4, [[317.8, 75.35], [377.9, 75.35], [377.9, 235.75], [317.8, 235.75]], { art: has('sideR'), part: 'side' });
-    add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: -1, lining: true });
-    lay(G, -1, 0.02, 0.08);
+    add(G, [[16, 75.35], [0, 79.64], [0, 231.46], [16, 235.75]], { part: 'glue', inset: 1, lining: true });
+    lay(G, 1, 0.02, 0.08);
     add(L, lid, { part: 'lid' });
-    add(TT, tab, { part: 'lid', inset: 1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
-    lay(TT, -2, 0.85, 0.92);
-    add(T2, t2, { part: 'lid', inset: -1, lining: true });
-    lay(T2, -1, 0.65, 0.7);
-    add(T4, t4, { part: 'lid', inset: -1, lining: true });
-    lay(T4, -1, 0.65, 0.7);
-    add(B1, b1, { part: 'lid', inset: -1, lining: true });
-    lay(B1, -3, 0.44, 0.5);
-    add(B2, b2, { part: 'lid', inset: -1, lining: true });
-    lay(B2, -1, 0.5, 0.56);
-    add(B3, b3, { part: 'lid', inset: -1, lining: true });
-    lay(B3, -4, 0.56, 0.62);
-    add(B4, b4, { part: 'lid', inset: -1, lining: true });
-    lay(B4, -1, 0.5, 0.56);
+    add(TT, tab, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
+    lay(TT, 2, 0.85, 0.92);
+    add(T2, t2, { part: 'lid', inset: 1, lining: true });
+    lay(T2, 1, 0.65, 0.7);
+    add(T4, t4, { part: 'lid', inset: 1, lining: true });
+    lay(T4, 1, 0.65, 0.7);
+    add(B1, b1, { part: 'lid', inset: 1, lining: true });
+    lay(B1, 3, 0.44, 0.5);
+    add(B2, b2, { part: 'lid', inset: 1, lining: true });
+    lay(B2, 1, 0.5, 0.56);
+    add(B3, b3, { part: 'lid', inset: 1, lining: true });
+    lay(B3, 4, 0.56, 0.62);
+    add(B4, b4, { part: 'lid', inset: 1, lining: true });
+    lay(B4, 1, 0.5, 0.56);
     [G, T2, T4, B1, B2, B3, B4, TT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -6290,17 +6290,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // faces latérales, face arrière, patte de collage ; l'étui se dresse ; fond : petits rabats, rabat arrière, rabat avant à languette ; dessus : petits rabats, grand rabat, languette
-      G.g.rotation.z = -step(0.02, 0.08);
-      P2.g.rotation.z = step(0.08, 0.15);
-      P3.g.rotation.z = step(0.15, 0.22);
-      P4.g.rotation.z = step(0.22, 0.29);
+      G.g.rotation.z = step(0.02, 0.08);
+      P2.g.rotation.z = -step(0.08, 0.15);
+      P3.g.rotation.z = -step(0.15, 0.22);
+      P4.g.rotation.z = -step(0.22, 0.29);
       stage.rotation.x = Math.PI / 2; // le patron est dressé dès la première image (pas posé à plat)
-      B1.g.rotation.x = step(0.44, 0.5);
-      B2.g.rotation.x = B4.g.rotation.x = step(0.5, 0.56);
-      B3.g.rotation.x = step(0.56, 0.62);
-      T2.g.rotation.x = T4.g.rotation.x = -step(0.65, 0.7);
-      L.g.rotation.x = -step(0.72, 0.84);
-      TT.g.rotation.x = -step(0.85, 0.92);
+      B1.g.rotation.x = -step(0.44, 0.5);
+      B2.g.rotation.x = B4.g.rotation.x = -step(0.5, 0.56);
+      B3.g.rotation.x = -step(0.56, 0.62);
+      T2.g.rotation.x = T4.g.rotation.x = step(0.65, 0.7);
+      L.g.rotation.x = step(0.72, 0.84);
+      TT.g.rotation.x = step(0.85, 0.92);
       edges.forEach((l) => (l.visible = t >= 0.98));
       layers.forEach(([pg, ins, a, b]) => (pg.position.y = ins * 0.0025 * phase(t, a, b)));
     }
