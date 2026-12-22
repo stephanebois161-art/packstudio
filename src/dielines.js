@@ -4847,8 +4847,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
-    const TH = (0.8 * k) / 0.006; // épaisseur du carton 0,8 mm : une couche (inset 1) = 0,8 mm au lieu de 0,006 unité de scène
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, inset: (o.inset || 0) * TH, skipEdges: skipOf(pts) })));
+    const TH = (0.8 * k) / 0.006; // épaisseur du carton 0,8 mm : une couche (inset 1) = 0,8 mm au lieu de 0,006 unité de scène ; les couches se touchent (dalles de 0,8 mm côté intérieur)
+    const slabMat = plainMaterials(s).insideMat.clone();
+    slabMat.polygonOffset = true;
+    slabMat.polygonOffsetFactor = 2;
+    slabMat.polygonOffsetUnits = 2;
+    // dalle d'épaisseur : prolonge la feuille de 0,8 mm vers l'intérieur (+y local) ; à plat seule la feuille est tracée
+    const slabOf = (pp) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pp.map(([x, z]) => new THREE.Vector2(x * k, -z * k))), { depth: 0.8 * k, bevelEnabled: false, curveSegments: 8 });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, slabMat);
+      m.userData.only3d = true;
+      m.userData.noCast = true;
+      return m;
+    };
+    const mkPanel = (n, pts, o) => {
+      const pg = panel(P(n, pts), o);
+      pg.add(slabOf(P(n, pts)));
+      return pg;
+    };
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(mkPanel(n, pts, { ...o, inset: (o.inset || 0) * TH, skipEdges: skipOf(pts) })));
     const mx = (pts) => pts.map(([x, y]) => [397 - x, y]).reverse(); // symétrie par rapport à l'axe du patron (x = 198,5)
     const cub = (a, b, c, d, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
 
@@ -4884,18 +4902,18 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(WR, mx([[0, 120], [48.5, 120], [48.5, 417], [0, 417]]), { art: has('sideR'), part: 'side' });
     add(WB, [[47.75, 68.5], [349.25, 68.5], [349.25, 118.5], [47.75, 118.5]], { art: has('back'), part: 'back' });
     add(FW, [[47.75, 418.5], [349.25, 418.5], [349.25, 468.5], [47.75, 468.5]], { art: has('front'), part: 'side' });
-    add(TFL, tfl, { part: 'lid', inset: 1 });
-    add(TFR, mx(tfl), { part: 'lid', inset: 1 });
-    add(BFL, bfl, { part: 'lid', inset: 1 });
-    add(BFR, mx(bfl), { part: 'lid', inset: 1 });
+    add(TFL, tfl, { part: 'lid', inset: -0.86 });
+    add(TFR, mx(tfl), { part: 'lid', inset: -0.86 });
+    add(BFL, bfl, { part: 'lid', inset: -0.86 });
+    add(BFR, mx(bfl), { part: 'lid', inset: -0.86 });
     add(SP, [[50, 63.5], [347, 63.5], [349.25, 68.5], [47.75, 68.5]], { part: 'back', inset: 1 });
-    add(LB, lb, { part: 'lid', inset: 2 });
+    add(LB, lb, { part: 'lid', inset: 0.0001 }); // accrochée à la bande SP : sans décalage elle reste raccordée au pli
     add(LD, [[47.75, 468.5], [349.25, 468.5], [347, 470], [347, 762.5], [50, 762.5], [50, 470]], { art: has('front'), part: 'lid' });
-    add(LSR, lsr, { part: 'lid', inset: 1 });
-    add(LSL, mx(lsr), { part: 'lid', inset: 1 });
+    add(LSR, lsr, { part: 'lid', inset: -0.86 });
+    add(LSL, mx(lsr), { part: 'lid', inset: -0.86 });
     add(LP, lip, { part: 'lid', inset: 1 });
     // boîte fermée : le dessus du couvercle s'arrête 6 mm avant le bord de la paroi avant (fente) ; bande de 3D seulement qui prolonge le dessus jusqu'au bord
-    LD.g.add(panel(P(LD, [[47.75, 762.5], [349.25, 762.5], [349.25, 768.5], [47.75, 768.5]]), { part: 'lid', only3d: true, noContour: true }));
+    LD.g.add(mkPanel(LD, [[47.75, 762.5], [349.25, 762.5], [349.25, 768.5], [47.75, 768.5]], { part: 'lid', only3d: true, noContour: true }));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
