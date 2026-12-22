@@ -61,9 +61,10 @@ const DIR_LOCK = (type) => type === 'coffret-bijoux';
 // tous les emballages posés sur leur plancher (FLAT_REST) sauf ceux à caméra figée ou verrouillée : même défaut sans cela (applyFit avec retard, dépendant de l'historique)
 const PURE_CAM = (type) => isFlatRest(type) && !STATIC_CAM(type) && !DIR_LOCK(type) && !FIXED_CAM(type);
 // boîte cadeau à manchon : un seul cadrage pour tout le pliage (union des formes successives), la caméra ne bouge pas
-const STATIC_FRAME = (type) => type === 'boite-cadeau-couvercle' || type === 'boite-biais';
+const STATIC_FRAME = (type) => type === 'boite-cadeau-couvercle';
+const ZOOM_LOCK = (type) => type === 'boite-biais'; // boîte à insertion oblique : la distance et le centre de la caméra ne changent jamais pendant le pliage et le dépliage (aucun zoom), seule la direction passe doucement de la vue à plat à la vue de trois quarts
 // présentoir de comptoir à dos haut : la caméra reste sur la vue finale (même direction, même angle) pendant tout le pliage et le dépliage
-const FIXED_CAM = (type) => type === 'presentoir-retail' || type === 'boite-gateau-fenetre' || STATIC_FRAME(type); // boîte à gâteau : cadrage interpolé entre les deux vues de repos (fonction de l'avancement seul) : pas de secousse quand le couvercle monte ou glisse
+const FIXED_CAM = (type) => type === 'presentoir-retail' || type === 'boite-gateau-fenetre' || STATIC_FRAME(type) || ZOOM_LOCK(type); // boîte à gâteau : cadrage interpolé entre les deux vues de repos (fonction de l'avancement seul) : pas de secousse quand le couvercle monte ou glisse
 const homeName = () => ((stage.setLightFlip(false), stage.setFitScale(state.type === 'boite-presentoir-etui' ? 1.1 : STILL_VIEW.includes(state.type) ? 1.25 : (state.type === 'coffret-livre' || state.type === 'coffret-rigide-rabat') ? 0.97 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), (state.type === 'coffret-livre' || state.type === 'coffret-rigide-rabat') ? 'bookfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : state.type === 'boite-biscuits-fenetre' ? 'biscuit3q' : state.type === 'boite-presentoir-etui' ? 'etui3q' : STATIC_CAM(state.type) ? 'top' : STILL_VIEW.includes(state.type) ? 'pignon3q' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hex3d' : state.type === 'presentoir-etages' ? 'tiersfront' : state.type === 'coffret-couvercle' ? 'lidfront' : state.type === 'coffret-bijoux' ? 'jewel3d' : 'home'); // coffret à bijoux : vue de face, comme dans la vidéo ; tiroir à fourreau : un seul cadrage à plat et monté (la caméra ne bouge jamais : le dépliage est exactement le pliage à l'envers)
 const flatName = () => ((stage.setLightFlip(false), stage.setFitScale(STILL_VIEW.includes(state.type) ? 0.88 : (state.type === 'coffret-livre' || state.type === 'coffret-rigide-rabat') ? 0.97 : 1), stage.setContrast(state.type !== 'presentoir', contrastLevel(state.type))), STILL_VIEW.includes(state.type) ? 'hexflat' : state.type === 'boite-hexagonale' || UPRIGHT_SHEETS.includes(state.type) ? 'hexflat' : state.type === 'presentoir-etages' ? 'tiersflat' : state.type === 'coffret-couvercle' ? 'lidfront' : (state.type === 'coffret-livre' || state.type === 'coffret-rigide-rabat') ? 'bookfront' : state.type === 'coffret-bijoux' ? 'jewel2d' : 'top'); // coffret à couvercle : même vue en 2D et en 3D, la caméra ne bouge pas
 // Vue à plat : présentoir déplié, ou patron 2D des autres emballages.
@@ -614,7 +615,7 @@ function setView(to2d) {
     })() : null;
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = sf ? (p) => {
+    camAt = ZOOM_LOCK(state.type) ? (p) => { const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d).add(m0.c); tg.copy(m0.c); } : sf ? (p) => {
       const x = Math.min(sf.N - 1e-6, Math.max(0, p * sf.N));
       const i = Math.floor(x), t = x - i;
       const e = sf.tbl[i].map((a, k) => a + (sf.tbl[i + 1][k] - a) * t);
@@ -666,7 +667,7 @@ function setView(to2d) {
       if (still) stage.beginFly(to2d ? flatName() : homeName()); // la caméra est déjà au cadrage de repos : on retient seulement le nom de la vue (pas de saut)
       else if (!camStatic && !DIR_LOCK(state.type)) stage.setPreset(to2d ? flatName() : homeName());
       stage.controls.autoRotate = wasRotating && !to2d;
-      if (still) stage.holdView(false);
+      if (still && !ZOOM_LOCK(state.type)) stage.holdView(false); // boîte à insertion oblique : le cadrage reste exactement où il est (aucun zoom en fin de pliage)
     },
     to2d
   );
