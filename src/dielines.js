@@ -5147,7 +5147,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         T.FB.g.rotation.x = -step(0.5, 0.58, Math.PI);
       });
       edges.forEach((l) => (l.visible = t >= 0.98));
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.03, 0.58)));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.0012 * phase(t, 0.03, 0.58)));
       // le couvercle se retourne, passe au-dessus du fond puis descend sur lui
       const wall = 25 * qh * k;
       const rise = phase(t, 0.64, 0.76) * (wall + 40 * qh * k) - phase(t, 0.91, 0.98) * 40 * qh * k;
