@@ -580,10 +580,54 @@ function setView(to2d) {
     const m1 = stage.measureFit();
     stage.beginFly(homeNm)(1);
     const db = cam.position.clone().sub(tg.clone().set(0, box.sceneHeight() / 2, 0)).normalize();
-    const sf = STATIC_FRAME(state.type) ? (() => { const ms = []; for (let i = 0; i <= 20; i++) { box.setFold(i / 20); ms.push(stage.measureFit()); } const c0 = ms.reduce((a, m) => a.add(m.c), tg.clone().set(0, 0, 0)).multiplyScalar(1 / ms.length); return { c: c0, d: Math.max(...ms.map((m) => m.d + m.c.distanceTo(c0))) }; })() : null; // cadrage unique : centre moyen, distance couvrant chaque forme
+    // cadrage de la boîte cadeau : fonction de l'avancement seul (le dépliage est le pliage à l'envers). Pour chaque avancement, étendue écran (vue finale) de toutes les formes dans une fenêtre de ±10 % autour : le cadrage suit lentement, sans à-coup, et l'emballage reste grand dans l'image
+    const sf = STATIC_FRAME(state.type) ? (() => {
+      const V = tg.constructor;
+      const rt = new V(0, 1, 0).cross(db).normalize();
+      const up = db.clone().cross(rt).normalize();
+      const N = 40;
+      const E = [];
+      const v = new V();
+      for (let i = 0; i <= N; i++) {
+        box.setFold(i / N);
+        box.group.updateMatrixWorld(true);
+        const e = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+        box.group.traverseVisible((o) => {
+          const pos = o.isMesh && o.geometry && o.geometry.attributes.position;
+          if (!pos) return;
+          for (let n = 0; n < pos.count; n++) {
+            v.fromBufferAttribute(pos, n).applyMatrix4(o.matrixWorld);
+            const r = v.dot(rt), u = v.dot(up), w = v.dot(db);
+            if (r < e[0]) e[0] = r; if (r > e[1]) e[1] = r; if (u < e[2]) e[2] = u; if (u > e[3]) e[3] = u; if (w < e[4]) e[4] = w; if (w > e[5]) e[5] = w;
+          }
+        });
+        E.push(e);
+      }
+      const th = Math.tan((cam.fov * Math.PI) / 360);
+      let tbl = E.map((_, i) => {
+        const e = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+        for (let j = Math.max(0, i - 4); j <= Math.min(N, i + 4); j++) E[j].forEach((x, k) => { e[k] = k % 2 ? Math.max(e[k], x) : Math.min(e[k], x); });
+        return e;
+      });
+      for (let pass = 0; pass < 2; pass++) tbl = tbl.map((e, i) => e.map((x, k) => (tbl[Math.max(0, i - 1)][k] + 2 * x + tbl[Math.min(N, i + 1)][k]) / 4));
+      return { rt, up, th, tbl, N };
+    })() : null;
     box.setFold(keepFold);
     cam.position.copy(keep);
-    camAt = sf ? () => { tg.copy(sf.c); cam.position.copy(db).multiplyScalar(sf.d).add(sf.c); } : PURE_CAM(state.type) ? (p) => { const m = stage.measureFit(); cam.position.copy(da).lerp(db, ease(p)).normalize().multiplyScalar(m.d).add(m.c); tg.copy(m.c); } : FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
+    camAt = sf ? (p) => {
+      const x = Math.min(sf.N - 1e-6, Math.max(0, p * sf.N));
+      const i = Math.floor(x), t = x - i;
+      const e = sf.tbl[i].map((a, k) => a + (sf.tbl[i + 1][k] - a) * t);
+      const c = sf.rt.clone().multiplyScalar((e[0] + e[1]) / 2).add(sf.up.clone().multiplyScalar((e[2] + e[3]) / 2)).add(db.clone().multiplyScalar((e[4] + e[5]) / 2));
+      let d = Math.max((e[3] - e[2]) / 2 / sf.th, (e[1] - e[0]) / 2 / (sf.th * cam.aspect)) * 1.08 + (e[5] - e[4]) / 4;
+      const sm = (a, b, u) => { const y = Math.min(1, Math.max(0, (u - a) / (b - a))); return y * y * (3 - 2 * y); };
+      const s0 = sm(0, 0.12, p), s1 = sm(0.9, 1, p); // aux deux bouts : exactement le cadrage de repos (pas de saut)
+      c.copy(m0.c.clone().lerp(c, s0)).lerp(m1.c, s1);
+      d = (m0.d + (d - m0.d) * s0) * (1 - s1) + m1.d * s1;
+      const u = Math.min(1, p / 0.2);
+      cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(d).add(c);
+      tg.copy(c);
+    } : PURE_CAM(state.type) ? (p) => { const m = stage.measureFit(); cam.position.copy(da).lerp(db, ease(p)).normalize().multiplyScalar(m.d).add(m.c); tg.copy(m.c); } : FIXED_CAM(state.type) ? (p) => { const s = p * p * (3 - 2 * p); const u = Math.min(1, p / 0.2); cam.position.copy(da).lerp(db, u * u * u * (u * (6 * u - 15) + 10)).normalize().multiplyScalar(m0.d + (m1.d - m0.d) * s).add(tg.copy(m0.c).lerp(m1.c, s)); } : (p) => { // patron à plat de dessus (bien droit) ; la caméra rejoint la vue finale sur le premier cinquième du pliage, puis la direction ne bouge plus
       const s = p * p * (3 - 2 * p);
       const u = Math.min(1, p / 0.3); // la caméra passe du patron de face à la vue de trois quarts en douceur, sur le premier tiers du pliage (aucun à-coup)
       const c = tg.copy(m0.c).lerp(m1.c, s);
