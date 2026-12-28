@@ -4476,7 +4476,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       polys.push({ n, pts });
       const pg = panel(P(n, pts), o);
       pg.add(slabOf(P(n, pts)));
+      if (o.only3d) pg.userData.only3d = true;
       n.g.add(pg);
+      return pg;
     };
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const layer = (n, ins) => layers.push([n.g.children[n.g.children.length - 1], ins]);
@@ -4505,8 +4507,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const LCRd = node(LRW, 560, 370, qh, qh);
 
     add(TB, R(61, 65.75, 263, 367.75), { part: 'front' });
-    add(TFW, R(62.5, 3.25, 261.5, 64.25), { part: 'side' });
-    add(TBW, R(62.5, 369.25, 261.5, 430.25), { part: 'side' });
+    const pFW = add(TFW, R(62.5, 3.25, 261.5, 64.25), { part: 'side' });
+    const pBW = add(TBW, R(62.5, 369.25, 261.5, 430.25), { part: 'side' });
     add(TLW, R(0, 65.75, 61, 367.75), { part: 'side' });
     add(TRW, R(263, 65.75, 325, 367.75), { part: 'side' });
     add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
@@ -4526,6 +4528,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     layer(LCRu, 1);
     add(LCRd, [[530, 371.42], [533.2, 432.5], [589, 432.5], [589, 371.5], [590.5, 370], [528.5, 370]], { part: 'lid' });
     layer(LCRd, 1);
+
+    // monté seulement : le patron laisse 1,5 mm de jeu à chaque angle du couvercle, on le comble (sinon on voit dedans par une fente)
+    [[TRW, 263, 62, 325, 65.75], [TRW, 263, 367.75, 325, 371.5], [LWu, 325, 0, 326.5, 62], [LWu, 527, 0, 528.5, 62], [LWd, 325, 371.5, 326.5, 433.5], [LWd, 527, 371.5, 528.5, 433.5], [LRW, 528.5, 62, 590.5, 63.5], [LRW, 528.5, 370, 590.5, 371.5]]
+      .forEach(([n, x0, y0, x1, y1]) => add(n, R(x0, y0, x1, y1), { part: 'lid', only3d: true, noContour: true }));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [[61,65.75,61,367.75],[263,367.75,263,65.75],[325,367.75,325,65.75],[528.5,370,528.5,63.5],[261.5,64.25,62.5,64.25],[62.5,369.25,261.5,369.25],[527,62,326.5,62],[326.5,371.5,527,371.5],[61,65.75,0,65.75],[0,367.75,61,367.75],[325,65.75,263,65.75],[263,367.75,325,367.75],[590.5,63.5,528.5,63.5],[528.5,370,590.5,370]];
@@ -4555,6 +4561,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LWd.g.rotation.x = -step(0.66, 0.74);
       layers.forEach(([pg, ins]) => (pg.position.y = ins * EP * k * phase(t, 0.18, 0.64)));
       LT.g.rotation.z = step(0.78, 0.94);
+      // petits côtés du fond : le jeu de pli de 1,5 mm est repris en se relevant, sinon leur bord dépasse au-dessus du couvercle
+      pFW.position.z = 1.5 * qh * k * phase(t, 0.3, 0.42);
+      pBW.position.z = -pFW.position.z;
     }
 
     // cotes dans le repère tourné : A (largeur) en bas, B (profondeur) à gauche, H (hauteur) en haut
