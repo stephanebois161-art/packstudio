@@ -430,6 +430,7 @@ $$('[data-dim]').forEach((input) => {
 
 // ---------- Type d'emballage ----------
 function setType(type) {
+  stage.holdView(false); // une caméra figée par l'emballage précédent ne doit pas le rester
   if (!TYPES[type]) type = 'boite-pliante';
   const def = TYPES[type];
   const display = type === 'presentoir';
@@ -536,10 +537,24 @@ function jumpView(to2d) {
   markers.setVisible(true);
   markers.setEnabled($('#annotate').getAttribute('aria-pressed') === 'true');
   box.group.userData.animating = false;
-  box.setFold(to2d ? 0 : 1);
-  refresh({ view2d: to2d });
-  stage.focus(box.sceneHeight());
-  stage.setPreset(to2d ? flatName() : homeName());
+  if (state.type === 'boite-postale') {
+    // caméra unique : toujours cadrée sur la boîte montée, y compris pour le patron à plat (la boîte repliée est identique à l'image finie)
+    box.setFold(1);
+    stage.focus(box.sceneHeight());
+    stage.setPreset(homeName());
+    const m = stage.measureFit(); // cadrage de repos appliqué tout de suite (sinon figé avant d'être calculé)
+    const dir = stage.camera.position.clone().sub(stage.controls.target).normalize();
+    stage.controls.target.copy(m.c);
+    stage.camera.position.copy(m.c).addScaledVector(dir, m.d);
+    stage.holdView(true);
+    box.setFold(to2d ? 0 : 1);
+    refresh({ view2d: to2d });
+  } else {
+    box.setFold(to2d ? 0 : 1);
+    refresh({ view2d: to2d });
+    stage.focus(box.sceneHeight());
+    stage.setPreset(to2d ? flatName() : homeName());
+  }
   stage.controls.autoRotate = false;
 }
 function setView(to2d) {
