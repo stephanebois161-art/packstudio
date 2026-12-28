@@ -4585,7 +4585,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // le patron est posé à plat tourné d'un quart de tour (sens horaire) : le tube est à l'horizontale, la contre-paroi en haut
     const rot = new THREE.Group();
     rot.rotation.y = -Math.PI / 2;
-    content.add(rot);
+    const stand = new THREE.Group(); // l'étui se dresse sur son bout fermé (le bas, côté rabats « d »)
+    stand.add(rot);
+    content.add(stand);
     const FA = { g: rot, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
     const SB = node(FA, 47.9, 95.65, qb, qh);
     const FL = node(SB, 35.1, 95.65, qa, qh);
@@ -4636,17 +4638,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 bande et 2 contre-paroi (à l'intérieur) ; 3 à 6 les faces se relèvent et forment l'étui ;
-      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut
-      SB.g.rotation.z = -step(0.03, 0.1);
-      FL.g.rotation.z = -step(0.1, 0.17);
-      SD1.g.rotation.z = step(0.19, 0.29);
-      BK.g.rotation.z = step(0.29, 0.39);
-      SD2.g.rotation.z = step(0.39, 0.49);
-      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.51, 0.58);
-      TKd.g.rotation.x = -step(0.59, 0.66);
-      LPd.g.rotation.x = -step(0.67, 0.73);
-      D1u.g.rotation.x = D2u.g.rotation.x = step(0.75, 0.82);
-      TKu.g.rotation.x = step(0.83, 0.9);
+      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; la boîte se dresse ; puis 10, 11, 12 pour le haut
+      SB.g.rotation.z = -step(0.02, 0.07);
+      FL.g.rotation.z = -step(0.07, 0.12);
+      SD1.g.rotation.z = step(0.13, 0.21);
+      BK.g.rotation.z = step(0.21, 0.29);
+      SD2.g.rotation.z = step(0.29, 0.37);
+      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.39, 0.45);
+      TKd.g.rotation.x = -step(0.45, 0.51);
+      LPd.g.rotation.x = -step(0.51, 0.57);
+      // le bas est fermé : l'étui se met debout, puis le haut se ferme
+      stand.rotation.z = step(0.59, 0.74);
+      stand.rotation.y = -step(0.59, 0.74); // la face avant imprimée se présente face à la caméra
+      D1u.g.rotation.x = D2u.g.rotation.x = step(0.76, 0.83);
+      TKu.g.rotation.x = step(0.83, 0.91);
       LPu.g.rotation.x = step(0.91, 0.98);
     }
 
