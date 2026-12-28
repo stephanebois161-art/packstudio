@@ -4334,32 +4334,36 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     // doubles des flancs : à plat et avant leur retournement, ils restent dans le même plan que le flanc (sinon la marche dessine un trait à la charnière)
     const doubles = [SL2, SR2].map((n) => ({ pg: n.g.children[0], y: n.g.children[0].position.y }));
+    const tonguePg = TK.g.children.find((c) => c.userData.part); // de même pour la languette (les premiers enfants sont les charnières des oreilles)
+    const tongue = { pg: tonguePg, y: tonguePg.position.y };
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // parois avant et arrière, pattes d'angle vers l'intérieur, flancs, double des flancs (180°), puis couvercle, rabats, oreilles et languette
-      BW.g.rotation.x = step(0.03, 0.16);
-      FW.g.rotation.x = -step(0.03, 0.16);
-      BWL.g.rotation.z = -step(0.18, 0.28);
-      BWR.g.rotation.z = step(0.18, 0.28);
-      FWL.g.rotation.z = -step(0.18, 0.28);
-      FWR.g.rotation.z = step(0.18, 0.28);
-      SL1.g.rotation.z = -step(0.3, 0.42);
-      SR1.g.rotation.z = step(0.3, 0.42);
-      SL2.g.rotation.z = -step(0.44, 0.56, Math.PI);
-      SR2.g.rotation.z = step(0.44, 0.56, Math.PI);
-      doubles.forEach(({ pg, y }) => (pg.position.y = t > 0 ? y * phase(t, 0.44, 0.56) : y));
-      // le couvercle reste entrouvert (≈12°) pendant que la languette se rabat, puis se ferme en la glissant dans la boîte :
-      // fermé à plat, la languette et ses oreilles balaieraient sous le sol et soulèveraient toute la boîte
-      LID.g.rotation.x = step(0.58, 0.74, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
-      DL.g.rotation.z = -step(0.76, 0.84);
-      DR.g.rotation.z = step(0.76, 0.84);
-      EarL.g.rotation.z = -step(0.78, 0.86);
-      EarR.g.rotation.z = step(0.78, 0.86);
-      TK.g.rotation.x = step(0.86, 0.92);
+      // ordre du schéma numéroté (0 = fond, fixe) : 1 pattes d'angle, 2 parois avant et arrière, 3 flancs, 4 doubles des flancs (180°),
+      // 5 rabats du couvercle, 6 oreilles de la languette, 7 couvercle, 8 languette
+      BWL.g.rotation.z = -step(0.02, 0.12);
+      BWR.g.rotation.z = step(0.02, 0.12);
+      FWL.g.rotation.z = -step(0.02, 0.12);
+      FWR.g.rotation.z = step(0.02, 0.12);
+      BW.g.rotation.x = step(0.13, 0.24);
+      FW.g.rotation.x = -step(0.13, 0.24);
+      SL1.g.rotation.z = -step(0.25, 0.36);
+      SR1.g.rotation.z = step(0.25, 0.36);
+      SL2.g.rotation.z = -step(0.37, 0.49, Math.PI);
+      SR2.g.rotation.z = step(0.37, 0.49, Math.PI);
       // flancs ramenés juste sous le couvercle (patron : 62 mm, parois arrière et avant ≈61 mm), sinon leur sommet le traverse en pointillés
       SL1.g.scale.x = SR1.g.scale.x = t > 0 ? 60.6 / 62 : 1;
-      SL2.g.scale.x = SR2.g.scale.x = 1 - (1 - 60.6 / 62) * phase(t, 0.44, 0.56); // les dents ne dépassent pas sous le fond
+      SL2.g.scale.x = SR2.g.scale.x = 1 - (1 - 60.6 / 62) * phase(t, 0.37, 0.49); // les dents ne dépassent pas sous le fond
+      doubles.forEach(({ pg, y }) => (pg.position.y = t > 0 ? y * phase(t, 0.37, 0.49) : y));
+      DL.g.rotation.z = -step(0.5, 0.59);
+      DR.g.rotation.z = step(0.5, 0.59);
+      EarL.g.rotation.z = -step(0.6, 0.68);
+      EarR.g.rotation.z = step(0.6, 0.68);
+      // le couvercle reste entrouvert (≈12°) pendant que la languette se rabat, puis se ferme en la glissant dans la boîte :
+      // fermé à plat, la languette et ses oreilles balaieraient sous le sol et soulèveraient toute la boîte
+      LID.g.rotation.x = step(0.69, 0.82, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
+      TK.g.rotation.x = step(0.83, 0.9);
+      tongue.pg.position.y = t > 0 ? tongue.y * phase(t, 0.83, 0.9) : tongue.y;
       fillers.forEach((h) => (h.visible = t > 0));
     }
 
