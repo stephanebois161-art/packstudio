@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
+const FLAT_REST = new Set(['bac-dossier', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -770,7 +770,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         if (opts.groundParts) {
           let p = o;
           while (p && !p.userData.part) p = p.parent;
-          if (p && opts.groundParts.includes(p.userData.part)) groundMin = Math.min(groundMin, faceBox.min.y);
+          if (p && opts.groundParts.includes(p.userData.ground ? 'ground' : p.userData.part)) groundMin = Math.min(groundMin, faceBox.min.y);
         }
       });
       const cx = (box3.min.x + box3.max.x) / 2;
@@ -3777,6 +3777,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const SFR = node(Fw, 472.25, 807.25, qy, fh);
 
     add(fl, R(266.75, 500.75, 473.75, 741.75), { part: 'front' }); // fentes : seul le trait de coupe est tracé
+    fl.g.children[fl.g.children.length - 1].userData.ground = true; // le fond (n° 0) reste au sol ; les dents des rabats passent dessous sans le soulever
     add(Bk, R(268.25, 368.25, 472.25, 500.75), { art: has('back'), part: 'back' });
     add(P1, R(268.25, 248.85, 472.25, 368.25), { art: has('back'), part: 'back', polyHoles: [P(P1, [[308.25, 249.6], ...under, [432.25, 249.6]])] });
     add(P2, [[268.25, 129.5], [472.25, 129.5], [472.25, 248.85], [432.25, 248.85], ...under.slice().reverse(), [308.25, 248.85], [268.25, 248.85]], { part: 'lid', inset: -2, lining: true });
@@ -3867,7 +3868,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-W / 2, yDim], [W / 2, yDim], W],
       ['B', [366.5 * qx + 30, -D / 2], [366.5 * qx + 30, D / 2], D],
       ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['ground'] });
     return res;
   }
 
