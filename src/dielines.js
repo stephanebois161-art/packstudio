@@ -3698,26 +3698,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre de la vidéo : volet et ses pattes, rabats du couvercle, pattes arrière, ailes avant, flancs, paroi avant,
-      // doublures des flancs, paroi arrière, paroi avant rouverte puis refermée, couvercle
-      TL.g.rotation.z = -step(0, 0.08);
+      // ordre du schéma numéroté de l'utilisateur (11 = fond, fixe) : 1 pattes du volet, 2 volet, 3 rabats du couvercle,
+      // 4 pattes arrière, 5 ailes avant, 6 flancs, 7 paroi avant, 8 paroi arrière, 9 doublures des flancs, 10 couvercle
+      TL.g.rotation.z = -step(0, 0.08); // 1
       TR.g.rotation.z = step(0, 0.08);
-      Tk.g.rotation.x = -step(0.07, 0.14);
-      DL.g.rotation.z = -step(0.13, 0.21);
-      DR.g.rotation.z = step(0.13, 0.21);
-      FL.g.rotation.z = -step(0.21, 0.28);
-      FR.g.rotation.z = step(0.21, 0.28);
-      WL.g.rotation.z = -step(0.28, 0.35);
-      WR.g.rotation.z = step(0.28, 0.35);
-      SL.g.rotation.z = -step(0.36, 0.45);
-      SR.g.rotation.z = step(0.36, 0.45);
-      A.g.rotation.x = step(0.46, 0.55) - step(0.69, 0.77) + step(0.8, 0.87);
-      OL.g.rotation.z = -step(0.55, 0.65, Math.PI);
-      OR.g.rotation.z = step(0.55, 0.65, Math.PI);
+      Tk.g.rotation.x = -step(0.09, 0.17); // 2
+      DL.g.rotation.z = -step(0.18, 0.27); // 3
+      DR.g.rotation.z = step(0.18, 0.27);
+      FL.g.rotation.z = -step(0.28, 0.36); // 4
+      FR.g.rotation.z = step(0.28, 0.36);
+      WL.g.rotation.z = -step(0.37, 0.45); // 5
+      WR.g.rotation.z = step(0.37, 0.45);
+      SL.g.rotation.z = -step(0.46, 0.56); // 6
+      SR.g.rotation.z = step(0.46, 0.56);
+      A.g.rotation.x = step(0.57, 0.66); // 7
+      B.g.rotation.x = -step(0.67, 0.76); // 8
+      OL.g.rotation.z = -step(0.77, 0.88, Math.PI); // 9
+      OR.g.rotation.z = step(0.77, 0.88, Math.PI);
       // repliées, les doublures (76 mm languette comprise) s'arrêtent dans le fond (73 mm) : rien ne ressort dessous
-      OL.g.scale.x = OR.g.scale.x = 1 - (3 / 76) * phase(t, 0.55, 0.65);
-      B.g.rotation.x = -step(0.58, 0.68);
-      Lid.g.rotation.x = -step(0.88, 1);
+      OL.g.scale.x = OR.g.scale.x = 1 - (3 / 76) * phase(t, 0.77, 0.88);
+      Lid.g.rotation.x = -step(0.89, 1); // 10
     }
 
     const yDim = -(125.9 * qy + 30);
