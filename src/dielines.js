@@ -4340,7 +4340,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre du schéma numéroté (0 = fond, fixe) : 1 pattes d'angle, 2 parois avant et arrière, 3 flancs, 4 doubles des flancs (180°),
-      // 5 rabats du couvercle, 6 oreilles de la languette, 7 couvercle, 8 languette
+      // 5 rabats du couvercle, 6 couvercle, 7 oreilles de la languette, 8 languette
       BWL.g.rotation.z = -step(0.02, 0.12);
       BWR.g.rotation.z = step(0.02, 0.12);
       FWL.g.rotation.z = -step(0.02, 0.12);
@@ -4357,11 +4357,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       doubles.forEach(({ pg, y }) => (pg.position.y = t > 0 ? y * phase(t, 0.37, 0.49) : y));
       DL.g.rotation.z = -step(0.5, 0.59);
       DR.g.rotation.z = step(0.5, 0.59);
-      EarL.g.rotation.z = -step(0.6, 0.68);
-      EarR.g.rotation.z = step(0.6, 0.68);
+      EarL.g.rotation.z = -step(0.74, 0.82);
+      EarR.g.rotation.z = step(0.74, 0.82);
       // le couvercle reste entrouvert (≈12°) pendant que la languette se rabat, puis se ferme en la glissant dans la boîte :
       // fermé à plat, la languette et ses oreilles balaieraient sous le sol et soulèveraient toute la boîte
-      LID.g.rotation.x = step(0.69, 0.82, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
+      LID.g.rotation.x = step(0.6, 0.73, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
       TK.g.rotation.x = step(0.83, 0.9);
       tongue.pg.position.y = t > 0 ? tongue.y * phase(t, 0.83, 0.9) : tongue.y;
       fillers.forEach((h) => (h.visible = t > 0));
