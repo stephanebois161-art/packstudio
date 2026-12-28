@@ -71,9 +71,7 @@ export const CATEGORIES = [
       { type: 'caisse-transport', title: 'Caisse de transport pliante', text: 'Caisse de transport en carton ondulé : quatre faces, rabats croisés et grands rabats de fermeture, livrée à plat (354 × 354 × 208 mm).', icon: ICONS.coffret },
       { type: 'coffret-rigide-rabat', title: 'Coffret rigide à rabat', text: 'Coffret rigide de luxe à couvercle rabattable : plateau, couvercle articulé et parois recouvertes, avec encoches (254 × 200 × 100 mm).', icon: ICONS.coffret },
       { type: 'boite-pizza', title: 'Boîte à pizza', text: 'Boîte à pizza en carton kraft : couvercle et plateau reliés par une charnière, parois à pattes d’angle et languettes de fermeture (215 × 217 × 47 mm).', icon: ICONS.coffret },
-      { type: 'presentoir-efco', title: 'Présentoir carton EFCO 0840', text: 'Présentoir en carton ondulé en cinq pièces : deux flancs à étagères, façade, bandeaux et traverses à plier et emboîter (304 × 211 × 805 mm, modèle EFCO 0840).', icon: ICONS.coffret },
       { type: 'boite-gateau-fenetre', title: 'Boîte à gâteau à fenêtre', text: 'Boîte à gâteau haute : plateau carré à quatre parois et couvercle à grande fenêtre qui coiffe l’ensemble (200,6 × 200,6 × 150,3 mm).', icon: ICONS.coffret },
-      { type: 'boite-presentoir-etui', title: 'Étui présentoir à grand rabat', text: 'Étui présentoir en carton blanc : quatre faces collées par une patte, fond à rabats emboîtés et très grand rabat arrière à encoche pour le doigt (220 × 105 × 131 mm).', icon: ICONS.coffret },
       { type: 'boite-cadeau-couvercle', title: 'Boîte cadeau à couvercle manchon', text: 'Boîte cadeau cubique : plateau à quatre parois et coins rabattus avec rabat articulé, et couvercle manchon à rabats qui coiffe l’ensemble (100,6 × 100,6 × 100,6 mm).', icon: ICONS.coffret },
       { type: 'boite-biais', title: 'Boîte à insertion oblique', text: 'Étui carré à insertion oblique : quatre faces et une patte en biais à trou rond, rabats de bout et languettes d’insertion (120,6 × 100,6 × 121,1 mm, modèle 110500).', icon: ICONS.coffret },
       { type: 'boite-tissu', title: 'Boîte à mouchoirs à fenêtre ovale', text: 'Boîte à mouchoirs en carton blanc : quatre faces collées par une patte, dessus à ouverture ovale, rabats de bout et grandes languettes d’insertion, deux ergots de verrouillage (120,6 × 50,6 × 201,6 mm).', icon: ICONS.coffret },
@@ -107,6 +105,8 @@ export const CATEGORIES = [
       { type: 'bac-pente', title: 'Bac ouvert à flancs inclinés', text: 'Bac de comptoir en carton ondulé : flancs inclinés, parois d’extrémité à double épaisseur et pattes d’angle (modèle 171002).', icon: ICONS.presentoir },
       { type: 'presentoir-etages', title: 'Présentoir à trois étages', text: 'Présentoir de comptoir en carton ondulé : manchon à dos haut à double pli, trois liserés avant, deux tablettes soutenues par des goussets et fond à rabats (150 × 100 × 300 mm, modèle 175010).', icon: ICONS.presentoir },
       { type: 'boite-presentoir-emballage', title: 'Présentoir d’emballage', text: 'Présentoir en carton ondulé : dos haut, flancs inclinés et plateaux à rabats, livré à plat (300 × 200 × 300 mm).', icon: ICONS.coffret },
+      { type: 'presentoir-efco', title: 'Présentoir carton EFCO 0840', text: 'Présentoir en carton ondulé en cinq pièces : deux flancs à étagères, façade, bandeaux et traverses à plier et emboîter (304 × 211 × 805 mm, modèle EFCO 0840).', icon: ICONS.coffret },
+      { type: 'boite-presentoir-etui', title: 'Étui présentoir à grand rabat', text: 'Étui présentoir en carton blanc : quatre faces collées par une patte, fond à rabats emboîtés et très grand rabat arrière à encoche pour le doigt (220 × 105 × 131 mm).', icon: ICONS.coffret },
     ],
   },
 ];
