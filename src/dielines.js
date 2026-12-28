@@ -4459,7 +4459,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       fillers.forEach((h) => (h.visible = t > 0));
       // le couvercle se retourne, se place au-dessus du fond puis descend sur lui
       const wall = 62.5 * qH * k;
-      const rise = phase(t, 0.52, 0.66) * (wall + 70 * qH * k) - phase(t, 0.86, 0.98) * 70 * qH * k;
+      // en se retournant, le couvercle s'élève d'abord assez pour que son bord ne passe jamais sous le sol
+      const flip = phase(t, 0.52, 0.66);
+      const rise = flip * (wall + 70 * qH * k) + 66 * qW * k * Math.sin(Math.PI * flip) - phase(t, 0.86, 0.98) * 70 * qH * k;
       LB.g.rotation.x = step(0.52, 0.66, Math.PI);
       LB.g.position.set(lid0.x - phase(t, 0.68, 0.84) * 443.5 * qL * k, lid0.y + rise, lid0.z);
     }
@@ -4469,7 +4471,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-L / 2 - 218 * qL, yDim], [L / 2 - 218 * qL, yDim], L],
       ['B', [-436 * qL - 40, -Wd / 2], [-436 * qL - 40, Wd / 2], Wd],
       ['H', [436 * qL + 40, yDim], [436 * qL + 40 + Ht, yDim], Ht],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'] }); // sol = le fond : il ne décolle pas quand le couvercle se retourne
   }
 
   // ---------- Boîte à couvercle rabattable (Boîte à rabat), 305 × 202 × 62 mm, contours repris du fichier source ----------
