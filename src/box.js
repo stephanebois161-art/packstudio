@@ -66,6 +66,12 @@ export const TYPES = {
     dims: { width: 150, depth: 44, height: 113 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-ruban': {
+    label: 'Coffret magnétique à ruban',
+    dims: { width: 300, depth: 280, height: 80 },
+    finish: 'mat',
+    placements: { front: 'Dessus du couvercle', 'front-back': 'Dessus du couvercle', all: 'Dessus du couvercle' },
+  },
   'coffret-6-cases': {
     label: 'Caisse d’expédition à 6 cases',
     dims: { width: 354, depth: 204, height: 204 },
