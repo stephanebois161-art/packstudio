@@ -779,7 +779,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // la pièce de base glisse vers le centre pendant le premier tiers du pliage, puis tout se plie autour d'elle
       const yy = opts.still && pinY !== null ? pinY : -(groundMin < Infinity ? groundMin : box3.min.y) + (opts.groundEps ?? 0.002); // groundEps : jeu entre le bas de la boîte et le sol (un jeu laisse passer une ligne claire sous l'arête, à côté de l'ombre)
       if (pin && t > 0) {
-        const w = opts.still ? 1 : 1 - ease(Math.min(1, t / 0.33));
+        const w = opts.still || opts.noSlide ? 1 : 1 - ease(Math.min(1, t / 0.33)); // noSlide : le fond ne glisse pas
         content.position.set(pin[0] * w, yy, pin[1] * w);
       }
       else content.position.set(-cx, yy, -cz + (opts.still ? 0 : 0.18) * (1 - ease(t)));
@@ -4371,7 +4371,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-L / 2, yDim], [L / 2, yDim], L],
       ['B', [283 * qL + 40, -Wd / 2], [283 * qL + 40, Wd / 2], Wd],
       ['H', [283 * qL + 80, yDim], [283 * qL + 80 + Ht, yDim], Ht],
-    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'] }); // sol = le fond : la boîte ne décolle jamais
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'], noZoom: true, noSlide: true }); // sol = le fond : la boîte ne décolle jamais ; ni glissement ni changement de taille
   }
 
   // ---------- Boîte à couvercle (chaussures), 302 × 204 × 61 mm, contours repris du fichier source ----------
