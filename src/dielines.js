@@ -3772,6 +3772,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       m.emissive = new THREE.Color(0xffffff);
       m.emissiveMap = m.map;
       m.emissiveIntensity = 0;
+      const b = m.clone(); // même teinte sur l'envers
+      b.side = THREE.BackSide;
+      m.userData.back = b;
       return m;
     });
     const radius = (th) => S / (2 * th);
@@ -3782,7 +3785,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     const grids = [];
     // flip : le paramètre « j » descend vers −z à plat (normale extérieure conservée)
-    const grid = (nu, nv, flip, mat, at, uvOf) => {
+    const grid = (nu, nv, flip, mat, at, uvOf, soft) => {
       const geo = new THREE.BufferGeometry();
       const n = (nu + 1) * (nv + 1);
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
@@ -3801,7 +3804,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
       geo.setIndex(index);
       const g = new THREE.Group();
-      [mat, inMat].forEach((m) => {
+      [mat, soft ? mat.userData.back : inMat].forEach((m) => {
         const mesh = new THREE.Mesh(geo, m);
         mesh.userData.noCast = true;
         g.add(mesh);
@@ -3816,6 +3819,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           }
         pos.needsUpdate = true;
         geo.computeVertexNormals();
+        // rabats de bout : normale sans la composante d'épaisseur, pour que les deux moitiés prennent la même lumière (aucune arête au milieu)
+        const k0 = soft ? soft(state) : 0;
+        if (k0 > 0) {
+          const nor = geo.attributes.normal;
+          const v = new THREE.Vector3();
+          for (let q = 0; q < nor.count; q++) {
+            v.fromBufferAttribute(nor, q);
+            v.y *= 1 - k0;
+            v.normalize();
+            nor.setXYZ(q, v.x, v.y, v.z);
+          }
+          nor.needsUpdate = true;
+        }
         geo.computeBoundingBox();
         geo.computeBoundingSphere();
       });
@@ -3833,7 +3849,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const hz = S / 2 - chord(st.th);
       const c = Math.cos(st.alpha);
       const sn = Math.sin(st.alpha);
-      return [x, d * sn + n * c + (0.4 * st.alpha) / Math.PI, hz - d * c];
+      return [x, d * sn + n * c + ((0.4 * st.alpha) / Math.PI) * (1 - st.th / th1), hz - d * c];
     };
     const front = (x, v, st, n = 0) => onFront(x, chordAt(v, st.th), -(bulge(v, st.th) + n), st);
     const NV = 48;
@@ -3849,10 +3865,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           const vv = v * S;
           const c = cut(vv);
           const uu = side > 0 ? u : 1 - u;
-          const e = uu * (1 + beta) * c;
-          const ang = psi * (name === 'back' ? st.phiB : st.phiF);
+          const phi = name === 'back' ? st.phiB : st.phiF;
+          const e = uu * ((1 + beta) * c + 1.2 * phi * Math.min(1, c)); // 1,2 mm de recouvrement : pas de fente entre les deux rabats
+          const ang = psi * phi;
           return face(side * (L / 2 - c + e * Math.cos(ang)), vv, st, e * Math.sin(ang));
-        });
+        }, null, (st) => (name === 'back' ? st.phiB : st.phiF));
       });
     });
     // patte de collage au bord libre de la face avant : repliée à l'intérieur avant que la face ne se rabatte
@@ -3893,8 +3910,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         phiF: phase(t, 0.82, 0.96),
       };
       grids.forEach((f) => f(st));
-      flapMats[0].emissiveIntensity = 0.42 * st.phiB;
-      flapMats[1].emissiveIntensity = 0.42 * st.phiF;
+      [st.phiB, st.phiF].forEach((phi, i) => {
+        flapMats[i].emissiveIntensity = flapMats[i].userData.back.emissiveIntensity = 0.42 * phi;
+      });
       die.visible = t < 0.001;
     }
 
