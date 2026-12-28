@@ -4245,7 +4245,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
+    // épaisseurs : une couche = 0,4 mm (l'ancien pas d'une couche, ≈1,4 mm, ouvrait une fente de ≈5 mm au sommet des flancs doubles)
+    const couche = (0.4 * qH * k) / 0.006;
+    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, inset: (o.inset || 0) * couche })));
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const mir = (pts) => pts.map(([x, y]) => [566 - x, y]).reverse(); // symétrie par rapport à l'axe du fond (x = 283)
     const cub = (a, b, c, d, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
@@ -4295,6 +4297,31 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(SR1, R(440.5, 326.5, 502.5, 528.5), { art: has('sideR'), up: '+x', part: 'side' });
     add(SR2, mir(sl2), { part: 'lid', inset: -4, lining: true });
 
+    // boîte en volume seulement : on bouche les jeux du patron (couvercle plus étroit que le fond, jeux de pli, fentes du fond), sinon traits et fentes
+    const fillers = [];
+    const fill = (n, x0, y0, x1, y1, part = 'lid') => {
+      const holder = new THREE.Group();
+      const pg = panel(P(n, R(x0, y0, x1, y1)), { part, only3d: true, noContour: true });
+      pg.userData.only3d = true;
+      holder.add(pg);
+      n.g.add(holder);
+      fillers.push(holder);
+    };
+    fill(LID, 125.5, 62, 127, 265.25);
+    fill(LID, 439, 62, 440.5, 265.25);
+    fill(LID, 127, 264.5, 439, 265.25);
+    fill(TK, 126, 61.25, 440, 62);
+    fill(BW, 125.5, 265.25, 126, 326.5, 'back');
+    fill(BW, 440, 265.25, 440.5, 326.5, 'back');
+    fill(BW, 126, 326, 440, 326.5, 'back');
+    fill(FW, 125.5, 528.5, 126, 590, 'front');
+    fill(FW, 440, 528.5, 440.5, 590, 'front');
+    slots.forEach((h) => {
+      const xs = h.map((p) => p[0]);
+      const ys = h.map((p) => p[1]);
+      fill(fl, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 'front');
+    });
+
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [[127,62,439,62],[439,62,439,264.5],[439,264.5,127,264.5],[127,264.5,127,62],[440,1,440,61.25],[126,61.25,126,1],[126,326,126,265.25],[440,265.25,440,326],[440.5,326.5,125.5,326.5],[126,528.5,440,528.5],[126.5,529,126.5,590],[439.5,590,439.5,529],[440.5,326.5,440.5,367.5],[440.5,407.5,440.5,447.5],[440.5,487.5,440.5,528.5],[125.5,528.5,125.5,487.5],[125.5,447.5,125.5,407.5],[125.5,367.5,125.5,326.5],[63.5,528.5,63.5,326.5],[502.5,326.5,502.5,528.5]];
     const ownerOf = makeOwner(polys);
@@ -4324,6 +4351,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       EarL.g.rotation.z = -step(0.78, 0.86);
       EarR.g.rotation.z = step(0.78, 0.86);
       TK.g.rotation.x = step(0.88, 0.98);
+      // flancs ramenés juste sous le couvercle (patron : 62 mm, parois arrière et avant ≈61 mm), sinon leur sommet le traverse en pointillés
+      SL1.g.scale.x = SR1.g.scale.x = t > 0 ? 60.6 / 62 : 1;
+      SL2.g.scale.x = SR2.g.scale.x = 1 - (1 - 60.6 / 62) * phase(t, 0.44, 0.56); // les dents ne dépassent pas sous le fond
+      fillers.forEach((h) => (h.visible = t > 0));
     }
 
     const yDim = -(427.5 * qW + 40);
