@@ -3696,7 +3696,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     shifted.forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
 
-    function fold(t) {
+    function fold(u) {
+      // la paroi 7 se rabaisse et se relève lentement (1,45 s chaque fois) sans changer la vitesse des autres étapes (durée totale 12 s)
+      const t = u < 8.2 / 12 ? u * 1.2 : u < 11.1 / 12 ? 0.82 + ((u - 8.2 / 12) * 1.2) / 2.9 : 0.92 + ((u - 11.1 / 12) * 0.96) / 0.9;
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre du schéma numéroté de l'utilisateur (11 = fond, fixe) : 1 pattes du volet, 2 volet, 3 rabats du couvercle,
       // 4 pattes arrière, 5 ailes avant, 6 flancs, 7 paroi avant, 8 paroi arrière, 9 doublures des flancs, 10 couvercle
