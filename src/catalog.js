@@ -70,7 +70,6 @@ export const CATEGORIES = [
       { type: 'caisse-carton-carree', title: 'Caisse carton à fond automatique', text: 'Caisse en carton ondulé à fond automatique : quatre faces collées, rabats de dessus et de fond à emboîter (252 × 155 × 258 mm).', icon: ICONS.coffret },
       { type: 'caisse-transport', title: 'Caisse de transport pliante', text: 'Caisse de transport en carton ondulé : quatre faces, rabats croisés et grands rabats de fermeture, livrée à plat (354 × 354 × 208 mm).', icon: ICONS.coffret },
       { type: 'coffret-rigide-rabat', title: 'Coffret rigide à rabat', text: 'Coffret rigide de luxe à couvercle rabattable : plateau, couvercle articulé et parois recouvertes, avec encoches (254 × 200 × 100 mm).', icon: ICONS.coffret },
-      { type: 'boite-presentoir-emballage', title: 'Présentoir d’emballage', text: 'Présentoir en carton ondulé : dos haut, flancs inclinés et plateaux à rabats, livré à plat (300 × 200 × 300 mm).', icon: ICONS.coffret },
       { type: 'boite-pizza', title: 'Boîte à pizza', text: 'Boîte à pizza en carton kraft : couvercle et plateau reliés par une charnière, parois à pattes d’angle et languettes de fermeture (215 × 217 × 47 mm).', icon: ICONS.coffret },
       { type: 'presentoir-efco', title: 'Présentoir carton EFCO 0840', text: 'Présentoir en carton ondulé en cinq pièces : deux flancs à étagères, façade, bandeaux et traverses à plier et emboîter (304 × 211 × 805 mm, modèle EFCO 0840).', icon: ICONS.coffret },
       { type: 'boite-gateau-fenetre', title: 'Boîte à gâteau à fenêtre', text: 'Boîte à gâteau haute : plateau carré à quatre parois et couvercle à grande fenêtre qui coiffe l’ensemble (200,6 × 200,6 × 150,3 mm).', icon: ICONS.coffret },
@@ -107,6 +106,7 @@ export const CATEGORIES = [
       { type: 'bac-dossier', title: 'Bac à dossier haut', text: 'Bac de comptoir en carton ondulé : paroi avant échancrée, dossier haut à double pli, flancs à double épaisseur et pattes d’angle (modèle 170311).', icon: ICONS.presentoir },
       { type: 'bac-pente', title: 'Bac ouvert à flancs inclinés', text: 'Bac de comptoir en carton ondulé : flancs inclinés, parois d’extrémité à double épaisseur et pattes d’angle (modèle 171002).', icon: ICONS.presentoir },
       { type: 'presentoir-etages', title: 'Présentoir à trois étages', text: 'Présentoir de comptoir en carton ondulé : manchon à dos haut à double pli, trois liserés avant, deux tablettes soutenues par des goussets et fond à rabats (150 × 100 × 300 mm, modèle 175010).', icon: ICONS.presentoir },
+      { type: 'boite-presentoir-emballage', title: 'Présentoir d’emballage', text: 'Présentoir en carton ondulé : dos haut, flancs inclinés et plateaux à rabats, livré à plat (300 × 200 × 300 mm).', icon: ICONS.coffret },
     ],
   },
 ];
