@@ -4016,8 +4016,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const UR = node(Bk, 509, 380, qd, qh);
     const EL = node(UL, 50, 430, qd, qh);
     const ER = node(UR, 666, 430, qd, qh);
-    const ML = node(UL, 128, 456, qd, (qx * 151) / 150.5); // 151 mm de chaque côté : les deux pièces de cloison se touchent au centre
-    const MR = node(UR, 587, 456, qd, (qx * 151) / 150.5);
+    const ML = node(UL, 128, 456, qd, (qx * 150.75) / 150.5); // cloison : les deux pièces à 0,25 mm de part et d'autre du centre (superposées exactement, elles scintillaient)
+    const MR = node(UR, 587, 456, qd, (qx * 150.75) / 150.5);
     const LL = node(ML, 128, 606.5, qd, qh);
     const LR = node(MR, 587, 606.5, qd, qh);
     const ELL = node(LL, 50, 630, qd, qh);
