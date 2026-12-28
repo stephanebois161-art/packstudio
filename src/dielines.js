@@ -4729,6 +4729,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const LR = node(LT, 133.4, 88.11, qh, qd);
     const LF = node(LT, 85.6, 33.81, qa, qh);
 
+    const TG = node(LT, 85.6, 33.81, qa, qd); // petite languette découpée par la fente du couvercle
     const fwP = [[37.8, 311.61], [133.4, 311.61], [141.6, 344.41], [29.6, 344.41]];
     const fer = [[133.4, 311.61], [137.52, 315.73], [166.2, 322.9], [166.2, 331.29], [141.6, 344.41]];
     const bbP = [[37.8, 208.01], [133.4, 208.01], [141.6, 175.21], [29.6, 175.21]];
@@ -4760,10 +4761,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(BER, bber, { part: 'lid', inset: 1 });
     add(LB, lbP, { art: has('back'), part: 'lid' });
     add(LT, R(37.8, 33.81, 133.4, 142.41), { art: has('front'), part: 'lid' });
-    // petite langue découpée par la fente en U : elle reste dans le plan du dessus et dépasse devant la paroi avant
-    add(LT, [[69.6, 33.81], [69.6, 32.31], [70.3, 31.1], [71.1, 30.81], [100.1, 30.81], [100.9, 31.1], [101.6, 32.31], [101.6, 33.81]], { part: 'lid' });
-    add(LL, [[37.8, 33.81], [5, 25.61], [0, 26.86], [0, 149.36], [5, 150.61], [37.8, 142.41]], { art: has('sideL'), part: 'lid' });
-    add(LR, mx([[37.8, 33.81], [5, 25.61], [0, 26.86], [0, 149.36], [5, 150.61], [37.8, 142.41]]), { art: has('sideR'), part: 'lid' });
+    // petite langue découpée par la fente en U : elle tient au dessus et vient se loger dans la fente de la paroi avant
+    add(TG, [[69.6, 33.81], [69.6, 32.31], [70.3, 31.1], [71.1, 30.81], [100.1, 30.81], [100.9, 31.1], [101.6, 32.31], [101.6, 33.81]], { part: 'lid' });
+    // côtés du couvercle : contour complet à plat ; monté, on retire la bande de 2,5 qui dépasserait sous la paroi avant (deux petites pointes grises aux angles)
+    const llFlat = [[37.8, 33.81], [5, 25.61], [0, 26.86], [0, 149.36], [5, 150.61], [37.8, 142.41]];
+    const llUp = [[37.8, 33.81], [5, 25.61], [2.5, 26.24], [2.5, 149.99], [5, 150.61], [37.8, 142.41]];
+    add(LL, llFlat, { art: has('sideL'), part: 'lid', only2d: true });
+    add(LR, mx(llFlat), { art: has('sideR'), part: 'lid', only2d: true });
+    add(LL, llUp, { art: has('sideL'), part: 'lid', only3d: true });
+    add(LR, mx(llUp), { art: has('sideR'), part: 'lid', only3d: true });
     add(LF, lfP, { art: has('front'), part: 'lid' });
     add(LEL, mx(lber), { part: 'lid', inset: 1 });
     add(LER, lber, { part: 'lid', inset: 1 });
@@ -4798,8 +4804,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LF.g.rotation.x = step(0.01, 0.09, WA);
       LT.g.rotation.x = step(0.09, 0.18, WA); // pli 2 : le dessus se dresse par rapport à sa paroi arrière (sa forme finale)
       ears([FFL, FFR, LEL, LER], 0.18, 0.26);
-      LL.g.rotation.z = -step(0.26, 0.35, WA);
-      LR.g.rotation.z = step(0.26, 0.35, WA);
+      // côtés du couvercle plus évasés (≈ 23°) : la paroi avant s'élargit de 13,73 de chaque côté sur 33,81 de haut ;
+      // ils recouvrent ainsi les ailettes et le haut des côtés du fond
+      const WL = Math.PI / 2 - Math.atan(13.73 / (33.81 * Math.cos(lean))); // l'arête du côté suit alors celle de la paroi avant inclinée
+      LL.g.rotation.z = -step(0.26, 0.35, WL);
+      LR.g.rotation.z = step(0.26, 0.35, WL);
       // 5 : la paroi arrière du fond se lève et le couvercle, ouvert, vient se poser à plat sur la table (les deux parois arrière ont la même hauteur)
       BB.g.rotation.x = step(0.35, 0.45, WA);
       FW.g.rotation.x = -step(0.45, 0.53, WA);
@@ -4811,6 +4820,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       T2.g.rotation.x = -step(0.75, 0.81, Math.PI - WA - Math.PI / 6);
       // 11 : le couvercle tourne autour de la charnière arrière
       LB.g.rotation.x = -2 * BB.g.rotation.x + step(0.81, 0.99, 2 * WA + 2 * lean);
+      // à la fermeture la languette descend dans l'encoche de la paroi avant (il reste un mince liseré, comme sur la boîte montée d'origine)
+      TG.g.rotation.x = step(0.81, 0.99, WA - 0.3);
     }
 
     // cotes : A (95,6) sous le patron, B (103,6) à gauche, H (65,6) à droite
