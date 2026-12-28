@@ -4349,12 +4349,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SL2.g.rotation.z = -step(0.44, 0.56, Math.PI);
       SR2.g.rotation.z = step(0.44, 0.56, Math.PI);
       doubles.forEach(({ pg, y }) => (pg.position.y = t > 0 ? y * phase(t, 0.44, 0.56) : y));
-      LID.g.rotation.x = step(0.58, 0.74);
+      // le couvercle reste entrouvert (≈12°) pendant que la languette se rabat, puis se ferme en la glissant dans la boîte :
+      // fermé à plat, la languette et ses oreilles balaieraient sous le sol et soulèveraient toute la boîte
+      LID.g.rotation.x = step(0.58, 0.74, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
       DL.g.rotation.z = -step(0.76, 0.84);
       DR.g.rotation.z = step(0.76, 0.84);
       EarL.g.rotation.z = -step(0.78, 0.86);
       EarR.g.rotation.z = step(0.78, 0.86);
-      TK.g.rotation.x = step(0.88, 0.98);
+      TK.g.rotation.x = step(0.86, 0.92);
       // flancs ramenés juste sous le couvercle (patron : 62 mm, parois arrière et avant ≈61 mm), sinon leur sommet le traverse en pointillés
       SL1.g.scale.x = SR1.g.scale.x = t > 0 ? 60.6 / 62 : 1;
       SL2.g.scale.x = SR2.g.scale.x = 1 - (1 - 60.6 / 62) * phase(t, 0.44, 0.56); // les dents ne dépassent pas sous le fond
@@ -4366,7 +4368,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-L / 2, yDim], [L / 2, yDim], L],
       ['B', [283 * qL + 40, -Wd / 2], [283 * qL + 40, Wd / 2], Wd],
       ['H', [283 * qL + 80, yDim], [283 * qL + 80 + Ht, yDim], Ht],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'] }); // sol = le fond : la boîte ne décolle jamais
   }
 
   // ---------- Boîte à couvercle (chaussures), 302 × 204 × 61 mm, contours repris du fichier source ----------
