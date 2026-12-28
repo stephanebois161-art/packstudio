@@ -112,7 +112,11 @@ const ui = {
   dims: $('#vp-dims'),
 };
 
+// emballages sans vue 2D (créés d'après des images, sans plan) : toujours la boîte montée
+const NO_2D = (type) => type === 'boite-coussin';
+
 function refresh(patch) {
+  if (NO_2D(patch?.type ?? state.type)) patch = { ...patch, view2d: false };
   box.update(patch);
   stage.focus(box.sceneHeight());
   const display = isDisplay();
@@ -124,6 +128,7 @@ function refresh(patch) {
   ui.seeFlat.hidden = !display || state.flat;
   // Barre 3D / 2D et curseur d'ouverture (boîte, sac, coffret).
   ui.bar.hidden = display;
+  $('.vp-seg').style.display = NO_2D(state.type) ? 'none' : ''; // le zoom reste
   ui.views.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === '2d') === !!state.view2d)));
   setKnob(state.view2d ? 1 : 0);
   const flat = box.flatSize();
@@ -526,7 +531,7 @@ function animateFold(duration, fold, done, to2d = false) {
 
 // Clic sur « 3D » / « 2D » : affiche tout de suite la vue finale (boîte montée) ou la vue de départ (patron à plat), sans animation
 function jumpView(to2d) {
-  if (isDisplay()) return;
+  if (isDisplay() || NO_2D(state.type)) return;
   stage.holdView(false);
   foldId++;
   folding = false;
@@ -544,7 +549,7 @@ function jumpView(to2d) {
   stage.controls.autoRotate = false;
 }
 function setView(to2d) {
-  if (folding || isDisplay() || !!state.view2d === to2d) return;
+  if (folding || isDisplay() || NO_2D(state.type) || !!state.view2d === to2d) return;
   const duration = { 'boite-coussin': 8000, 'coffret-tiroir-long': 4000, 'coffret-rentrant': 12000, 'presentoir-trous': 5000, 'boite-couvercle': 11000, 'boite-tube': 9000, 'boite-cintree': 9000, 'boite-pignon': 12000, 'boite-poignee': 6500, 'boite-suspendue': 12000, 'boite-haute': 7000, 'boite-articulee': 9000, 'boite-fenetre': 12000, 'panier-cloisons': 8000, 'porte-gobelets': 8000, 'presentoir-ouvert': 8000, 'bac-echancre': 10000, 'boite-biscuits-fenetre': 8000, 'coffret-livre': 8000, 'boite-insertion-etroite': 8000, 'boite-popcorn': 8000, 'boite-cadeau-fenetre': 8000, 'caisse-carton-carree': 8000, 'caisse-transport': 8000, 'coffret-rigide-rabat': 8000, 'boite-presentoir-emballage': 8000, 'boite-pizza': 8000, 'presentoir-efco': 12000, 'boite-gateau-fenetre': 10000, 'boite-presentoir-etui': 8000, 'boite-cadeau-couvercle': 10000, 'boite-biais': 8000, 'boite-tissu': 8000, 'boite-double-couche': 8000, 'boite-hexagonale': 5000, 'presentoir-etages': 5000, 'coffret-couvercle': 8000, 'boite-evasee': 8000, 'boite-pignon-fenetre': 12000, 'coffret-bijoux': 12000, 'boite-rabats': 12000, 'plateau-repas': 10000, 'boite-jeu': 14000, 'boite-tiroir': 8000, 'boite-biscuits': 8000, 'tiroir-fourreau': 12000, 'boite-patisserie': 8000, 'boite-cadeau': 8000, 'caisse-carree': 8000, 'presentoir-retail': 8000, 'boite-poignee-carree': 8000, 'boite-gateau': 8000, 'boite-carree': 8000, 'boite-burger': 8000, 'boite-essence': 8000, 'boite-rabat': 8000, 'boite-chaussures': 8000, 'boite-postale': 8000, 'porte-bouteilles': 8000, 'presentoir-cloison': 8000, 'presentoir-dossier': 8000, 'bac-dossier': 8000, 'bac-pente': 8000, 'plateau-alveoles': 8000 }[state.type] ?? 1600; // 5 plis à enchaîner : plus lent
   // La caméra suit le pliage (même courbe) et reste braquée sur le centre de l'emballage : il se transforme en place.
   if (state.type === 'plateau-alveoles') stage.setPreset(to2d ? 'home' : 'top'); // départ toujours de face, même si la vue a été tournée à la souris
