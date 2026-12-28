@@ -164,7 +164,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'vin3q') {
       // coffret à vin : la face à trou rond (+x) est la face avant, l'autre côté reste visible à gauche
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(d * 0.62, d * 0.34, d * 0.13).multiplyScalar(fitScale);
+      return new THREE.Vector3(d * 0.633, d * 0.34, 0).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
