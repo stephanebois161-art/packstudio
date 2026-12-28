@@ -4711,7 +4711,28 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
+    // carton de 0,5 mm (les cotes du patron sont en mm) : chaque pièce est une dalle qui s'épaissit vers l'intérieur,
+    // et une pièce repliée contre une autre est décalée d'exactement une épaisseur (aucun jour entre les couches)
+    const EP = 0.5;
+    const slabMat = plainMaterials(s).insideMat.clone();
+    slabMat.polygonOffset = true;
+    slabMat.polygonOffsetFactor = 2;
+    slabMat.polygonOffsetUnits = 2;
+    const slabOf = (pp) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pp.map(([x, z]) => new THREE.Vector2(x * k, -z * k))), { depth: EP * k, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, slabMat);
+      m.userData.only3d = true; // à plat seule la feuille est tracée
+      m.userData.noCast = true;
+      return m;
+    };
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), { ...o, inset: ((o.inset || 0) * EP * k) / 0.006, skipEdges: skipOf(pts) });
+      pg.add(slabOf(P(n, pts)));
+      if (o.only3d) pg.userData.only3d = true; // la pièce entière (pas seulement son contour) est absente du patron à plat
+      n.g.add(pg);
+    };
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const mx = (pts) => pts.map(([x, y]) => [171.2 - x, y]).reverse(); // symétrie par rapport à l'axe du patron (x = 85,6)
 
