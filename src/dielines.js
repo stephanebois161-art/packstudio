@@ -4332,6 +4332,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // les plis restent visibles pendant le pliage, puis disparaissent une fois la boîte montée
     content.traverse((o) => o.isLine && o.userData.fold && (o.userData.cutKeep = true));
 
+    // doubles des flancs : à plat et avant leur retournement, ils restent dans le même plan que le flanc (sinon la marche dessine un trait à la charnière)
+    const doubles = [SL2, SR2].map((n) => ({ pg: n.g.children[0], y: n.g.children[0].position.y }));
+
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // parois avant et arrière, pattes d'angle vers l'intérieur, flancs, double des flancs (180°), puis couvercle, rabats, oreilles et languette
@@ -4345,6 +4348,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       SR1.g.rotation.z = step(0.3, 0.42);
       SL2.g.rotation.z = -step(0.44, 0.56, Math.PI);
       SR2.g.rotation.z = step(0.44, 0.56, Math.PI);
+      doubles.forEach(({ pg, y }) => (pg.position.y = t > 0 ? y * phase(t, 0.44, 0.56) : y));
       LID.g.rotation.x = step(0.58, 0.74);
       DL.g.rotation.z = -step(0.76, 0.84);
       DR.g.rotation.z = step(0.76, 0.84);
