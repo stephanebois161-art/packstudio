@@ -3829,6 +3829,16 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(TL, R(96.5, 360.4, 148.3, 411.8), { part: 'lid' });
     add(TR, R(252.7, 360.4, 304.5, 411.8), { part: 'lid' });
 
+    // chant des flancs doublés : le pli entre le flanc et sa doublure (écartés de 1,7 mm) est un bandeau blanc plein, il tourne avec la doublure
+    const crestMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, emissive: 0x333333 });
+    [[OL, -1], [OR, 1]].forEach(([n, side]) => {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.6 * k, 3.4 * EP * k, (179 - 72.8) * qy * k), crestMat);
+      band.position.set(side * 0.3 * k, -1.7 * EP * k, 0);
+      band.userData.only3d = true;
+      band.userData.noCast = true;
+      n.g.add(band);
+    });
+
     // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
     const ownerOf = makeOwner(polys);
     const cutRun = (pts) => {
