@@ -82,6 +82,7 @@ export const CATEGORIES = [
       { type: 'boite-rabat', title: 'Boîte à couvercle rabattable', text: 'Boîte en carton à couvercle rabattable : fond à pattes d’angle et couvercle articulé sur la paroi (305 × 202 × 62 mm).', icon: ICONS.coffret },
       { type: 'boite-chaussures', title: 'Boîte à couvercle (chaussures)', text: 'Boîte en carton avec couvercle indépendant : fond et couvercle à parois et pattes d’angle (302 × 204 × 61 mm).', icon: ICONS.coffret },
       { type: 'boite-postale', title: 'Boîte postale à couvercle', text: 'Coffret d’expédition en carton ondulé : fond, parois, flancs doubles et couvercle à languette.', icon: ICONS.coffret },
+      { type: 'coffret-rentrant', title: 'Coffret à couvercle rentrant', text: 'Coffret en carton blanc à flancs doublés, couvercle à rabats et volet à encoche pour le doigt (103 × 107 × 73 mm, modèle 15130001).', icon: ICONS.coffret },
     ],
   },
   {

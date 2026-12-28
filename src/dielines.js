@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['bac-dossier', 'bac-pente', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
+const FLAT_REST = new Set(['coffret-rentrant', 'bac-dossier', 'bac-pente', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -3590,6 +3590,144 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
       ['H', [W / 2 + D + 50, -H / 2], [W / 2 + D + 50, H / 2], H],
     ], { root: content });
+  }
+
+  // ---------- Coffret à couvercle rentrant (modèle 15130001, PDF source et vidéo) : carton blanc 0,5 mm ----------
+  // Fond 103 × 107 mm, hauteur 73 mm ; flancs à double paroi (languettes dans les fentes du fond) qui pincent les ailes arrondies
+  // de la paroi avant et les pattes de la paroi arrière ; couvercle à rabats et volet avant à encoche pour le doigt.
+  function buildInsertLid(s, art) {
+    const W = s.width;
+    const D = s.depth;
+    const H = s.height;
+    const qx = W / 103;
+    const qy = D / 107;
+    const fh = H / 73;
+    const k = SCENE_SIZE / Math.max(W, D, H + D);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const CUT0 = [[110.3,72.3],[105.83,71.57],[101.75,69.39],[98.8,66.29],[96.85,62.2],[96.3,57.95],[96.87,50.22],[98.21,43.33],[100.31,36.67],[102.83,30.95],[106.47,24.7],[109.94,20.05],[114.56,15.12],[119.16,11.23],[124.7,7.59],[130.91,4.58],[136.48,2.71],[142.52,1.47],[149.3,1],[149.3,0],[251.7,0],[251.7,1],[258.48,1.47],[265.78,3.07],[274.56,6.64],[279.39,9.5],[283.93,12.89],[288.59,17.26],[292.12,21.38],[297.37,29.42],[301.51,38.97],[303.81,48.14],[304.7,58.64],[304.4,61.2],[303.57,63.82],[302.15,66.36],[300.48,68.32],[296.22,71.17],[293.6,72],[290.7,72.3],[325,72.3],[326.5,72.8],[398.75,72.8],[398.75,104.9],[401,105.4],[401,146.4],[398.75,146.9],[398.75,179],[326.5,179],[325,179.5],[305.2,179.5],[305.2,252.8],[304.5,252.8],[304.5,411.8],[208,411.8],[207.5,409.1],[205.87,406.56],[203.54,404.94],[200.68,404.3],[197.67,404.85],[195.26,406.43],[193.62,408.8],[193,411.8],[96.5,411.8],[96.5,252.8],[95.8,252.8],[95.8,179.5],[76,179.5],[74.5,179],[2.25,179],[2.25,146.9],[0,146.4],[0,105.4],[2.25,104.9],[2.25,72.8],[74.5,72.8],[76,72.3],[110.3,72.3]];
+    const CUTS = [[[148.3,360.3],[148,360.5],[96.5,360.5]],[[252.7,360.3],[253,360.5],[304.5,360.5]],[[149.3,252.8],[95.8,252.8]],[[251.7,252.8],[305.2,252.8]],[[251.7,179.3],[252,179.5],[305.2,179.5]],[[149.3,179.3],[149,179.5],[95.8,179.5]],[[149.3,72.5],[149,72.3],[110.3,72.3]],[[251.7,72.5],[252,72.3],[290.7,72.3]],[[252,104.9],[250.5,105.4],[250.5,146.4],[252,146.9]],[[149,146.9],[150.5,146.4],[150.5,105.4],[149,104.9]],[[149,104.9],[150.5,105.4],[150.5,146.4],[149,146.9]],[[252,146.9],[250.5,146.4],[250.5,105.4],[252,104.9]],[[2.25,146.9],[0,146.4],[0,105.4],[2.25,104.9]],[[398.75,146.9],[401,146.4],[401,105.4],[398.75,104.9]]];
+    const FOLDS = [[149.3,72.5,251.7,72.5],[149.3,1,149.3,72.5],[251.7,1,251.7,72.5],[76,72.3,76,179.5],[325,72.3,325,179.5],[149.3,179.3,149.3,252.8],[251.7,179.3,251.7,252.8],[149.3,179.3,251.7,179.3],[149.3,252.8,251.7,252.8],[253,252.8,253,360.5],[148,252.8,148,360.5],[148.3,360.3,252.7,360.3],[148.3,360.3,148.3,411.8],[252,72.3,252,104.9],[252,146.9,252,179.5],[149,146.9,149,179.5],[149,72.3,149,104.9],[252.7,360.3,252.7,411.8]];
+    const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
+    const P = (n, pts) => pts.map(([X, Y]) => [(X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
+    const polys = [];
+    const EP = 0.5;
+    const slabOf = makeSlabber(s, k, EP);
+    const L1 = (EP * k) / 0.006; // une épaisseur, en unités d'« inset »
+    const shifted = new Map();
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), { only3d: true, noContour: true, ...o });
+      pg.add(slabOf(P(n, pts)));
+      n.g.add(pg);
+      if (o.inset) shifted.set(n, o.inset);
+      return pg;
+    };
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+    const fl = { g: content, hx: 200.5, hy: 125.9, sx: qx, sz: qy };
+    const A = node(fl, 200.5, 72.3, qx, fh); // paroi avant (haut du PDF)
+    const B = node(fl, 200.5, 179.5, qx, fh); // paroi arrière, qui porte le couvercle
+    const Lid = node(B, 200.5, 252.8, qx, qy);
+    const Tk = node(Lid, 200.5, 360.4, qx, fh); // volet avant à encoche
+    const SL = node(fl, 149, 125.9, fh, qy);
+    const SR = node(fl, 252, 125.9, fh, qy);
+    const OL = node(SL, 76, 125.9, fh, qy);
+    const OR = node(SR, 325, 125.9, fh, qy);
+    const WL = node(A, 149.3, 72.3, qy, fh);
+    const WR = node(A, 251.7, 72.3, qy, fh);
+    const FL = node(B, 149.3, 179.5, qy, fh);
+    const FR = node(B, 251.7, 179.5, qy, fh);
+    const DL = node(Lid, 148, 252.8, fh, qy);
+    const DR = node(Lid, 253, 252.8, fh, qy);
+    const TL = node(Tk, 148.3, 360.4, qy, fh);
+    const TR = node(Tk, 252.7, 360.4, qy, fh);
+
+    add(fl, [[149, 72.3], [252, 72.3], [252, 104.9], [250.5, 105.4], [250.5, 146.4], [252, 146.9], [252, 179.5], [149, 179.5], [149, 146.9], [150.5, 146.4], [150.5, 105.4], [149, 104.9]], { part: 'front' }).userData.ground = true;
+    add(A, R(149.3, 0, 251.7, 72.3), { art: has('front'), part: 'front' });
+    add(B, R(149.3, 179.5, 251.7, 252.8), { art: has('back'), part: 'back' });
+    add(Lid, R(148, 252.8, 253, 360.4), { part: 'lid' });
+    add(Tk, [[148.3, 360.4], [252.7, 360.4], [252.7, 411.8], ...[[208,411.8],[207.5,409.1],[205.87,406.56],[203.54,404.94],[200.68,404.3],[197.67,404.85],[195.26,406.43],[193.62,408.8],[193,411.8]], [148.3, 411.8]], { part: 'lid', inset: -L1 });
+    add(SL, R(76, 72.3, 149, 179.5), { art: has('sideL'), up: '-x', part: 'side' });
+    add(SR, R(252, 72.3, 325, 179.5), { art: has('sideR'), up: '+x', part: 'side' });
+    add(OL, [[76, 72.8], [2.25, 72.8], [2.25, 104.9], [0, 105.4], [0, 146.4], [2.25, 146.9], [2.25, 179], [76, 179]], { part: 'lid', inset: -3.4 * L1 });
+    add(OR, [[325, 72.8], [398.75, 72.8], [398.75, 104.9], [401, 105.4], [401, 146.4], [398.75, 146.9], [398.75, 179], [325, 179]], { part: 'lid', inset: -3.4 * L1 });
+    add(WL, [[110.3,72.3],[105.83,71.57],[101.75,69.39],[98.8,66.29],[96.85,62.2],[96.3,57.95],[96.87,50.22],[98.21,43.33],[100.31,36.67],[102.83,30.95],[106.47,24.7],[109.94,20.05],[114.56,15.12],[119.16,11.23],[124.7,7.59],[130.91,4.58],[136.48,2.71],[142.52,1.47],[149.3,1],[149.3,72.3]], { part: 'lid', inset: 0.6 * L1 });
+    add(WR, [[251.7,72.3],[251.7,1],[258.48,1.47],[265.78,3.07],[274.56,6.64],[279.39,9.5],[283.93,12.89],[288.59,17.26],[292.12,21.38],[297.37,29.42],[301.51,38.97],[303.81,48.14],[304.7,58.64],[304.4,61.2],[303.57,63.82],[302.15,66.36],[300.48,68.32],[296.22,71.17],[293.6,72],[290.7,72.3]], { part: 'lid', inset: 0.6 * L1 });
+    add(FL, [[149.3, 179.5], [95.8, 179.5], [95.8, 252.8], [149.3, 252.8]], { part: 'lid', inset: 0.6 * L1 });
+    add(FR, [[251.7, 179.5], [305.2, 179.5], [305.2, 252.8], [251.7, 252.8]], { part: 'lid', inset: 0.6 * L1 });
+    add(DL, R(96.5, 252.8, 148, 360.4), { part: 'lid', inset: -L1 });
+    add(DR, R(253, 252.8, 304.5, 360.4), { part: 'lid', inset: -L1 });
+    add(TL, R(96.5, 360.4, 148.3, 411.8), { part: 'lid' });
+    add(TR, R(252.7, 360.4, 304.5, 411.8), { part: 'lid' });
+
+    // Patron 2D : coupes et plis du PDF, chaque tracé suivant la pièce qui le porte.
+    const ownerOf = makeOwner(polys);
+    const cutRun = (pts) => {
+      let run = null;
+      const flush = () => {
+        if (!run || run.pts.length < 2) return;
+        const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(P(run.n, run.pts).map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+        l.userData.innerContour = true;
+        run.n.g.add(l);
+      };
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        const m = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4)); // le contour passe d'une pièce à l'autre
+        for (let j = 0; j < m; j++) {
+          const a = [x0 + ((x1 - x0) * j) / m, y0 + ((y1 - y0) * j) / m];
+          const b = [x0 + ((x1 - x0) * (j + 1)) / m, y0 + ((y1 - y0) * (j + 1)) / m];
+          const n = ownerOf((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+          if (!run || run.n !== n) {
+            flush();
+            run = { n, pts: [a] };
+          }
+          run.pts.push(b);
+        }
+      }
+      flush();
+    };
+    [CUT0, ...CUTS].forEach(cutRun);
+    FOLDS.forEach(([x0, y0, x1, y1]) => {
+      const n = ownerOf((x0 + x1) / 2, (y0 + y1) / 2);
+      foldLine(n.g, P(n, [[x0, y0]])[0], P(n, [[x1, y1]])[0], k);
+    });
+    shifted.forEach((ins, nd) => nd.g.children.forEach((o) => o.isLine && (o.position.y += ins * 0.006)));
+
+    function fold(t) {
+      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // ordre de la vidéo : volet et ses pattes, rabats du couvercle, pattes arrière, ailes avant, flancs, paroi avant,
+      // doublures des flancs, paroi arrière, paroi avant rouverte puis refermée, couvercle
+      TL.g.rotation.z = -step(0, 0.08);
+      TR.g.rotation.z = step(0, 0.08);
+      Tk.g.rotation.x = -step(0.07, 0.14);
+      DL.g.rotation.z = -step(0.13, 0.21);
+      DR.g.rotation.z = step(0.13, 0.21);
+      FL.g.rotation.z = -step(0.21, 0.28);
+      FR.g.rotation.z = step(0.21, 0.28);
+      WL.g.rotation.z = -step(0.28, 0.35);
+      WR.g.rotation.z = step(0.28, 0.35);
+      SL.g.rotation.z = -step(0.36, 0.45);
+      SR.g.rotation.z = step(0.36, 0.45);
+      A.g.rotation.x = step(0.46, 0.55) - step(0.69, 0.77) + step(0.8, 0.87);
+      OL.g.rotation.z = -step(0.55, 0.65, Math.PI);
+      OR.g.rotation.z = step(0.55, 0.65, Math.PI);
+      // repliées, les doublures (76 mm languette comprise) s'arrêtent dans le fond (73 mm) : rien ne ressort dessous
+      OL.g.scale.x = OR.g.scale.x = 1 - (3 / 76) * phase(t, 0.55, 0.65);
+      B.g.rotation.x = -step(0.58, 0.68);
+      Lid.g.rotation.x = -step(0.88, 1);
+    }
+
+    const yDim = -(125.9 * qy + 30);
+    const res = finish(content, k, fold, Q_FLAT, [
+      ['A', [-W / 2, yDim], [W / 2, yDim], W],
+      ['B', [200.5 * qx + 30, -D / 2], [200.5 * qx + 30, D / 2], D],
+      ['H', [W / 2 + 10, yDim], [W / 2 + 10 + H, yDim], H],
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['ground'] });
+    res.group.rotation.y = Math.PI;
+    return res;
   }
 
   // ---------- Bac ouvert à flancs inclinés (modèle 171002, PDF source et vidéos) : carton ondulé E, 1,5 mm ----------
@@ -8718,7 +8856,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return buildSheet(s, art, { ...CFG_buildCookieFlip, windowHoles: true }); // le couvercle a sa vraie fenêtre (on la voit en vue de dessus une fois fermé)
   }
 
-  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -8730,6 +8868,7 @@ export const DIELINE_ART = {
   'boite-articulee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-fenetre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'panier-cloisons': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'coffret-rentrant': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-pente': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'presentoir-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },

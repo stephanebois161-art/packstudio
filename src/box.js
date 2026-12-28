@@ -56,6 +56,11 @@ export const TYPES = {
     dims: { width: 150, depth: 100, height: 300 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-rentrant': {
+    label: 'Coffret à couvercle rentrant',
+    dims: { width: 103, depth: 107, height: 73 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'bac-pente': {
     label: 'Bac ouvert à flancs inclinés',
     dims: { width: 202, depth: 312, height: 101 },
