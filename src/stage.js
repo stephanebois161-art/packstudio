@@ -324,7 +324,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   const setLightFlip = (on) => { sunSide = on === 'side' ? -1 : 1; sunFlip = on === true ? -1 : 1; };
   const setContrast = (on, strong = false) => {
     // strong === 2 : niveau maximal (tiroirs à fourreau) : peu de lumière ambiante, soleil net, ombres franches
-    scene.environmentIntensity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.38 : strong ? 0.16 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
+    scene.environmentIntensity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.38 : strong ? 0.16 : sunSide < 0 ? 0.29 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
     sun.intensity = on ? (strong === 3 ? 2.6 : strong === 2 ? 2.2 : strong ? 3.1 : 2.4) : 1.6;
     // niveau 2 : ombres nettes (carte d'ombre 4096, biais ajustés) et rendu suréchantillonné x2 (arêtes et traits nets, sans crénelage)
     const sharp = strong >= 2; // niveau 3 : un cran de plus (coffret à bijoux)
