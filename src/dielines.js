@@ -308,8 +308,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     mat.polygonOffset = true;
     mat.polygonOffsetFactor = 2;
     mat.polygonOffsetUnits = 2;
-    return (pts) => {
-      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x * k, -z * k))), { depth: mm * k, bevelEnabled: false });
+    return (pts, holes = []) => {
+      const v2 = (l) => l.map(([x, z]) => new THREE.Vector2(x * k, -z * k));
+      const shape = new THREE.Shape(v2(pts));
+      holes.forEach((hole) => shape.holes.push(new THREE.Path(v2(hole)))); // découpes (poignées, fenêtres) : la dalle reste ajourée
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: mm * k, bevelEnabled: false });
       geo.rotateX(-Math.PI / 2);
       const m = new THREE.Mesh(geo, mat);
       m.userData.only3d = true;
@@ -3762,7 +3765,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const pg = panel(P(n, pts), { only3d: true, noContour: true, ...o });
-      pg.add(slabOf(P(n, pts)));
+      pg.add(slabOf(P(n, pts), o.polyHoles));
       n.g.add(pg);
     };
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
