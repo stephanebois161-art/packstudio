@@ -3760,7 +3760,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const cover = makeMaterial(drawFace(300, 300, s), s.finish);
     const inner = makeMaterial(drawFace(300, 300, { ...s, color: '#f1efea' }), s.finish);
     const printed = art.length ? makeMaterial(drawFace(W, D, s, { art: true }), s.finish) : cover;
-    const shade = makeMaterial(drawFace(300, 300, { ...s, color: '#bdbcb9' }), s.finish);
+    const shade = makeMaterial(drawFace(300, 300, { ...s, color: '#d6d5d1' }), s.finish);
     const box = (x0, x1, y0, y1, z0, z1, mat) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
       m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -3773,12 +3773,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box(-x, x, 0, B, -z, z - B, cover); // fond
     box(-x, x, H - B, H, -z, z, [cover, cover, printed, cover, cover, cover]); // dessus imprimé
     box(-x, x, B, H - B, -z, -z + B, cover); // dos
-    box(-x, x, seam + 0.5, H - B, z - B, z, cover); // rabat aimanté
-    box(-x, x, B, seam, z - B, z - 0.5, cover); // face avant du plateau : dans le plan du rabat, le liseré du bout est continu
-    // côtés du plateau : cadre régulier, avec un fin jour en haut et aux deux bouts (le bas repose sur le fond)
-    const G = 2.5;
-    box(-x + 8, x - 8, B, H - B, -z + B, z - B, shade); // fond du jour
-    box(-x + 1.5, x - 1.5, B, H - B - G, -z + B + G, z - B - G, inner);
+    box(-x + 2, x - 2, seam + 0.5, H - B, z - B, z, cover); // rabat aimanté
+    box(-x + 2, x - 2, 0, seam, z - B, z, cover); // face avant du plateau, dans le plan du rabat
+    // côtés du plateau : fin jour en haut et au dos (le bas repose sur le fond)
+    const G = 1.5;
+    box(-x + 3, x - 3, B, H - B, -z + B, z - B, shade); // fond du jour
+    box(-x + 1.5, x - 1.5, B, H - B - G, -z + B + G, z - 4.4, inner);
+    // bout du côté du ruban : deux fins liserés blancs séparés par un jour étroit (référence)
+    [-1, 1].forEach((sx) => {
+      const [x0, x1] = sx < 0 ? [-x, -x + 2] : [x - 2, x];
+      box(x0, x1, 0, H - B, z - 1.1, z, cover); // liseré extérieur
+      box(x0, x1, B, H - B, z - 3.5, z - 2.3, cover); // liseré intérieur
+      box(sx < 0 ? -x + 0.8 : x - 2, sx < 0 ? -x + 2 : x - 0.8, 0, H - B, z - 2.3, z - 1.1, shade); // jour entre les deux
+    });
 
     const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, side: THREE.DoubleSide });
     // ruban : ligne médiane + direction de la largeur en chaque point de passage
