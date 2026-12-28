@@ -3716,9 +3716,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       B1.g.rotation.x = -step(0.5, 0.66);
       T2.g.rotation.x = step(0.7, 0.88, Math.PI);
       B2.g.rotation.x = -step(0.7, 0.88, Math.PI);
-      // repliés, les rabats (57,5 mm) ne dépassent pas de la paroi (51 mm) : ils ne ressortent pas sous le fond
-      T2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.7, 0.88);
-      B2.g.scale.z = 1 - (6.5 / 57.5) * phase(t, 0.7, 0.88);
+      // repliés, le corps de chaque rabat pose sur le dessus du fond et ses dents (3,75 mm) s'enclenchent dans les fentes du fond
+      // (rabat avant : 53,75 mm pour une paroi de 51 mm ; rabat arrière : 103,75 mm pour une paroi de 101 mm)
+      const slot = (wall, flap) => 1 - (1 - (wall - EP / fh) / flap) * phase(t, 0.7, 0.88);
+      T2.g.scale.z = slot(51, 53.75);
+      B2.g.scale.z = slot(101, 103.75);
     }
 
     const yDim = -(264.5 * qy + 30);
