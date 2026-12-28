@@ -3886,7 +3886,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const panel = makePanelFactory(s, k);
     const has = (n) => art.includes(n);
     const content = new THREE.Group();
-    const M = 1; // à plat, le patron apparaît inversé gauche-droite par rapport au PDF (demande : dos haut à droite)
+    // à plat, le dos haut apparaît à droite (demande). Patron dressé : la pièce est retournée d'un demi-tour pour que la façade basse soit
+    // devant et le dos haut derrière ; M = -1 compense ce demi-tour, le patron à l'écran ne change pas.
+    const M = buildMode.still ? -1 : 1;
     const node = (parent, hx, hy, sx, sz) => ({ g: hinge(parent.g, M * (hx - parent.hx) * parent.sx, (hy - parent.hy) * parent.sz, k), hx, hy, sx, sz });
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
@@ -3953,13 +3955,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const body = (Math.PI / 2) * phase(t, 0, 0.5);
-      sR.g.rotation.z = body;
-      sL.g.rotation.z = -body;
-      bk.g.rotation.z = -body;
-      gl.g.rotation.z = -body;
+      sR.g.rotation.z = M * body;
+      sL.g.rotation.z = -M * body;
+      bk.g.rotation.z = -M * body;
+      gl.g.rotation.z = -M * body;
       // rabats du fond (flancs, dos, face basse) puis, en dernier, les ailes et la languette du dos vers l'extérieur ; jusque-là cette zone reste telle quelle
-      wL.g.rotation.z = (Math.PI / 2) * phase(t, 0.86, 1);
-      wR.g.rotation.z = -(Math.PI / 2) * phase(t, 0.86, 1);
+      wL.g.rotation.z = M * (Math.PI / 2) * phase(t, 0.86, 1);
+      wR.g.rotation.z = -M * (Math.PI / 2) * phase(t, 0.86, 1);
       tg.g.rotation.x = -(Math.PI / 2) * phase(t, 0.86, 1);
       fL.g.rotation.x = -(Math.PI / 2) * phase(t, 0.5, 0.6);
       fR.g.rotation.x = -(Math.PI / 2) * phase(t, 0.5, 0.6);
@@ -3968,11 +3970,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     }
 
     const yDim = -(H + 30);
-    return finish(content, k, fold, Q_STANDING, [
-      ['A', [-W / 2, yDim], [W / 2, yDim], W],
-      ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
-      ['H', [W / 2 + D + 25, -H], [W / 2 + D + 25, 0], H],
-    ]);
+    const q1 = buildMode.still ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI).multiply(Q_GABLE) : Q_STANDING;
+    return finish(content, k, fold, q1, [
+      ['A', [(-M * W) / 2, yDim], [(M * W) / 2, yDim], W],
+      ['B', [(M * W) / 2, yDim], [M * (W / 2 + D), yDim], D],
+      ['H', [M * (W / 2 + D + 25), -H], [M * (W / 2 + D + 25), 0], H],
+    ], buildMode.still ? { noTurn: true } : {});
   }
 
   // ---------- Présentoir à cloison centrale et flancs inclinés (modèle 170110, PDF source et vidéos) : carton ondulé ----------
