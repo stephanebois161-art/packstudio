@@ -4511,13 +4511,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const pBW = add(TBW, R(62.5, 369.25, 261.5, 430.25), { part: 'side' });
     add(TLW, R(0, 65.75, 61, 367.75), { part: 'side' });
     add(TRW, R(263, 65.75, 325, 367.75), { part: 'side' });
-    add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
+    const pCLu = add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
     layer(TCLu, 1);
-    add(TCLd, [[1.5, 369.25], [1.5, 430.25], [56.3, 430.25], [59.5, 369.17]], { part: 'lid' });
+    const pCLd = add(TCLd, [[1.5, 369.25], [1.5, 430.25], [56.3, 430.25], [59.5, 369.17]], { part: 'lid' });
     layer(TCLd, 1);
-    add(TCRu, [[264.5, 64.33], [267.7, 3.25], [320.3, 3.25], [323.5, 64.33]], { part: 'lid' });
+    const pCRu = add(TCRu, [[264.5, 64.33], [267.7, 3.25], [320.3, 3.25], [323.5, 64.33]], { part: 'lid' });
     layer(TCRu, 1);
-    add(TCRd, [[264.5, 369.17], [267.7, 430.25], [320.3, 430.25], [323.5, 369.17]], { part: 'lid' });
+    const pCRd = add(TCRd, [[264.5, 369.17], [267.7, 430.25], [320.3, 430.25], [323.5, 369.17]], { part: 'lid' });
     layer(TCRd, 1);
 
     add(LT, R(325, 62, 528.5, 371.5), { art: has('front'), part: 'lid' });
@@ -4561,9 +4561,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LWd.g.rotation.x = -step(0.66, 0.74);
       layers.forEach(([pg, ins]) => (pg.position.y = ins * EP * k * phase(t, 0.18, 0.64)));
       LT.g.rotation.z = step(0.78, 0.94);
-      // petits côtés du fond : le jeu de pli de 1,5 mm est repris en se relevant, sinon leur bord dépasse au-dessus du couvercle
-      pFW.position.z = 1.5 * qh * k * phase(t, 0.3, 0.42);
-      pBW.position.z = -pFW.position.z;
+      // jeu de pli de 1,5 mm (petits côtés et pattes d'angle) : repris dès que le pliage commence, sinon on voit un trait à travers ;
+      // le patron à plat (t = 0) reste exact, et les petits côtés ne dépassent pas du couvercle
+      const jeu = t > 0 ? 1.5 * qh * k : 0;
+      [pFW, pCLu, pCRu].forEach((pg) => (pg.position.z = jeu));
+      [pBW, pCLd, pCRd].forEach((pg) => (pg.position.z = -jeu));
     }
 
     // cotes dans le repère tourné : A (largeur) en bas, B (profondeur) à gauche, H (hauteur) en haut
