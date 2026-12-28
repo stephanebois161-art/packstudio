@@ -5568,27 +5568,36 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // encoche d'un doigt en demi-cercle au bord haut du côté 3
     const notch = [[176, 92.25], [207, 92.75], ...cub([207, 92.75], [207, 97.72], [211.03, 101.75], [216, 101.75], 5).slice(1), ...cub([216, 101.75], [220.97, 101.75], [225, 97.72], [225, 92.75], 5).slice(1), [256, 92.25]];
 
+    // calendrier : [nom, durée relative] ; chaque étape démarre avant la fin de la précédente (aucun arrêt entre deux mouvements)
+    const W_ = {};
+    let at = 0, end = 0;
+    for (const [name, len] of [['G', 0.6], ['P2', 1], ['P3', 1], ['P4', 1], ['up', 1.6], ['B24', 1], ['B1', 1], ['B3', 1], ['T24', 0.9], ['T1', 1.6], ['TT', 1]]) {
+      W_[name] = [at, at + len];
+      end = at + len;
+      at += len * 0.7;
+    }
+    Object.values(W_).forEach((w) => { w[0] /= end; w[1] /= end; });
     add(P1, [[16, 92.25], [96, 92.25], [96, 296.25], [16, 296.25]], { art: has('front'), part: 'front' });
     add(G, [[16, 92.75], [0, 97.04], [0, 291.76], [16, 296.05]], { part: 'glue', inset: 1, lining: true });
-    lay(G, 1, 0.02, 0.07);
+    lay(G, 1, ...W_.G);
     add(P2, [[96, 92.25], [176, 92.25], [176, 296.25], [96, 296.25]], { art: has('sideR'), part: 'side' });
     add(P3, [...notch, [256, 296.25], [176, 296.25]], { art: has('back'), part: 'back' });
     add(P4, [[256, 92.25], [335.5, 92.25], [335.5, 296.25], [256, 296.25]], { art: has('sideL'), part: 'side' });
     add(T1, [[16, 92.25], [16, 12.25], [96, 12.25], [96, 92.25]], { part: 'lid' });
     add(TT, tt, { part: 'lid', inset: -1, lining: true }); // la languette entre dans la boîte : décalée vers l'intérieur
-    lay(TT, 2, 0.85, 0.92);
+    lay(TT, 2, ...W_.TT);
     add(T2, t2, { part: 'lid', inset: 1, lining: true });
-    lay(T2, 1, 0.65, 0.7);
+    lay(T2, 1, ...W_.T24);
     add(T4, mx(t2), { part: 'lid', inset: 1, lining: true });
-    lay(T4, 1, 0.65, 0.7);
+    lay(T4, 1, ...W_.T24);
     add(B1, b1, { part: 'lid', inset: 1, lining: true });
-    lay(B1, 3, 0.5, 0.56);
+    lay(B1, 3, ...W_.B1);
     add(B2, b2, { part: 'lid', inset: 1, lining: true });
-    lay(B2, 1, 0.43, 0.49);
+    lay(B2, 1, ...W_.B24);
     add(B3, b3, { part: 'lid', inset: 1, lining: true });
-    lay(B3, 4, 0.57, 0.63);
+    lay(B3, 4, ...W_.B3);
     add(B4, mx(b2), { part: 'lid', inset: 1, lining: true });
-    lay(B4, 1, 0.43, 0.49);
+    lay(B4, 1, ...W_.B24);
     [G, T2, T4, B1, B2, B3, B4, TT].forEach((n) => n.g.traverse((o) => o.isMesh && (o.userData.noCast = true)));
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
@@ -5601,7 +5610,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
     // une fois replié à l'intérieur ou dessous, un rabat n'est plus qu'un bord de papier : ses traits ne se voient plus
     const hideAt = (n, t) => n.g.traverse((o) => o.isLine && (o.userData.hideAfter = t));
-    [[G, 0.1], [T2, 0.68], [T4, 0.68], [B1, 0.53], [B2, 0.46], [B3, 0.6], [B4, 0.46], [TT, 0.9]].forEach(([n, t]) => hideAt(n, t));
+    [[G, W_.G[1]], [T2, W_.T24[1]], [T4, W_.T24[1]], [B1, W_.B1[1]], [B2, W_.B24[1]], [B3, W_.B3[1]], [B4, W_.B24[1]], [TT, W_.TT[1]]].forEach(([n, t]) => hideAt(n, t));
 
     // caisse fermée : fines arêtes grises sur les faces visibles
     const edgeMat = new THREE.LineBasicMaterial({ color: 0xaab0bd });
@@ -5616,21 +5625,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
 
     function fold(t) {
-      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
+      // vitesse jamais nulle au milieu de l'animation : moitié linéaire, moitié adoucie
+      const prog = ([a, b]) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return 0.5 * u + 0.5 * u * u * (3 - 2 * u); };
+      const step = (name, ang = Math.PI / 2) => ang * prog(W_[name]);
       // 1 patte de collage, faces 2 à 4 ; l'étui se dresse ; fond : petits rabats, rabat avant, rabat arrière à languette ; dessus : petits rabats, grand rabat, languette
-      G.g.rotation.z = -step(0.02, 0.07);
-      P2.g.rotation.z = step(0.08, 0.14);
-      P3.g.rotation.z = step(0.14, 0.2);
-      P4.g.rotation.z = step(0.2, 0.26);
-      stage.rotation.x = step(0.28, 0.4);
-      B2.g.rotation.x = B4.g.rotation.x = -step(0.43, 0.49);
-      B1.g.rotation.x = -step(0.5, 0.56);
-      B3.g.rotation.x = -step(0.57, 0.63);
-      T2.g.rotation.x = T4.g.rotation.x = step(0.65, 0.7);
-      T1.g.rotation.x = step(0.72, 0.84);
-      TT.g.rotation.x = step(0.85, 0.92);
+      G.g.rotation.z = -step('G');
+      P2.g.rotation.z = step('P2');
+      P3.g.rotation.z = step('P3');
+      P4.g.rotation.z = step('P4');
+      stage.rotation.x = step('up');
+      B2.g.rotation.x = B4.g.rotation.x = -step('B24');
+      B1.g.rotation.x = -step('B1');
+      B3.g.rotation.x = -step('B3');
+      T2.g.rotation.x = T4.g.rotation.x = step('T24');
+      T1.g.rotation.x = step('T1');
+      TT.g.rotation.x = step('TT');
       edges.forEach((l) => (l.visible = t >= 0.98));
-      layers.forEach(([pg, ins, a, b]) => (pg.position.y = ins * 0.0025 * phase(t, a, b)));
+      layers.forEach(([pg, ins, a, b]) => (pg.position.y = ins * 0.0025 * prog([a, b])));
     }
 
     // cotes : A (80) et B (80) sous le patron, H (204) à droite
@@ -5640,7 +5651,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-A / 2, zBot], [A / 2, zBot], A],
       ['B', [A / 2, zBot], [A / 2 + B, zBot], B],
       ['H', [xR, -H / 2], [xR, H / 2], H],
-    ], { pin: true, noFlip: true, lowLift: true, hardware: true });
+    ], { pin: true, noFlip: true, lowLift: true, hardware: true, groundParts: ['front'] }); // sol = bas de la face avant : les rabats du fond encore ouverts ne soulèvent pas la boîte
   }
 
   // ---------- Caisse carrée à fond automatique (250 × 250 × 130 mm), contours repris du fichier source ----------
