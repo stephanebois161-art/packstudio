@@ -85,6 +85,7 @@ export const CATEGORIES = [
       { type: 'boite-postale', title: 'Boîte postale à couvercle', text: 'Coffret d’expédition en carton ondulé : fond, parois, flancs doubles et couvercle à languette.', icon: ICONS.coffret },
       { type: 'coffret-rentrant', title: 'Coffret à couvercle rentrant', text: 'Coffret en carton blanc à flancs doublés, couvercle à rabats et volet à encoche pour le doigt (103 × 107 × 73 mm, modèle 15130001).', icon: ICONS.coffret },
       { type: 'coffret-6-cases', title: 'Caisse d’expédition à 6 cases', text: 'Caisse en carton ondulé blanc dont les rabats de fond forment six cases (354 × 204 × 204 mm, modèle 200230).', icon: ICONS.coffret },
+      { type: 'coffret-anses', title: 'Coffret à anses', text: 'Coffret à emporter en carton blanc : deux anses qui traversent le couvercle fendu (200,6 × 200,6 × 150,6 mm, modèle 116140).', icon: ICONS.coffret },
       { type: 'coffret-vin', title: 'Coffret à vin à insertion', text: 'Étui à bouteille à couvercle à languette, fond automatique et cale de col intégrée (80,6 × 80,6 × 201,1 mm, modèle 100243).', icon: ICONS.coffret },
       { type: 'coffret-tiroir-long', title: 'Coffret long à tiroir', text: 'Coffret long en carton 2 mm habillé : un fourreau et un tiroir qui s’y glisse (304 × 84 × 84 mm, modèle 360210).', icon: ICONS.coffret },
     ],
