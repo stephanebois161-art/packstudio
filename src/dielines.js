@@ -8144,6 +8144,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const edgeMat = new THREE.LineBasicMaterial({ color: 0x8c95a8 });
     const polys = [];
     const edgeLoops = []; // bords nets de la boîte montée : tracés seulement une fois montée (pendant le pliage, ce sont les plis qui marquent ces bords)
+    // carton de 0,8 mm : chaque pièce est une dalle épaissie vers l'intérieur
+    const EP = 0.8;
+    const slabOf = makeSlabber(s, k, EP);
+    const L1 = (EP * k) / 0.006; // une épaisseur, en unités d'« inset » : réglages ci-dessous mesurés pour que les couches se touchent
     const add = (n, pts, o = {}) => {
       polys.push({ n, pts });
       const skip2d = skipOf(pts);
@@ -8179,6 +8183,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           g.add(loop);
         });
       }
+      g.add(slabOf(P(n, pts)));
       n.g.add(g);
     };
     const mir = (pts) => pts.map(([x, y]) => [x === 155 ? 504 : 660 - x, y]);
@@ -8219,7 +8224,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(bk, [[5, 85], [155, 85], [155, 100], [155, 459], [5, 459], [5, 160], [5, 100]], { art: has('back'), part: 'back', only3dEdges: [1, 3] }); // en 3D, le bord libre du dos n'est tracé que là où il dépasse du flanc (comme à gauche)
     add(gl, [[5, 160], [-11, 164.29], [-11, 454.71], [5, 459]], { part: 'glue', inset: 1 });
     add(band, [[5, 80], [155, 80], [155, 85], [5, 85]], { part: 'lid' });
-    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80], [5, 20]], { part: 'lid', lining: true, only3dEdges: [0, 1] });
+    add(flap, [[5, 5], [155, 5], [155, 80], [5, 80], [5, 20]], { part: 'lid', lining: true, only3dEdges: [0, 1], inset: -1.27 * L1 });
     add(sL, sideLpts, { art: has('sideL'), part: 'side' });
     add(sR, sideRpts, { art: has('sideR'), part: 'side' });
     add(lipA, [[255, 160], [405, 160], [405, 194], [255, 194]], { art: has('front'), part: 'front' });
@@ -8227,14 +8232,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(lipC, [[255, 426], [405, 426], [405, 460], [255, 460]], { art: has('front'), part: 'front' });
     add(flA, [[256, 194], [404, 194], [404, 292.5], [256, 292.5]], { part: 'lid' });
     add(flB, [[256, 327.5], [404, 327.5], [404, 426], [256, 426]], { part: 'lid' });
-    add(gAL, gussetPts(0), { part: 'lid' });
-    add(gAR, mir(gussetPts(0)), { part: 'lid' });
-    add(gBL, gussetPts(133.5), { part: 'lid' });
-    add(gBR, mir(gussetPts(133.5)), { part: 'lid' });
+    add(gAL, gussetPts(0), { part: 'lid', inset: -0.25 * L1 });
+    add(gAR, mir(gussetPts(0)), { part: 'lid', inset: -0.25 * L1 });
+    add(gBL, gussetPts(133.5), { part: 'lid', inset: -0.25 * L1 });
+    add(gBR, mir(gussetPts(133.5)), { part: 'lid', inset: -0.25 * L1 });
     const sideFlap = [[156.5, 459], [252, 459], [252, 519], [180.21, 519], ...bz([180.21, 519], [173.22, 519], [167.16, 514.18], [165.59, 507.38]), [156.5, 468]];
     add(fSL, sideFlap, { part: 'lid', inset: 1 });
     add(fSR, [[406, 459], [504, 459], [504, 468], [494.91, 507.38], ...bz([494.91, 507.38], [493.34, 514.18], [487.28, 519], [480.3, 519]), [408, 519], [408, 462]], { part: 'lid', inset: 1 });
-    add(fF, [[255, 460], [405, 460], [405, 559], [255, 559]], { part: 'lid', inset: 2 });
+    add(fF, [[255, 460], [405, 460], [405, 559], [255, 559]], { part: 'lid', inset: 2 + 0.26 * L1 });
     add(tuck, [[256.5, 559], [403.5, 559], [403.5, 569], ...bz([403.5, 569], [403.5, 574.52], [399.02, 579], [393.5, 579]), [266.5, 579], ...bz([266.5, 579], [260.98, 579], [256.5, 574.52], [256.5, 569])], { part: 'lid', inset: 3 });
 
     // Coin droit du dos : la partie du bord qui dépasse du flanc (même longueur et même trait que celle du coin gauche).
