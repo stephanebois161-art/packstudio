@@ -4511,13 +4511,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const pBW = add(TBW, R(62.5, 369.25, 261.5, 430.25), { part: 'side' });
     add(TLW, R(0, 65.75, 61, 367.75), { part: 'side' });
     add(TRW, R(263, 65.75, 325, 367.75), { part: 'side' });
-    add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
+    const pCLu = add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
     layer(TCLu, 1);
-    add(TCLd, [[1.5, 369.25], [1.5, 430.25], [56.3, 430.25], [59.5, 369.17]], { part: 'lid' });
+    const pCLd = add(TCLd, [[1.5, 369.25], [1.5, 430.25], [56.3, 430.25], [59.5, 369.17]], { part: 'lid' });
     layer(TCLd, 1);
-    add(TCRu, [[264.5, 64.33], [267.7, 3.25], [320.3, 3.25], [323.5, 64.33]], { part: 'lid' });
+    const pCRu = add(TCRu, [[264.5, 64.33], [267.7, 3.25], [320.3, 3.25], [323.5, 64.33]], { part: 'lid' });
     layer(TCRu, 1);
-    add(TCRd, [[264.5, 369.17], [267.7, 430.25], [320.3, 430.25], [323.5, 369.17]], { part: 'lid' });
+    const pCRd = add(TCRd, [[264.5, 369.17], [267.7, 430.25], [320.3, 430.25], [323.5, 369.17]], { part: 'lid' });
     layer(TCRd, 1);
 
     add(LT, R(325, 62, 528.5, 371.5), { art: has('front'), part: 'lid' });
@@ -4532,6 +4532,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // monté seulement : le patron laisse 1,5 mm de jeu à chaque angle du couvercle, on le comble (sinon on voit dedans par une fente)
     [[TRW, 263, 62, 325, 65.75], [TRW, 263, 367.75, 325, 371.5], [LWu, 325, 0, 326.5, 62], [LWu, 527, 0, 528.5, 62], [LWd, 325, 371.5, 326.5, 433.5], [LWd, 527, 371.5, 528.5, 433.5], [LRW, 528.5, 62, 590.5, 63.5], [LRW, 528.5, 370, 590.5, 371.5]]
       .forEach(([n, x0, y0, x1, y1]) => add(n, R(x0, y0, x1, y1), { part: 'lid', only3d: true, noContour: true }));
+
+    // pendant l'animation seulement : on bouche les fentes de découpe entre pattes d'angle et parois voisines, tant que les pattes ne sont pas pliées
+    const slit = (n, pts, until) => {
+      const holder = new THREE.Group();
+      const pg = panel(P(n, pts), { part: 'lid', only3d: true, noContour: true });
+      pg.add(slabOf(P(n, pts)));
+      pg.userData.only3d = true;
+      holder.add(pg);
+      n.g.add(holder);
+      return { holder, until };
+    };
+    const slits = [
+      slit(TCLu, [[56.3, 3.25], [62.5, 3.25], [62.5, 65.75], [59.5, 65.75]], 0.18),
+      slit(TCLd, [[56.3, 430.25], [59.5, 367.75], [62.5, 367.75], [62.5, 430.25]], 0.18),
+      slit(TCRu, [[261.5, 3.25], [267.7, 3.25], [264.5, 65.75], [261.5, 65.75]], 0.18),
+      slit(TCRd, [[261.5, 430.25], [261.5, 367.75], [264.5, 367.75], [267.7, 430.25]], 0.18),
+      slit(TCRu, [[320.3, 3.25], [325, 3.25], [325, 65.75], [323.5, 64.33]], 0.18),
+      slit(TCRd, [[320.3, 430.25], [323.5, 369.17], [325, 367.75], [325, 430.25]], 0.18),
+      slit(LCRu, [[528.5, 1], [533.2, 1], [530, 63.5], [528.5, 63.5]], 0.56),
+      slit(LCRd, [[528.5, 432.5], [528.5, 370], [530, 370], [533.2, 432.5]], 0.56),
+    ];
+    // jeu de pli (≈1,5 mm) entre ces pièces et leur paroi : repris dès que le pliage commence, le patron à plat reste exact
+    const shifts = [[pFW, 1.5], [pBW, -1.5], [pCLu, 1.42], [pCLd, -1.42], [pCRu, 1.42], [pCRd, -1.42]];
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [[61,65.75,61,367.75],[263,367.75,263,65.75],[325,367.75,325,65.75],[528.5,370,528.5,63.5],[261.5,64.25,62.5,64.25],[62.5,369.25,261.5,369.25],[527,62,326.5,62],[326.5,371.5,527,371.5],[61,65.75,0,65.75],[0,367.75,61,367.75],[325,65.75,263,65.75],[263,367.75,325,367.75],[590.5,63.5,528.5,63.5],[528.5,370,590.5,370]];
@@ -4561,9 +4584,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LWd.g.rotation.x = -step(0.66, 0.74);
       layers.forEach(([pg, ins]) => (pg.position.y = ins * EP * k * phase(t, 0.18, 0.64)));
       LT.g.rotation.z = step(0.78, 0.94);
-      // petits côtés du fond : le jeu de pli de 1,5 mm est repris en se relevant, sinon leur bord dépasse au-dessus du couvercle
-      pFW.position.z = 1.5 * qh * k * phase(t, 0.3, 0.42);
-      pBW.position.z = -pFW.position.z;
+      shifts.forEach(([pg, mm]) => (pg.position.z = t > 0 ? mm * qh * k : 0));
+      slits.forEach(({ holder, until }) => (holder.visible = t > 0 && t < until));
     }
 
     // cotes dans le repère tourné : A (largeur) en bas, B (profondeur) à gauche, H (hauteur) en haut
