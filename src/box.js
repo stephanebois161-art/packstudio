@@ -69,7 +69,7 @@ export const TYPES = {
   'coffret-6-cases': {
     label: 'Caisse d’expédition à 6 cases',
     dims: { width: 354, depth: 204, height: 204 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'coffret-vin': {
