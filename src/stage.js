@@ -71,32 +71,6 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // ombre au sol à gauche (coffret à vin, vu de +x) : les faces restent éclairées par le soleil ; une lampe d'intensité nulle,
-  // placée en miroir, projette seule l'ombre lue par le sol
-  let shadowSun = null, leftMat = null;
-  const rightMat = ground.material;
-  const setShadowLeft = (on) => {
-    if (on && !shadowSun) {
-      shadowSun = new THREE.DirectionalLight(0xffffff, 0);
-      shadowSun.castShadow = true;
-      Object.assign(shadowSun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
-      scene.add(shadowSun);
-      leftMat = rightMat.clone();
-      leftMat.onBeforeCompile = (sh) => {
-        sh.fragmentShader = sh.fragmentShader.replace('( 1.0 - getShadowMask() )', '( 1.0 - getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) )');
-      };
-      leftMat.customProgramCacheKey = () => 'shadowLeft';
-    }
-    if (!shadowSun) return;
-    shadowSun.visible = on;
-    ground.material = on ? leftMat : rightMat;
-    if (!on) return;
-    shadowSun.position.set(sun.position.x, sun.position.y, -sun.position.z);
-    shadowSun.shadow.mapSize.copy(sun.shadow.mapSize);
-    Object.assign(shadowSun.shadow, { radius: sun.shadow.radius, bias: sun.shadow.bias, normalBias: sun.shadow.normalBias });
-    leftMat.opacity = rightMat.opacity;
-  };
-
   const container = canvas.parentElement;
   function resize() {
     const w = container.clientWidth;
@@ -346,14 +320,15 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   };
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
   let sunFlip = 1; // -1 : soleil de l'autre côté (vue de l'arrière du modèle : sinon les deux faces visibles sont à contre-jour)
-  const setLightFlip = (on) => { sunFlip = on ? -1 : 1; };
+  let sunZ = 1; // -1 (on === 'right') : soleil venant de la droite d'une vue prise depuis +x, ombre au sol à gauche
+  const setLightFlip = (on) => { sunZ = on === 'right' ? -1 : 1; sunFlip = on === true ? -1 : 1; };
   const setContrast = (on, strong = false) => {
     // strong === 2 : niveau maximal (tiroirs à fourreau) : peu de lumière ambiante, soleil net, ombres franches
     scene.environmentIntensity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.38 : strong ? 0.16 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
     sun.intensity = on ? (strong === 3 ? 2.6 : strong === 2 ? 2.2 : strong ? 3.1 : 2.4) : 1.6;
     // niveau 2 : ombres nettes (carte d'ombre 4096, biais ajustés) et rendu suréchantillonné x2 (arêtes et traits nets, sans crénelage)
     const sharp = strong >= 2; // niveau 3 : un cran de plus (coffret à bijoux)
-    sun.position.set((sharp ? 1.8 : 3) * sunFlip, sharp ? 9 : 7, (sharp ? 2.4 : 4) * sunFlip); // niveau 2 : soleil plus haut, ombre portée courte et nette, faces intérieures mieux éclairées
+    sun.position.set((sharp ? 1.8 : 3) * sunFlip, sharp ? 9 : 7, (sharp ? 2.4 : 4) * sunFlip * sunZ); // niveau 2 : soleil plus haut, ombre portée courte et nette, faces intérieures mieux éclairées
     if (sun.shadow.mapSize.x !== (sharp ? 4096 : 2048)) { sun.shadow.mapSize.set(sharp ? 4096 : 2048, sharp ? 4096 : 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     sun.shadow.bias = sharp ? -0.0004 : -0.002;
     const pr = sharp ? 2 : Math.min(window.devicePixelRatio, 2);
@@ -361,5 +336,5 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     sun.shadow.normalBias = on ? (sharp ? 0.015 : 0.03) : 0; // évite le grain d’auto-ombrage sur les faces presque parallèles à la lumière
     ground.material.opacity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.2 : strong ? 0.34 : 0.26) : 0.14;
   };
-  return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, setLightFlip, setShadowLeft, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
+  return { renderer, scene, camera, controls, setFitScale, measureFit, setContrast, setLightFlip, holdView, isHeld, focus, resetView, setPreset, flyTo, beginFly, beginPath, snapshot, setFitTarget };
 }
