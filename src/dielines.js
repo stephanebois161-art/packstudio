@@ -3743,6 +3743,170 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return res;
   }
 
+  // ---------- Boîte coussin (110 × 44 × 113 mm), d'après deux rendus : deux faces bombées, plis de bout courbes, rabats rentrés ----------
+  // Géométrie développable : chaque face est un arc de cylindre (le carton ne s'étire pas) ; le pli de bout est une courbe tracée dans un plan incliné,
+  // si bien que le rabat rentré est exactement le reflet de la face dans ce plan.
+  function buildPillow(s, art) {
+    const L = s.width;
+    const T = s.depth; // épaisseur au milieu (2 × la flèche)
+    const C = s.height; // hauteur de la boîte montée (corde de l'arc)
+    const h = T / 2;
+    const th1 = 2 * Math.atan((2 * h) / C); // demi-angle de l'arc
+    const S = (C * th1) / Math.sin(th1); // largeur développée d'une face
+    const a = Math.min(0.75, (0.3 * L) / h); // pente du plan du pli de bout
+    const beta = Math.max(0, (1 + a * a) / (2 * a * a) - 1); // longueur des rabats : les deux se rejoignent au milieu
+    const psi = Math.atan2((-2 * a) / (1 + a * a), 1 - 2 / (1 + a * a));
+    const TAB = 12;
+    const k = SCENE_SIZE / Math.max(L, C, 2 * T);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const { insideMat, plainMat } = plainMaterials(s);
+    const outMat = plainMat.clone();
+    outMat.side = THREE.FrontSide;
+    const inMat = insideMat.clone();
+    inMat.side = THREE.BackSide;
+
+    // rabats rentrés : éclaircis (comme sur le rendu) pour que les deux moitiés qui ferment le bout se lisent comme une seule surface blanche
+    const flapMats = [0, 1].map(() => {
+      const m = outMat.clone();
+      m.emissive = new THREE.Color(0xffffff);
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = 0;
+      return m;
+    });
+    const radius = (th) => S / (2 * th);
+    const bulge = (v, th) => radius(th) * (Math.cos(th * ((2 * v) / S - 1)) - Math.cos(th));
+    const chordAt = (v, th) => radius(th) * (Math.sin(th * ((2 * v) / S - 1)) + Math.sin(th)); // distance au pli le long de la corde, de 0 à C
+    const chord = (th) => 2 * radius(th) * Math.sin(th);
+    const cut = (v) => a * bulge(v, th1); // retrait du pli de bout (propriété du patron à plat)
+
+    const grids = [];
+    // flip : le paramètre « j » descend vers −z à plat (normale extérieure conservée)
+    const grid = (nu, nv, flip, mat, at, uvOf) => {
+      const geo = new THREE.BufferGeometry();
+      const n = (nu + 1) * (nv + 1);
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+      const uv = new Float32Array(n * 2);
+      const index = [];
+      for (let j = 0; j <= nv; j++)
+        for (let i = 0; i <= nu; i++) {
+          const p = j * (nu + 1) + i;
+          if (uvOf) uv.set(uvOf(i / nu, j / nv), p * 2);
+          if (i < nu && j < nv) {
+            const q = [p, p + 1, p + nu + 1, p + 1, p + nu + 2, p + nu + 1];
+            if (flip) index.push(q[0], q[2], q[1], q[3], q[5], q[4]);
+            else index.push(...q);
+          }
+        }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geo.setIndex(index);
+      const g = new THREE.Group();
+      [mat, inMat].forEach((m) => {
+        const mesh = new THREE.Mesh(geo, m);
+        mesh.userData.noCast = true;
+        g.add(mesh);
+      });
+      content.add(g);
+      grids.push((state) => {
+        const pos = geo.attributes.position;
+        for (let j = 0; j <= nv; j++)
+          for (let i = 0; i <= nu; i++) {
+            const [x, y, z] = at(i / nu, j / nv, state);
+            pos.setXYZ(j * (nu + 1) + i, x * k, y * k, z * k);
+          }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      });
+    };
+    const printed = (name) => {
+      if (!has(name)) return outMat;
+      const m = makeMaterial(drawFace(L, S, s, { art: true }), s.finish);
+      m.side = THREE.FrontSide;
+      return m;
+    };
+
+    // face arrière (fixe, bord bas immobile) puis face avant, articulée sur son bord haut
+    const back = (x, v, st, n = 0) => [x, -(bulge(v, st.th) + n), S / 2 - chord(st.th) + chordAt(v, st.th)];
+    const onFront = (x, d, n, st) => {
+      const hz = S / 2 - chord(st.th);
+      const c = Math.cos(st.alpha);
+      const sn = Math.sin(st.alpha);
+      return [x, d * sn + n * c + (0.4 * st.alpha) / Math.PI, hz - d * c];
+    };
+    const front = (x, v, st, n = 0) => onFront(x, chordAt(v, st.th), -(bulge(v, st.th) + n), st);
+    const NV = 48;
+    [[back, 'back', false], [front, 'front', true]].forEach(([face, name, flip]) => {
+      const x = (u, v) => (2 * u - 1) * (L / 2 - cut(v * S));
+      grid(12, NV, flip, printed(name), (u, v, st) => face(x(u, v), v * S, st), (u, v) => {
+        const px = x(u, v) / L + 0.5;
+        return name === 'front' ? [px, 1 - v] : [1 - px, 1 - v];
+      });
+      // rabats de bout : phi = 0 dans le prolongement de la face, 1 = rentrés (reflet dans le plan du pli)
+      [1, -1].forEach((side) => {
+        grid(8, NV, flip, flapMats[name === 'back' ? 0 : 1], (u, v, st) => {
+          const vv = v * S;
+          const c = cut(vv);
+          const uu = side > 0 ? u : 1 - u;
+          const e = uu * (1 + beta) * c;
+          const ang = psi * (name === 'back' ? st.phiB : st.phiF);
+          return face(side * (L / 2 - c + e * Math.cos(ang)), vv, st, e * Math.sin(ang));
+        });
+      });
+    });
+    // patte de collage au bord libre de la face avant : repliée à l'intérieur avant que la face ne se rabatte
+    grid(2, 8, true, outMat, (u, v, st) => {
+      const t = v * TAB;
+      const x = (2 * u - 1) * (L / 2 - 6 * v);
+      const lift = (0.3 * st.beta) / Math.PI;
+      if (st.th > 0.001) return onFront(x, chordAt(S - t, st.th), -bulge(S - t, st.th) + lift, st);
+      return onFront(x, S - t * Math.cos(st.beta), t * Math.sin(st.beta) + lift, st);
+    });
+
+    // patron 2D : coupes et plis (visibles à plat seulement)
+    const die = new THREE.Group();
+    content.add(die);
+    const draw = (pts, fold) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x * k, 0.3 * k, z * k))), fold ? foldMat : cutMat);
+      if (fold) l.computeLineDistances();
+      die.add(l);
+    };
+    const rows = Array.from({ length: NV + 1 }, (_, j) => (j / NV) * S);
+    [(v) => -S / 2 + v, (v) => -S / 2 - v].forEach((zOf) => {
+      [1, -1].forEach((side) => {
+        draw(rows.map((v) => [side * (L / 2 - cut(v)), zOf(v)]), true);
+        draw(rows.map((v) => [side * (L / 2 + beta * cut(v)), zOf(v)]), false);
+      });
+    });
+    draw([[-L / 2, -S / 2], [L / 2, -S / 2]], true); // pli entre les deux faces
+    draw([[-L / 2, -1.5 * S], [L / 2, -1.5 * S]], true); // pli de la patte
+    draw([[-L / 2, -1.5 * S], [-L / 2 + 6, -1.5 * S - TAB], [L / 2 - 6, -1.5 * S - TAB], [L / 2, -1.5 * S]], false);
+    draw([[-L / 2, S / 2], [L / 2, S / 2]], false); // bord bas de la face arrière
+
+    function fold(t) {
+      const st = {
+        beta: Math.PI * phase(t, 0.03, 0.15),
+        alpha: Math.PI * phase(t, 0.17, 0.46),
+        th: Math.max(1e-4, th1 * phase(t, 0.5, 0.72)),
+        phiB: phase(t, 0.74, 0.88),
+        phiF: phase(t, 0.82, 0.96),
+      };
+      grids.forEach((f) => f(st));
+      flapMats[0].emissiveIntensity = 0.42 * st.phiB;
+      flapMats[1].emissiveIntensity = 0.42 * st.phiF;
+      die.visible = t < 0.001;
+    }
+
+    const zb = S / 2 + 16;
+    const xr = L / 2 + 26;
+    return finish(content, k, fold, Q_FLAT, [
+      ['A', [-L / 2, zb], [L / 2, zb], L],
+      ['H', [xr, S / 2 - C], [xr, S / 2], C],
+      ['B', [xr, zb], [xr + T, zb], T],
+    ]);
+  }
+
   // ---------- Coffret à couvercle rentrant (modèle 15130001, PDF source et vidéo) : carton blanc 0,5 mm ----------
   // Fond 103 × 107 mm, hauteur 73 mm ; flancs à double paroi (languettes dans les fentes du fond) qui pincent les ailes arrondies
   // de la paroi avant et les pattes de la paroi arrière ; couvercle à rabats et volet avant à encoche pour le doigt.
@@ -9019,11 +9183,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return buildSheet(s, art, { ...CFG_buildCookieFlip, windowHoles: true }); // le couvercle a sa vraie fenêtre (on la voit en vue de dessus une fois fermé)
   }
 
-  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, 'coffret-tiroir-long': buildLongSlide, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, 'boite-coussin': buildPillow, 'coffret-tiroir-long': buildLongSlide, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
 export const DIELINE_ART = {
+  'boite-coussin': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back'] },
   'boite-pliante': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'boite-poignee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-suspendue': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },

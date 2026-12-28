@@ -61,6 +61,11 @@ export const TYPES = {
     dims: { width: 304, depth: 84, height: 84 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-coussin': {
+    label: 'Boîte coussin',
+    dims: { width: 110, depth: 44, height: 113 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-rentrant': {
     label: 'Coffret à couvercle rentrant',
     dims: { width: 103, depth: 107, height: 73 },

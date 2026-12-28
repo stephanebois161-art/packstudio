@@ -19,6 +19,7 @@ export const CATEGORIES = [
     icon: ICONS.boite,
     variants: [
       { type: 'boite-pliante', title: 'Boîte à rabats', text: 'Boîte carton classique, rabats rentrants en haut et en bas.', icon: ICONS.boite },
+      { type: 'boite-coussin', title: 'Boîte coussin', text: 'Étui en carton à deux faces bombées et bouts à plis courbes rentrés (110 × 44 × 113 mm).', icon: ICONS.boite },
       { type: 'boite-fenetre', title: 'Boîte à fenêtre', text: 'Boîte haute à grande fenêtre sur trois faces, couvercle avec languette dans la fente et fond à rabats en V (modèle 100242).', icon: ICONS.boite },
       { type: 'boite-articulee', title: 'Boîte à couvercle articulé', text: 'Boîte à couvercle oblique articulé sur la face avant, ligne de déchirure perforée, fond à verrouillage (modèle 106016).', icon: ICONS.boite },
       { type: 'boite-haute', title: 'Boîte haute', text: 'Boîte haute à fond automatique, couvercle à languette et rabat à trou rond (modèle 110430).', icon: ICONS.boite },
