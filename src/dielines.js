@@ -4409,6 +4409,24 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(LCRd, R(811, 274.5, 872, 336.5), { part: 'lid' });
     layer(LCRd, 2);
 
+    // boîte en volume seulement : le patron laisse 1 à 1,5 mm de jeu au bout de chaque paroi, on le comble (sinon fente à chaque angle)
+    const fillers = [];
+    const fill = (n, x0, y0, x1, y1) => {
+      const holder = new THREE.Group();
+      const pg = panel(P(n, R(x0, y0, x1, y1)), { part: 'side', only3d: true, noContour: true });
+      pg.userData.only3d = true;
+      holder.add(pg);
+      n.g.add(holder);
+      fillers.push(holder);
+    };
+    [[TWu, 5.25, 66.25], [TWd, 270.25, 331.25]].forEach(([n, y0, y1]) => { fill(n, 61, y0, 62.5, y1); fill(n, 361.5, y0, 363, y1); });
+    [[TSL, 0, 61], [TSR, 363, 424]].forEach(([n, x0, x1]) => { fill(n, x0, 66.25, x1, 67.25); fill(n, x0, 269.25, x1, 270.25); });
+    [[LWu, 0, 62.5], [LWd, 274, 336.5]].forEach(([n, y0, y1]) => { fill(n, 501.5, y0, 502.9, y1); fill(n, 808.1, y0, 809.5, y1); });
+    [[LSL, 439, 501.5], [LSR, 809.5, 872]].forEach(([n, x0, x1]) => { fill(n, x0, 62.5, x1, 63.5); fill(n, x0, 273, x1, 274); });
+    // pattes d'angle : la première pièce de chaque charnière
+    const tabsUp = [TCLu, TCRu, LCLu, LCRu].map((n) => n.g.children[0]);
+    const tabsDown = [TCLd, TCRd, LCLd, LCRd].map((n) => n.g.children[0]);
+
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [[0,67.25,61,67.25],[61,67.25,61,269.25],[0,269.25,61,269.25],[62.42,66.25,361.59,66.25],[363,67.25,363,269.25],[361.59,270.25,62.42,270.25],[363,67.25,424,67.25],[363,269.25,424,269.25],[439,63.5,501.5,63.5],[501.5,63.5,501.5,273],[439,273,501.5,273],[502.92,62.5,808.09,62.5],[809.5,63.5,809.5,273],[808.09,274,502.92,274],[809.5,63.5,872,63.5],[809.5,273,872,273],[363,67.25,363,67.25]];
     const ownerOf = makeOwner(polys);
@@ -4433,7 +4451,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LWu.g.rotation.x = step(0.34, 0.48);
       TWd.g.rotation.x = -step(0.34, 0.48);
       LWd.g.rotation.x = -step(0.34, 0.48);
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.2, 0.32)));
+      // pattes d'angle à 0,6 mm de la paroi qui les couvre (et non plus ≈5 mm) ; leur jeu de pli de 1,5 mm est repris pour qu'elles ne dépassent pas
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.3 * qH * k * phase(t, 0.2, 0.32)));
+      const jeu = t > 0 ? 1.5 * qH * k : 0;
+      tabsUp.forEach((pg) => (pg.position.z = jeu));
+      tabsDown.forEach((pg) => (pg.position.z = -jeu));
+      fillers.forEach((h) => (h.visible = t > 0));
       // le couvercle se retourne, se place au-dessus du fond puis descend sur lui
       const wall = 62.5 * qH * k;
       const rise = phase(t, 0.52, 0.66) * (wall + 70 * qH * k) - phase(t, 0.86, 0.98) * 70 * qH * k;
