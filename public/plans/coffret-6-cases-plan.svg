@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -110 1560 800" font-family="Segoe UI, Arial, sans-serif">
+<rect x="-60" y="-110" width="1560" height="800" fill="#fff"/>
+<style>.c{fill:none;stroke:#d9363e;stroke-width:1.6}.f{fill:none;stroke:#3b6fe0;stroke-width:1.4;stroke-dasharray:9 6}text{fill:#1c2130;font-size:17px}.h{font-weight:700}</style>
+<text x="-30" y="-70" class="h" style="font-size:28px">Caisse d’expédition à 6 cases — Plan de découpe (patron à plat)</text>
+<text x="-30" y="-40">Modèle 200230 · tracé repris du fichier source · unité : mm</text>
+<polyline class="c" points="1160,103 1160,307"/>
+<polyline class="c" points="45,307 0,295"/>
+<polyline class="c" points="0,295 0,115"/>
+<polyline class="c" points="0,115 45,103"/>
+<polyline class="c" points="48,0 396,0"/>
+<polyline class="c" points="396,0 396,103"/>
+<polyline class="c" points="48,103 48,0"/>
+<polyline class="c" points="402,0 600,0"/>
+<polyline class="c" points="600,0 600,103"/>
+<polyline class="c" points="402,103 402,0"/>
+<polyline class="c" points="606,0 954,0"/>
+<polyline class="c" points="954,0 954,103"/>
+<polyline class="c" points="606,103 606,0"/>
+<polyline class="c" points="960,0 1157,0"/>
+<polyline class="c" points="1157,0 1157,103"/>
+<polyline class="c" points="960,103 960,0"/>
+<polyline class="c" points="396,307 396,408.4"/>
+<polyline class="c" points="48,408.4 48,307"/>
+<polyline class="c" points="396,408.4 396,607"/>
+<polyline class="c" points="396,607 282.5,607"/>
+<polyline class="c" points="282.5,607 282.5,507"/>
+<polyline class="c" points="282.5,507 277.5,507"/>
+<polyline class="c" points="277.5,507 277.5,607"/>
+<polyline class="c" points="277.5,607 164.5,607"/>
+<polyline class="c" points="164.5,607 164.5,507"/>
+<polyline class="c" points="164.5,507 159.5,507"/>
+<polyline class="c" points="159.5,507 159.5,607"/>
+<polyline class="c" points="159.5,607 48,607"/>
+<polyline class="c" points="48,607 48,408.4"/>
+<polyline class="c" points="954,307 954,408.4"/>
+<polyline class="c" points="606,408.4 606,307"/>
+<polyline class="c" points="954,408.4 954,607"/>
+<polyline class="c" points="954,607 840.5,607"/>
+<polyline class="c" points="840.5,607 840.5,507"/>
+<polyline class="c" points="840.5,507 835.5,507"/>
+<polyline class="c" points="835.5,507 835.5,607"/>
+<polyline class="c" points="835.5,607 722.5,607"/>
+<polyline class="c" points="722.5,607 722.5,507"/>
+<polyline class="c" points="722.5,507 717.5,507"/>
+<polyline class="c" points="717.5,507 717.5,607"/>
+<polyline class="c" points="717.5,607 606,607"/>
+<polyline class="c" points="606,607 606,408.4"/>
+<polyline class="c" points="600,307 600,424"/>
+<polyline class="c" points="505,424 505,310"/>
+<polyline class="c" points="505,310 497,310"/>
+<polyline class="c" points="497,310 497,424"/>
+<polyline class="c" points="402,424 402,307"/>
+<polyline class="c" points="497,424 497,523"/>
+<polyline class="c" points="497,523 505,523"/>
+<polyline class="c" points="505,523 505,424"/>
+<polyline class="c" points="600,424 600,622"/>
+<polyline class="c" points="600,622 402,622"/>
+<polyline class="c" points="402,622 402,424"/>
+<polyline class="c" points="1157,307 1157,424"/>
+<polyline class="c" points="1063,424 1063,310"/>
+<polyline class="c" points="1063,310 1055,310"/>
+<polyline class="c" points="1055,310 1055,424"/>
+<polyline class="c" points="960,424 960,307"/>
+<polyline class="c" points="1055,424 1055,523"/>
+<polyline class="c" points="1055,523 1063,523"/>
+<polyline class="c" points="1063,523 1063,424"/>
+<polyline class="c" points="1157,424 1157,622"/>
+<polyline class="c" points="1157,622 960,622"/>
+<polyline class="c" points="960,622 960,424"/>
+<polyline class="f" points="399,103 399,307"/>
+<polyline class="f" points="603,103 603,307"/>
+<polyline class="f" points="957,103 957,307"/>
+<polyline class="f" points="45,103 45,307"/>
+<polyline class="f" points="48,103 396,103"/>
+<polyline class="f" points="48,307 396,307"/>
+<polyline class="f" points="48,408.4 396,408.4"/>
+<polyline class="f" points="402,103 600,103"/>
+<polyline class="f" points="402,307 600,307"/>
+<polyline class="f" points="402,424 497,424"/>
+<polyline class="f" points="505,424 600,424"/>
+<polyline class="f" points="606,103 954,103"/>
+<polyline class="f" points="606,307 954,307"/>
+<polyline class="f" points="606,408.4 954,408.4"/>
+<polyline class="f" points="960,103 1157,103"/>
+<polyline class="f" points="960,307 1157,307"/>
+<polyline class="f" points="960,424 1055,424"/>
+<polyline class="f" points="1063,424 1157,424"/>
+<text x="1210" y="20" class="h">LÉGENDE</text>
+<polyline class="c" points="1210,50 1260,50"/><text x="1272" y="56">Trait de coupe</text>
+<polyline class="f" points="1210,80 1260,80"/><text x="1272" y="86">Pli (rainage)</text>
+<text x="1210" y="150" class="h">CARACTÉRISTIQUES</text>
+<text x="1210" y="182">Fabrication</text><text x="1340" y="182" class="h">354 × 204 × 204</text>
+<text x="1210" y="210">Intérieur</text><text x="1340" y="210" class="h">350 × 200 × 196</text>
+<text x="1210" y="238">Extérieur</text><text x="1340" y="238" class="h">356 × 206 × 208</text>
+<text x="1210" y="266">Matière</text><text x="1340" y="266" class="h">ondulé B</text>
+<text x="1210" y="294">Épaisseur</text><text x="1340" y="294" class="h">3 mm</text>
+<text x="1210" y="322">Patron à plat</text><text x="1340" y="322" class="h">1160 × 622</text>
+</svg>

@@ -66,6 +66,12 @@ export const TYPES = {
     dims: { width: 150, depth: 44, height: 113 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-6-cases': {
+    label: 'Caisse d’expédition à 6 cases',
+    dims: { width: 354, depth: 204, height: 204 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-vin': {
     label: 'Coffret à vin à insertion',
     dims: { width: 80.6, depth: 80.6, height: 201.1 },

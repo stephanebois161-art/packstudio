@@ -13,6 +13,7 @@ const PRESETS = {
   hexflat: new THREE.Vector3(0, 1, 4.5),
   pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
+  crate3q: new THREE.Vector3(0.1, 0.55, 1), // caisse à 6 cases (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
@@ -160,6 +161,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'pillow3q') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(-d * 0.42, d * 0.09, d * 0.5).multiplyScalar(fitScale);
+    }
+    if (name === 'crate3q') {
+      // caisse à 6 cases : presque de face, assez plongeante pour voir les cloisons
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.06, d * 0.36, d * 0.55).multiplyScalar(fitScale);
     }
     if (name === 'vin3q') {
       // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence
