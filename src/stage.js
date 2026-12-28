@@ -164,7 +164,7 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'vin3q') {
       // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(d * 0.4, d * 0.34, d * 0.49).multiplyScalar(fitScale);
+      return new THREE.Vector3(d * 0.52, d * 0.5, d * 0.3).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
