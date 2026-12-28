@@ -3743,7 +3743,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return res;
   }
 
-  // ---------- Boîte coussin (110 × 44 × 113 mm), d'après deux rendus : deux faces bombées, plis de bout courbes, rabats rentrés ----------
+  // ---------- Boîte coussin (150 × 44 × 113 mm), d'après deux rendus : deux faces bombées, plis de bout courbes, rabats rentrés ----------
   // Géométrie développable : chaque face est un arc de cylindre (le carton ne s'étire pas) ; le pli de bout est une courbe tracée dans un plan incliné,
   // si bien que le rabat rentré est exactement le reflet de la face dans ce plan.
   function buildPillow(s, art) {

@@ -63,7 +63,7 @@ export const TYPES = {
   },
   'boite-coussin': {
     label: 'Boîte coussin',
-    dims: { width: 110, depth: 44, height: 113 },
+    dims: { width: 150, depth: 44, height: 113 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'coffret-rentrant': {
