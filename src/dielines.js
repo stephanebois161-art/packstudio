@@ -3758,11 +3758,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     body.scale.setScalar(k);
     content.add(body);
     const cover = makeMaterial(drawFace(300, 300, s), s.finish);
-    const inner = makeMaterial(drawFace(300, 300, { ...s, color: '#f1efea' }), s.finish);
+    const innerBase = makeMaterial(drawFace(300, 300, { ...s, color: '#f1efea' }), s.finish);
     const printed = art.length ? makeMaterial(drawFace(W, D, s, { art: true }), s.finish) : cover;
+    const lift = (mat, v) => {
+      const m = mat.clone();
+      m.emissive = new THREE.Color(0xffffff);
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = v;
+      return m;
+    };
+    const rim = lift(cover, 0.34);
+    const inner = lift(innerBase, 0.4);
+    const under = lift(cover, 0.22);
     const shade = makeMaterial(drawFace(300, 300, { ...s, color: '#d6d5d1' }), s.finish);
     const box = (x0, x1, y0, y1, z0, z1, mat) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat);
+      // ordre des faces : +x, −x, +y, −y, +z, −z (les bouts et le dessous de la couverture sont plus clairs)
+      const faces = mat === cover ? [rim, rim, cover, under, cover, cover] : mat;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), faces);
       m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
       m.castShadow = m.receiveShadow = true;
       body.add(m);
@@ -3771,10 +3783,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const z = D / 2;
     const seam = H * 0.45; // bas du rabat avant
     box(-x, x, 0, B, -z, z - B, cover); // fond
-    box(-x, x, H - B, H, -z, z, [cover, cover, printed, cover, cover, cover]); // dessus imprimé
+    box(-x, x, H - B, H, -z, z, [rim, rim, printed, cover, cover, cover]); // dessus imprimé
     box(-x, x, B, H - B, -z, -z + B, cover); // dos
     box(-x + 2, x - 2, seam + 0.5, H - B, z - B, z, cover); // rabat aimanté
-    box(-x + 2, x - 2, 0, seam, z - B, z, cover); // face avant du plateau, dans le plan du rabat
+    box(-x + 2, x - 2, 0, seam, z - B, z - 0.9, cover); // face avant du plateau, légèrement en retrait sous le rabat
     // côtés du plateau : fin jour en haut et au dos (le bas repose sur le fond)
     const G = 1.5;
     box(-x + 3, x - 3, B, H - B, -z + B, z - B, shade); // fond du jour
@@ -3787,7 +3799,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       box(sx < 0 ? -x + 0.8 : x - 2, sx < 0 ? -x + 2 : x - 0.8, 0, H - B, z - 2.3, z - 1.1, shade); // jour entre les deux
     });
 
-    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, side: THREE.DoubleSide });
+    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, side: THREE.DoubleSide });
     // ruban : ligne médiane + direction de la largeur en chaque point de passage
     const V = (a) => new THREE.Vector3(...a);
     const ribbon = (pts, slant = 0) => {
@@ -3821,18 +3833,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const ky = H / 80;
     const y = (v) => v * ky;
     const up = [0, 1, 0];
-    // boucles : brin avant relevé, brin arrière plus bas, pour que l'œil de la boucle se voie d'en haut
-    const tilt = [0, 1, -0.45];
-    ribbon([[-3, y(56), z + 9, up, 9], [-27, y(65), z + 36, tilt, 24], [-58, y(72), z + 43, tilt, 31], [-78, y(67), z + 27, up, 34], [-66, y(58), z + 7, [0, 1, 0.45], 29], [-30, y(53), z + 3, up, 17], [-3, y(52), z + 5, up, 8]]);
-    ribbon([[3, y(56), z + 9, up, 9], [25, y(67), z + 37, tilt, 23], [54, y(76), z + 43, tilt, 31], [74, y(71), z + 28, up, 34], [62, y(60), z + 7, [0, 1, 0.45], 28], [28, y(53), z + 3, up, 17], [3, y(52), z + 5, up, 8]]);
+    // boucles : deux « tambours » bas, qui restent sous le dessus de la boîte
+    ribbon([[-13, y(47), z + 9, up, 9], [-28, y(51), z + 29, up, 25], [-55, y(53), z + 36, up, 30], [-80, y(54), z + 22, up, 31], [-72, y(54), z + 5, up, 29], [-42, y(52), z + 3, up, 22], [-13, y(46), z + 5, up, 8]]);
+    ribbon([[-7, y(48), z + 9, up, 9], [10, y(56), z + 29, up, 25], [40, y(59), z + 37, up, 31], [68, y(58), z + 23, up, 31], [60, y(58), z + 5, up, 29], [28, y(54), z + 3, up, 22], [-7, y(46), z + 5, up, 8]]);
     // pans : tombent du nœud et se posent devant la boîte
-    ribbon([[-4, y(52), z + 9, [1, -0.3, 0], 9], [-32, y(43), z + 17, [1, -1, 0], 17], [-50, y(25), z + 34, [1, 0, 0.3], 20], [-40, y(8), z + 56, [1, 0, -0.2], 22], [-18, 2, z + 72, [0.6, 0, -0.8], 23], [10, 1, z + 92, [0.6, 0, -0.8], 23]], 14);
-    ribbon([[4, y(52), z + 9, [1, 0.3, 0], 9], [30, y(39), z + 17, [1, 1, 0], 17], [52, y(16), z + 32, [1, 0.7, 0], 20], [70, y(5), z + 54, [0.8, 0, -0.6], 22], [96, 1, z + 68, [0.5, 0, -0.9], 23], [124, 1, z + 82, [0.5, 0, -0.9], 23]], 14);
+    ribbon([[-14, y(44), z + 10, [1, -0.3, 0], 10], [-36, y(33), z + 17, [1, -0.8, 0], 22], [-54, y(19), z + 30, [1, -0.6, 0.2], 26], [-68, y(6), z + 46, [1, 0, -0.1], 28], [-82, 2, z + 60, [0.6, 0, -0.8], 28], [-102, 1, z + 72, [0.6, 0, -0.8], 28]], 16);
+    ribbon([[-6, y(44), z + 10, [1, 0.3, 0], 10], [10, y(33), z + 18, [1, 0.8, 0], 22], [26, y(19), z + 30, [1, 0.6, 0], 26], [42, y(7), z + 46, [1, 0, -0.2], 28], [62, 1, z + 56, [0.5, 0, -0.9], 28], [86, 1, z + 66, [0.5, 0, -0.9], 28]], 16);
     // languette du plateau, puis nœud
-    ribbon([[-2, y(54), z + 6, [1, 0, 0], 15], [-2, y(47), z + 5, [1, 0, 0], 17], [-2, seam, z + 0.8, [1, 0, 0], 17]]);
+    ribbon([[-10, y(45), z + 6, [1, 0, 0], 14], [-10, y(41), z + 4, [1, 0, 0], 16], [-10, seam - 1, z + 0.8, [1, 0, 0], 16]]);
     const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), satin);
-    knot.scale.set(6, 9, 7);
-    knot.position.set(0, y(54.5), z + 8);
+    knot.scale.set(6, 7, 6);
+    knot.position.set(-10, y(46.5), z + 9);
     knot.castShadow = true;
     body.add(knot);
 
