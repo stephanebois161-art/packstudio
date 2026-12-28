@@ -4359,9 +4359,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       DR.g.rotation.z = step(0.5, 0.59);
       EarL.g.rotation.z = -step(0.74, 0.82);
       EarR.g.rotation.z = step(0.74, 0.82);
-      // le couvercle reste entrouvert (≈12°) pendant que la languette se rabat, puis se ferme en la glissant dans la boîte :
-      // fermé à plat, la languette et ses oreilles balaieraient sous le sol et soulèveraient toute la boîte
-      LID.g.rotation.x = step(0.6, 0.73, Math.PI / 2 - 0.22) + step(0.91, 0.99, 0.22);
+      // le couvercle se ferme à fond d'un coup ; les oreilles puis la languette se rabattent ensuite (groundParts : la boîte reste au sol)
+      LID.g.rotation.x = step(0.6, 0.73);
       TK.g.rotation.x = step(0.83, 0.9);
       tongue.pg.position.y = t > 0 ? tongue.y * phase(t, 0.83, 0.9) : tongue.y;
       fillers.forEach((h) => (h.visible = t > 0));
