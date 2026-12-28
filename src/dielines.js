@@ -4575,7 +4575,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return Math.hypot(x0 + t * dx - x, y0 + t * dy - y) < 0.06;
     };
     const skipOf = (pts) => pts.map((p, i) => (SKIP.some((f) => onSeg(p, f) && onSeg(pts[(i + 1) % pts.length], f)) ? i : -1)).filter((i) => i >= 0);
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), { ...o, skipEdges: skipOf(pts) })));
+    // carton de 0,5 mm (cotes du patron en mm) : chaque pièce est une dalle épaissie vers l'intérieur, les couches repliées se touchent
+    const EP = 0.5;
+    const slabMat = plainMaterials(s).insideMat.clone();
+    slabMat.polygonOffset = true;
+    slabMat.polygonOffsetFactor = 2;
+    slabMat.polygonOffsetUnits = 2;
+    const slabOf = (pp) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pp.map(([x, z]) => new THREE.Vector2(x * k, -z * k))), { depth: EP * k, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, slabMat);
+      m.userData.only3d = true; // à plat seule la feuille est tracée
+      m.userData.noCast = true;
+      return m;
+    };
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), { ...o, inset: ((o.inset || 0) * EP * k) / 0.006, skipEdges: skipOf(pts) });
+      pg.add(slabOf(P(n, pts)));
+      n.g.add(pg);
+    };
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const cub = (a, b, c, d, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
     const YB = 191.3;
@@ -4619,9 +4638,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(D2u, dust2, { part: 'dust', inset: 1 });
     add(D2d, mY(dust2), { part: 'dust', inset: 1 });
     add(TKu, flapU, { part: 'lid' });
-    add(LPu, lipU, { part: 'lid', inset: 2 });
+    add(LPu, lipU, { part: 'lid', inset: 1 }); // la languette glisse contre la paroi avant
     add(TKd, flapD, { part: 'lid' });
-    add(LPd, lipD, { part: 'lid', inset: 2 });
+    add(LPd, lipD, { part: 'lid', inset: 1 });
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const ownerOf = makeOwner(polys);
