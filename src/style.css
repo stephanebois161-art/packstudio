@@ -111,6 +111,8 @@ section.block.soft { background: var(--bg-soft); }
 a.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: transparent; }
 .card-visual { aspect-ratio: 4 / 3; background: linear-gradient(160deg, #f3f6ff, #e6ecfb); display: grid; place-items: center; position: relative; }
 .card-visual svg { width: 46%; height: auto; transition: transform .35s ease; }
+.card-thumb { width: 100%; height: 100%; object-fit: contain; min-height: 0; transition: transform .35s ease; }
+a.card:hover .card-thumb { transform: scale(1.05) translateY(-4px); }
 a.card:hover .card-visual svg { transform: scale(1.08) translateY(-4px); }
 .card-body { padding: 22px 24px 26px; flex: 1; display: flex; flex-direction: column; }
 .card-body .card-link { margin-top: auto; }

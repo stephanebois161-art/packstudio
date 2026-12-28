@@ -27,6 +27,13 @@ if (!cat) {
         <p></p>
         <span class="card-link">Concevoir en 3D →</span>
       </div>`;
+    // vignette du produit monté (public/thumbs) ; l'icône reste si l'image manque
+    const thumb = new Image();
+    thumb.className = 'card-thumb';
+    thumb.alt = v.title;
+    thumb.onload = () => a.querySelector('.card-visual').replaceChildren(thumb);
+    thumb.src = `thumbs/${v.type}.png`;
+    if (thumb.complete && thumb.naturalWidth) thumb.onload();
     a.querySelector('h3').textContent = v.title;
     a.querySelector('p').textContent = v.text;
     list.append(a);
