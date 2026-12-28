@@ -4784,26 +4784,26 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     content.traverse((o) => o.isLine && (o.userData.cutKeep = true));
 
     function fold(t) {
-      const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // les parois penchent vers l'extérieur (les plis diagonaux du PDF : 8,2 mm de plus de chaque côté sur 32,8 mm de haut) : large au pli du milieu, comme un pain à hamburger
       const lean = Math.atan(8.2 / 32.8);
       const WA = Math.PI / 2 - lean;
-      // parois avant et arrière (le couvercle se dresse avec la paroi arrière), ailettes de coin, côtés ; puis les parois du couvercle, la languette du fond, et le couvercle se rabat
-      FW.g.rotation.x = -step(0.03, 0.12, WA);
-      BB.g.rotation.x = step(0.03, 0.12, WA);
-      LB.g.rotation.x = step(0.03, 0.12, 2 * lean);
-      [FEL, FER, BEL, BER].forEach((n) => (n.g.rotation.x = n.sgn * step(0.13, 0.22)));
-      BL.g.rotation.z = -step(0.23, 0.32, WA);
-      BR.g.rotation.z = step(0.23, 0.32, WA);
-      [LEL, LER].forEach((n) => (n.g.rotation.x = n.sgn * step(0.34, 0.42)));
-      LL.g.rotation.z = -step(0.34, 0.42, WA);
-      LR.g.rotation.z = step(0.34, 0.42, WA);
-      LF.g.rotation.x = step(0.43, 0.5, WA);
-      [FFL, FFR].forEach((n) => (n.g.rotation.x = n.sgn * step(0.51, 0.58)));
-      // la languette sert d'appui au couvercle : la partie 1 se plie de 30° vers l'intérieur de la boîte, la partie 2 est parallèle au sol (π − angle de la paroi − 30°)
-      T1.g.rotation.x = -step(0.6, 0.68, Math.PI / 6);
-      T2.g.rotation.x = -step(0.68, 0.74, Math.PI - WA - Math.PI / 6);
-      LT.g.rotation.x = step(0.76, 0.94, WA);
+      // ordre du schéma numéroté : 1 avant du couvercle, 2 parois arrière (fond et couvercle), 3 avant du fond, 4 et 5 languette, 6 ailettes de coin, 7 côtés, 8 le couvercle se rabat
+      // étapes à la suite sans temps mort ; vitesse moitié linéaire, moitié adoucie (pas d'arrêt entre deux étapes)
+      const step = (a, b, ang = Math.PI / 2) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return ang * (0.5 * u + 0.5 * u * u * (3 - 2 * u)); };
+      LF.g.rotation.x = step(0.02, 0.13, WA);
+      BB.g.rotation.x = step(0.13, 0.24, WA);
+      LB.g.rotation.x = step(0.13, 0.24, 2 * lean);
+      FW.g.rotation.x = -step(0.24, 0.35, WA);
+      // la languette sert d'appui au couvercle : la partie 4 se plie de 30° vers l'intérieur de la boîte, la partie 5 est parallèle au sol (π − angle de la paroi − 30°)
+      T1.g.rotation.x = -step(0.35, 0.44, Math.PI / 6);
+      T2.g.rotation.x = -step(0.44, 0.53, Math.PI - WA - Math.PI / 6);
+      [FEL, FER, BEL, BER, LEL, LER, FFL, FFR].forEach((n) => (n.g.rotation.x = n.sgn * step(0.53, 0.64)));
+      BL.g.rotation.z = -step(0.64, 0.76, WA);
+      BR.g.rotation.z = step(0.64, 0.76, WA);
+      LL.g.rotation.z = -step(0.64, 0.76, WA);
+      LR.g.rotation.z = step(0.64, 0.76, WA);
+      // le dessus reste à l'horizontale (il annule l'inclinaison des parois arrière qui le portent) jusqu'à l'étape 8, où il se rabat
+      LT.g.rotation.x = -(BB.g.rotation.x + LB.g.rotation.x) + step(0.76, 0.98, 2 * WA + 2 * lean);
     }
 
     // cotes : A (95,6) sous le patron, B (103,6) à gauche, H (65,6) à droite
