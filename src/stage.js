@@ -13,7 +13,6 @@ const PRESETS = {
   hexflat: new THREE.Vector3(0, 1, 4.5),
   pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
-  vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   bookfront: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret livre rigide : de face, ≈25° de plongée)
@@ -160,11 +159,6 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'pillow3q') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(-d * 0.42, d * 0.09, d * 0.5).multiplyScalar(fitScale);
-    }
-    if (name === 'vin3q') {
-      // coffret à vin : la face à trou rond (+x) est la face avant, l'autre côté reste visible à gauche
-      const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(d * 0.633, d * 0.34, 0).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
@@ -320,15 +314,14 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
   };
   // rendu contrasté (pliage lisible) : moins de lumière ambiante, soleil plus fort, ombres portées plus marquées
   let sunFlip = 1; // -1 : soleil de l'autre côté (vue de l'arrière du modèle : sinon les deux faces visibles sont à contre-jour)
-  let sunZ = 1; // -1 (on === 'right') : soleil venant de la droite d'une vue prise depuis +x, ombre au sol à gauche
-  const setLightFlip = (on) => { sunZ = on === 'right' ? -1 : 1; sunFlip = on === true ? -1 : 1; };
+  const setLightFlip = (on) => { sunFlip = on ? -1 : 1; };
   const setContrast = (on, strong = false) => {
     // strong === 2 : niveau maximal (tiroirs à fourreau) : peu de lumière ambiante, soleil net, ombres franches
     scene.environmentIntensity = on ? (strong === 3 ? 0.26 : strong === 2 ? 0.38 : strong ? 0.16 : 0.4) : 0.75; // niveau 2 : assez de lumière ambiante pour que les faces à l'ombre restent claires (pas de gris sale)
     sun.intensity = on ? (strong === 3 ? 2.6 : strong === 2 ? 2.2 : strong ? 3.1 : 2.4) : 1.6;
     // niveau 2 : ombres nettes (carte d'ombre 4096, biais ajustés) et rendu suréchantillonné x2 (arêtes et traits nets, sans crénelage)
     const sharp = strong >= 2; // niveau 3 : un cran de plus (coffret à bijoux)
-    sun.position.set((sharp ? 1.8 : 3) * sunFlip, sharp ? 9 : 7, (sharp ? 2.4 : 4) * sunFlip * sunZ); // niveau 2 : soleil plus haut, ombre portée courte et nette, faces intérieures mieux éclairées
+    sun.position.set((sharp ? 1.8 : 3) * sunFlip, sharp ? 9 : 7, (sharp ? 2.4 : 4) * sunFlip); // niveau 2 : soleil plus haut, ombre portée courte et nette, faces intérieures mieux éclairées
     if (sun.shadow.mapSize.x !== (sharp ? 4096 : 2048)) { sun.shadow.mapSize.set(sharp ? 4096 : 2048, sharp ? 4096 : 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     sun.shadow.bias = sharp ? -0.0004 : -0.002;
     const pr = sharp ? 2 : Math.min(window.devicePixelRatio, 2);
