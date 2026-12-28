@@ -3605,12 +3605,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const mm = k / 0.006; // un millimètre, en unités d'« inset »
     const HALF = Math.PI / 2;
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    const line = (pg, a, b) => {
-      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
-      l.userData.innerContour = true;
-      pg.add(l);
-    };
-
     // Un corps : face de base (n° 3 du plan) fixe, les deux flancs et le dessus forment le tube, patte collée à l'intérieur, fond (dalle découpée) posé au bout fermé,
     // pattes puis grand volet rabattus par-dessus, rabats repliés dans l'ouverture.
     function body(cfg) {
@@ -3622,15 +3616,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       content.add(root);
       const node = (parent, hx, hy) => ({ g: hinge(parent.g, (hx - parent.hx) * q, (hy - parent.hy) * q, k), hx, hy });
       const P = (n, pts) => pts.map(([x, y]) => [(x - n.hx) * q, (y - n.hy) * q]);
-      // les bords posés sur une ligne de pli ne reçoivent pas de trait de coupe (le pointillé du pli est tracé une seule fois, par la bande)
-      const openX = end < 0 ? X1 : X0;
-      const midX = openX - end * 2.5;
-      const eq = (u, v) => Math.abs(u - v) < 0.06;
-      const isFold = ([x0, y0], [x1, y1]) => [X0, X1, midX].some((h) => eq(x0, h) && eq(x1, h)) || (eq(y0, y1) && Y.slice(0, 4).some((h) => eq(y0, h)) && Math.min(x0, x1) > X0 - 0.06 && Math.max(x0, x1) < X1 + 0.06);
       const add = (n, pts, o = {}) => {
         const local = P(n, pts);
         const pg = panel(local, { only3d: true, noContour: true, part: 'lid', ...o });
-        local.forEach((a, i) => { if (!isFold(pts[i], pts[(i + 1) % pts.length])) line(pg, a, local[(i + 1) % local.length]); });
         n.g.add(pg);
         return pg;
       };
@@ -3646,12 +3634,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const slab = R(X0, a, X1, b);
         pg.add(slabOf(P(n, slab)));
         if (i === 2) pg.userData.ground = cfg.ground;
-        // plis de la bande (partagés avec les voisines : tracés une seule fois par bande)
-        const local = P(n, slab);
-        if (i < 3) foldLine(pg, local[3], local[2], k);
-        foldLine(pg, local[0], local[3], k);
-        foldLine(pg, local[1], local[2], k);
-        if (i === 0) foldLine(pg, local[0], local[1], k);
       });
       add(glue, cfg.glue, { inset: 2.2 * mm });
       // bout fermé : pattes trapézoïdales et grand volet
@@ -3664,12 +3646,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const flap = node(base, endX, cy);
       add(flap, cfg.flap, { art: has(cfg.endArt), part: 'side', inset: -0.45 * mm });
       // ouverture : bande de 2,5 mm sur la tranche du carton puis rabat de 30 mm à l'intérieur
+      const openX = end < 0 ? X1 : X0;
+      const midX = openX - end * 2.5;
       const wraps = strips.map(([n, a, b], i) => {
         const band = node(n, openX, n.hy);
-        const bp = add(band, R(Math.min(openX, midX), a, Math.max(openX, midX), b));
+        add(band, R(Math.min(openX, midX), a, Math.max(openX, midX), b));
         const inner = node(band, midX, n.hy);
         add(inner, cfg.wrap(a, b, i));
-        foldLine(bp, P(band, [[midX, a]])[0], P(band, [[midX, b]])[0], k);
         return [band, inner];
       });
       // fond : dalle découpée (tenons), à plat sous le patron, puis présentée au bout fermé et enfoncée
@@ -3680,7 +3663,6 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const cpts = cfg.cap.map(([x, y]) => [x * q, y * q]);
       const cg = panel(cpts, { only3d: true, noContour: true, part: 'lid' });
       cg.add(slabOf(cpts));
-      cpts.forEach((a, i) => line(cg, a, cpts[(i + 1) % cpts.length]));
       plate.add(cg);
       root.add(cap);
       const size = Y[3] - Y[2];
@@ -3744,18 +3726,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // dans le fourreau : au fond (OX − 137,3 + 2) + demi-longueur du tiroir ; il en dépasse de 32 mm
     const xEnd = OX - 137.3 + 2 + 152.3;
 
+    // Comme la vidéo : les deux corps sont déjà montés, le pliage / dépliage n'est que l'insertion du tiroir (le patron à plat est sur le plan technique)
     function fold(t) {
-      sleeve.fold(t);
-      drawer.fold(t);
-      drawer.root.position.x = (IX + (xEnd - IX) * phase(t, 0.78, 0.98)) * q * k;
-      drawer.root.position.y = 3 * q * k * phase(t, 0.75, 0.78); // soulevé sur le plancher du fourreau (2 mm de carton + jeu)
+      sleeve.fold(1);
+      drawer.fold(1);
+      drawer.root.position.x = (IX + (xEnd - IX) * phase(t, 0.05, 0.95)) * q * k;
+      drawer.root.position.y = 3 * q * k; // à la hauteur du plancher du fourreau (2 mm de carton + jeu)
     }
 
     const res = finish(content, k, fold, Q_FLAT, [
-      ['A', [(OX - 137) * q, 285 * q], [(OX + 169) * q, 285 * q], s.width],
-      ['B', [(OX - 265) * q, -s.depth / 2], [(OX - 265) * q, s.depth / 2], s.depth],
-      ['H', [(OX + 190) * q, 285 * q], [(OX + 190) * q + s.height, 285 * q], s.height],
+      ['A', [(OX - 137) * q, 90 * q], [(OX + 169) * q, 90 * q], s.width],
+      ['B', [(OX - 165) * q, -s.depth / 2], [(OX - 165) * q, s.depth / 2], s.depth],
+      ['H', [(OX + 195) * q, 90 * q], [(OX + 195) * q + s.height, 90 * q], s.height],
     ], { pin: true, noFlip: true, lowLift: true, groundParts: ['ground'] });
+    res.flatSize = null; // la vue de départ n'est pas un patron à plat : pas de « format à plat » affiché
     return res;
   }
 
