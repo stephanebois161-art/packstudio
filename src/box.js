@@ -66,6 +66,11 @@ export const TYPES = {
     dims: { width: 150, depth: 44, height: 113 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-vin': {
+    label: 'Coffret à vin à insertion',
+    dims: { width: 80.6, depth: 80.6, height: 201.1 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-rentrant': {
     label: 'Coffret à couvercle rentrant',
     dims: { width: 103, depth: 107, height: 73 },

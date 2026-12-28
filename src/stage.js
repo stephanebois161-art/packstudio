@@ -13,6 +13,7 @@ const PRESETS = {
   hexflat: new THREE.Vector3(0, 1, 4.5),
   pignon3q: new THREE.Vector3(1, 0.4, 2.5), // calculée dans presetPosition (boîte pignon)
   hex3d: new THREE.Vector3(0.5, 0.9, 1.8),
+  vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
   bookfront: new THREE.Vector3(0, 3, 4), // calculée dans presetPosition (coffret livre rigide : de face, ≈25° de plongée)
@@ -159,6 +160,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
     if (name === 'pillow3q') {
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(-d * 0.42, d * 0.09, d * 0.5).multiplyScalar(fitScale);
+    }
+    if (name === 'vin3q') {
+      // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.31, d * 0.46, d * 0.31).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
