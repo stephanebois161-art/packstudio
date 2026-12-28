@@ -83,6 +83,7 @@ export const CATEGORIES = [
       { type: 'boite-chaussures', title: 'Boîte à couvercle (chaussures)', text: 'Boîte en carton avec couvercle indépendant : fond et couvercle à parois et pattes d’angle (302 × 204 × 61 mm).', icon: ICONS.coffret },
       { type: 'boite-postale', title: 'Boîte postale à couvercle', text: 'Coffret d’expédition en carton ondulé : fond, parois, flancs doubles et couvercle à languette.', icon: ICONS.coffret },
       { type: 'coffret-rentrant', title: 'Coffret à couvercle rentrant', text: 'Coffret en carton blanc à flancs doublés, couvercle à rabats et volet à encoche pour le doigt (103 × 107 × 73 mm, modèle 15130001).', icon: ICONS.coffret },
+      { type: 'coffret-tiroir-long', title: 'Coffret long à tiroir', text: 'Coffret long en carton 2 mm habillé : un fourreau et un tiroir qui s’y glisse (304 × 84 × 84 mm, modèle 360210).', icon: ICONS.coffret },
     ],
   },
   {

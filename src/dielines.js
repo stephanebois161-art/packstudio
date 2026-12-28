@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['coffret-rentrant', 'bac-dossier', 'bac-pente', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
+const FLAT_REST = new Set(['coffret-tiroir-long', 'coffret-rentrant', 'bac-dossier', 'bac-pente', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -3590,6 +3590,173 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['B', [W / 2, yDim], [W / 2 + D, yDim], D],
       ['H', [W / 2 + D + 50, -H / 2], [W / 2 + D + 50, H / 2], H],
     ], { root: content });
+  }
+
+  // ---------- Coffret long à tiroir (304 × 84 × 84 mm, modèle 360210, carton 2 mm habillé) ----------
+  // Deux corps, contours repris du PDF : un fourreau (274 × 90 × 90, fermé à gauche) et un tiroir-tube (304 × 84 × 84, fermé à droite) qui s'y glisse par la droite (comme la vidéo).
+  function buildLongSlide(s, art) {
+    const q = s.width / 304;
+    const k = SCENE_SIZE / (430 * q);
+    const panel = makePanelFactory(s, k);
+    const has = (n) => art.includes(n);
+    const content = new THREE.Group();
+    const EP = 2 * q;
+    const slabOf = makeSlabber(s, k, EP);
+    const mm = k / 0.006; // un millimètre, en unités d'« inset »
+    const HALF = Math.PI / 2;
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const line = (pg, a, b) => {
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b].map(([x, z]) => new THREE.Vector3(x * k, -0.0015, z * k))), cutMat);
+      l.userData.innerContour = true;
+      pg.add(l);
+    };
+
+    // Un corps : face de base (n° 3 du plan) fixe, les deux flancs et le dessus forment le tube, patte collée à l'intérieur, fond (dalle découpée) posé au bout fermé,
+    // pattes puis grand volet rabattus par-dessus, rabats repliés dans l'ouverture.
+    function body(cfg) {
+      const { X0, X1, Y, end, centerX } = cfg; // end : côté du bout fermé (-1 gauche, +1 droite)
+      const cx = (X0 + X1) / 2;
+      const cy = (Y[2] + Y[3]) / 2;
+      const root = new THREE.Group();
+      root.position.x = centerX * q * k;
+      content.add(root);
+      const node = (parent, hx, hy) => ({ g: hinge(parent.g, (hx - parent.hx) * q, (hy - parent.hy) * q, k), hx, hy });
+      const P = (n, pts) => pts.map(([x, y]) => [(x - n.hx) * q, (y - n.hy) * q]);
+      // les bords posés sur une ligne de pli ne reçoivent pas de trait de coupe (le pointillé du pli est tracé une seule fois, par la bande)
+      const openX = end < 0 ? X1 : X0;
+      const midX = openX - end * 2.5;
+      const eq = (u, v) => Math.abs(u - v) < 0.06;
+      const isFold = ([x0, y0], [x1, y1]) => [X0, X1, midX].some((h) => eq(x0, h) && eq(x1, h)) || (eq(y0, y1) && Y.slice(0, 4).some((h) => eq(y0, h)) && Math.min(x0, x1) > X0 - 0.06 && Math.max(x0, x1) < X1 + 0.06);
+      const add = (n, pts, o = {}) => {
+        const local = P(n, pts);
+        const pg = panel(local, { only3d: true, noContour: true, part: 'lid', ...o });
+        local.forEach((a, i) => { if (!isFold(pts[i], pts[(i + 1) % pts.length])) line(pg, a, local[(i + 1) % local.length]); });
+        n.g.add(pg);
+        return pg;
+      };
+      const base = { g: root, hx: cx, hy: cy };
+      const sideB = node(base, cx, Y[2]);
+      const top = node(sideB, cx, Y[1]);
+      const sideF = node(base, cx, Y[3]);
+      const glue = node(top, cx, Y[0]);
+      const strips = [[top, Y[0], Y[1]], [sideB, Y[1], Y[2]], [base, Y[2], Y[3]], [sideF, Y[3], Y[4]]];
+      const names = [null, 'back', null, 'front'];
+      strips.forEach(([n, a, b], i) => {
+        const pg = add(n, R(X0, a, X1, b), { art: !!names[i] && has(names[i]), part: names[i] || 'side' });
+        const slab = R(X0, a, X1, b);
+        pg.add(slabOf(P(n, slab)));
+        if (i === 2) pg.userData.ground = cfg.ground;
+        // plis de la bande (partagés avec les voisines : tracés une seule fois par bande)
+        const local = P(n, slab);
+        if (i < 3) foldLine(pg, local[3], local[2], k);
+        foldLine(pg, local[0], local[3], k);
+        foldLine(pg, local[1], local[2], k);
+        if (i === 0) foldLine(pg, local[0], local[1], k);
+      });
+      add(glue, cfg.glue, { inset: 2.2 * mm });
+      // bout fermé : pattes trapézoïdales et grand volet
+      const endX = end < 0 ? X0 : X1;
+      const dust = [[top, 0], [sideB, 1], [sideF, 3]].map(([n, i], j) => {
+        const d = node(n, endX, n.hy);
+        add(d, cfg.dust[j]);
+        return d;
+      });
+      const flap = node(base, endX, cy);
+      add(flap, cfg.flap, { art: has(cfg.endArt), part: 'side', inset: -0.45 * mm });
+      // ouverture : bande de 2,5 mm sur la tranche du carton puis rabat de 30 mm à l'intérieur
+      const wraps = strips.map(([n, a, b], i) => {
+        const band = node(n, openX, n.hy);
+        const bp = add(band, R(Math.min(openX, midX), a, Math.max(openX, midX), b));
+        const inner = node(band, midX, n.hy);
+        add(inner, cfg.wrap(a, b, i));
+        foldLine(bp, P(band, [[midX, a]])[0], P(band, [[midX, b]])[0], k);
+        return [band, inner];
+      });
+      // fond : dalle découpée (tenons), à plat sous le patron, puis présentée au bout fermé et enfoncée
+      const cap = new THREE.Group();
+      const plate = new THREE.Group();
+      plate.position.y = (-EP / 2) * k;
+      cap.add(plate);
+      const cpts = cfg.cap.map(([x, y]) => [x * q, y * q]);
+      const cg = panel(cpts, { only3d: true, noContour: true, part: 'lid' });
+      cg.add(slabOf(cpts));
+      cpts.forEach((a, i) => line(cg, a, cpts[(i + 1) % cpts.length]));
+      plate.add(cg);
+      root.add(cap);
+      const size = Y[3] - Y[2];
+      const flatPos = new THREE.Vector3(end * 90 * q * k, (EP / 2) * k, 205 * q * k);
+      const inX = (endX - cx - end * 1) * q * k;
+      const outPos = new THREE.Vector3(inX + end * 70 * q * k, (size / 2) * q * k, 0);
+      const inPos = new THREE.Vector3(inX, (size / 2) * q * k, 0);
+
+      const fold = (t) => {
+        const st = (a, b, ang = HALF) => ang * phase(t, a, b);
+        glue.g.rotation.x = st(0.02, 0.1);
+        sideB.g.rotation.x = st(0.1, 0.32);
+        top.g.rotation.x = st(0.14, 0.34);
+        sideF.g.rotation.x = -st(0.1, 0.32);
+        const u = phase(t, 0.34, 0.44);
+        const v = phase(t, 0.44, 0.49);
+        cap.position.lerpVectors(flatPos, outPos, u);
+        cap.position.y += Math.sin(Math.PI * u) * 110 * q * k;
+        cap.position.lerp(inPos, v);
+        cap.rotation.z = end * HALF * u;
+        dust.forEach((d) => (d.g.rotation.z = end * st(0.5, 0.57)));
+        flap.g.rotation.z = end * st(0.57, 0.64);
+        wraps.forEach(([band, inner]) => {
+          band.g.rotation.z = -end * st(0.64, 0.69);
+          inner.g.rotation.z = -end * st(0.69, 0.75);
+        });
+      };
+      return { root, fold };
+    }
+
+    // fourreau (à gauche) : page « 面纸 » 396,7 × 384,8 ; fond 90 × 90
+    const cap90 = [[2, 85.2], [22.5, 85.2], [22.5, 83.2], [67.5, 83.2], [67.5, 85.2], [88, 85.2], [88, 105.7], [90, 105.7], [90, 150.7], [88, 150.7], [88, 171.2], [67.5, 171.2], [67.5, 173.2], [22.5, 173.2], [22.5, 171.2], [2, 171.2], [2, 150.7], [0, 150.7], [0, 105.7], [2, 105.7]].map(([x, y]) => [x - 45, y - 128.2]);
+    const OX = -16;
+    const sleeve = body({
+      X0: 89.6, X1: 364.2, Y: [98, 188.6, 279.2, 369.8, 459.8], end: -1, centerX: OX, ground: true, endArt: 'sideL',
+      glue: [[89.6, 98], [93.7, 75], [360.1, 75], [364.2, 98]],
+      dust: [
+        [[89.6, 98], [89.5, 188.3], [69.6, 174.2], [69.6, 112.1]],
+        [[89.5, 188.9], [89.1, 279.2], [87.3, 276.7], [69.6, 276.7], [69.6, 208.4]],
+        [[89.2, 369.8], [89.6, 459.8], [69.6, 439.8], [69.6, 372.3], [87.3, 372.3]],
+      ],
+      flap: [[89.6, 279.2], [89.6, 369.8], [89.1, 369.8], [89.1, 369.3], [0, 369.3], [0, 279.7], [89.1, 279.7]],
+      wrap: (a, b) => [[366.7, a], [368.7, a + 2], [396.7, a + 2], [396.7, b - 2], [368.7, b - 2], [366.7, b]],
+      cap: cap90,
+    });
+    // tiroir-tube (à droite) : page « 面纸 » 420,7 × 360,8 ; fond 84 × 84
+    const cap84 = [[2, 85.2], [21, 85.2], [21, 83.2], [63, 83.2], [63, 85.2], [82, 85.2], [82, 104.2], [84, 104.2], [84, 146.2], [82, 146.2], [82, 165.2], [63, 165.2], [63, 167.2], [21, 167.2], [21, 165.2], [2, 165.2], [2, 146.2], [0, 146.2], [0, 104.2], [2, 104.2]].map(([x, y]) => [x - 42, y - 125.2]);
+    const IX = OX + 380;
+    const drawer = body({
+      X0: 32.5, X1: 337.1, Y: [98, 182.6, 267.2, 351.8, 435.8], end: 1, centerX: IX, ground: false, endArt: 'sideR',
+      glue: [[32.5, 98], [36.6, 75], [333, 75], [337.1, 98]],
+      dust: [
+        [[337.1, 182.6], [337.1, 98], [357.1, 118], [357.1, 162.4]],
+        [[337.1, 267.2], [337.1, 182.9], [357.1, 202.8], [357.1, 264.7], [339.4, 264.7]],
+        [[337.1, 435.8], [337.1, 351.8], [339.4, 354.3], [357.1, 354.3], [357.1, 415.8]],
+      ],
+      flap: [[337.1, 267.2], [337.5, 267.7], [420.7, 267.7], [420.7, 351.3], [337.6, 351.3], [337.1, 351.8]],
+      wrap: (a, b) => [[30, a], [30, b], [28, b - 2], [0, b - 2], [0, a + 2], [28, a + 2]],
+      cap: cap84,
+    });
+    // dans le fourreau : au fond (OX − 137,3 + 2) + demi-longueur du tiroir ; il en dépasse de 32 mm
+    const xEnd = OX - 137.3 + 2 + 152.3;
+
+    function fold(t) {
+      sleeve.fold(t);
+      drawer.fold(t);
+      drawer.root.position.x = (IX + (xEnd - IX) * phase(t, 0.78, 0.98)) * q * k;
+      drawer.root.position.y = 3 * q * k * phase(t, 0.75, 0.78); // soulevé sur le plancher du fourreau (2 mm de carton + jeu)
+    }
+
+    const res = finish(content, k, fold, Q_FLAT, [
+      ['A', [(OX - 137) * q, 285 * q], [(OX + 169) * q, 285 * q], s.width],
+      ['B', [(OX - 265) * q, -s.depth / 2], [(OX - 265) * q, s.depth / 2], s.depth],
+      ['H', [(OX + 190) * q, 285 * q], [(OX + 190) * q + s.height, 285 * q], s.height],
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['ground'] });
+    return res;
   }
 
   // ---------- Coffret à couvercle rentrant (modèle 15130001, PDF source et vidéo) : carton blanc 0,5 mm ----------
@@ -8858,7 +9025,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return buildSheet(s, art, { ...CFG_buildCookieFlip, windowHoles: true }); // le couvercle a sa vraie fenêtre (on la voit en vue de dessus une fois fermé)
   }
 
-  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, 'coffret-tiroir-long': buildLongSlide, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -8870,6 +9037,7 @@ export const DIELINE_ART = {
   'boite-articulee': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'boite-fenetre': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'panier-cloisons': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
+  'coffret-tiroir-long': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'coffret-rentrant': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-pente': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
   'bac-dossier': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR'] },
