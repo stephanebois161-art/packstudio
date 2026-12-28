@@ -4584,9 +4584,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // Pièces : face avant (FA, la base à plat), bande (SB) et contre-paroi (FL) à gauche, côtés (SD1, SD2), face arrière (BK) avec son rabat à languette
     // patron dressé face à la caméra, dans le sens du PDF : le tube est vertical, la contre-paroi à gauche, le bas (rabats « d ») en bas
     const rot = new THREE.Group();
-    const turn = new THREE.Group(); // demi-tour de l'étui autour de son axe vertical : la face avant imprimée finit face à la caméra
-    turn.add(rot);
-    content.add(turn);
+    content.add(rot);
     const FA = { g: rot, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
     const SB = node(FA, 47.9, 95.65, qb, qh);
     const FL = node(SB, 35.1, 95.65, qa, qh);
@@ -4637,7 +4635,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 bande et 2 contre-paroi (à l'intérieur) ; 3 à 6 les faces se relèvent et forment l'étui ;
-      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut (l'étui fait demi-tour pendant ce temps)
+      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut
       SB.g.rotation.z = -step(0.03, 0.1);
       FL.g.rotation.z = -step(0.1, 0.17);
       SD1.g.rotation.z = step(0.19, 0.29);
@@ -4649,11 +4647,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       D1u.g.rotation.x = D2u.g.rotation.x = step(0.75, 0.82);
       TKu.g.rotation.x = step(0.83, 0.9);
       LPu.g.rotation.x = step(0.91, 0.98);
-      // axe du tube : milieu de la section (x = 0, y = moitié de la profondeur)
-      const th = step(0.73, 0.98, Math.PI);
-      const cy = (D * k) / 2;
-      turn.rotation.z = th;
-      turn.position.set(cy * Math.sin(th), cy * (1 - Math.cos(th)), 0);
+
     }
 
     // cotes : A (35,6) et B (25,6) sous la face avant et le côté, H (121,6) à gauche du patron
