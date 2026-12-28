@@ -302,6 +302,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     parent.add(line);
   }
 
+  // Épaisseur réelle du carton : dalle de « mm » millimètres prolongeant une pièce vers l'intérieur (+y local). À plat, seule la feuille est tracée.
+  function makeSlabber(s, k, mm) {
+    const mat = plainMaterials(s).insideMat.clone();
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = 2;
+    mat.polygonOffsetUnits = 2;
+    return (pts) => {
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x * k, -z * k))), { depth: mm * k, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, mat);
+      m.userData.only3d = true;
+      m.userData.noCast = true;
+      return m;
+    };
+  }
+
   // ---------- Assemblage commun : orientation, échelle 2D / 3D, centrage, cotes ----------
   // opts.pin : la pièce de base (à l'origine du contenu) reste en place pendant le pliage au lieu de recentrer la boîte
   // englobante à chaque image (qui fait dériver tout le patron quand des pièces se déplacent loin du plateau).
@@ -4453,7 +4469,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const P = (n, pts) => pts.map(([X, Y]) => [M * (X - n.hx) * n.sx, (Y - n.hy) * n.sz]);
     const polys = [];
     const layers = []; // pattes d'angle : à plat elles touchent le sol, elles ne se décalent d'une couche qu'une fois repliées (voir fold)
-    const add = (n, pts, o = {}) => (polys.push({ n, pts }), n.g.add(panel(P(n, pts), o)));
+    // carton de 0,5 mm (cotes du patron en mm) : chaque pièce est une dalle épaissie vers l'intérieur, les couches repliées se touchent
+    const EP = 0.5;
+    const slabOf = makeSlabber(s, k, EP);
+    const add = (n, pts, o = {}) => {
+      polys.push({ n, pts });
+      const pg = panel(P(n, pts), o);
+      pg.add(slabOf(P(n, pts)));
+      n.g.add(pg);
+    };
     const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const layer = (n, ins) => layers.push([n.g.children[n.g.children.length - 1], ins]);
     const cub = (a, b, c, d, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n; const w = 1 - u; return [w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]; });
@@ -4486,22 +4510,22 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(TLW, R(0, 65.75, 61, 367.75), { part: 'side' });
     add(TRW, R(263, 65.75, 325, 367.75), { part: 'side' });
     add(TCLu, [[1.5, 64.25], [1.5, 3.25], [56.3, 3.25], [59.5, 64.33]], { part: 'lid' });
-    layer(TCLu, 2);
+    layer(TCLu, 1);
     add(TCLd, [[1.5, 369.25], [1.5, 430.25], [56.3, 430.25], [59.5, 369.17]], { part: 'lid' });
-    layer(TCLd, 2);
+    layer(TCLd, 1);
     add(TCRu, [[264.5, 64.33], [267.7, 3.25], [320.3, 3.25], [323.5, 64.33]], { part: 'lid' });
-    layer(TCRu, 2);
+    layer(TCRu, 1);
     add(TCRd, [[264.5, 369.17], [267.7, 430.25], [320.3, 430.25], [323.5, 369.17]], { part: 'lid' });
-    layer(TCRd, 2);
+    layer(TCRd, 1);
 
     add(LT, R(325, 62, 528.5, 371.5), { art: has('front'), part: 'lid' });
     add(LWu, R(326.5, 0, 527, 62), { art: has('back'), part: 'lid' });
     add(LWd, R(326.5, 371.5, 527, 433.5), { art: has('front'), part: 'lid' });
     add(LRW, [[528.5, 63.5], [590.5, 63.5], [590.5, 208.75], ...cub([590.5, 208.75], [586.08, 208.75], [582.5, 212.33], [582.5, 216.75]).slice(1), ...cub([582.5, 216.75], [582.5, 221.17], [586.08, 224.75], [590.5, 224.75]).slice(1), [590.5, 370], [528.5, 370]], { art: has('sideR'), part: 'lid' });
     add(LCRu, [[530, 62.08], [533.2, 1], [589, 1], [589, 62], [590.5, 63.5], [528.5, 63.5]], { part: 'lid' });
-    layer(LCRu, 2);
+    layer(LCRu, 1);
     add(LCRd, [[530, 371.42], [533.2, 432.5], [589, 432.5], [589, 371.5], [590.5, 370], [528.5, 370]], { part: 'lid' });
-    layer(LCRd, 2);
+    layer(LCRd, 1);
 
     // Patron 2D : les plis du PDF, chacun porté par la pièce qui le contient (attribution géométrique).
     const FOLDS = [[61,65.75,61,367.75],[263,367.75,263,65.75],[325,367.75,325,65.75],[528.5,370,528.5,63.5],[261.5,64.25,62.5,64.25],[62.5,369.25,261.5,369.25],[527,62,326.5,62],[326.5,371.5,527,371.5],[61,65.75,0,65.75],[0,367.75,61,367.75],[325,65.75,263,65.75],[263,367.75,325,367.75],[590.5,63.5,528.5,63.5],[528.5,370,590.5,370]];
@@ -4529,7 +4553,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       LCRd.g.rotation.x = -step(0.56, 0.64);
       LWu.g.rotation.x = step(0.66, 0.74);
       LWd.g.rotation.x = -step(0.66, 0.74);
-      layers.forEach(([pg, ins]) => (pg.position.y = ins * 0.006 * phase(t, 0.18, 0.64)));
+      layers.forEach(([pg, ins]) => (pg.position.y = ins * EP * k * phase(t, 0.18, 0.64)));
       LT.g.rotation.z = step(0.78, 0.94);
     }
 
