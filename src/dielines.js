@@ -4735,7 +4735,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const bber = [[133.4, 208.01], [137.52, 203.88], [166.2, 196.72], [166.2, 188.33], [141.6, 175.21]];
     const lbP = [[37.8, 142.41], [133.4, 142.41], [146, 173.42], [141.6, 175.21], [29.6, 175.21], [25.2, 173.42]];
     const lber = [[133.4, 142.41], [137.52, 146.53], [166.2, 153.7], [166.2, 158.67], [146, 173.42]];
-    const lfP = [[37.8, 33.81], [133.4, 33.81], [147.14, 0], [24.07, 0]];
+    // encoche de verrouillage (la fente en U du PDF) découpée dans la paroi avant du couvercle : visible sur la boîte montée
+    const lfP = [[37.8, 33.81], [69.6, 33.81], [69.6, 32.31], [70.3, 31.1], [71.1, 30.81], [100.1, 30.81], [100.9, 31.1], [101.6, 32.31], [101.6, 33.81], [133.4, 33.81], [147.14, 0], [24.07, 0]];
     const lfer = [[133.4, 33.81], [147.14, 0], [166.2, 13.92], [166.2, 22.51], [137.52, 29.69]];
     const FEL = nodeD(FW, 37.8, 311.61, 29.6, 344.41, qa, qh, mx(fer));
     const FER = nodeD(FW, 133.4, 311.61, 141.6, 344.41, qa, qh, fer);
@@ -4759,6 +4760,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     add(BER, bber, { part: 'lid', inset: 1 });
     add(LB, lbP, { art: has('back'), part: 'lid' });
     add(LT, R(37.8, 33.81, 133.4, 142.41), { art: has('front'), part: 'lid' });
+    // petite langue découpée par la fente en U : elle reste dans le plan du dessus et dépasse devant la paroi avant
+    add(LT, [[69.6, 33.81], [69.6, 32.31], [70.3, 31.1], [71.1, 30.81], [100.1, 30.81], [100.9, 31.1], [101.6, 32.31], [101.6, 33.81]], { part: 'lid' });
     add(LL, [[37.8, 33.81], [5, 25.61], [0, 26.86], [0, 149.36], [5, 150.61], [37.8, 142.41]], { art: has('sideL'), part: 'lid' });
     add(LR, mx([[37.8, 33.81], [5, 25.61], [0, 26.86], [0, 149.36], [5, 150.61], [37.8, 142.41]]), { art: has('sideR'), part: 'lid' });
     add(LF, lfP, { art: has('front'), part: 'lid' });
@@ -4787,23 +4790,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       // les parois penchent vers l'extérieur (les plis diagonaux du PDF : 8,2 mm de plus de chaque côté sur 32,8 mm de haut) : large au pli du milieu, comme un pain à hamburger
       const lean = Math.atan(8.2 / 32.8);
       const WA = Math.PI / 2 - lean;
-      // ordre du schéma numéroté : 1 avant du couvercle, 2 parois arrière (fond et couvercle), 3 avant du fond, 4 et 5 languette, 6 ailettes de coin, 7 côtés, 8 le couvercle se rabat
+      // ordre du schéma numéroté : 1 avant du couvercle, 2 paroi arrière du couvercle, 3 ailettes du couvercle, 4 côtés du couvercle,
+      // 5 paroi arrière du fond, 6 avant du fond, 7 ailettes du fond, 8 côtés du fond, 9 et 10 languette, 11 le couvercle se rabat
       // étapes à la suite sans temps mort ; vitesse moitié linéaire, moitié adoucie (pas d'arrêt entre deux étapes)
       const step = (a, b, ang = Math.PI / 2) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return ang * (0.5 * u + 0.5 * u * u * (3 - 2 * u)); };
-      LF.g.rotation.x = step(0.02, 0.13, WA);
-      BB.g.rotation.x = step(0.13, 0.24, WA);
-      LB.g.rotation.x = step(0.13, 0.24, 2 * lean);
-      FW.g.rotation.x = -step(0.24, 0.35, WA);
-      // la languette sert d'appui au couvercle : la partie 4 se plie de 30° vers l'intérieur de la boîte, la partie 5 est parallèle au sol (π − angle de la paroi − 30°)
-      T1.g.rotation.x = -step(0.35, 0.44, Math.PI / 6);
-      T2.g.rotation.x = -step(0.44, 0.53, Math.PI - WA - Math.PI / 6);
-      [FEL, FER, BEL, BER, LEL, LER, FFL, FFR].forEach((n) => (n.g.rotation.x = n.sgn * step(0.53, 0.64)));
-      BL.g.rotation.z = -step(0.64, 0.76, WA);
-      BR.g.rotation.z = step(0.64, 0.76, WA);
-      LL.g.rotation.z = -step(0.64, 0.76, WA);
-      LR.g.rotation.z = step(0.64, 0.76, WA);
-      // le dessus reste à l'horizontale (il annule l'inclinaison des parois arrière qui le portent) jusqu'à l'étape 8, où il se rabat
-      LT.g.rotation.x = -(BB.g.rotation.x + LB.g.rotation.x) + step(0.76, 0.98, 2 * WA + 2 * lean);
+      const ears = (list, a, b) => list.forEach((n) => (n.g.rotation.x = n.sgn * step(a, b)));
+      LF.g.rotation.x = step(0.01, 0.09, WA);
+      LT.g.rotation.x = step(0.09, 0.18, WA); // pli 2 : le dessus se dresse par rapport à sa paroi arrière (sa forme finale)
+      ears([FFL, FFR, LEL, LER], 0.18, 0.26);
+      LL.g.rotation.z = -step(0.26, 0.35, WA);
+      LR.g.rotation.z = step(0.26, 0.35, WA);
+      // 5 : la paroi arrière du fond se lève et le couvercle, ouvert, vient se poser à plat sur la table (les deux parois arrière ont la même hauteur)
+      BB.g.rotation.x = step(0.35, 0.45, WA);
+      FW.g.rotation.x = -step(0.45, 0.53, WA);
+      ears([FEL, FER, BEL, BER], 0.53, 0.61);
+      BL.g.rotation.z = -step(0.61, 0.69, WA);
+      BR.g.rotation.z = step(0.61, 0.69, WA);
+      // la languette sert d'appui au couvercle : la partie 9 se plie de 30° vers l'intérieur de la boîte, la partie 10 est parallèle au sol (π − angle de la paroi − 30°)
+      T1.g.rotation.x = -step(0.69, 0.75, Math.PI / 6);
+      T2.g.rotation.x = -step(0.75, 0.81, Math.PI - WA - Math.PI / 6);
+      // 11 : le couvercle tourne autour de la charnière arrière
+      LB.g.rotation.x = -2 * BB.g.rotation.x + step(0.81, 0.99, 2 * WA + 2 * lean);
     }
 
     // cotes : A (95,6) sous le patron, B (103,6) à gauche, H (65,6) à droite
@@ -4813,7 +4820,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       ['A', [-W / 2, zBot], [W / 2, zBot], W],
       ['B', [-xSide, -D / 2], [-xSide, D / 2], D],
       ['H', [xSide, -Ht / 2], [xSide, Ht / 2], Ht],
-    ], { pin: true, noFlip: true, lowLift: true });
+    ], { pin: true, noFlip: true, lowLift: true, groundParts: ['front'] }); // sol = le fond : la boîte ne saute pas pendant le pliage
   }
 
   // ---------- Boîte postale carrée ouverte (300 × 300 × 50 mm), contours repris du fichier source ----------
