@@ -130,7 +130,7 @@ export function makeNote(A, B, text) {
 // Mode « patron debout, caméra figée, aucun trait pendant le pliage » : appliqué par défaut à tous les emballages à patron plié (voir finish).
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
-const FLAT_REST = new Set(['boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-essence', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
+const FLAT_REST = new Set(['boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
 const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
@@ -4582,12 +4582,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const mY = (pts) => pts.map(([x, y]) => [x, YB - y]).reverse(); // symétrie des deux bouts (axe y = 95,65)
 
     // Pièces : face avant (FA, la base à plat), bande (SB) et contre-paroi (FL) à gauche, côtés (SD1, SD2), face arrière (BK) avec son rabat à languette
-    // le patron est posé à plat tourné d'un quart de tour (sens horaire) : le tube est à l'horizontale, la contre-paroi en haut
+    // patron dressé face à la caméra, dans le sens du PDF : le tube est vertical, la contre-paroi à gauche, le bas (rabats « d ») en bas
     const rot = new THREE.Group();
-    rot.rotation.y = -Math.PI / 2;
-    const stand = new THREE.Group(); // l'étui se dresse sur son bout fermé (le bas, côté rabats « d »)
-    stand.add(rot);
-    content.add(stand);
+    const turn = new THREE.Group(); // demi-tour de l'étui autour de son axe vertical : la face avant imprimée finit face à la caméra
+    turn.add(rot);
+    content.add(turn);
     const FA = { g: rot, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
     const SB = node(FA, 47.9, 95.65, qb, qh);
     const FL = node(SB, 35.1, 95.65, qa, qh);
@@ -4638,31 +4637,32 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
       // ordre noté : 1 bande et 2 contre-paroi (à l'intérieur) ; 3 à 6 les faces se relèvent et forment l'étui ;
-      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; la boîte se dresse ; puis 10, 11, 12 pour le haut
-      SB.g.rotation.z = -step(0.02, 0.07);
-      FL.g.rotation.z = -step(0.07, 0.12);
-      SD1.g.rotation.z = step(0.13, 0.21);
-      BK.g.rotation.z = step(0.21, 0.29);
-      SD2.g.rotation.z = step(0.29, 0.37);
-      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.39, 0.45);
-      TKd.g.rotation.x = -step(0.45, 0.51);
-      LPd.g.rotation.x = -step(0.51, 0.57);
-      // le bas est fermé : l'étui se met debout, puis le haut se ferme
-      stand.rotation.z = step(0.59, 0.74);
-      stand.rotation.y = -step(0.59, 0.74); // la face avant imprimée se présente face à la caméra
-      D1u.g.rotation.x = D2u.g.rotation.x = step(0.76, 0.83);
-      TKu.g.rotation.x = step(0.83, 0.91);
+      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut (l'étui fait demi-tour pendant ce temps)
+      SB.g.rotation.z = -step(0.03, 0.1);
+      FL.g.rotation.z = -step(0.1, 0.17);
+      SD1.g.rotation.z = step(0.19, 0.29);
+      BK.g.rotation.z = step(0.29, 0.39);
+      SD2.g.rotation.z = step(0.39, 0.49);
+      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.51, 0.58);
+      TKd.g.rotation.x = -step(0.59, 0.66);
+      LPd.g.rotation.x = -step(0.67, 0.73);
+      D1u.g.rotation.x = D2u.g.rotation.x = step(0.75, 0.82);
+      TKu.g.rotation.x = step(0.83, 0.9);
       LPu.g.rotation.x = step(0.91, 0.98);
+      // axe du tube : milieu de la section (x = 0, y = moitié de la profondeur)
+      const th = step(0.73, 0.98, Math.PI);
+      const cy = (D * k) / 2;
+      turn.rotation.z = th;
+      turn.position.set(cy * Math.sin(th), cy * (1 - Math.cos(th)), 0);
     }
 
-    // cotes dans le repère tourné : A (35,6) à gauche et B (25,6) à droite, verticales ; H (121,6) horizontale en dessous
-    const xLeft = -(60.8 * qh + 34.85 * qb + 22);
-    const xRight = 60.8 * qh + 34.85 * qb + 22;
-    const zBot = 53.4 * qa + 50.7 * qb + 20;
+    // cotes : A (35,6) et B (25,6) sous la face avant et le côté, H (121,6) à gauche du patron
+    const xLeft = -(W / 2 + 12.8 * qb + 35.1 * qa + 16);
+    const zBot = 95.65 * qh + 10; // A sous le patron, B au-dessus : les deux étiquettes ne se chevauchent pas
     return finish(content, k, fold, Q_FLAT, [
-      ['A', [xLeft, -W / 2], [xLeft, W / 2], W],
-      ['B', [xRight, W / 2], [xRight, W / 2 + D], D],
-      ['H', [-Ht / 2, zBot], [Ht / 2, zBot], Ht],
+      ['A', [-W / 2, zBot], [W / 2, zBot], W],
+      ['B', [W / 2, -zBot], [W / 2 + D, -zBot], D],
+      ['H', [xLeft, -Ht / 2], [xLeft, Ht / 2], Ht],
     ], { pin: true, noFlip: true, lowLift: true });
   }
 
