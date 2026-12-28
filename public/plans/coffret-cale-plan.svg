@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -100 840 700" font-family="Segoe UI, Arial, sans-serif">
+<rect x="-30" y="-100" width="840" height="700" fill="#fff"/>
+<style>.c{fill:none;stroke:#d9363e;stroke-width:1.2}.f{fill:none;stroke:#3b6fe0;stroke-width:1.1;stroke-dasharray:7 5}text{fill:#1c2130;font-size:13px}.h{font-weight:700}</style>
+<text x="-5" y="-66" class="h" style="font-size:20px">Coffret haut à cale percée — Plan de découpe (patron à plat)</text>
+<text x="-5" y="-44">Modèle 100250 · tracé repris du fichier source · unité : mm</text>
+<polyline class="c" points="497.7,186.9 497.7,487.9"/>
+<polyline class="c" points="16,487.9 0,483.7"/>
+<polyline class="c" points="0,483.7 0,191.5"/>
+<polyline class="c" points="0,191.5 16,186.9"/>
+<polyline class="c" points="257.2,186.9 291.2,153.3"/>
+<polyline class="c" points="343.5,153.3 377.8,186.9"/>
+<polyline class="c" points="291.2,153.3 257.8,119.3"/>
+<polyline class="c" points="376.8,119.3 343.5,153.3"/>
+<polyline class="c" points="257.8,119.3 224.5,109.8"/>
+<polyline class="c" points="224.5,109.8 224.5,42.5"/>
+<polyline class="c" points="224.5,42.5 257.8,33.7"/>
+<polyline class="c" points="376.8,33.7 410.5,42.5"/>
+<polyline class="c" points="410.5,42.5 410.5,109.8"/>
+<polyline class="c" points="410.5,109.8 376.8,119.3"/>
+<polyline class="c" points="257.8,33.7 267,0"/>
+<polyline class="c" points="267,0 367.6,0"/>
+<polyline class="c" points="367.6,0 376.8,33.7"/>
+<polyline class="c" points="136.9,186.9 139.5,183.7"/>
+<polyline class="c" points="139.5,183.7 140.8,153.3"/>
+<polyline class="c" points="140.8,153.3 223.2,153.3"/>
+<polyline class="c" points="223.2,153.3 257.2,186.9"/>
+<polyline class="c" points="377.8,186.9 412.1,153.3"/>
+<polyline class="c" points="412.1,153.3 493.8,153.3"/>
+<polyline class="c" points="493.8,153.3 494.4,183.7"/>
+<polyline class="c" points="494.4,183.7 497.7,186.9"/>
+<polyline class="c" points="16,186.9 16,66.7"/>
+<polyline class="c" points="16,66.7 136.6,66.7"/>
+<polyline class="c" points="136.6,66.7 136.6,186.9"/>
+<polyline class="c" points="35.9,51.6 116.7,51.6"/>
+<polyline class="c" points="35.9,51.6 23.2,51.6"/>
+<polyline class="c" points="23.2,51.6 19.3,52.9"/>
+<polyline class="c" points="19.3,52.9 16.7,55.6"/>
+<polyline class="c" points="16.7,55.6 16,58.2"/>
+<polyline class="c" points="16,58.2 16,63.7"/>
+<polyline class="c" points="16,63.7 35.9,66.7"/>
+<polyline class="c" points="116.7,51.6 129.4,51.6"/>
+<polyline class="c" points="129.4,51.6 133.3,52.9"/>
+<polyline class="c" points="133.3,52.9 135.9,55.6"/>
+<polyline class="c" points="135.9,55.6 136.6,58.2"/>
+<polyline class="c" points="136.6,58.2 136.6,63.7"/>
+<polyline class="c" points="136.6,63.7 116.7,66.7"/>
+<polyline class="c" points="136.6,487.9 136.6,568.6"/>
+<polyline class="c" points="136.6,568.6 133,572.2"/>
+<polyline class="c" points="133,572.2 99.7,572.2"/>
+<polyline class="c" points="99.7,572.2 96.4,568.6"/>
+<polyline class="c" points="96.4,568.6 96.4,548.4"/>
+<polyline class="c" points="96.4,548.4 55.9,548.4"/>
+<polyline class="c" points="55.9,548.4 55.9,568.6"/>
+<polyline class="c" points="55.9,568.6 52.6,572.2"/>
+<polyline class="c" points="52.6,572.2 19.3,572.2"/>
+<polyline class="c" points="19.3,572.2 16,568.6"/>
+<polyline class="c" points="16,568.6 16,487.9"/>
+<polyline class="c" points="257.2,487.9 257.2,544.1"/>
+<polyline class="c" points="257.2,544.1 200.3,544.1"/>
+<polyline class="c" points="200.3,544.1 197.1,540.5"/>
+<polyline class="c" points="197.1,540.5 197.1,528.1"/>
+<polyline class="c" points="197.1,528.1 136.6,487.9"/>
+<polyline class="c" points="377.8,487.9 337.6,548.4"/>
+<polyline class="c" points="337.6,548.4 337.6,568.6"/>
+<polyline class="c" points="337.6,568.6 333.7,572.2"/>
+<polyline class="c" points="333.7,572.2 301,572.2"/>
+<polyline class="c" points="301,572.2 297.4,568.6"/>
+<polyline class="c" points="297.4,568.6 297.4,548.4"/>
+<polyline class="c" points="297.4,548.4 257.2,487.9"/>
+<polyline class="c" points="497.7,487.9 437.9,528.1"/>
+<polyline class="c" points="437.9,528.1 437.9,540.5"/>
+<polyline class="c" points="437.9,540.5 434.3,544.1"/>
+<polyline class="c" points="434.3,544.1 377.8,544.1"/>
+<polyline class="c" points="377.8,544.1 377.8,487.9"/>
+<polyline class="c" points="332.4,92.8 332.1,95.7 331.2,98.6 329.8,101.2 327.9,103.4 325.7,105.3 323.1,106.7 320.3,107.6 317.3,107.8 314.4,107.6 311.6,106.7 309,105.3 306.7,103.4 304.8,101.2 303.4,98.6 302.6,95.7 302.3,92.8 302.6,89.9 303.4,87.1 304.8,84.5 306.7,82.2 309,80.3 311.6,78.9 314.4,78.1 317.3,77.8 320.3,78.1 323.1,78.9 325.7,80.3 327.9,82.2 329.8,84.5 331.2,87.1 332.1,89.9 332.4,92.8"/>
+<polyline class="c" points="276.8,183 357.8,183 357.8,185.9 317.3,185.9 276.8,185.9 276.8,183"/>
+<polyline class="f" points="377.8,186.9 377.8,487.9"/>
+<polyline class="f" points="257.2,186.9 257.2,487.9"/>
+<polyline class="f" points="136.6,186.9 136.6,487.9"/>
+<polyline class="f" points="16,186.9 16,487.9"/>
+<polyline class="f" points="257.2,186.9 377.8,186.9"/>
+<polyline class="f" points="291.2,153.3 343.5,153.3"/>
+<polyline class="f" points="257.8,119.3 376.8,119.3"/>
+<polyline class="f" points="257.8,33.7 257.8,119.3"/>
+<polyline class="f" points="376.8,33.7 376.8,119.3"/>
+<polyline class="f" points="257.8,33.7 376.8,33.7"/>
+<polyline class="f" points="136.9,186.9 257.2,186.9"/>
+<polyline class="f" points="377.8,186.9 497.7,186.9"/>
+<polyline class="f" points="16,186.9 136.6,186.9"/>
+<polyline class="f" points="35.9,66.7 116.7,66.7"/>
+<polyline class="f" points="35.9,51.6 35.9,66.7"/>
+<polyline class="f" points="116.7,51.6 116.7,66.7"/>
+<polyline class="f" points="16,487.9 136.6,487.9"/>
+<polyline class="f" points="136.6,487.9 257.2,487.9"/>
+<polyline class="f" points="257.2,487.9 377.8,487.9"/>
+<polyline class="f" points="377.8,487.9 497.7,487.9"/>
+<text x="560" y="10" class="h">LÉGENDE</text>
+<polyline class="c" points="560,34 600,34"/><text x="610" y="39">Trait de coupe</text>
+<polyline class="f" points="560,56 600,56"/><text x="610" y="61">Pli (rainage)</text>
+<text x="560" y="100" class="h">CARACTÉRISTIQUES</text>
+<text x="560" y="124">Fabrication</text><text x="660" y="124" class="h">120,6 × 120,6 × 301,1</text>
+<text x="560" y="146">Intérieur</text><text x="660" y="146" class="h">120 × 120 × 300</text>
+<text x="560" y="168">Extérieur</text><text x="660" y="168" class="h">121 × 121 × 302</text>
+<text x="560" y="190">Matière</text><text x="660" y="190" class="h">carton blanc</text>
+<text x="560" y="212">Épaisseur</text><text x="660" y="212" class="h">0,5 mm</text>
+<text x="560" y="234">Patron à plat</text><text x="660" y="234" class="h">497,9 × 572</text>
+</svg>

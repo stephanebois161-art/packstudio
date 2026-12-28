@@ -78,6 +78,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-cale': {
+    label: 'Coffret haut à cale percée',
+    dims: { width: 120.6, depth: 120.6, height: 301.1 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-vin': {
     label: 'Coffret à vin à insertion',
     dims: { width: 80.6, depth: 80.6, height: 201.1 },
