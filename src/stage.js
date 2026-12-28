@@ -162,9 +162,9 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       return new THREE.Vector3(-d * 0.42, d * 0.09, d * 0.5).multiplyScalar(fitScale);
     }
     if (name === 'vin3q') {
-      // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence
+      // coffret à vin : la face à trou rond (+x) est la face avant, l'autre côté reste visible à gauche
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(d * 0.4, d * 0.34, d * 0.49).multiplyScalar(fitScale);
+      return new THREE.Vector3(d * 0.56, d * 0.34, d * 0.29).multiplyScalar(fitScale);
     }
     if (name === 'hex3d') {
       const d = Math.max(9, 13 / camera.aspect);
