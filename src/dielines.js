@@ -3709,15 +3709,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       FR.g.rotation.z = step(0.28, 0.36);
       WL.g.rotation.z = -step(0.37, 0.45); // 5
       WR.g.rotation.z = step(0.37, 0.45);
-      SL.g.rotation.z = -step(0.46, 0.56); // 6
-      SR.g.rotation.z = step(0.46, 0.56);
-      A.g.rotation.x = step(0.57, 0.66); // 7
-      B.g.rotation.x = -step(0.67, 0.76); // 8
-      OL.g.rotation.z = -step(0.77, 0.88, Math.PI); // 9
-      OR.g.rotation.z = step(0.77, 0.88, Math.PI);
+      SL.g.rotation.z = -step(0.46, 0.55); // 6
+      SR.g.rotation.z = step(0.46, 0.55);
+      A.g.rotation.x = step(0.56, 0.64) - step(0.82, 0.87) + step(0.87, 0.92); // 7 : relevée, puis reposée et relevée après les doublures (comme la vidéo)
+      B.g.rotation.x = -step(0.65, 0.72); // 8
+      OL.g.rotation.z = -step(0.73, 0.81, Math.PI); // 9
+      OR.g.rotation.z = step(0.73, 0.81, Math.PI);
       // repliées, les doublures (76 mm languette comprise) s'arrêtent dans le fond (73 mm) : rien ne ressort dessous
-      OL.g.scale.x = OR.g.scale.x = 1 - (3 / 76) * phase(t, 0.77, 0.88);
-      Lid.g.rotation.x = -step(0.89, 1); // 10
+      OL.g.scale.x = OR.g.scale.x = 1 - (3 / 76) * phase(t, 0.73, 0.81);
+      Lid.g.rotation.x = -step(0.92, 1); // 10
     }
 
     const yDim = -(125.9 * qy + 30);
