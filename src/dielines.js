@@ -4585,11 +4585,12 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // patron dressé face à la caméra, dans le sens du PDF : le tube est vertical, la contre-paroi à gauche, le bas (rabats « d ») en bas
     const rot = new THREE.Group();
     content.add(rot);
-    const FA = { g: rot, hx: 65.7, hy: 95.65, sx: qa, sz: qh };
+    // base fixe : la face arrière (n° 0 du schéma) ; tout se replie vers la caméra, la face avant imprimée finit devant
+    const BK = { g: rot, hx: 126.9, hy: 95.65, sx: qa, sz: qh };
+    const SD1 = node(BK, 109.1, 95.65, qb, qh);
+    const FA = node(SD1, 83.5, 95.65, qa, qh);
     const SB = node(FA, 47.9, 95.65, qb, qh);
     const FL = node(SB, 35.1, 95.65, qa, qh);
-    const SD1 = node(FA, 83.5, 95.65, qb, qh);
-    const BK = node(SD1, 109.1, 95.65, qa, qh);
     const SD2 = node(BK, 144.7, 95.65, qb, qh);
     const D1u = node(SD1, 95.65, 35.35, qb, qb);
     const D1d = node(SD1, 95.65, 155.95, qb, qb);
@@ -4634,24 +4635,23 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
 
     function fold(t) {
       const step = (a, b, ang = Math.PI / 2) => ang * phase(t, a, b);
-      // ordre noté : 1 bande et 2 contre-paroi (à l'intérieur) ; 3 à 6 les faces se relèvent et forment l'étui ;
-      // 7 rabats antipoussière du bas, 8 grand rabat, 9 languette ; puis 10, 11, 12 pour le haut
-      SB.g.rotation.z = -step(0.03, 0.1);
-      FL.g.rotation.z = -step(0.1, 0.17);
-      SD1.g.rotation.z = step(0.19, 0.29);
-      BK.g.rotation.z = step(0.29, 0.39);
-      SD2.g.rotation.z = step(0.39, 0.49);
-      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.51, 0.58);
-      TKd.g.rotation.x = -step(0.59, 0.66);
-      LPd.g.rotation.x = -step(0.67, 0.73);
-      D1u.g.rotation.x = D2u.g.rotation.x = step(0.75, 0.82);
-      TKu.g.rotation.x = step(0.83, 0.9);
-      LPu.g.rotation.x = step(0.91, 0.98);
+      // ordre du schéma numéroté (0 = face arrière fixe) : 1 et 2 cloison, 3 face avant, 4 et 5 côtés ; 6 à 8 le bas ; 9 à 11 le haut
+      FL.g.rotation.z = -step(0.02, 0.1); // 1
+      SB.g.rotation.z = -step(0.1, 0.18); // 2
+      FA.g.rotation.z = -step(0.18, 0.27); // 3
+      SD1.g.rotation.z = -step(0.27, 0.36); // 4
+      SD2.g.rotation.z = step(0.36, 0.45); // 5
+      D1d.g.rotation.x = D2d.g.rotation.x = -step(0.45, 0.53); // 6
+      TKd.g.rotation.x = -step(0.53, 0.61); // 7
+      LPd.g.rotation.x = -step(0.61, 0.68); // 8
+      D1u.g.rotation.x = D2u.g.rotation.x = step(0.68, 0.77); // 9
+      TKu.g.rotation.x = step(0.77, 0.89); // 10
+      LPu.g.rotation.x = step(0.89, 0.98); // 11
 
     }
 
     // cotes : A (35,6) et B (25,6) sous la face avant et le côté, H (121,6) à gauche du patron
-    const xLeft = -(W / 2 + 12.8 * qb + 35.1 * qa + 16);
+    const xLeft = -(1.5 * W + D + 12.8 * qb + 35.1 * qa + 16); // l'origine est au milieu de la face arrière
     const zBot = 95.65 * qh + 10; // A sous le patron, B au-dessus : les deux étiquettes ne se chevauchent pas
     return finish(content, k, fold, Q_FLAT, [
       ['A', [-W / 2, zBot], [W / 2, zBot], W],
