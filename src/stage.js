@@ -22,6 +22,7 @@ const PRESETS = {
   pivotante: new THREE.Vector3(0.13, 0.47, 0.87), // boîte à volet pivotant (calculée dans presetPosition)
   biseau: new THREE.Vector3(0.5, 0.41, 0.77), // coffret à rabat biseauté (calculée dans presetPosition)
   plateauFenetre: new THREE.Vector3(0, 0.56, 0.83), // plateau à fourreau (calculée dans presetPosition)
+  accroche: new THREE.Vector3(0, 0.2, 1), // étui à accroche (calculée dans presetPosition)
   boule: new THREE.Vector3(0, 0.45, 0.89), // coffret boule (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
@@ -215,6 +216,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // plateau à fourreau : trois quarts par la droite, plongée d'environ 23° (capture de l'utilisateur)
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(d * 0.252, d * 0.386, d * 0.887).multiplyScalar(fitScale);
+    }
+    if (name === 'accroche') {
+      // étui à accroche : de face, légère plongée (vidéo de référence)
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(0, d * 0.16, d * 0.82).multiplyScalar(fitScale);
     }
     if (name === 'boule') {
       // coffret surprise boule : de face, en plongée (vidéo de référence)

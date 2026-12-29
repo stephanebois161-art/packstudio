@@ -39,6 +39,7 @@ export const CATEGORIES = [
       { type: 'boite-insertion-etroite', title: 'Étui à insertion étroit', text: 'Étui à insertion en carton blanc : quatre faces collées, rabats de bout et languette d’insertion (56,6 × 22,6 × 86,6 mm, modèle 112401).', icon: ICONS.coffret },
       { type: 'boite-popcorn', title: 'Boîte à pop-corn', text: 'Boîte à pop-corn évasée en carton kraft : quatre faces trapézoïdales collées, fond à rabats (64 × 106 mm).', icon: ICONS.coffret },
       { type: 'boite-double-couche', title: 'Manchon à double paroi', text: 'Manchon plat à double paroi : fond, paroi avant, dessus et paroi arrière, chacun doublé par deux ailes rabattues à plat (200 × 101 × 51 mm).', icon: ICONS.coffret },
+      { type: 'etui-accroche-fenetre', title: 'Étui à accroche et fenêtre', text: 'Étui à fenêtre avec accroche à trou européen double épaisseur, dessus à languette et fond automatique (120 × 40 × 180 mm, modèle 106031).', icon: ICONS.boite },
     ],
   },
   {

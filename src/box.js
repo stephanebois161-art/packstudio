@@ -120,6 +120,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant, arrière et dessus' },
   },
+  'etui-accroche-fenetre': {
+    label: 'Étui à accroche et fenêtre',
+    dims: { width: 120, depth: 40, height: 180 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant, arrière et dessus' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },
