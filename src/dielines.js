@@ -9466,7 +9466,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // image fixe : le cadrage automatique ne regarde qu’un volume invisible constant, jamais les pièces qui bougent
     r.group.traverse((o) => o.isMesh && (o.userData.noFit = true));
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.36), new THREE.MeshBasicMaterial({ visible: false }));
-    frame.position.set(-0.374, 0.1, 0); // centré sur le plateau : la boîte terminée est au milieu de l’image
+    frame.position.set(-0.374, 0.1, 0.337); // centré sur le plateau : la boîte terminée est au milieu de l’image
     r.group.traverse((o) => o.isSprite && o.scale.multiplyScalar(0.32)); // cadrage rapproché : cotes en proportion
     r.group.add(frame);
     // carton blanc des deux côtés : les rabats retournés au fond gardent la même teinte que le fond
