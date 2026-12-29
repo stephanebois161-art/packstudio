@@ -117,7 +117,7 @@ export const TYPES = {
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'coffret-boule': {
