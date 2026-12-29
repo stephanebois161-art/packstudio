@@ -3803,7 +3803,17 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       box(g0, g1, B, H - B, z - 3, z - 2.4, slot); // jour côté plateau
     });
 
-    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, side: THREE.DoubleSide });
+    const rep = document.createElement('canvas');
+    rep.width = rep.height = 64;
+    const rc = rep.getContext('2d');
+    for (let i = 0; i < 64; i++) {
+      rc.fillStyle = i % 8 < 4 ? '#ffffff' : '#000000';
+      rc.fillRect(i, 0, 1, 64);
+    }
+    const grain = new THREE.CanvasTexture(rep);
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    grain.anisotropy = 8;
+    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, bumpMap: grain, bumpScale: 0.12, side: THREE.DoubleSide });
     // ruban : ligne médiane + direction de la largeur en chaque point de passage
     const V = (a) => new THREE.Vector3(...a);
     const ribbon = (pts, slant = 0) => {
@@ -3811,6 +3821,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const wide = new THREE.CatmullRomCurve3(pts.map((p) => V(p[3]).normalize().multiplyScalar(p[4])), false, 'centripetal');
       const N = 64;
       const pos = [];
+      const uv = [];
+      const length = path.getLength();
       const index = [];
       for (let i = 0; i <= N; i++) {
         const u = i / N;
@@ -3823,11 +3835,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const a = c.clone().add(w);
         const b = c.clone().sub(w);
         if (i === N && slant) a.addScaledVector(t, slant); // bout coupé en biais
-        pos.push(a.x, Math.max(0.6, a.y), a.z, b.x, Math.max(0.6, b.y), b.z);
+        pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        uv.push((u * length) / 8, 0, (u * length) / 8, 1);
         if (i < N) index.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setIndex(index);
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, satin);
@@ -3837,19 +3851,19 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const ky = H / 80;
     const y = (v) => v * ky;
     const up = [0, 1, 0];
-    // boucles : deux « tambours » bas, qui restent sous le dessus de la boîte
-    ribbon([[-13, y(47), z + 9, up, 9], [-28, y(51), z + 29, up, 25], [-55, y(53), z + 36, up, 30], [-80, y(54), z + 22, up, 31], [-72, y(54), z + 5, up, 29], [-42, y(52), z + 3, up, 22], [-13, y(46), z + 5, up, 8]]);
-    ribbon([[-7, y(48), z + 9, up, 9], [10, y(56), z + 29, up, 25], [40, y(59), z + 37, up, 31], [68, y(58), z + 23, up, 31], [60, y(58), z + 5, up, 29], [28, y(54), z + 3, up, 22], [-7, y(46), z + 5, up, 8]]);
-    // pans : tombent du nœud en ligne tendue et se posent loin devant la boîte (mesurés sur la référence)
-    ribbon([[-10, y(45), z + 12, [1, 0, 0], 10], [-14, y(43), z + 36, [0.8, -0.4, -0.4], 19], [-22, y(29), z + 47, [0.7, -0.4, -0.6], 24], [-38, y(15), z + 62, [0.7, -0.3, -0.6], 25], [-50, y(5), z + 82, [0.7, 0, -0.7], 23], [-58, 1, z + 101, [0.7, 0, -0.7], 12]], 10);
-    ribbon([[-6, y(45), z + 12, [1, 0, -0.2], 10], [-4, y(43), z + 33, [0.8, 0, -0.6], 17], [4, y(30), z + 38, [0.6, 0, -0.8], 22], [14, y(17), z + 45, [0.6, 0, -0.8], 25], [24, y(5), z + 54, [0.6, 0, -0.8], 28], [33, 1, z + 63, [0.6, 0, -0.8], 30]], 10);
-    // languette du plateau, puis nœud
-    ribbon([[-10, y(45), z + 6, [1, 0, 0], 14], [-10, y(41), z + 4, [1, 0, 0], 16], [-10, seam - 1, z + 0.8, [1, 0, 0], 16]]);
-    const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), satin);
-    knot.scale.set(6, 7, 6);
-    knot.position.set(-10, y(46.5), z + 12.2);
-    knot.userData.noCast = true;
-    body.add(knot);
+    // d : millimètres devant la face (ribbon() avance déjà de 3,2 mm)
+    const at = (px, py, d, w, width) => [px, y(py), z + d - 3.2, w, width];
+    const tilt = [0, 1, -0.15];
+    // boucles : brin avant puis brin arrière, pincées au centre
+    ribbon([at(-4, 48.5, 14, up, 9), at(-12, 49.5, 20, up, 13), at(-25, 51.7, 27, up, 24), at(-44, 53.2, 30, up, 27), at(-66, 55.6, 23, up, 28), at(-60, 57, 8, up, 28), at(-30, 55, 6, tilt, 20), at(-4, 49, 7, up, 8)]);
+    ribbon([at(4, 48.5, 14, up, 9), at(13, 50, 20, up, 13), at(26, 52.5, 27, up, 23), at(47, 56.5, 31, up, 29), at(70, 59, 23, up, 29), at(63, 61, 8, up, 29), at(30, 56, 6, tilt, 20), at(4, 49, 7, up, 8)]);
+    // pans
+    ribbon([at(-6, 44, 18, [1, 0, 0], 10), at(-14, 40, 22, [1, -0.4, 0], 13), at(-27, 27, 32, [1, -0.8, 0], 19), at(-34, 12, 44, [1, 0, 0.3], 15), at(-28, 3, 57, [1, 0.3, 0], 15), at(-9, -6, 76, [0.8, 0.6, 0], 17), at(17, -10, 97, [0.7, 0.7, 0], 17)], 9);
+    ribbon([at(7, 46, 19, [0.6, 0.8, 0], 9), at(20, 43, 22, [0.6, 0.8, 0], 14), at(42, 32, 30, [0.7, 0.7, 0], 16), at(58, 15, 43, [1, 0.2, 0.5], 9), at(73, 1, 57, [1, 0.5, 0], 8), at(98, -6, 75, [0.5, 1, -0.3], 13), at(135, -9, 98, [0.3, 1, -0.5], 5)], 8);
+    // petite boucle sous le nœud
+    ribbon([at(2, 45, 10, [1, 0, 0], 16), at(5, 36, 11, [1, 0, 0], 21), at(6, 30.5, 8, [1, 0, 0], 21), at(6, 34, 4, [1, 0, 0], 20)]);
+    // bandeau qui serre le nœud
+    ribbon([at(0, 55, 10, [1, 0, 0], 9), at(0, 53, 18, [1, 0, 0], 10), at(0, 48, 21, [1, 0, 0], 11), at(0, 43.5, 18, [1, 0, 0], 11), at(0, 42, 10, [1, 0, 0], 10)]);
 
     function fold() {} // modèle sans pliage
     const zb = z + 110;
