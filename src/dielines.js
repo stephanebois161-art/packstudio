@@ -3776,7 +3776,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const faces = mat === cover ? [rim, rim, cover, under, cover, cover] : mat;
       const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), faces);
       m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-      m.castShadow = m.receiveShadow = true;
+      m.userData.noCast = true; // référence sans ombre portée
       body.add(m);
     };
     const x = W / 2;
@@ -3785,12 +3785,14 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box(-x, x, 0, B, -z, z - B, cover); // fond
     box(-x, x, H - B, H, -z, z, [rim, rim, printed, cover, cover, cover]); // dessus imprimé
     box(-x, x, B, H - B, -z, -z + B, cover); // dos
-    box(-x + 2, x - 2, seam + 0.5, H - B, z - B, z, cover); // rabat aimanté
-    box(-x + 2, x - 2, 0, seam, z - B, z - 0.9, cover); // face avant du plateau, légèrement en retrait sous le rabat
+    box(-x, x, seam, H - B, z, z + 1.8, cover); // rabat aimanté, en saillie jusqu’aux angles
+    box(-x + 2, x - 2, seam, H - B, z - B, z, cover);
+    box(-x + 2, x - 2, 0, seam, z - B, z - 0.6, cover); // face avant du plateau, légèrement en retrait sous le rabat
     // côtés du plateau : fin jour en haut et au dos (le bas repose sur le fond)
-    const G = 1.5;
+    const G = 1;
     box(-x + 3, x - 3, B, H - B, -z + B, z - B, shade); // fond du jour
-    box(-x + 1.5, x - 1.5, B, H - B - G, -z + B + G, z - 4.4, inner);
+    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 4.4, inner);
+    box(-x, x, B, H - B, -z + B, -z + 5.2, cover); // liseré large au dos
     // bout du côté du ruban : deux fins liserés blancs séparés par un jour étroit (référence)
     [-1, 1].forEach((sx) => {
       const [x0, x1] = sx < 0 ? [-x, -x + 2] : [x - 2, x];
@@ -3827,7 +3829,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       geo.setIndex(index);
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, satin);
-      m.castShadow = true;
+      m.userData.noCast = true;
       body.add(m);
     };
     const ky = H / 80;
@@ -3836,15 +3838,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     // boucles : deux « tambours » bas, qui restent sous le dessus de la boîte
     ribbon([[-13, y(47), z + 9, up, 9], [-28, y(51), z + 29, up, 25], [-55, y(53), z + 36, up, 30], [-80, y(54), z + 22, up, 31], [-72, y(54), z + 5, up, 29], [-42, y(52), z + 3, up, 22], [-13, y(46), z + 5, up, 8]]);
     ribbon([[-7, y(48), z + 9, up, 9], [10, y(56), z + 29, up, 25], [40, y(59), z + 37, up, 31], [68, y(58), z + 23, up, 31], [60, y(58), z + 5, up, 29], [28, y(54), z + 3, up, 22], [-7, y(46), z + 5, up, 8]]);
-    // pans : tombent du nœud et se posent devant la boîte
-    ribbon([[-14, y(44), z + 10, [1, -0.3, 0], 10], [-36, y(33), z + 17, [1, -0.8, 0], 22], [-54, y(19), z + 30, [1, -0.6, 0.2], 26], [-68, y(6), z + 46, [1, 0, -0.1], 28], [-82, 2, z + 60, [0.6, 0, -0.8], 28], [-102, 1, z + 72, [0.6, 0, -0.8], 28]], 16);
-    ribbon([[-6, y(44), z + 10, [1, 0.3, 0], 10], [10, y(33), z + 18, [1, 0.8, 0], 22], [26, y(19), z + 30, [1, 0.6, 0], 26], [42, y(7), z + 46, [1, 0, -0.2], 28], [62, 1, z + 56, [0.5, 0, -0.9], 28], [86, 1, z + 66, [0.5, 0, -0.9], 28]], 16);
+    // pans : tombent du nœud en ligne tendue et se posent loin devant la boîte (mesurés sur la référence)
+    ribbon([[-10, y(45), z + 12, [1, 0, 0], 10], [-14, y(43), z + 36, [0.8, -0.4, -0.4], 19], [-22, y(29), z + 47, [0.7, -0.4, -0.6], 24], [-38, y(15), z + 62, [0.7, -0.3, -0.6], 25], [-50, y(5), z + 82, [0.7, 0, -0.7], 23], [-58, 1, z + 101, [0.7, 0, -0.7], 12]], 10);
+    ribbon([[-6, y(45), z + 12, [1, 0, -0.2], 10], [-4, y(43), z + 33, [0.8, 0, -0.6], 17], [4, y(30), z + 38, [0.6, 0, -0.8], 22], [14, y(17), z + 45, [0.6, 0, -0.8], 25], [24, y(5), z + 54, [0.6, 0, -0.8], 28], [33, 1, z + 63, [0.6, 0, -0.8], 30]], 10);
     // languette du plateau, puis nœud
     ribbon([[-10, y(45), z + 6, [1, 0, 0], 14], [-10, y(41), z + 4, [1, 0, 0], 16], [-10, seam - 1, z + 0.8, [1, 0, 0], 16]]);
     const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), satin);
     knot.scale.set(6, 7, 6);
     knot.position.set(-10, y(46.5), z + 9);
-    knot.castShadow = true;
+    knot.userData.noCast = true;
     body.add(knot);
 
     function fold() {} // modèle sans pliage
