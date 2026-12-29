@@ -117,7 +117,7 @@ export const TYPES = {
   'coffret-plateau-fenetre': {
     label: 'Coffret plateau à fourreau fenêtre',
     dims: { width: 201.6, depth: 101.6, height: 50.6 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant, arrière et dessus' },
   },
   'coffret-cube': {
