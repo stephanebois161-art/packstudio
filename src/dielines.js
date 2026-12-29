@@ -3813,7 +3813,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const grain = new THREE.CanvasTexture(rep);
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
     grain.anisotropy = 8;
-    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, bumpMap: grain, bumpScale: 0.12, side: THREE.DoubleSide });
+    const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x858585, bumpMap: grain, bumpScale: 0.12, side: THREE.DoubleSide });
     // ruban : ligne médiane + direction de la largeur en chaque point de passage
     const V = (a) => new THREE.Vector3(...a);
     const ribbon = (pts, slant = 0) => {
