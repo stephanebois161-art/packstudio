@@ -99,7 +99,7 @@ export const TYPES = {
   'coffret-postal-securise': {
     label: 'Coffret postal à languette de sécurité',
     dims: { width: 313, depth: 202, height: 62 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
   'coffret-vin': {
