@@ -19,6 +19,7 @@ const PRESETS = {
   ruban3q: new THREE.Vector3(-0.7, 0.7, 1), // coffret à ruban (calculée dans presetPosition)
   fenetreAnses3q: new THREE.Vector3(0.7, 0.55, 1), // coffret à fenêtre et anses (calculée dans presetPosition)
   postalSecu: new THREE.Vector3(0.59, 0.44, 0.68), // coffret postal à languette (calculée dans presetPosition)
+  pivotante: new THREE.Vector3(0.13, 0.47, 0.87), // boîte à volet pivotant (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
@@ -196,6 +197,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // coffret postal à languette : vue de trois quarts choisie par l’utilisateur (petit côté à gauche, façade à fente à droite)
       const d = Math.max(9.5, 13 / camera.aspect);
       return new THREE.Vector3(d * 0.576, d * 0.43, d * 0.664).multiplyScalar(fitScale);
+    }
+    if (name === 'pivotante') {
+      // boîte plate à volet pivotant : presque de face, légèrement en plongée (vidéo de référence)
+      const d = Math.max(9.5, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.13, d * 0.47, d * 0.87).multiplyScalar(fitScale);
     }
     if (name === 'vin3q') {
       // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence

@@ -102,6 +102,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'boite-pivotante': {
+    label: 'Boîte plate à volet pivotant',
+    dims: { width: 100.6, depth: 20.6, height: 100.6 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-vin': {
     label: 'Coffret à vin à insertion',
     dims: { width: 80.6, depth: 80.6, height: 201.1 },
