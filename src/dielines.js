@@ -9502,7 +9502,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const size = back.getSize(new THREE.Vector3()), mid = back.getCenter(new THREE.Vector3());
     const cv = document.createElement('canvas'); cv.width = 8; cv.height = 256;
     const g = cv.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 0, 256); grad.addColorStop(0, '#c6c8cd'); grad.addColorStop(1, '#dfe1e4'); g.fillStyle = grad; g.fillRect(0, 0, 8, 256);
+    const grad = g.createLinearGradient(0, 0, 0, 256); grad.addColorStop(0, '#e8dfc9'); grad.addColorStop(1, '#f3ecda'); g.fillStyle = grad; g.fillRect(0, 0, 8, 256);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false });
     const inner = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 0.985, size.y * 0.99), mat);
