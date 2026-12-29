@@ -9493,6 +9493,27 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     frame.position.copy(r.group.worldToLocal(c.clone()));
     r.group.traverse((o) => o.isSprite && o.scale.multiplyScalar(0.6));
     r.group.add(frame);
+    // intérieur vu par la fenêtre : la paroi du fond est ombrée (pas de film), une fois la façade rabattue devant elle
+    const panel = (f) => { let m = null; r.group.traverse((o) => { if (o.userData.face === f && !m) m = o; }); return m.parent; };
+    const key = r.setState ? 'setState' : 'setFold';
+    const move = r[key].bind(r);
+    move(1, 0); r.group.updateMatrixWorld(true);
+    const back = new THREE.Box3(); panel(0).traverse((o) => { if (o.isMesh) { o.geometry.computeBoundingBox(); back.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+    const size = back.getSize(new THREE.Vector3()), mid = back.getCenter(new THREE.Vector3());
+    const cv = document.createElement('canvas'); cv.width = 8; cv.height = 256;
+    const g = cv.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256); grad.addColorStop(0, '#a9acb2'); grad.addColorStop(1, '#c9cbd0'); g.fillStyle = grad; g.fillRect(0, 0, 8, 256);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false });
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 0.985, size.y * 0.99), mat);
+    inner.position.copy(r.group.worldToLocal(new THREE.Vector3(mid.x, mid.y, back.max.z + 0.0015)));
+    inner.userData.noFit = inner.userData.noCast = true;
+    r.group.add(inner);
+    r.group.updateMatrixWorld(true);
+    panel(0).attach(inner);
+    const show = (t) => { const k = Math.min(1, Math.max(0, (t - 0.14) / 0.08)); mat.opacity = k; inner.visible = k > 0; };
+    r[key] = (t, o) => { show(t); return move(t, o); };
+    move(0, 0); show(0);
     return r;
   }
 
