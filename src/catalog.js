@@ -89,6 +89,7 @@ export const CATEGORIES = [
       { type: 'coffret-cale', title: 'Coffret haut à cale percée', text: 'Étui haut en carton blanc à cale de col percée, fond à encoche et couvercle à languette (120,6 × 120,6 × 301,1 mm, modèle 100250).', icon: ICONS.coffret },
       { type: 'coffret-ruban', title: 'Coffret magnétique à ruban', text: 'Coffret livre à rabat aimanté, fermé par un nœud de satin (300 × 280 × 80 mm).', icon: ICONS.boite },
       { type: 'coffret-fenetre-anses', title: 'Coffret à fenêtre et anses', text: 'Coffret à emporter en carton blanc : fenêtre carrée, deux anses à travers des volets fendus et fond à encliquetage (120 × 120 × 121 mm, modèle 112084).', icon: ICONS.coffret },
+      { type: 'coffret-postal-securise', title: 'Coffret postal à languette de sécurité', text: 'Boîte d’expédition en carton ondulé : couvercle rabattant, parois doubles et languette de sécurité (313 × 202 × 62 mm, modèle 150013).', icon: ICONS.coffret },
       { type: 'coffret-vin', title: 'Coffret à vin à insertion', text: 'Étui à bouteille à couvercle à languette, fond automatique et cale de col intégrée (80,6 × 80,6 × 201,1 mm, modèle 100243).', icon: ICONS.coffret },
       { type: 'coffret-tiroir-long', title: 'Coffret long à tiroir', text: 'Coffret long en carton 2 mm habillé : un fourreau et un tiroir qui s’y glisse (304 × 84 × 84 mm, modèle 360210).', icon: ICONS.coffret },
     ],
