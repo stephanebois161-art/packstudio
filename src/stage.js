@@ -212,9 +212,9 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       return new THREE.Vector3(d * 0.5, d * 0.41, d * 0.77).multiplyScalar(fitScale);
     }
     if (name === 'plateauFenetre') {
-      // plateau à fourreau : de face, en plongée (vidéo de référence)
+      // plateau à fourreau : trois quarts par la droite, plongée d'environ 23° (capture de l'utilisateur)
       const d = Math.max(9, 13 / camera.aspect);
-      return new THREE.Vector3(0, d * 0.56, d * 0.83).multiplyScalar(fitScale);
+      return new THREE.Vector3(d * 0.252, d * 0.386, d * 0.887).multiplyScalar(fitScale);
     }
     if (name === 'boule') {
       // coffret surprise boule : de face, en plongée (vidéo de référence)
