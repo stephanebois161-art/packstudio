@@ -3793,8 +3793,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box(-x + 2, x - 2, B, seam, z - B, z - 0.6, cover); // face avant du plateau
     // côtés du plateau
     box(-x + 3, x - 3, B, H - B, -z + B, z - B, slot); // fond du jour
-    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 3, inner);
-    box(-x, x, B, H - B, -z + B, -z + 5.2, cover); // liseré large au dos
+    box(-x + 1.5, x - 1.5, B, H - B - G, -z + B + G, z - 3, inner);
     // bout du côté du ruban : un fin liseré détaché sous le dessus, entre deux jours
     [-1, 1].forEach((sx) => {
       const [x0, x1] = sx < 0 ? [-x, -x + 2] : [x - 2, x];
