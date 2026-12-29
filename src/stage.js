@@ -20,7 +20,7 @@ const PRESETS = {
   fenetreAnses3q: new THREE.Vector3(0.7, 0.55, 1), // coffret à fenêtre et anses (calculée dans presetPosition)
   postalSecu: new THREE.Vector3(0.59, 0.44, 0.68), // coffret postal à languette (calculée dans presetPosition)
   pivotante: new THREE.Vector3(0.13, 0.47, 0.87), // boîte à volet pivotant (calculée dans presetPosition)
-  biseau: new THREE.Vector3(0, 0.45, 0.89), // coffret à rabat biseauté (calculée dans presetPosition)
+  biseau: new THREE.Vector3(0.5, 0.41, 0.77), // coffret à rabat biseauté (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
   lidfront: new THREE.Vector3(0, 1.8, 6.5), // calculée dans presetPosition (coffret à couvercle)
@@ -205,9 +205,9 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       return new THREE.Vector3(d * 0.13, d * 0.47, d * 0.87).multiplyScalar(fitScale);
     }
     if (name === 'biseau') {
-      // coffret à rabat biseauté : de face, en plongée (vidéo de référence)
+      // coffret à rabat biseauté : vue de trois quarts (capture de l'utilisateur)
       const d = Math.max(10, 14 / camera.aspect);
-      return new THREE.Vector3(0, d * 0.45, d * 0.89).multiplyScalar(fitScale);
+      return new THREE.Vector3(d * 0.5, d * 0.41, d * 0.77).multiplyScalar(fitScale);
     }
     if (name === 'vin3q') {
       // coffret à vin : vu d'un angle et d'un peu plus haut, comme la vidéo de référence
