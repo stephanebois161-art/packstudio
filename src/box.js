@@ -114,6 +114,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-plateau-fenetre': {
+    label: 'Coffret plateau à fourreau fenêtre',
+    dims: { width: 201.6, depth: 101.6, height: 50.6 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant, arrière et dessus' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },
