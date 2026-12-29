@@ -114,6 +114,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-boule': {
+    label: 'Coffret surprise boule',
+    dims: { width: 160.6, depth: 120.6, height: 120.6 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Les quatre faces du tube' },
+  },
   'coffret-vin': {
     label: 'Coffret à vin à insertion',
     dims: { width: 80.6, depth: 80.6, height: 201.1 },
