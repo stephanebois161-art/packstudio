@@ -3785,20 +3785,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     box(-x, x, 0, B, -z, z - B, cover); // fond
     box(-x, x, H - B, H, -z, z, [rim, rim, printed, cover, cover, cover]); // dessus imprimé
     box(-x, x, B, H - B, -z, -z + B, cover); // dos
-    box(-x, x, seam, H - B, z, z + 1.8, cover); // rabat aimanté, en saillie jusqu’aux angles
+    box(-x, x, seam, H - B, z + 0.8, z + 2.8, cover); // rabat aimanté, en saillie : son chant ne descend que jusqu’à la couture
+    box(-x + 2, x - 2, seam, H - B, z, z + 0.8, cover);
     box(-x + 2, x - 2, seam, H - B, z - B, z, cover);
     box(-x + 2, x - 2, 0, seam, z - B, z - 0.6, cover); // face avant du plateau, légèrement en retrait sous le rabat
     // côtés du plateau : fin jour en haut et au dos (le bas repose sur le fond)
     const G = 1;
     box(-x + 3, x - 3, B, H - B, -z + B, z - B, shade); // fond du jour
-    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 4.4, inner);
+    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 2.8, inner);
     box(-x, x, B, H - B, -z + B, -z + 5.2, cover); // liseré large au dos
-    // bout du côté du ruban : deux fins liserés blancs séparés par un jour étroit (référence)
+    // bout du côté du ruban : un seul liseré sur toute la hauteur (le second, en haut, est le chant du rabat)
     [-1, 1].forEach((sx) => {
       const [x0, x1] = sx < 0 ? [-x, -x + 2] : [x - 2, x];
-      box(x0, x1, 0, H - B, z - 1.1, z, cover); // liseré extérieur
-      box(x0, x1, B, H - B, z - 3.5, z - 2.3, cover); // liseré intérieur
-      box(sx < 0 ? -x + 0.8 : x - 2, sx < 0 ? -x + 2 : x - 0.8, 0, H - B, z - 2.3, z - 1.1, shade); // jour entre les deux
+      box(x0, x1, 0, H - B, z - 2.2, z, cover); // liseré
+      box(sx < 0 ? -x + 0.8 : x - 2, sx < 0 ? -x + 2 : x - 0.8, B, H - B, z - 2.8, z - 2.2, shade); // fin jour avant le côté
     });
 
     const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, side: THREE.DoubleSide });
