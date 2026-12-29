@@ -114,6 +114,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-cube': {
+    label: 'Coffret cube à couvercle',
+    dims: { width: 350, depth: 350, height: 350 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-boule': {
     label: 'Coffret surprise boule',
     dims: { width: 160.6, depth: 120.6, height: 120.6 },

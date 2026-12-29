@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 2140 1430" width="1070" height="715" font-family="Segoe UI, Arial, sans-serif"><rect x="-40" width="2140" height="1430" fill="#fff"/>
+<text x="0" y="70" font-size="42" font-weight="700" fill="#1a2030">Coffret cube à couvercle — Plan de découpe (patron à plat)</text>
+<text x="0" y="112" font-size="26" fill="#5a6070">Modèle 16002202 · tracé repris du fichier source · unité : mm</text>
+<g transform="translate(0 -40)">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<path d="M1095 849.5 L1095 1198.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1093.59 1199.5 L746.41 1199.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M745 1198.5 L745 849.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1444 1198.5 L1095 1198.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M745 1198.5 L395 1198.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M395 1198.5 L395 849.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M393.59 1199.5 L46.41 1199.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M45 1198.5 L45 849.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M743.41 355 L1096.59 355" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1098 356 L1098 711.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1096.59 712.5 L743.41 712.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M742 711.5 L742 356" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M625 356 L742 356" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M742 711.5 L625 711.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1098 356 L1215 356" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1215 711.5 L1098 711.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M540 966.5 L600 966.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+<path d="M1239.5 966.5 L1299.5 966.5" fill="none" stroke="#4a7fd6" stroke-width="2.4" stroke-dasharray="14 9"/>
+
+<path d="M45 849.5 L1444 849.5 L1444 1198.5 L1443.7 1198.53 L1443.42 1198.61 L1443.16 1198.75 L1442.94 1198.94 L1442.76 1199.16 L1442.62 1199.41 L1442.53 1199.69 L1442.5 1200 L1442.5 1373.5 L1096.5 1373.5 L1096.5 1200 L1096.47 1199.69 L1096.38 1199.41 L1096.24 1199.16 L1096.06 1198.94 L1095.84 1198.75 L1095.58 1198.61 L1095.3 1198.53 L1095 1198.5 L1094.7 1198.53 L1094.42 1198.61 L1094.16 1198.75 L1093.94 1198.94 L1093.76 1199.16 L1093.62 1199.41 L1093.53 1199.69 L1093.5 1200 L1093.5 1374.5 L746.5 1374.5 L746.5 1200 L746.47 1199.69 L746.38 1199.41 L746.24 1199.16 L746.06 1198.94 L745.84 1198.75 L745.58 1198.61 L745.3 1198.53 L745 1198.5 L744.7 1198.53 L744.42 1198.61 L744.16 1198.75 L743.94 1198.94 L743.76 1199.16 L743.62 1199.41 L743.53 1199.69 L743.5 1200 L743.5 1373.5 L396.5 1373.5 L396.5 1200 L396.47 1199.69 L396.38 1199.41 L396.24 1199.16 L396.06 1198.94 L395.84 1198.75 L395.58 1198.61 L395.3 1198.53 L395 1198.5 L394.7 1198.53 L394.42 1198.61 L394.16 1198.75 L393.94 1198.94 L393.76 1199.16 L393.62 1199.41 L393.53 1199.69 L393.5 1200 L393.5 1374.5 L46.5 1374.5 L46.5 1200 L46.47 1199.69 L46.38 1199.41 L46.24 1199.16 L46.06 1198.94 L45.84 1198.75 L45.58 1198.61 L45.3 1198.53 L45 1198.5 L0 1186.44 L0 861.55 L45 849.5 L45 849.5" fill="none" stroke="#d9434f" stroke-width="2.4"/>
+<path d="M625 356 L625 267 L740.5 267 L740.5 354.5 L740.53 354.8 L740.62 355.08 L740.76 355.33 L740.94 355.56 L741.16 355.74 L741.42 355.88 L741.7 355.97 L742 356 L742.3 355.97 L742.58 355.88 L742.84 355.74 L743.06 355.56 L743.24 355.33 L743.38 355.08 L743.47 354.8 L743.5 354.5 L743.5 238 L1096.5 238 L1096.5 354.5 L1096.53 354.8 L1096.62 355.08 L1096.76 355.33 L1096.94 355.56 L1097.16 355.74 L1097.42 355.88 L1097.7 355.97 L1098 356 L1098.3 355.97 L1098.58 355.88 L1098.84 355.74 L1099.06 355.56 L1099.24 355.33 L1099.38 355.08 L1099.47 354.8 L1099.5 354.5 L1099.5 267 L1215 267 L1215 800.5 L1099.5 800.5 L1099.5 713 L1099.47 712.69 L1099.38 712.41 L1099.24 712.16 L1099.06 711.94 L1098.84 711.75 L1098.58 711.61 L1098.3 711.53 L1098 711.5 L1097.7 711.53 L1097.42 711.61 L1097.16 711.75 L1096.94 711.94 L1096.76 712.16 L1096.62 712.41 L1096.53 712.69 L1096.5 713 L1096.5 829.5 L743.5 829.5 L743.5 713 L743.47 712.69 L743.38 712.41 L743.24 712.16 L743.06 711.94 L742.84 711.75 L742.58 711.61 L742.3 711.53 L742 711.5 L741.7 711.53 L741.42 711.61 L741.16 711.75 L740.94 711.94 L740.76 712.16 L740.62 712.41 L740.53 712.69 L740.5 713 L740.5 800.5 L625 800.5 L625 356 L625 356" fill="none" stroke="#d9434f" stroke-width="2.4"/>
+<path d="M600 966.5 L603.02 966.8 L605.84 967.67 L608.39 969.06 L610.61 970.89 L612.44 973.11 L613.82 975.66 L614.7 978.47 L615 981.5 L614.7 984.52 L613.82 987.33 L612.44 989.88 L610.61 992.1 L608.39 993.93 L605.84 995.32 L603.02 996.19 L600 996.5 L540 996.5 L536.98 996.19 L534.16 995.32 L531.61 993.93 L529.39 992.1 L527.56 989.88 L526.18 987.33 L525.3 984.52 L525 981.5 L525.3 978.47 L526.18 975.66 L527.56 973.11 L529.39 970.89 L531.61 969.06 L534.16 967.67 L536.98 966.8 L540 966.5" fill="none" stroke="#d9434f" stroke-width="2.4"/>
+<path d="M1299.5 966.5 L1302.52 966.8 L1305.34 967.67 L1307.89 969.06 L1310.11 970.89 L1311.94 973.11 L1313.32 975.66 L1314.2 978.47 L1314.5 981.5 L1314.2 984.52 L1313.32 987.33 L1311.94 989.88 L1310.11 992.1 L1307.89 993.93 L1305.34 995.32 L1302.52 996.19 L1299.5 996.5 L1239.5 996.5 L1236.48 996.19 L1233.66 995.32 L1231.11 993.93 L1228.89 992.1 L1227.06 989.88 L1225.68 987.33 L1224.8 984.52 L1224.5 981.5 L1224.8 978.47 L1225.68 975.66 L1227.06 973.11 L1228.89 970.89 L1231.11 969.06 L1233.66 967.67 L1236.48 966.8 L1239.5 966.5" fill="none" stroke="#d9434f" stroke-width="2.4"/>
+</g>
+<text x="1580" y="460" font-size="28" font-weight="700" fill="#1a2030">LÉGENDE</text>
+<path d="M1580 500h90" stroke="#d9434f" stroke-width="3"/><text x="1690" y="509" font-size="26">Trait de coupe</text>
+<path d="M1580 545h90" stroke="#4a7fd6" stroke-width="3" stroke-dasharray="14 9"/><text x="1690" y="554" font-size="26">Pli (rainage)</text>
+<text x="1580" y="640" font-size="28" font-weight="700" fill="#1a2030">CARACTÉRISTIQUES</text><text x="1580" y="700" font-size="26" fill="#5a6070">Fabrication</text><text x="1800" y="700" font-size="26" font-weight="700" fill="#1a2030">350 × 350 × 350</text><text x="1580" y="740" font-size="26" fill="#5a6070">Matière</text><text x="1800" y="740" font-size="26" font-weight="700" fill="#1a2030">carton ondulé E</text><text x="1580" y="780" font-size="26" fill="#5a6070">Épaisseur</text><text x="1800" y="780" font-size="26" font-weight="700" fill="#1a2030">1,5 mm</text><text x="1580" y="820" font-size="26" fill="#5a6070">Patron à plat</text><text x="1800" y="820" font-size="26" font-weight="700" fill="#1a2030">1444 × 1136,5</text>
+</svg>
