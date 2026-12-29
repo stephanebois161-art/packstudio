@@ -3751,7 +3751,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const W = s.width;
     const D = s.depth;
     const H = s.height;
-    const B = 3; // épaisseur du carton de la couverture
+    const B = 2.4; // épaisseur du carton de la couverture
     const k = SCENE_SIZE / Math.max(W, D, H);
     const content = new THREE.Group();
     const body = new THREE.Group();
@@ -3782,30 +3782,33 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const x = W / 2;
     const z = D / 2;
     const seam = H * 0.45; // bas du rabat avant
-    box(-x, x, 0, B, -z, z - B, cover); // fond
-    box(-x, x, H - B, H, -z, z, [rim, rim, printed, cover, cover, cover]); // dessus imprimé
+    const zr = z + 2.6; // nu du rabat : le dessus le recouvre, le liseré tourne l'angle d'un seul tenant
+    const G = 1.2; // jour sous le dessus
+    const slot = lift(shade, 0.22); // jours étroits, gris clair comme sur la référence
+    box(-x, x, 0, B, -z, z, cover); // fond
+    box(-x, x, H - B, H, -z, zr, [rim, rim, printed, cover, cover, cover]); // dessus imprimé
     box(-x, x, B, H - B, -z, -z + B, cover); // dos
-    box(-x, x, seam, H - B, z + 0.8, z + 2.8, cover); // rabat aimanté, en saillie : son chant ne descend que jusqu’à la couture
-    box(-x + 2, x - 2, seam, H - B, z, z + 0.8, cover);
-    box(-x + 2, x - 2, seam, H - B, z - B, z, cover);
-    box(-x + 2, x - 2, 0, seam, z - B, z - 0.6, cover); // face avant du plateau, légèrement en retrait sous le rabat
-    // côtés du plateau : fin jour en haut et au dos (le bas repose sur le fond)
-    const G = 1;
-    box(-x + 3, x - 3, B, H - B, -z + B, z - B, shade); // fond du jour
-    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 2.8, inner);
+    box(-x, x, seam, H - B, z + 0.4, zr, cover); // rabat aimanté, chant visible jusqu'à la couture
+    box(-x + 2, x - 2, seam, H - B, z, z + 0.4, cover);
+    box(-x + 2, x - 2, B, seam, z - B, z - 0.6, cover); // face avant du plateau
+    // côtés du plateau
+    box(-x + 3, x - 3, B, H - B, -z + B, z - B, slot); // fond du jour
+    box(-x + 1.5, x - 1.5, B, H - B - G, -z + 6, z - 3, inner);
     box(-x, x, B, H - B, -z + B, -z + 5.2, cover); // liseré large au dos
-    // bout du côté du ruban : un seul liseré sur toute la hauteur (le second, en haut, est le chant du rabat)
+    // bout du côté du ruban : un fin liseré détaché sous le dessus, entre deux jours
     [-1, 1].forEach((sx) => {
       const [x0, x1] = sx < 0 ? [-x, -x + 2] : [x - 2, x];
-      box(x0, x1, 0, H - B, z - 2.2, z, cover); // liseré
-      box(sx < 0 ? -x + 0.8 : x - 2, sx < 0 ? -x + 2 : x - 0.8, B, H - B, z - 2.8, z - 2.2, shade); // fin jour avant le côté
+      const [g0, g1] = sx < 0 ? [-x + 0.8, -x + 2] : [x - 2, x - 0.8];
+      box(x0, x1, B, H - B - G, z - 2.4, z, cover); // liseré
+      box(g0, g1, B, H - B, z, z + 0.4, slot); // jour côté rabat
+      box(g0, g1, B, H - B, z - 3, z - 2.4, slot); // jour côté plateau
     });
 
     const satin = new THREE.MeshStandardMaterial({ color: 0xe9e9e8, roughness: 0.32, metalness: 0.08, emissive: 0x4a4a4a, side: THREE.DoubleSide });
     // ruban : ligne médiane + direction de la largeur en chaque point de passage
     const V = (a) => new THREE.Vector3(...a);
     const ribbon = (pts, slant = 0) => {
-      const path = new THREE.CatmullRomCurve3(pts.map((p) => V(p.slice(0, 3))), false, 'centripetal');
+      const path = new THREE.CatmullRomCurve3(pts.map((p) => V([p[0], p[1], p[2] + 3.2])), false, 'centripetal'); // devant le nu du rabat
       const wide = new THREE.CatmullRomCurve3(pts.map((p) => V(p[3]).normalize().multiplyScalar(p[4])), false, 'centripetal');
       const N = 64;
       const pos = [];
@@ -3845,7 +3848,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ribbon([[-10, y(45), z + 6, [1, 0, 0], 14], [-10, y(41), z + 4, [1, 0, 0], 16], [-10, seam - 1, z + 0.8, [1, 0, 0], 16]]);
     const knot = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), satin);
     knot.scale.set(6, 7, 6);
-    knot.position.set(-10, y(46.5), z + 9);
+    knot.position.set(-10, y(46.5), z + 12.2);
     knot.userData.noCast = true;
     body.add(knot);
 
