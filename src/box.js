@@ -108,6 +108,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
   },
+  'coffret-biseau': {
+    label: 'Coffret à rabat biseauté',
+    dims: { width: 220.4, depth: 160.5, height: 41.6 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Toutes les faces visibles' },
+  },
   'coffret-vin': {
     label: 'Coffret à vin à insertion',
     dims: { width: 80.6, depth: 80.6, height: 201.1 },
