@@ -9488,7 +9488,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     set(0); const flat = bounds();
     const c = done.getCenter(new THREE.Vector3());
     const half = (k) => Math.max(flat.max[k] - c[k], c[k] - flat.min[k], done.max[k] - c[k]);
-    r.group.traverse((o) => { if (o.isMesh) { o.userData.noFit = true; o.userData.noCast = true; o.castShadow = false; } });
+    r.group.traverse((o) => { if (o.isMesh) { o.userData.noFit = true; } });
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2 * half('x') * 0.45, 2 * half('y') * 0.5, Math.max(0.05, done.max.z - done.min.z)), new THREE.MeshBasicMaterial({ visible: false }));
     frame.position.copy(r.group.worldToLocal(c.clone()));
     r.group.traverse((o) => o.isSprite && o.scale.multiplyScalar(0.6));
