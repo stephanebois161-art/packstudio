@@ -9554,41 +9554,105 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     frame.position.copy(r.group.worldToLocal(c.clone()));
     r.group.traverse((o) => o.isSprite && o.scale.multiplyScalar(0.6));
     r.group.add(frame);
-    // bande d'arrachage (fin de la vidéo) : elle se détache par la gauche, se relève, puis revient en place
-    const N = 40;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 6), 3));
-    const idx = [];
-    for (let i = 0; i < N; i++) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2);
-    geo.setIndex(idx);
-    const ribbon = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xfbfbfc, side: THREE.DoubleSide, toneMapped: false }));
-    const edge = () => { const l = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3)), new THREE.LineBasicMaterial({ color: 0x9aa0ac, toneMapped: false })); l.userData.cutKeep = true; l.frustumCulled = false; return l; };
-    const e1 = edge(), e2 = edge();
-    ribbon.userData.noFit = ribbon.userData.noCast = true;
-    ribbon.frustumCulled = false;
-    ribbon.add(e1, e2);
-    r.group.add(ribbon);
+    // bande d'arrachage : déchirée pour de vrai le long des deux rangées d'entailles, depuis la languette de droite vers la gauche, puis remise en place
+    const sheet = top.children.find((o) => o.isMesh && o.userData.face === undefined && !o.userData.only3d && [].concat(o.material)[0].side !== THREE.BackSide);
+    const paper = [].concat(sheet.material)[0].clone();
+    paper.side = THREE.DoubleSide;
+    const X = (x) => (x - 197.81) * u, Z = (y) => (y - 133.05) * u;
+    const edgeOf = (upper) => {
+      const parts = CFG_buildZipBox.slits.slice(1).filter((l) => (l[0][1] < 103) === upper).map((l) => (l[0][0] > l[l.length - 1][0] ? l.slice().reverse() : l)).sort((a, b) => a[0][0] - b[0][0]);
+      const out = [];
+      parts.forEach((l) => l.forEach((q) => { if (!out.length || q[0] > out[out.length - 1][0] + 0.02) out.push(q); }));
+      return out;
+    };
+    const eTop = edgeOf(true), eBot = edgeOf(false);
+    const yAt = (e, x) => {
+      if (x <= e[0][0]) return e[0][1];
+      for (let i = 1; i < e.length; i++) if (x <= e[i][0]) return e[i - 1][1] + ((e[i][1] - e[i - 1][1]) * (x - e[i - 1][0])) / (e[i][0] - e[i - 1][0]);
+      return e[e.length - 1][1];
+    };
+    const x0 = 198.2, x1 = 316.8, xTip = 317.8;
+    const xs = [...new Set([x0, x1, xTip, ...eTop.map((q) => q[0]), ...eBot.map((q) => q[0]), ...Array.from({ length: 120 }, (_, i) => +(x0 + i).toFixed(2))])].filter((x) => x >= x0 && x <= xTip).sort((a, b) => a - b);
+    const torn = new THREE.Group();
+    torn.position.copy(top.position);
+    torn.scale.copy(top.scale);
+    top.parent.add(torn);
+    const flatPiece = (pts) => {
+      const geo = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(X(x), -Z(y)))));
+      geo.rotateX(-Math.PI / 2);
+      return new THREE.Mesh(geo, paper);
+    };
+    const inside = (e) => e.filter((q) => q[0] > x0 && q[0] < x1);
+    torn.add(flatPiece([[198.2, 98.35], [198.2, 76.05], [198.44, 74.88], [199.08, 73.92], [200.03, 73.28], [201.2, 73.05], [313.8, 73.05], [314.97, 73.28], [315.92, 73.92], [316.56, 74.88], [316.8, 76.05], [316.8, 98.35], ...inside(eTop).reverse()]));
+    torn.add(flatPiece([[197.81, 133.05], [198.2, 130.05], [198.2, 108.35], ...inside(eBot), [316.8, 108.35], [316.8, 130.05], [317.19, 133.05]]));
+    // rubans à colonnes : la bande (déformable) et le fond ombré vu dans l'ouverture
+    const columns = (mat) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(xs.length * 6), 3));
+      const idx = [];
+      for (let i = 0; i + 1 < xs.length; i++) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+      geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, mat);
+      m.frustumCulled = false;
+      torn.add(m);
+      return m;
+    };
+    const hollow = columns(new THREE.MeshBasicMaterial({ color: 0xbfc2c9, side: THREE.DoubleSide, toneMapped: false }));
+    const strip = columns(paper);
+    const grey = new THREE.MeshBasicMaterial({ color: 0x9aa0ac, side: THREE.DoubleSide, toneMapped: false });
+    const seamOf = (upper) => columns(grey);
+    const stripTop = seamOf(true), stripBot = seamOf(false);
+    // bords déchirés restés sur le dessus
+    [eTop, eBot].forEach((e) => {
+      const v = [];
+      for (let i = 0; i + 1 < e.length; i++) {
+        const [ax, ay] = e[i], [bx, by] = e[i + 1];
+        const len = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = (-(by - ay) / len) * 0.35, ny = ((bx - ax) / len) * 0.35;
+        const A = [X(ax + nx), 0.0012, Z(ay + ny)], B = [X(ax - nx), 0.0012, Z(ay - ny)], C = [X(bx - nx), 0.0012, Z(by - ny)], D = [X(bx + nx), 0.0012, Z(by + ny)];
+        v.push(...A, ...B, ...C, ...A, ...C, ...D);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      torn.add(new THREE.Mesh(geo, grey));
+    });
+    torn.traverse((o) => { o.userData.noFit = o.userData.noCast = o.userData.only3d = true; });
+    const ease = (v) => v * v * (3 - 2 * v);
     const pull = (t) => {
       const p = Math.min(1, Math.max(0, (t - 0.76) / 0.22));
-      const lift = Math.sin(Math.PI * p);
-      ribbon.visible = lift > 0.01;
-      if (!ribbon.visible) return;
-      const len = 105 * Math.min(1, p * 4, (1 - p) * 4) * u;
-      let x = start.x, y = start.y + 0.6 * u, z = start.z;
-      for (let i = 0; i <= N; i++) {
-        const v = i / N;
-        const a = lift * (0.35 + 0.95 * v);
-        const w = (4.5 - 2 * v) * u; // demi-largeur
-        const tw = 1.1 * v * lift; // légère torsion : la bande se voit de face
-        const pos = geo.attributes.position;
-        pos.setXYZ(2 * i, x, y - w * Math.sin(tw), z - w * Math.cos(tw));
-        pos.setXYZ(2 * i + 1, x, y + w * Math.sin(tw), z + w * Math.cos(tw));
-        e1.geometry.attributes.position.setXYZ(i, x, y - w * Math.sin(tw), z - w * Math.cos(tw));
-        e2.geometry.attributes.position.setXYZ(i, x, y + w * Math.sin(tw), z + w * Math.cos(tw));
-        x += Math.cos(a) * (len / N);
-        y += Math.sin(a) * (len / N);
-      }
-      geo.attributes.position.needsUpdate = e1.geometry.attributes.position.needsUpdate = e2.geometry.attributes.position.needsUpdate = true;
+      const k = p < 0.55 ? ease(p / 0.55) : p < 0.66 ? 1 : ease(Math.max(0, (1 - p) / 0.34));
+      const xf = xTip - (xTip - 202) * k; // front de déchirure
+      const open = k > 0.002;
+      torn.visible = open;
+      top.visible = !open;
+      if (!open) return;
+      const theta = 1.15 * Math.min(1, (xTip - xf) / 45) + 0.22 * Math.sin(Math.PI * Math.min(1, Math.max(0, (p - 0.45) / 0.3)));
+      const span = Math.max(1, xTip - xf);
+      let px = X(xf), py = 0, last = xf;
+      const P = [strip, hollow, stripTop, stripBot].map((m) => m.geometry.attributes.position);
+      xs.forEach((x, i) => {
+        const yt = x > x1 ? 98.8 : yAt(eTop, x), yb = x > x1 ? 107.4 : yAt(eBot, x);
+        let sx = X(x), sy = 0.0016;
+        if (x > xf) {
+          const a = theta * (0.55 + 0.6 * ((x - xf) / span));
+          px += Math.cos(a) * (x - last) * u;
+          py += Math.sin(a) * (x - last) * u;
+          last = x;
+          sx = px;
+          sy = py + 0.0016;
+        }
+        P[0].setXYZ(2 * i, sx, sy, Z(yt));
+        P[0].setXYZ(2 * i + 1, sx, sy, Z(yb));
+        const hx = X(Math.min(x1, Math.max(xf, x)));
+        P[1].setXYZ(2 * i, hx, -0.0022, Z(yt));
+        P[1].setXYZ(2 * i + 1, hx, -0.0022, Z(yb));
+        P[2].setXYZ(2 * i, sx, sy + 0.0005, Z(yt - 0.35));
+        P[2].setXYZ(2 * i + 1, sx, sy + 0.0005, Z(yt + 0.35));
+        P[3].setXYZ(2 * i, sx, sy + 0.0005, Z(yb - 0.35));
+        P[3].setXYZ(2 * i + 1, sx, sy + 0.0005, Z(yb + 0.35));
+      });
+      P.forEach((a) => (a.needsUpdate = true));
+      strip.geometry.computeVertexNormals();
     };
     const key = r.setState ? 'setState' : 'setFold';
     const move = r[key].bind(r);
