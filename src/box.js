@@ -117,7 +117,7 @@ export const TYPES = {
   'coffret-boule': {
     label: 'Coffret surprise boule',
     dims: { width: 160.6, depth: 120.6, height: 120.6 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Les quatre faces du tube' },
   },
   'coffret-vin': {
