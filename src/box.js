@@ -138,7 +138,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
   'sachet-kraft': {
-    label: 'Sachet kraft à fond plat',
+    label: 'Sachet à fond plat',
     dims: { width: 130, depth: 80, height: 270 },
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
