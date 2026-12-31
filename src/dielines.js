@@ -9711,7 +9711,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return add(geo, mat);
     };
     // pellicule éclairée « à la main » : ombrage selon la normale, et reflet doux en haut de la face avant
-    const panel = (nx, ny, at, uvAt, tex, out, gloss = 0) => {
+    const panel = (nx, ny, at, uvAt, tex, out, gloss = 0, flat = 0) => {
       const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
       const m = grid(nx, ny, at, uvAt, mat);
       const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, col = [];
@@ -9721,7 +9721,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const v = new THREE.Vector3();
       for (let i = 0; i < n.count; i++) {
         v.fromBufferAttribute(n, i).multiplyScalar(sign);
-        const sh = 0.66 + 0.38 * Math.max(0, v.dot(L));
+        const sh = flat || 0.66 + 0.38 * Math.max(0, v.dot(L));
         const x = p.getX(i) / W, y = p.getY(i) / H;
         const spot = (cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2) - ((y - cy) / ry) ** 2);
         const hi = gloss * (spot(-0.16, 0.8, 0.09, 0.07) + 0.7 * spot(0.06, 0.78, 0.08, 0.06) + 0.8 * spot(0.34, 0.8, 0.14, 0.08));
@@ -9733,17 +9733,29 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     [1, -1].forEach((side) => {
       panel(48, 160, (u, v) => { const y = H * v, x = (2 * u - 1) * halfW(y); return [x, y, side * faceZ(x, y)]; }, (u, v) => [side > 0 ? u : 1 - u, v], printed(side > 0 ? 'front' : 'back'), [0, 0, side], side > 0 ? 0.55 : 0);
     });
-    // soufflets latéraux : deux demi-pans de part et d'autre d'un pli central rentrant
-    const crease = (y) => 7 * Math.min(1, y / 22) * (0.35 + 0.65 * profile(y));
+    // soufflets latéraux : en retrait du bord des deux faces (petite aile soudée), pli central profondément rentré
+    const RIM = 4.5;
+    const fold = (y) => Math.min(17 * Math.sin((Math.PI / 2) * Math.min(1, y / (H * 0.2))), edgeZ(y) * 0.5);
     [-1, 1].forEach((sx) => {
       [-1, 1].forEach((sz) => {
-        panel(10, 140, (u, v) => { const y = yS * v; return [sx * (W / 2 - crease(y) * (1 - u)), y, sz * u * edgeZ(y)]; }, (u, v) => [u * (D / 2) / W, (yS * v) / H], plain, [sx, 0, 0]);
+        // la moitié côté face avant est plus sombre que celle côté dos (images de référence)
+        const tone = (sz > 0 ? 0.8 : 0.99) * (sx < 0 ? 1 : 0.95);
+        panel(12, 160, (u, v) => {
+          const y = yS * v;
+          const xe = W / 2 - RIM, ze = faceZ(xe, y) - 0.1;
+          return [sx * (xe - fold(y) * (1 - u)), y, sz * u * ze];
+        }, (u, v) => [u * (D / 2) / W, (yS * v) / H], plain, [sx, 0, 0], 0, tone);
+        // envers de l'aile, visible depuis le côté
+        panel(2, 160, (u, v) => {
+          const y = yS * v, x = sx * (W / 2 - RIM * u);
+          return [x, y, sz * (faceZ(x, y) - 0.2)];
+        }, (u, v) => [u * RIM / W, (yS * v) / H], plain, [0, 0, -sz], 0, 0.8);
       });
     });
     // fond plat et son débord soudé
     const d0 = edgeZ(0);
-    panel(2, 2, (u, v) => [-W / 2 + u * W, 0.5, -d0 + 2 * d0 * v], (u, v) => [u, v * D / H], plain, [0, -1, 0]);
-    panel(2, 2, (u, v) => [-(W / 2 + 4) + u * (W + 8), 0.2, -(d0 + 3) + 2 * (d0 + 3) * v], (u, v) => [u, v * D / H], plain, [0, -1, 0]);
+    panel(2, 2, (u, v) => [-W / 2 + u * W, 0.5, -d0 + 2 * d0 * v], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
+    panel(2, 2, (u, v) => [-(W / 2 + 4) + u * (W + 8), 0.2, -(d0 + 3) + 2 * (d0 + 3) * v], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
     // arêtes soudées et stries de la soudure haute
     const tint = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const light = tint(0xfff0cc, 0.42), dark = tint(0x5a3c18, 0.22);
@@ -9760,10 +9772,10 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       line(yS + 0.2, 0.9, light);
     });
 
-    function fold() {} // modèle sans pliage
+    function still() {} // modèle sans pliage
     const zb = D / 2 + 22;
     const xr = W / 2 + 14;
-    return finish(content, k, fold, Q_FLAT, [
+    return finish(content, k, still, Q_FLAT, [
       ['A', [-W / 2, zb], [W / 2, zb], W],
       ['H', [xr, 0], [xr, H], H],
       ['B', [xr, -D / 2], [xr, D / 2], D],
