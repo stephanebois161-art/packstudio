@@ -9725,11 +9725,13 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const sign = n.getZ(i) * side < 0 ? -1 : 1;
         // lumière vue de face : on ramène le dos dans le repère de l'observateur
         const nx = n.getX(i) * sign * side, ny = n.getY(i) * sign, nz = n.getZ(i) * sign * side;
-        let sh = 0.64 + 0.42 * Math.max(0, nx * L.x + ny * L.y + nz * L.z);
-        const u = (side * x) / xi;
+        // les deux côtés reçoivent l'ombrage du côté droit (demandé) : modelé symétrique, contour du ventre net à gauche comme à droite
+        const ax = Math.sqrt(nx * nx + 0.01) - 0.1;
+        let sh = 0.64 + 0.42 * Math.max(0, ax * L.x + ny * L.y + nz * L.z);
+        const u = Math.abs(x) / xi;
         const belly = Math.pow(profile(y), 0.5);
-        if (Math.abs(u) < 1) sh *= 1 - belly * (0.13 * step(0.1, 0.9, u) - 0.04 * step(0.9, 1, u) + 0.05 * step(0.78, 1, -u));
-        if (Math.abs(u) >= 1) sh = 0.93;
+        if (u < 1) sh *= 1 - belly * (0.13 * step(0.1, 0.9, u) - 0.04 * step(0.9, 1, u));
+        if (u >= 1) sh = 0.93;
         if (y > yB) sh = 0.93 - 0.05 * (1 - step(yB, yB + 7, y));
         col.push(sh * base[0], sh * base[1], sh * base[2]);
       }
