@@ -9711,7 +9711,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return add(geo, mat);
     };
     // pellicule éclairée « à la main » : ombrage selon la normale, et reflet doux en haut de la face avant
-    const panel = (nx, ny, at, uvAt, tex, out, gloss = 0, flat = 0) => {
+    const panel = (nx, ny, at, uvAt, tex, out, gloss = 0, flat = 0, face = 0) => {
       const mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
       const m = grid(nx, ny, at, uvAt, mat);
       const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, col = [];
@@ -9721,8 +9721,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const v = new THREE.Vector3();
       for (let i = 0; i < n.count; i++) {
         v.fromBufferAttribute(n, i).multiplyScalar(sign);
-        const sh = flat || 0.66 + 0.38 * Math.max(0, v.dot(L));
-        const x = p.getX(i) / W, y = p.getY(i) / H;
+        // face avant ou arrière : même éclairage vu de face (lumière tournée d'un demi-tour pour le dos) et modelé doux du ventre
+        const lit = face < 0 ? v.x * -L.x + v.y * L.y + v.z * -L.z : v.dot(L);
+        let sh = flat || 0.66 + 0.38 * Math.max(0, lit);
+        if (face) {
+          const q = (face * p.getX(i)) / (W / 2), h = p.getY(i) / H;
+          const step = (a, b, val) => { const r = Math.min(1, Math.max(0, (val - a) / (b - a))); return r * r * (3 - 2 * r); };
+          sh *= 1 + 0.06 * Math.exp(-(((q + 0.35) / 0.35) ** 2)) - 0.15 * step(0.15, 1, q) - 0.06 * step(0.65, 1, -q) - 0.06 * step(0.16, 0, h);
+        }
+        const x = ((face || 1) * p.getX(i)) / W, y = p.getY(i) / H;
         const spot = (cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2) - ((y - cy) / ry) ** 2);
         const hi = gloss * (spot(-0.16, 0.8, 0.09, 0.07) + 0.7 * spot(0.06, 0.78, 0.08, 0.06) + 0.8 * spot(0.34, 0.8, 0.14, 0.08));
         col.push(sh * base[0] + hi * 1.0, sh * base[1] + hi * 1.3, sh * base[2] + hi * 1.6);
@@ -9731,7 +9738,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return m;
     };
     [1, -1].forEach((side) => {
-      panel(48, 160, (u, v) => { const y = H * v, x = (2 * u - 1) * halfW(y); return [x, y, side * faceZ(x, y)]; }, (u, v) => [side > 0 ? u : 1 - u, v], printed(side > 0 ? 'front' : 'back'), [0, 0, side], side > 0 ? (s.finish === 'kraft' ? 0.55 : 0.1) : 0);
+      panel(48, 160, (u, v) => { const y = H * v, x = (2 * u - 1) * halfW(y); return [x, y, side * faceZ(x, y)]; }, (u, v) => [side > 0 ? u : 1 - u, v], printed(side > 0 ? 'front' : 'back'), [0, 0, side], s.finish === 'kraft' ? 0.55 : 0.1, 0, side);
     });
     // soufflets latéraux : en retrait du bord des deux faces (petite aile soudée), pli central profondément rentré
     const RIM = 4.5;
@@ -9764,26 +9771,21 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const LIP = 3.6, xl = W / 2 + 1.6;
     const lipZ = (x) => faceZ(Math.max(-W / 2, Math.min(W / 2, x)), 0) + LIP;
     const lipX = (u) => (2 * u - 1) * xl;
-    panel(48, 2, (u, v) => [lipX(u), 1.3, (2 * v - 1) * lipZ(lipX(u))], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 1.09);
+    panel(48, 2, (u, v) => [lipX(u), 1.3, (2 * v - 1) * lipZ(lipX(u))], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, s.finish === 'kraft' ? 1.09 : 0.9);
     [1, -1].forEach((side) => {
-      panel(48, 1, (u, v) => [lipX(u), 1.3 * v, side * lipZ(lipX(u))], (u, v) => [u, (1.3 * v) / H], plain, [0, 0, side], 0, 0.93);
-      panel(2, 1, (u, v) => [side * xl, 1.3 * v, (2 * u - 1) * lipZ(xl)], (u, v) => [u * D / W, (1.3 * v) / H], plain, [side, 0, 0], 0, 0.93);
+      panel(48, 1, (u, v) => [lipX(u), 1.3 * v, side * lipZ(lipX(u))], (u, v) => [u, (1.3 * v) / H], plain, [0, 0, side], 0, s.finish === 'kraft' ? 0.93 : 0.82);
+      panel(2, 1, (u, v) => [side * xl, 1.3 * v, (2 * u - 1) * lipZ(xl)], (u, v) => [u * D / W, (1.3 * v) / H], plain, [side, 0, 0], 0, s.finish === 'kraft' ? 0.93 : 0.82);
     });
     // arêtes soudées et stries de la soudure haute
     const tint = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const kraft = s.finish === 'kraft';
     const light = tint(kraft ? 0xfff0cc : 0xffffff, kraft ? 0.42 : 0.7), dark = tint(kraft ? 0x5a3c18 : 0x6f737a, kraft ? 0.22 : 0.18);
     [1, -1].forEach((side) => {
-      [-1, 1].forEach((sx) => {
-        grid(1, 140, (u, v) => { const y = yS * v; const x = sx * (W / 2 - 1.1 * u); return [x, y, side * (faceZ(x, y) + 0.12)]; }, (u, v) => [u, v], light);
-      });
       const line = (y, h, mat) => grid(48, 1, (u, v) => { const yy = y + h * v, x = (2 * u - 1) * halfW(yy); return [x, yy, side * (faceZ(x, yy) + 0.14)]; }, (u, v) => [u, v], mat);
       for (let i = 0; i < 5; i++) {
         line(H - 7 - i * 2.6, 0.7, dark);
         line(H - 8 - i * 2.6, 0.7, light);
       }
-      line(yS + 1.2, 0.8, dark);
-      line(yS + 0.2, 0.9, light);
     });
 
     function still() {} // modèle sans pliage
