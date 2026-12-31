@@ -9735,11 +9735,28 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       stripe(inn + sx * 0.5, inn + sx * 1.3, 0.3, H, white, 0.8);
     });
     stripe(-W / 2, W / 2, H * 0.955, H * 0.955 + 0.5, grey, 0.12);
-    stripe(-W / 2, W / 2, zipY + 3.6, zipY + 4.4, white, 0.9);
-    stripe(-W / 2, W / 2, zipY + 2.6, zipY + 3.2, grey, 0.14);
-    stripe(-W / 2, W / 2, zipY, zipY + 0.8, grey, 0.34);
-    stripe(-W / 2, W / 2, zipY - 1.4, zipY - 0.6, white, 0.9);
-    stripe(-W / 2, W / 2, zipY - 5, zipY - 4.5, grey, 0.12);
+    // fermeture à glissière : relief en dégradés (images de référence) — reflet doux, arête claire doublée d'un trait sombre, ombre douce dessous
+    const zLo = zipY - 8, zHi = zipY + 9;
+    const cv = document.createElement('canvas');
+    cv.width = 4; cv.height = 512;
+    const cx = cv.getContext('2d');
+    const gr = cx.createLinearGradient(0, 0, 0, 512);
+    const stop = (mm, color) => gr.addColorStop((zHi - (zipY + mm)) / (zHi - zLo), color);
+    const W0 = 'rgba(255,255,255,0)', G0 = 'rgba(95,100,108,0)';
+    stop(8.4, W0); stop(6, 'rgba(255,255,255,0.75)'); stop(4.6, 'rgba(255,255,255,0.5)'); stop(3.4, W0);
+    stop(2.4, W0); stop(1.5, 'rgba(255,255,255,1)'); stop(0.8, 'rgba(255,255,255,0.95)'); stop(0.55, G0);
+    stop(0.1, 'rgba(95,100,108,0.42)'); stop(-0.6, 'rgba(95,100,108,0.3)'); stop(-1.4, G0);
+    stop(-2, W0); stop(-2.8, 'rgba(255,255,255,0.45)'); stop(-3.6, G0);
+    stop(-4.6, 'rgba(95,100,108,0.16)'); stop(-5.8, 'rgba(95,100,108,0.1)'); stop(-7.4, G0);
+    cx.fillStyle = gr;
+    cx.fillRect(0, 0, 4, 512);
+    const relief = new THREE.CanvasTexture(cv);
+    relief.colorSpace = THREE.SRGBColorSpace;
+    relief.anisotropy = 8;
+    const zipMat = new THREE.MeshBasicMaterial({ map: relief, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+    [1, -1].forEach((side) => {
+      surface(96, 34, (u, v) => { const x = X(u), y = zLo + (zHi - zLo) * v; return [x, y, side * (zAt(x, y) + 0.16)]; }, (u, v) => [u, v], side < 0, zipMat);
+    });
 
     function fold() {} // modèle sans pliage
     const zb = D / 2 + 22;
