@@ -9752,10 +9752,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         }, (u, v) => [u * RIM / W, (yS * v) / H], plain, [0, 0, -sz], 0, 0.8);
       });
     });
-    // fond plat et son débord soudé
-    const d0 = edgeZ(0);
-    panel(2, 2, (u, v) => [-W / 2 + u * W, 0.5, -d0 + 2 * d0 * v], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
-    panel(2, 2, (u, v) => [-(W / 2 + 4) + u * (W + 8), 0.2, -(d0 + 3) + 2 * (d0 + 3) * v], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
+    // fond plat : suit exactement le pied des deux faces, les coins tombent sur les arêtes
+    panel(48, 2, (u, v) => { const x = (2 * u - 1) * (W / 2 + 0.3); return [x, 0.2, (2 * v - 1) * (faceZ(x, 0) + 0.3)]; }, (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
     // arêtes soudées et stries de la soudure haute
     const tint = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const light = tint(0xfff0cc, 0.42), dark = tint(0x5a3c18, 0.22);
