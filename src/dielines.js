@@ -9756,7 +9756,11 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const zx = (zAt(x + e, y) - zAt(x - e, y)) / (2 * e), zy = (zAt(x, y + e) - zAt(x, y - e)) / (2 * e);
         const n = new THREE.Vector3(-zx, -zy, 1).normalize();
         const inside = Math.abs(x) < xi ? 1 : 0;
-        const belly = inside * (1 - step(0.7, 0.82, t));
+        // panneau bombé à coins arrondis, démarrant sous le zip
+        const corner = Math.min(1, Math.max(0, (Math.abs(x) - (xi - 12)) / 12));
+        const top = yZip - 7 - 11 * (1 - Math.sqrt(1 - corner * corner));
+        const edge = 1 - 0.6 * step(0.86, 1, Math.abs(x) / xi) * step(H * 0.5, yZip - 10, y);
+        const belly = inside * (1 - step(top - 9, top + 1, y)) * edge;
         let sh = 0.34 + 0.5 * Math.max(0, n.dot(L)) + 0.3 * Math.max(0, n.dot(HALF)) ** 30 + 0.14 * Math.max(0, n.dot(RIM)) ** 6;
         // film brillant : larges reflets doux
         const u = x / xi;
@@ -9770,27 +9774,51 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       const x = xi * Math.sin((a - 0.5) * Math.PI), z = (b * 2 - 1) * zAt(x, 0);
       return { p: [x, 0.05, z], uv: [x / W + 0.5, 0.3], c: 0.62 };
     }, { map: plain });
-    // zip : une nervure arrondie entre les deux soudures
+    // zip : bourrelet souple (reflet dessus, ombre fondue dessous), dans la teinte du film
     const bar = () => {
       const c = document.createElement('canvas');
-      c.width = 1024; c.height = 64;
+      c.width = 2048; c.height = 192; // 16 px par mm
       const x = c.getContext('2d');
-      const gr = x.createLinearGradient(0, 0, 0, 64);
-      [[0, '#d2d4d5'], [0.2, '#ffffff'], [0.42, '#f4f5f5'], [0.66, '#c4c6c8'], [0.84, '#a9abae'], [1, '#d0d2d3']].forEach(([o, v]) => gr.addColorStop(o, v));
+      // fuseau aux bouts arrondis et amincis
+      const bead = (y0, y1, inset) => {
+        const h = y1 - y0, mid = (y0 + y1) / 2, a = inset, b = c.width - inset, n = 150;
+        x.beginPath();
+        x.moveTo(a + h * 0.3, mid - h * 0.3);
+        x.bezierCurveTo(a + n * 0.5, y0, a + n, y0, a + n * 2, y0);
+        x.lineTo(b - n * 2, y0);
+        x.bezierCurveTo(b - n, y0, b - n * 0.5, y0, b - h * 0.3, mid - h * 0.3);
+        x.quadraticCurveTo(b, mid, b - h * 0.3, mid + h * 0.3);
+        x.bezierCurveTo(b - n * 0.5, y1, b - n, y1, b - n * 2, y1);
+        x.lineTo(a + n * 2, y1);
+        x.bezierCurveTo(a + n, y1, a + n * 0.5, y1, a + h * 0.3, mid + h * 0.3);
+        x.quadraticCurveTo(a, mid, a + h * 0.3, mid - h * 0.3);
+        x.fill();
+      };
+      x.filter = 'blur(12px)';
+      x.fillStyle = 'rgba(110,114,119,0.26)';
+      bead(90, 146, 24);
+      x.filter = 'blur(9px)';
+      x.fillStyle = 'rgba(255,255,255,0.55)';
+      bead(30, 62, 60);
+      x.filter = 'blur(2px)';
+      const gr = x.createLinearGradient(0, 46, 0, 132);
+      [[0, '#d9dbdc'], [0.28, '#eeefef'], [0.55, '#dadcdd'], [0.82, '#c3c5c8'], [1, '#cdcfd1']].forEach(([o, v]) => gr.addColorStop(o, v));
       x.fillStyle = gr;
-      x.beginPath();
-      x.roundRect(0, 0, 1024, 64, 32);
-      x.fill();
+      bead(46, 132, 16);
+      x.filter = 'blur(6px)';
+      x.fillStyle = 'rgba(255,255,255,0.8)';
+      bead(62, 80, 50);
       const m = new THREE.CanvasTexture(c);
       m.colorSpace = THREE.SRGBColorSpace;
+      m.anisotropy = 8;
       return m;
     };
-    const zipMap = bar(), hz = 3.2;
+    const zipMap = bar(), hz = 6, zx = xi - 1.5;
     [1, -1].forEach((side) => {
-      grid(90, 3, (a, b) => {
-        const x = (a - 0.5) * 2 * (xi + 1), y = yZip + (b - 0.5) * 2 * hz;
-        return { p: [side * x, y, side * (zAt(x, y) + 0.5 + 0.7 * Math.sin(b * Math.PI))], uv: [a, b], c: 1 };
-      }, { map: zipMap, alphaTest: 0.5, transparent: true });
+      grid(90, 8, (a, b) => {
+        const x = (a - 0.5) * 2 * zx, y = yZip + (b - 0.5) * 2 * hz;
+        return { p: [side * x, y, side * (zAt(x, y) + 0.55)], uv: [a, b], c: 1 };
+      }, { map: zipMap, transparent: true, depthWrite: false });
     });
 
     function still() {} // modèle sans pliage
