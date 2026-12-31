@@ -9735,7 +9735,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     // soufflets latéraux : en retrait du bord des deux faces (petite aile soudée), pli central profondément rentré
     const RIM = 4.5;
-    const fold = (y) => 15 * Math.sqrt(Math.min(1, y / (H * 0.05))); // pli droit, du sommet jusqu'au pied
+    const fold = (y) => 3 * Math.sin(Math.PI * Math.min(1, y / yS)); // pli droit : rejoint la pointe en haut et le bord du fond en bas
     [-1, 1].forEach((sx) => {
       [-1, 1].forEach((sz) => {
         // la moitié côté face avant est plus sombre que celle côté dos (images de référence)
