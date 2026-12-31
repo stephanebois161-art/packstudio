@@ -156,7 +156,7 @@ export const TYPES = {
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
   'sachet-oreiller': {
-    label: 'Sachet oreiller à soudures',
+    label: 'Sachet de chips',
     dims: { width: 180, depth: 72, height: 260 },
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },

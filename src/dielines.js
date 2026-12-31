@@ -9683,18 +9683,38 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     };
     const depth = curve([[0, 0.02], [0.06, 0.34], [0.18, 0.68], [0.33, 0.93], [0.52, 1], [0.73, 0.88], [0.88, 0.58], [0.95, 0.3], [1, 0.02]]);
     const width = curve([[0, 1], [0.025, 0.95], [0.07, 0.87], [0.13, 0.805], [0.29, 0.755], [0.47, 0.745], [0.58, 0.768], [0.73, 0.815], [0.84, 0.875], [0.95, 0.955], [1, 1]]);
+    const CREASES = [
+      [-0.82, 0.57, 0.12, 24, 4, -4.5], [-0.8, 0.53, -0.1, 18, 3.5, 2.5], [0.83, 0.56, -0.15, 24, 4, -4.5],
+      [0.8, 0.6, 0.2, 16, 3, 2.2], [-0.78, 0.19, -0.45, 26, 4.5, -4], [0.76, 0.17, 0.5, 26, 4.5, -4],
+      [-0.7, 0.13, -0.6, 20, 3, 2.4], [0.68, 0.84, -0.7, 24, 4, -2.8], [-0.66, 0.83, 0.75, 22, 4, -2.6],
+      [-0.55, 0.7, 1.25, 22, 3, 1.4], [0.5, 0.3, 1.0, 26, 3.5, -1.6], [0.62, 0.42, 1.45, 20, 3, 1.3],
+    ];
     const g = (v, c, w) => Math.exp(-(((v - c) / w) ** 2));
     const step = (a, b, v) => { const r = Math.min(1, Math.max(0, (v - a) / (b - a))); return r * r * (3 - 2 * r); };
     // point de la surface : u de -1 à 1 (de gauche à droite vu de la face), t de 0 (bas) à 1 (haut)
     const point = (u, t, side) => {
       const w = (W / 2) * (width(t) + 0.012 * (g(t, 0.56, 0.03) + g(t, 0.15, 0.025)));
       const puff = Math.max(0, 1 - u * u) ** 0.6;
-      // petits plis du film près des soudures et sur les flancs
-      const fold = 1.3 * Math.sin(u * 19) * (g(t, 0.965, 0.035) + g(t, 0.035, 0.035)) * (1 - u * u)
-        + 1.5 * g(Math.abs(u), 0.82, 0.13) * (g(t, 0.57, 0.022) - g(t, 0.53, 0.022) + g(t, 0.17, 0.025) - g(t, 0.12, 0.025));
-      return [side * u * w, hs + t * (H - 2 * hs), side * (0.6 + (D / 2) * depth(t) * puff + fold * puff)];
+      // film de chips : fronces en éventail sous les soudures, creux sur les flancs, froissures
+      const x = u * w, y = hs + t * (H - 2 * hs);
+      const inner = step(0.04, 0.2, Math.abs(u)); // le milieu reste lisse (aileron du dos)
+      const ends = step(0, 0.035, t) * (1 - step(0.965, 1, t));
+      const fan = (end, ph) => {
+        const reach = g(t, end, 0.085);
+        const q = u * (1 - 0.22 * Math.abs(t - end) * 6);
+        return reach * (Math.sin(q * 21 + 2.3 * Math.sin(q * 6 + ph)) + 0.45 * Math.sin(q * 39 + ph));
+      };
+      let fold = 2.6 * ends * inner * (fan(0.955, 0.7) + fan(0.045, 2.9));
+      CREASES.forEach(([cu, ct, ang, len, wid, amp]) => {
+        const dx = x - cu * (W / 2), dy = y - ct * H;
+        const along = dx * Math.cos(ang) + dy * Math.sin(ang), across = -dx * Math.sin(ang) + dy * Math.cos(ang);
+        fold += amp * Math.exp(-((along / len) ** 2) - (across / wid) ** 2) * inner;
+      });
+      return [side * x, y, side * (0.6 + (D / 2) * depth(t) * puff + fold * Math.min(1, puff * 1.6))];
     };
     const L = new THREE.Vector3(-0.5, 0.45, 0.74).normalize();
+    const HALF = L.clone().add(new THREE.Vector3(0, 0, 1)).normalize();
+    const RIM = new THREE.Vector3(0.8, 0.1, 0.6).normalize();
     const mesh = (pos, uv, col, idx, map) => {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -9706,7 +9726,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       body.add(m);
       return m;
     };
-    const NU = 80, NV = 130;
+    const NU = 140, NV = 200;
     [1, -1].forEach((side) => {
       const map = art.includes(side > 0 ? 'front' : 'back') ? tex(true) : plain;
       const pos = [], uv = [], col = [], idx = [];
@@ -9721,7 +9741,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           const a = point(Math.max(-1, u - e), t, 1), b = point(Math.min(1, u + e), t, 1);
           const c = point(u, Math.max(0, t - e), 1), d = point(u, Math.min(1, t + e), 1);
           const n = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(new THREE.Vector3(d[0] - c[0], d[1] - c[1], d[2] - c[2])).normalize();
-          let sh = 0.5 + 0.52 * Math.max(0, n.dot(L));
+          let sh = 0.42 + 0.52 * Math.max(0, n.dot(L));
+          sh += 0.3 * Math.max(0, n.dot(HALF)) ** 36 + 0.1 * Math.max(0, n.dot(RIM)) ** 8; // reflets du film brillant
           sh *= 1 - 0.32 * (1 - step(0.02, 0.36, t)); // bas du sachet plus gris
           sh *= 1 - 0.07 * g(u, 0.62, 0.2) * step(0.05, 0.3, t);
           const near = step(0.9, 1, t) + (1 - step(0, 0.1, t));
