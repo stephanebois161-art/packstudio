@@ -149,6 +149,12 @@ export const TYPES = {
     finish: 'kraft',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
+  'sac-ruban': {
+    label: 'Sac boutique à rubans',
+    dims: { width: 330, depth: 100, height: 250 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },

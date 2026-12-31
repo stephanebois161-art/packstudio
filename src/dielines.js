@@ -131,7 +131,7 @@ export function makeNote(A, B, text) {
 export const buildMode = { still: false, flat: false };
 // Emballages posés sur leur plancher (patron « à plat » : la boîte monte en gardant le plancher au sol) : le patron dressé les ferait finir sur la tranche, on garde leur orientation d'origine.
 const FLAT_REST = new Set(['coffret-plateau-fenetre', 'coffret-boule', 'coffret-biseau', 'boite-pivotante', 'coffret-postal-securise', 'coffret-ruban', 'coffret-anses', 'coffret-tiroir-long', 'coffret-rentrant', 'bac-dossier', 'bac-pente', 'boite-double-couche', 'boite-tissu', 'boite-carree', 'caisse-carree', 'boite-chaussures', 'coffret-couvercle', 'boite-postale', 'coffret-bijoux', 'boite-cadeau', 'boite-jeu', 'boite-pignon-fenetre', 'plateau-repas', 'boite-rabats', 'boite-evasee', 'boite-rabat', 'boite-tiroir', 'tiroir-fourreau', 'presentoir-cloison', 'porte-gobelets', 'coffret', 'boite-poignee-carree', 'porte-bouteilles', 'boite-gateau', 'boite-burger', 'boite-patisserie', 'presentoir-trous', 'presentoir-retail', 'boite-biscuits-fenetre', 'coffret-livre', 'coffret-rigide-rabat', 'boite-pizza', 'boite-gateau-fenetre', 'boite-cadeau-couvercle']);
-const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'sachet-zip', 'sachet-kraft', 'sachet-zip-kraft', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
+const STILL_EXCLUDE = new Set(['presentoir', 'plateau-alveoles', 'sachet-zip', 'sachet-kraft', 'sachet-zip-kraft', 'sac-ruban', ...FLAT_REST]); // présentoir déplié et plateau à alvéoles ont leur propre mise en scène
 export const isFlatRest = (type) => FLAT_REST.has(type);
 export const isStillType = (type) => !STILL_EXCLUDE.has(type) && !(typeof location !== 'undefined' && location.search.includes('nostill')); // ?nostill : comparer avec l'ancien rendu (débogage)
 
@@ -9661,6 +9661,141 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     return r;
   }
 
+  // ---------- Sac boutique à rubans (330 × 100 × 250 mm, d'après des images, sans plan) : toujours monté ----------
+  function buildRibbonBag(s, art) {
+    const W = s.width, D = s.depth, H = s.height;
+    const G = D * 0.26; // rentrée des soufflets à l'ouverture
+    const Ya = D * 0.55; // pointe du pli triangulaire au pied
+    const T = 1.2; // épaisseur du papier
+    const k = SCENE_SIZE / Math.max(W, D, H);
+    const content = new THREE.Group();
+    const body = new THREE.Group();
+    body.scale.setScalar(k);
+    content.add(body);
+    const tex = (w, printed) => makeMaterial(drawFace(w, H, s, { art: printed }), s.finish).map;
+    const plain = tex(W, false);
+    const printed = (name) => (art.includes(name) ? tex(W, true) : plain);
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    // carreau réglé A-B (bas, haut côté 1) → E-C (bas, haut côté 2) ; tone(u, v) donne la luminosité
+    const patch = (A, B, C, E, map, uvAt, tone, n = 24) => {
+      const pos = [], uv = [], col = [], idx = [];
+      for (let j = 0; j <= n; j++)
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, v = j / n;
+          const p = mix(mix(A, B, v), mix(E, C, v), u);
+          pos.push(...p);
+          uv.push(...uvAt(u, v, p));
+          const c = new THREE.Color(s.color).multiplyScalar(0).setScalar(tone(u, v, p));
+          col.push(c.r, c.g, c.b);
+          if (i < n && j < n) {
+            const q = j * (n + 1) + i;
+            idx.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1);
+          }
+        }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide, toneMapped: false }));
+      m.userData.noCast = true;
+      body.add(m);
+      return m;
+    };
+    const step = (a, b, v) => { const r = Math.min(1, Math.max(0, (v - a) / (b - a))); return r * r * (3 - 2 * r); };
+    const planar = (u, v, p) => [p[0] / W + 0.5, p[1] / H];
+    const sideUv = (u, v, p) => [p[2] / W + 0.5, p[1] / H];
+    const flatUv = (u, v, p) => [p[0] / W + 0.5, p[2] / H + 0.5];
+    const hx = W / 2, hz = D / 2;
+    // faces avant et arrière : même modelé vu de face, et l'intérieur plus gris
+    [1, -1].forEach((sz) => {
+      const z = sz * hz;
+      patch([-sz * hx, 0, z], [-sz * hx, H, z], [sz * hx, H, z], [sz * hx, 0, z], printed(sz > 0 ? 'front' : 'back'), (u, v) => [u, v],
+        (u, v) => 0.86 - 0.13 * (1 - v) - 0.07 * step(0.55, 1, u) - 0.03 * step(0.85, 1, 1 - u) + 0.03 * Math.exp(-(((u - 0.3) / 0.3) ** 2)), 32);
+      const zi = sz * (hz - T);
+      patch([-hx + T, 1.5, zi], [-hx + T, H - 1, zi], [hx - T, H - 1, zi], [hx - T, 1.5, zi], plain, planar, (u, v) => 0.5 + 0.08 * v - 0.04 * (v > 0.93 ? 0 : 1));
+    });
+    // soufflets latéraux : deux pans de part et d'autre du pli central, triangle au pied
+    [1, -1].forEach((sx) => {
+      [1, -1].forEach((sz) => {
+        const x = sx * hx, xc = sx * (hx - G), z = sz * hz;
+        const base = sz > 0 ? 0.74 : 0.8;
+        patch([x, 0, z], [x, H, z], [xc, H, 0], [x, Ya, 0], plain, sideUv, (u, v) => base - 0.06 * (1 - v) + 0.04 * u);
+        const xi = sx * (hx - T), xci = sx * (hx - G - T);
+        patch([xi, 1.5, z - sz * T], [xi, H - 1, z - sz * T], [xci, H - 1, 0], [xi, Ya, 0], plain, sideUv, (u, v) => (sz > 0 ? 0.62 : 0.52) + 0.06 * v);
+        // chant du papier à l'ouverture
+        patch([x, H, z], [xc, H, 0], [xci, H - 0.2, 0], [xi, H - 0.2, z - sz * T], plain, sideUv, () => 1.05, 2);
+      });
+      patch([sx * hx, 0, hz], [sx * hx, Ya, 0], [sx * hx, Ya, 0], [sx * hx, 0, -hz], plain, sideUv, () => 0.9, 8);
+    });
+    [1, -1].forEach((sz) => {
+      patch([-hx, H, sz * hz], [-hx, H - 0.2, sz * (hz - T)], [hx, H - 0.2, sz * (hz - T)], [hx, H, sz * hz], plain, planar, () => 1.05, 2);
+      // revers du bord : une bande intérieure un peu plus claire
+      const zi = sz * (hz - T - 0.3);
+      patch([-hx + T, H - 18, zi], [-hx + T, H - 1, zi], [hx - T, H - 1, zi], [hx - T, H - 18, zi], plain, planar, () => 0.66, 4);
+    });
+    // fond : dehors, rabat en trapèze posé sur les bouts ; dedans, plat
+    patch([-hx, 0.2, -hz], [-hx, 0.2, hz], [hx, 0.2, hz], [hx, 0.2, -hz], plain, flatUv, () => 0.9, 2);
+    const ins = W * 0.135, zm = -hz + D * 0.62;
+    patch([-hx, 0, -hz], [-hx + ins, 0, zm], [hx - ins, 0, zm], [hx, 0, -hz], plain, flatUv, () => 0.77, 2);
+    patch([-hx, 1.6, -hz], [-hx, 1.6, hz], [hx, 1.6, hz], [hx, 1.6, -hz], plain, flatUv, () => 0.56, 2);
+
+    // rubans noirs : pans à plat sur la face, qui tournent d'un quart de tour au creux de la boucle
+    const satin = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
+    const RW = W * 0.096, cx = W * 0.224;
+    const ribbon = (pts, widths, tone) => {
+      const V = (a) => new THREE.Vector3(...a);
+      const path = new THREE.CatmullRomCurve3(pts.map(V), false, 'centripetal');
+      const wide = new THREE.CatmullRomCurve3(widths.map(V), false, 'centripetal');
+      const N = 160, pos = [], col = [], idx = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const c = path.getPoint(u), t = path.getTangent(u), w = wide.getPoint(u);
+        w.addScaledVector(t, -w.dot(t)).normalize();
+        const grey = new THREE.Color().setRGB(1, 1, 1).set(tone).multiplyScalar(0.85 + 0.3 * Math.exp(-(((u - 0.58) / 0.12) ** 2)) + 0.1 * Math.exp(-(((u - 0.3) / 0.1) ** 2)));
+        [-1, 1].forEach((e) => {
+          const p = c.clone().addScaledVector(w, (e * RW) / 2);
+          pos.push(p.x, p.y, p.z);
+          col.push(grey.r, grey.g, grey.b);
+        });
+        if (i < N) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, satin);
+      m.userData.noCast = true;
+      body.add(m);
+    };
+    const rivetMat = new THREE.MeshBasicMaterial({ color: 0xf2f3f4, toneMapped: false });
+    [1, -1].forEach((sz) => {
+      const o = (d) => sz * (hz + d);
+      const X = [1, 0, 0];
+      // boucle extérieure
+      ribbon([[-cx, H + 1, o(0.6)], [-cx, H - 12, o(1.2)], [-cx + 4, H - 48, o(9)], [-cx + 13, H - 89, o(19)], [-cx + 35, H - 114, o(25)], [0, H - 122, o(27)], [cx - 35, H - 114, o(25)], [cx - 13, H - 89, o(19)], [cx - 4, H - 48, o(9)], [cx, H - 12, o(1.2)], [cx, H + 1, o(0.6)]],
+        [X, X, X, [0.85, 0.35, -0.3 * sz], [0.3, 0.35, -0.9 * sz], [0, 0, -sz], [-0.3, 0.35, -0.9 * sz], [-0.85, 0.35, -0.3 * sz], [-1, 0, 0], [-1, 0, 0], [-1, 0, 0]], '#3f4040');
+      // passage sur le chant et retour à l'intérieur
+      [-cx, cx].forEach((x) => {
+        ribbon([[x, H + 1, o(0.6)], [x, H + 2.2, o(-T / 2)], [x, H + 1, o(-T - 1)], [x, H - 14, o(-T - 1.2)], [x, H - 27, o(-T - 1.2)]], [X, X, X, X, X], '#353636');
+        const r = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 12), rivetMat);
+        r.scale.z = 0.45;
+        r.position.set(x, H - 20, o(-T - 1.8));
+        r.userData.noCast = true;
+        body.add(r);
+      });
+    });
+
+    function still() {} // modèle sans pliage
+    const zb = D / 2 + 34;
+    const xr = W / 2 + 18;
+    return finish(content, k, still, Q_FLAT, [
+      ['A', [-W / 2, zb], [W / 2, zb], W],
+      ['H', [xr, 0], [xr, H], H],
+      ['B', [xr, -D / 2], [xr, D / 2], D],
+    ]);
+  }
+
   // ---------- Sachet stand-up kraft à zip (150 × 70 × 240 mm, d'après des images, sans plan) : toujours monté ----------
   function buildKraftPouch(s, art) {
     const W = s.width, D = s.depth, H = s.height;
@@ -10020,7 +10155,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     ]);
   }
 
-  return { 'coffret-plateau-fenetre': buildWindowTray, 'sachet-zip': buildStandPouch, 'sachet-kraft': buildFlatBag, 'sachet-zip-kraft': buildKraftPouch, 'coffret-arrachage': buildZipBox, 'etui-accroche-fenetre': buildHangBox, 'coffret-cube': buildCubeBox, 'coffret-boule': buildBallBox, 'coffret-biseau': buildBevelBox, 'boite-pivotante': buildPivotBox, 'coffret-postal-securise': buildSafetyMailer, 'coffret-fenetre-anses': buildWindowHandleBox, 'coffret-cale': buildNeckBox, 'coffret-anses': buildHandleBox, 'coffret-6-cases': buildCrate6, 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, 'boite-coussin': buildPillow, 'coffret-ruban': buildRibbonBox, 'coffret-vin': buildWine, 'coffret-tiroir-long': buildLongSlide, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
+  return { 'coffret-plateau-fenetre': buildWindowTray, 'sachet-zip': buildStandPouch, 'sachet-kraft': buildFlatBag, 'sachet-zip-kraft': buildKraftPouch, 'sac-ruban': buildRibbonBag, 'coffret-arrachage': buildZipBox, 'etui-accroche-fenetre': buildHangBox, 'coffret-cube': buildCubeBox, 'coffret-boule': buildBallBox, 'coffret-biseau': buildBevelBox, 'boite-pivotante': buildPivotBox, 'coffret-postal-securise': buildSafetyMailer, 'coffret-fenetre-anses': buildWindowHandleBox, 'coffret-cale': buildNeckBox, 'coffret-anses': buildHandleBox, 'coffret-6-cases': buildCrate6, 'boite-pliante': buildBox, 'boite-biscuits-fenetre': buildCookieFlip, 'coffret-livre': buildBookBox, 'boite-insertion-etroite': buildTuckSmall, 'boite-popcorn': buildPopcorn, 'boite-cadeau-fenetre': buildGiftWindow, 'caisse-carton-carree': buildSquareCarton, 'caisse-transport': buildShippingBox, 'coffret-rigide-rabat': buildRabatBox, 'boite-presentoir-emballage': buildDisplayPack, 'boite-pizza': buildPizzaBox, 'presentoir-efco': buildEfcoRack, 'boite-gateau-fenetre': buildCakeWindow, 'boite-presentoir-etui': buildDisplayBox, 'boite-cadeau-couvercle': buildGiftLid, 'boite-biais': buildTuckSkew, 'boite-tissu': buildTissueBox, 'boite-double-couche': buildDoubleSleeve, 'boite-couvercle': buildLidBox, 'boite-tube': (s, art) => buildLidBox(s, art, 'tube'), 'boite-cintree': (s, art) => buildLidBox(s, art, 'open'), 'boite-pignon': buildGable, 'boite-poignee': buildHandle, 'boite-suspendue': buildHanger, 'boite-haute': buildTall, 'boite-articulee': buildHinged, 'plateau-alveoles': buildTray, 'boite-fenetre': buildWindow, 'panier-cloisons': buildCaddy, 'porte-gobelets': buildCups, 'presentoir-ouvert': buildCorner, 'bac-echancre': buildTray2, 'boite-hexagonale': buildHexBox, 'presentoir-etages': buildTiers, 'coffret-couvercle': buildRigid, 'boite-evasee': buildFlared, 'boite-pignon-fenetre': buildGableWin, 'coffret-bijoux': buildJewel, 'boite-rabats': buildFlipBox, 'plateau-repas': buildFoodTray, 'boite-jeu': buildGameBox, 'boite-tiroir': buildDrawerBox, 'boite-biscuits': buildCookie, 'tiroir-fourreau': buildDrawer, 'boite-patisserie': buildBakery, 'boite-cadeau': buildGift, 'caisse-carree': buildSqBox, 'presentoir-retail': buildRetail, 'boite-poignee-carree': buildCarry, 'boite-gateau': buildCake, 'boite-carree': buildSquare, 'boite-burger': buildBurger, 'boite-essence': buildEssence, 'boite-rabat': buildFlap, 'boite-chaussures': buildShoe, 'boite-postale': buildMailer, 'porte-bouteilles': buildCarrier, 'presentoir-cloison': buildDivider, 'presentoir-dossier': buildStand, 'bac-dossier': buildRack, 'bac-pente': buildBin, 'coffret-rentrant': buildInsertLid, 'boite-coussin': buildPillow, 'coffret-ruban': buildRibbonBox, 'coffret-vin': buildWine, 'coffret-tiroir-long': buildLongSlide, sac: buildBag, coffret: buildCoffret, 'presentoir-trous': buildCounter };
 }
 
 // Zones imprimées (logo et texte) selon l'emplacement choisi.
@@ -10038,6 +10173,7 @@ export const DIELINE_ART = {
   'sachet-zip': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back'] },
   'sachet-kraft': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back'] },
   'sachet-zip-kraft': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back'] },
+  'sac-ruban': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back'] },
   'coffret-anses': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'coffret-6-cases': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
   'coffret-vin': { front: ['front'], 'front-back': ['front', 'back'], all: ['front', 'back', 'sideL', 'sideR', 'lidTop'] },
