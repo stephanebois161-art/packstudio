@@ -9738,13 +9738,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const fold = (y) => 3 * Math.sin(Math.PI * Math.min(1, y / yS)); // pli droit : rejoint la pointe en haut et le bord du fond en bas
     [-1, 1].forEach((sx) => {
       [-1, 1].forEach((sz) => {
-        // la moitié côté face avant est plus sombre que celle côté dos (images de référence)
-        const tone = (sz > 0 ? 0.8 : 0.99) * (sx < 0 ? 1 : 0.95);
-        panel(12, 160, (u, v) => {
+        // la moitié du côté de la face visible est la plus sombre (images de référence) : même aspect vu de l’avant ou de l’arrière
+        const half = panel(12, 160, (u, v) => {
           const y = yS * v;
           const xe = W / 2 - RIM, ze = faceZ(xe, y) - 0.1;
           return [sx * (xe - fold(y) * (1 - u)), y, sz * u * ze];
-        }, (u, v) => [u * (D / 2) / W, (yS * v) / H], plain, [sx, 0, 0], 0, tone);
+        }, (u, v) => [u * (D / 2) / W, (yS * v) / H], plain, [sx, 0, 0], 0, 1);
+        const eye = new THREE.Vector3();
+        half.onBeforeRender = (r, sc, camera) => {
+          half.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld)).normalize();
+          const q = Math.min(1, Math.max(0, (eye.z + 0.2) / 0.2));
+          const front = q * q * (3 - 2 * q); // 1 : vu de l’avant ou de côté, 0 : vu de l’arrière
+          const near = sz > 0 ? front : 1 - front;
+          half.material.color.setScalar((0.99 - 0.19 * near) * (sx < 0 ? 1 : 0.95));
+        };
         // envers de l'aile, visible depuis le côté
         panel(2, 160, (u, v) => {
           const y = yS * v, x = sx * (W / 2 - RIM * u);
