@@ -9689,7 +9689,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const plain = map({ w: W, art: false });
     const printed = (name) => (art.includes(name) ? map({ w: W, art: true }) : plain);
     // le kraft des références est plus clair et plus doré que le kraft du site
-    const base = s.finish === 'kraft' ? [1.55, 1.95, 2.0] : [1, 1, 1];
+    const base = s.finish === 'kraft' ? [1.55, 1.95, 2.0] : [0.94, 0.94, 0.94];
     const L = new THREE.Vector3(-0.8, 0.3, 0.52).normalize();
     const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.userData.noCast = true; body.add(m); return m; };
     const grid = (nx, ny, at, uvAt, mat) => {
@@ -9731,7 +9731,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
       return m;
     };
     [1, -1].forEach((side) => {
-      panel(48, 160, (u, v) => { const y = H * v, x = (2 * u - 1) * halfW(y); return [x, y, side * faceZ(x, y)]; }, (u, v) => [side > 0 ? u : 1 - u, v], printed(side > 0 ? 'front' : 'back'), [0, 0, side], side > 0 ? 0.55 : 0);
+      panel(48, 160, (u, v) => { const y = H * v, x = (2 * u - 1) * halfW(y); return [x, y, side * faceZ(x, y)]; }, (u, v) => [side > 0 ? u : 1 - u, v], printed(side > 0 ? 'front' : 'back'), [0, 0, side], side > 0 ? (s.finish === 'kraft' ? 0.55 : 0.1) : 0);
     });
     // soufflets latéraux : en retrait du bord des deux faces (petite aile soudée), pli central profondément rentré
     const RIM = 4.5;
@@ -9751,7 +9751,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
           const q = Math.min(1, Math.max(0, (eye.z + 0.2) / 0.2));
           const front = q * q * (3 - 2 * q); // 1 : vu de l’avant ou de côté, 0 : vu de l’arrière
           const near = sz > 0 ? front : 1 - front;
-          half.material.color.setScalar((0.99 - 0.19 * near) * (sx < 0 ? 1 : 0.95));
+          half.material.color.setScalar((0.99 - 0.19 * near) * (sx < 0 ? 1 : 0.95) * (s.finish === 'kraft' ? 1 : 0.91));
         };
         // envers de l'aile, visible depuis le côté
         panel(2, 160, (u, v) => {
@@ -9771,7 +9771,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     // arêtes soudées et stries de la soudure haute
     const tint = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
-    const light = tint(0xfff0cc, 0.42), dark = tint(0x5a3c18, 0.22);
+    const kraft = s.finish === 'kraft';
+    const light = tint(kraft ? 0xfff0cc : 0xffffff, kraft ? 0.42 : 0.7), dark = tint(kraft ? 0x5a3c18 : 0x6f737a, kraft ? 0.22 : 0.18);
     [1, -1].forEach((side) => {
       [-1, 1].forEach((sx) => {
         grid(1, 140, (u, v) => { const y = yS * v; const x = sx * (W / 2 - 1.1 * u); return [x, y, side * (faceZ(x, y) + 0.12)]; }, (u, v) => [u, v], light);

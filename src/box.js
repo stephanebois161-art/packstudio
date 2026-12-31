@@ -140,7 +140,7 @@ export const TYPES = {
   'sachet-kraft': {
     label: 'Sachet kraft à fond plat',
     dims: { width: 130, depth: 80, height: 270 },
-    finish: 'kraft',
+    finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
   'coffret-cube': {
