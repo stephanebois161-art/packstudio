@@ -51,6 +51,7 @@ export const CATEGORIES = [
       { type: 'sac', title: 'Sac à poignées', text: 'Sac papier avec soufflets et poignées, fond renforcé.', icon: ICONS.sac },
       { type: 'sac-ruban', title: 'Sac boutique à rubans', text: 'Sac papier à soufflets avec poignées en ruban fixées par rivets (330 × 100 × 250 mm).', icon: ICONS.sac },
       { type: 'sachet-oreiller', title: 'Sachet de chips', text: 'Sachet gonflé type chips, soudures crantées en haut et en bas (180 × 72 × 260 mm).', icon: ICONS.sac },
+      { type: 'sachet-zip-euro', title: 'Sachet zip à trou européen', text: 'Sachet stand-up brillant à zip, encoches et trou de suspension (160 × 36 × 230 mm).', icon: ICONS.sac },
       { type: 'sachet-zip', title: 'Sachet zip à fond stand-up', text: 'Sachet souple à fermeture à glissière, soudures latérales et soufflet de fond (130 × 50 × 220 mm).', icon: ICONS.sac },
       { type: 'sachet-kraft', title: 'Sachet à fond plat', text: 'Sachet à soufflets latéraux et fond plat, soudure haute striée (130 × 80 × 270 mm).', icon: ICONS.sac },
       { type: 'sachet-zip-kraft', title: 'Sachet zip kraft à fond stand-up', text: 'Sachet kraft à fermeture à glissière, encoches de déchirure et soufflet de fond (150 × 70 × 240 mm).', icon: ICONS.sac },
