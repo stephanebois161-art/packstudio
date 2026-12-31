@@ -9693,7 +9693,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const step = (a, b, v) => { const r = Math.min(1, Math.max(0, (v - a) / (b - a))); return r * r * (3 - 2 * r); };
     // point de la surface : u de -1 à 1 (de gauche à droite vu de la face), t de 0 (bas) à 1 (haut)
     const point = (u, t, side) => {
-      const w = (W / 2) * (width(t) + 0.012 * (g(t, 0.56, 0.03) + g(t, 0.15, 0.025)));
+      const w = (W / 2) * (1 - 0.55 * (1 - width(t)) + 0.012 * (g(t, 0.56, 0.03) + g(t, 0.15, 0.025)));
       const puff = Math.max(0, 1 - u * u) ** 0.6;
       // film de chips : fronces en éventail sous les soudures, creux sur les flancs, froissures
       const x = u * w, y = hs + t * (H - 2 * hs);
