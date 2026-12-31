@@ -49,6 +49,7 @@ export const CATEGORIES = [
     icon: ICONS.sac,
     variants: [
       { type: 'sac', title: 'Sac à poignées', text: 'Sac papier avec soufflets et poignées, fond renforcé.', icon: ICONS.sac },
+      { type: 'sachet-zip', title: 'Sachet zip à fond stand-up', text: 'Sachet souple à fermeture à glissière, soudures latérales et soufflet de fond (130 × 50 × 220 mm).', icon: ICONS.sac },
     ],
   },
   {

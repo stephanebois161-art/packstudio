@@ -132,6 +132,11 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant, arrière et dessus' },
   },
+  'sachet-zip': {
+    label: 'Sachet zip à fond stand-up',
+    dims: { width: 130, depth: 50, height: 220 },
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },

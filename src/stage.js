@@ -26,6 +26,7 @@ const PRESETS = {
   accrochePlat: new THREE.Vector3(0, 0.2, 1), // étui à accroche à plat (calculée dans presetPosition)
   arrachage: new THREE.Vector3(0.4, 0.47, 0.79), // coffret à bande d'arrachage monté (calculée dans presetPosition)
   arrachagePlat: new THREE.Vector3(0, 0, 1), // coffret à bande d'arrachage à plat (calculée dans presetPosition)
+  sachet: new THREE.Vector3(0.16, 0.26, 0.95), // sachet zip (calculée dans presetPosition)
   boule: new THREE.Vector3(0, 0.45, 0.89), // coffret boule (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
   pillow3q: new THREE.Vector3(-1, 0.4, 1.8), // boîte coussin : de trois quarts par la gauche (calculée dans presetPosition)
@@ -239,6 +240,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // coffret à bande d'arrachage à plat : bien de face
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(0, 0.5, d * 0.85).multiplyScalar(fitScale);
+    }
+    if (name === 'sachet') {
+      // sachet zip : presque de face, légère plongée (images de référence)
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.13, d * 0.22, d * 0.8).multiplyScalar(fitScale);
     }
     if (name === 'boule') {
       // coffret surprise boule : de face, en plongée (vidéo de référence)
