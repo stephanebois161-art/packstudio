@@ -9710,7 +9710,7 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const along = dx * Math.cos(ang) + dy * Math.sin(ang), across = -dx * Math.sin(ang) + dy * Math.cos(ang);
         fold += amp * Math.exp(-((along / len) ** 2) - (across / wid) ** 2) * inner;
       });
-      return [side * x, y, side * (0.6 + (D / 2) * depth(t) * puff + fold * Math.min(1, puff * 1.6))];
+      return [side * x, y, side * (0.6 + (D / 2) * depth(t) * puff + 0.55 * fold * Math.min(1, puff * 1.6))];
     };
     const L = new THREE.Vector3(-0.5, 0.45, 0.74).normalize();
     const HALF = L.clone().add(new THREE.Vector3(0, 0, 1)).normalize();
