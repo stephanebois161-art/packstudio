@@ -137,6 +137,12 @@ export const TYPES = {
     dims: { width: 130, depth: 50, height: 220 },
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
+  'sachet-kraft': {
+    label: 'Sachet kraft à fond plat',
+    dims: { width: 130, depth: 80, height: 270 },
+    finish: 'kraft',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },
