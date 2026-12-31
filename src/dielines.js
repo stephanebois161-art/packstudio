@@ -9735,14 +9735,15 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     });
     // soufflets latéraux : en retrait du bord des deux faces (petite aile soudée), pli central profondément rentré
     const RIM = 4.5;
+    const rimAt = (y) => { const q = Math.min(1, Math.max(0, (y - H * 0.5) / (H * 0.3))); return RIM + 9.5 * q * q * (3 - 2 * q); };
     const fold = (y) => 3 * Math.sin(Math.PI * Math.min(1, y / yS)); // pli droit : rejoint la pointe en haut et le bord du fond en bas
     [-1, 1].forEach((sx) => {
       [-1, 1].forEach((sz) => {
         // la moitié du côté de la face visible est la plus sombre (images de référence) : même aspect vu de l’avant ou de l’arrière
         const half = panel(12, 160, (u, v) => {
           const y = yS * v;
-          const xe = W / 2 - RIM, ze = faceZ(xe, y) - 0.1;
-          return [sx * (xe - fold(y) * (1 - u)), y, sz * u * ze];
+          const xe = W / 2 - rimAt(y), ze = faceZ(xe, y) - 0.1;
+          return [sx * (xe * u + (W / 2 - RIM - fold(y)) * (1 - u)), y, sz * u * ze]; // le pli reste droit
         }, (u, v) => [u * (D / 2) / W, (yS * v) / H], plain, [sx, 0, 0], 0, 1);
         const eye = new THREE.Vector3();
         half.onBeforeRender = (r, sc, camera) => {
@@ -9754,13 +9755,20 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         };
         // envers de l'aile, visible depuis le côté
         panel(2, 160, (u, v) => {
-          const y = yS * v, x = sx * (W / 2 - RIM * u);
+          const y = yS * v, x = sx * (W / 2 - rimAt(y) * u);
           return [x, y, sz * (faceZ(x, y) - 0.2)];
-        }, (u, v) => [u * RIM / W, (yS * v) / H], plain, [0, 0, -sz], 0, 0.8);
+        }, (u, v) => [u * RIM / W, (yS * v) / H], plain, [0, 0, -sz], 0, 0.69);
       });
     });
-    // fond plat : suit exactement le pied des deux faces, les coins tombent sur les arêtes
-    panel(48, 2, (u, v) => { const x = (2 * u - 1) * (W / 2 + 0.3); return [x, 0.2, (2 * v - 1) * (faceZ(x, 0) + 0.3)]; }, (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 0.97);
+    // fond plat : rebord clair dépassant tout autour, parallèle au pied des faces (images de référence)
+    const LIP = 3.6, xl = W / 2 + 1.6;
+    const lipZ = (x) => faceZ(Math.max(-W / 2, Math.min(W / 2, x)), 0) + LIP;
+    const lipX = (u) => (2 * u - 1) * xl;
+    panel(48, 2, (u, v) => [lipX(u), 1.3, (2 * v - 1) * lipZ(lipX(u))], (u, v) => [u, v * D / H], plain, [0, -1, 0], 0, 1.09);
+    [1, -1].forEach((side) => {
+      panel(48, 1, (u, v) => [lipX(u), 1.3 * v, side * lipZ(lipX(u))], (u, v) => [u, (1.3 * v) / H], plain, [0, 0, side], 0, 0.93);
+      panel(2, 1, (u, v) => [side * xl, 1.3 * v, (2 * u - 1) * lipZ(xl)], (u, v) => [u * D / W, (1.3 * v) / H], plain, [side, 0, 0], 0, 0.93);
+    });
     // arêtes soudées et stries de la soudure haute
     const tint = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
     const light = tint(0xfff0cc, 0.42), dark = tint(0x5a3c18, 0.22);
