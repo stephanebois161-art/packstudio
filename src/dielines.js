@@ -9705,9 +9705,9 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
     const step = (a, b, v) => { const q = Math.min(1, Math.max(0, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
     const shade = (x, y, side) => {
       const u = (side * x) / (W / 2 - SEAL);
-      if (Math.abs(u) >= 1) return 0.965;
+      if (Math.abs(u) >= 1) return 0.83;
       const belly = Math.pow(Math.min(1, depthAt(y) / (D / 2)), 0.6);
-      return 1 - belly * (0.32 * step(-0.15, 0.82, u) - 0.05 * step(0.82, 1, u) + 0.07 * step(0.55, 1, -u));
+      return 0.91 * (1 - belly * (0.32 * step(-0.15, 0.82, u) - 0.05 * step(0.82, 1, u) + 0.07 * step(0.55, 1, -u)));
     };
     [1, -1].forEach((side) => {
       const src = printed(side > 0 ? 'front' : 'back');
