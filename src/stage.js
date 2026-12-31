@@ -27,6 +27,7 @@ const PRESETS = {
   arrachage: new THREE.Vector3(0.4, 0.47, 0.79), // coffret à bande d'arrachage monté (calculée dans presetPosition)
   arrachagePlat: new THREE.Vector3(0, 0, 1), // coffret à bande d'arrachage à plat (calculée dans presetPosition)
   sachetKraft: new THREE.Vector3(-0.52, 0.14, 0.84), // sachet kraft (calculée dans presetPosition)
+  sachetZipKraft: new THREE.Vector3(0.33, 0.2, 0.92), // sachet zip kraft (calculée dans presetPosition)
   sachet: new THREE.Vector3(0.16, 0.26, 0.95), // sachet zip (calculée dans presetPosition)
   boule: new THREE.Vector3(0, 0.45, 0.89), // coffret boule (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
@@ -246,6 +247,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // sachet kraft : de trois quarts par la gauche (images de référence)
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(-d * 0.57, d * 0.11, d * 0.58).multiplyScalar(fitScale);
+    }
+    if (name === 'sachetZipKraft') {
+      // sachet zip kraft : léger trois quarts par la droite, un peu plongeant (images de référence)
+      const d = Math.max(9, 13 / camera.aspect);
+      return new THREE.Vector3(d * 0.27, d * 0.19, d * 0.78).multiplyScalar(fitScale);
     }
     if (name === 'sachet') {
       // sachet zip : presque de face, légère plongée (images de référence)
