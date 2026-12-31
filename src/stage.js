@@ -29,6 +29,7 @@ const PRESETS = {
   sachetKraft: new THREE.Vector3(-0.52, 0.14, 0.84), // sachet kraft (calculée dans presetPosition)
   sachetZipKraft: new THREE.Vector3(0.33, 0.2, 0.92), // sachet zip kraft (calculée dans presetPosition)
   sacRuban: new THREE.Vector3(0.05, 0.22, 0.97), // sac à rubans (calculée dans presetPosition)
+  sachetOreiller: new THREE.Vector3(0.08, 0.1, 0.99), // sachet oreiller (calculée dans presetPosition)
   sachet: new THREE.Vector3(0.16, 0.26, 0.95), // sachet zip (calculée dans presetPosition)
   boule: new THREE.Vector3(0, 0.45, 0.89), // coffret boule (calculée dans presetPosition)
   vin3q: new THREE.Vector3(1, 0.85, 1.2), // coffret à vin (calculée dans presetPosition)
@@ -258,6 +259,11 @@ export function createStage(canvas, { autoRotate = false, interactive = true } =
       // sac à rubans : presque de face, un peu plongeant pour voir l’ouverture (images de référence)
       const d = Math.max(9, 13 / camera.aspect);
       return new THREE.Vector3(d * 0.04, d * 0.27, d * 0.8).multiplyScalar(fitScale);
+    }
+    if (name === 'sachetOreiller') {
+      // sachet oreiller : presque de face, très légèrement de côté et de dessus (image de référence)
+      const d = Math.max(9, 12 / camera.aspect);
+      return new THREE.Vector3(d * 0.07, d * 0.09, d * 0.84).multiplyScalar(fitScale);
     }
     if (name === 'sachet') {
       // sachet zip : presque de face, légère plongée (images de référence)

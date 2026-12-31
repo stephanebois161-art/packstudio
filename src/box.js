@@ -155,6 +155,12 @@ export const TYPES = {
     finish: 'mat',
     placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
   },
+  'sachet-oreiller': {
+    label: 'Sachet oreiller à soudures',
+    dims: { width: 180, depth: 72, height: 260 },
+    finish: 'mat',
+    placements: { front: 'Face avant', 'front-back': 'Faces avant et arrière', all: 'Faces avant et arrière' },
+  },
   'coffret-cube': {
     label: 'Coffret cube à couvercle',
     dims: { width: 350, depth: 350, height: 350 },
