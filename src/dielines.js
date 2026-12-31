@@ -9757,8 +9757,8 @@ export function makeDielineBuilders({ drawFace, makeMaterial, contrastColor, SCE
         const n = new THREE.Vector3(-zx, -zy, 1).normalize();
         const inside = Math.abs(x) < xi ? 1 : 0;
         // panneau bombé à coins arrondis, démarrant sous le zip
-        const corner = Math.min(1, Math.max(0, (Math.abs(x) - (xi - 12)) / 12));
-        const top = yZip - 4 - 11 * (1 - Math.sqrt(1 - corner * corner));
+        const corner = Math.min(1, Math.max(0, (Math.abs(x) - (xi - 6)) / 6));
+        const top = yZip - 4 - 5.5 * (1 - Math.sqrt(1 - corner * corner));
         const edge = 1 - 0.6 * step(0.86, 1, Math.abs(x) / xi) * step(H * 0.5, yZip - 10, y);
         const belly = inside * (1 - step(top - 5, top + 1, y)) * edge;
         let sh = 0.34 + 0.5 * Math.max(0, n.dot(L)) + 0.3 * Math.max(0, n.dot(HALF)) ** 30 + 0.14 * Math.max(0, n.dot(RIM)) ** 6;
